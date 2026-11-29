@@ -1402,6 +1402,8 @@ if TYPE_CHECKING:
     from didit.types.components.message_list import MessageList as MessageList
     from didit.types.components.message_price import MessagePrice as MessagePrice
     from didit.types.components.message_prices import MessagePrices as MessagePrices
+    from didit.types.components.message_sender import MessageSender as MessageSender
+    from didit.types.components.message_sender_list import MessageSenderList as MessageSenderList
     from didit.types.components.message_template import MessageTemplate as MessageTemplate
     from didit.types.components.message_template_content import (
         MessageTemplateContent as MessageTemplateContent,
@@ -5020,6 +5022,8 @@ _MODULES: dict[str, str] = {
     "MessageList": "components.message_list",
     "MessagePrice": "components.message_price",
     "MessagePrices": "components.message_prices",
+    "MessageSender": "components.message_sender",
+    "MessageSenderList": "components.message_sender_list",
     "MessageTemplate": "components.message_template",
     "MessageTemplateContent": "components.message_template_content",
     "MessageTemplateContentInput": "components.message_template_content_input",
@@ -6649,6 +6653,8 @@ __all__ = [
     "MessageList",
     "MessagePrice",
     "MessagePrices",
+    "MessageSender",
+    "MessageSenderList",
     "MessageTemplate",
     "MessageTemplateContent",
     "MessageTemplateContentInput",
