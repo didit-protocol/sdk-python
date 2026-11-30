@@ -246,7 +246,13 @@ def test_every_server_operation_becomes_one_method() -> None:
             )
             or {}
         ).get("properties", {})
-        pages += {"count", "next", "previous", "results"} <= set(props)
+        # Same rule as the generator: a page needs limit and offset query parameters.
+        query = {pr["name"] for pr in op.parameters if pr["in"] == "query"}
+        pages += (
+            op.http_method == "get"
+            and {"limit", "offset"} <= query
+            and {"count", "next", "previous", "results"} <= set(props)
+        )
         content = (op.op.get("requestBody") or {}).get("content", {})
         if "multipart/form-data" in content:
             files = binary(content["multipart/form-data"].get("schema", {}), op.spec)

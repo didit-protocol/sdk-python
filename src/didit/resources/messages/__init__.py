@@ -73,6 +73,14 @@ if TYPE_CHECKING:
         MessagesRulesWithRawResponse,
         MessagesRulesWithStreamingResponse,
     )
+    from didit.resources.messages.senders import (
+        AsyncMessagesSenders,
+        AsyncMessagesSendersWithRawResponse,
+        AsyncMessagesSendersWithStreamingResponse,
+        MessagesSenders,
+        MessagesSendersWithRawResponse,
+        MessagesSendersWithStreamingResponse,
+    )
     from didit.resources.messages.telegram_links import (
         AsyncMessagesTelegramLinks,
         AsyncMessagesTelegramLinksWithRawResponse,
@@ -105,7 +113,7 @@ class Messages(SyncAPIResource):
 
     Methods: ``cancel``, ``delete``, ``list``, ``list_prices``, ``retrieve``, ``retrieve_settings``, ``send``, ``update_settings``.
 
-    Nested resources: ``capabilities``, ``configurations``, ``consent``, ``conversations``, ``feedback``, ``rules``, ``telegram_links``, ``templates``.
+    Nested resources: ``capabilities``, ``configurations``, ``consent``, ``conversations``, ``feedback``, ``rules``, ``senders``, ``telegram_links``, ``templates``.
     """
 
     @cached_property
@@ -143,6 +151,12 @@ class Messages(SyncAPIResource):
         from didit.resources.messages.rules import MessagesRules
 
         return MessagesRules(self._client)
+
+    @cached_property
+    def senders(self) -> MessagesSenders:
+        from didit.resources.messages.senders import MessagesSenders
+
+        return MessagesSenders(self._client)
 
     @cached_property
     def telegram_links(self) -> MessagesTelegramLinks:
@@ -260,6 +274,8 @@ class Messages(SyncAPIResource):
         A scoped API key needs write access to messages.
 
         **Callback URL.** Give `callback_url` to receive this message's status events at a URL of your own, besides your webhook destinations.
+
+        **Sender.** `from` names one of the senders `GET /v3/messages/senders/` lists, to send from it instead of the channel's default (for example Didit's shared WhatsApp number instead of your own, or Didit's Telegram bot instead of yours). Only registered senders are accepted.
 
         **Telegram.** Telegram reaches only people who opted in: create an opt-in link with `POST /v3/messages/telegram/links/`, show it to the person, and once they tapped Start and shared their phone number with the bot, `channels: ["telegram", "sms"]` sends on Telegram and falls back to SMS for a number that never connected (`telegram_not_connected`) or opted out. A sandbox application simulates every message, so it reports the Telegram attempt as sent even when no chat is connected and never exercises the fallback; test that fallback on a live application. Telegram carries text only; Didit's verification codes never go through this API.
 
@@ -528,7 +544,7 @@ class AsyncMessages(AsyncAPIResource):
 
     Methods: ``cancel``, ``delete``, ``list``, ``list_prices``, ``retrieve``, ``retrieve_settings``, ``send``, ``update_settings``.
 
-    Nested resources: ``capabilities``, ``configurations``, ``consent``, ``conversations``, ``feedback``, ``rules``, ``telegram_links``, ``templates``.
+    Nested resources: ``capabilities``, ``configurations``, ``consent``, ``conversations``, ``feedback``, ``rules``, ``senders``, ``telegram_links``, ``templates``.
     """
 
     @cached_property
@@ -566,6 +582,12 @@ class AsyncMessages(AsyncAPIResource):
         from didit.resources.messages.rules import AsyncMessagesRules
 
         return AsyncMessagesRules(self._client)
+
+    @cached_property
+    def senders(self) -> AsyncMessagesSenders:
+        from didit.resources.messages.senders import AsyncMessagesSenders
+
+        return AsyncMessagesSenders(self._client)
 
     @cached_property
     def telegram_links(self) -> AsyncMessagesTelegramLinks:
@@ -683,6 +705,8 @@ class AsyncMessages(AsyncAPIResource):
         A scoped API key needs write access to messages.
 
         **Callback URL.** Give `callback_url` to receive this message's status events at a URL of your own, besides your webhook destinations.
+
+        **Sender.** `from` names one of the senders `GET /v3/messages/senders/` lists, to send from it instead of the channel's default (for example Didit's shared WhatsApp number instead of your own, or Didit's Telegram bot instead of yours). Only registered senders are accepted.
 
         **Telegram.** Telegram reaches only people who opted in: create an opt-in link with `POST /v3/messages/telegram/links/`, show it to the person, and once they tapped Start and shared their phone number with the bot, `channels: ["telegram", "sms"]` sends on Telegram and falls back to SMS for a number that never connected (`telegram_not_connected`) or opted out. A sandbox application simulates every message, so it reports the Telegram attempt as sent even when no chat is connected and never exercises the fallback; test that fallback on a live application. Telegram carries text only; Didit's verification codes never go through this API.
 
@@ -995,6 +1019,12 @@ class MessagesWithRawResponse:
         return MessagesRulesWithRawResponse(self._resource.rules)
 
     @cached_property
+    def senders(self) -> MessagesSendersWithRawResponse:
+        from didit.resources.messages.senders import MessagesSendersWithRawResponse
+
+        return MessagesSendersWithRawResponse(self._resource.senders)
+
+    @cached_property
     def telegram_links(self) -> MessagesTelegramLinksWithRawResponse:
         from didit.resources.messages.telegram_links import MessagesTelegramLinksWithRawResponse
 
@@ -1056,6 +1086,12 @@ class AsyncMessagesWithRawResponse:
         from didit.resources.messages.rules import AsyncMessagesRulesWithRawResponse
 
         return AsyncMessagesRulesWithRawResponse(self._resource.rules)
+
+    @cached_property
+    def senders(self) -> AsyncMessagesSendersWithRawResponse:
+        from didit.resources.messages.senders import AsyncMessagesSendersWithRawResponse
+
+        return AsyncMessagesSendersWithRawResponse(self._resource.senders)
 
     @cached_property
     def telegram_links(self) -> AsyncMessagesTelegramLinksWithRawResponse:
@@ -1125,6 +1161,12 @@ class MessagesWithStreamingResponse:
         return MessagesRulesWithStreamingResponse(self._resource.rules)
 
     @cached_property
+    def senders(self) -> MessagesSendersWithStreamingResponse:
+        from didit.resources.messages.senders import MessagesSendersWithStreamingResponse
+
+        return MessagesSendersWithStreamingResponse(self._resource.senders)
+
+    @cached_property
     def telegram_links(self) -> MessagesTelegramLinksWithStreamingResponse:
         from didit.resources.messages.telegram_links import (
             MessagesTelegramLinksWithStreamingResponse,
@@ -1192,6 +1234,12 @@ class AsyncMessagesWithStreamingResponse:
         from didit.resources.messages.rules import AsyncMessagesRulesWithStreamingResponse
 
         return AsyncMessagesRulesWithStreamingResponse(self._resource.rules)
+
+    @cached_property
+    def senders(self) -> AsyncMessagesSendersWithStreamingResponse:
+        from didit.resources.messages.senders import AsyncMessagesSendersWithStreamingResponse
+
+        return AsyncMessagesSendersWithStreamingResponse(self._resource.senders)
 
     @cached_property
     def telegram_links(self) -> AsyncMessagesTelegramLinksWithStreamingResponse:

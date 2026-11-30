@@ -111659,7 +111659,7 @@
             "$ref": "#/components/parameters/IdempotencyKey"
           }
         ],
-        "description": "Send a transactional SMS, WhatsApp, Telegram or email message to a phone number or an email address, now or scheduled, from one of your templates or as free text. Free text goes out on SMS, email and Telegram; WhatsApp delivers only an approved template, except inside a 24-hour reply window (the person wrote to you first), so a message that lists WhatsApp uses `template_id` for it to go out there.\n\n**Fallback.** List several `channels`: each is tried in order, and the next one is used when a channel cannot take the message (switched off, the recipient opted out, no approved WhatsApp template, no connected Telegram chat, balance) or when the message fails on it later (rejected, undeliverable, expired). Every attempt is in `attempts`; a skipped channel is a `failed` attempt with its `error` and no price.\n\n**Statuses** reach your webhook destinations subscribed to `message.status.updated`; a reply from the person reaches `message.received` (WhatsApp and Telegram) and a change of their consent `contact.consent.updated`.\n\n**Replies on Didit's shared WhatsApp number.** Many organizations send from this number, so a reply reaches an organization only when the person replies to (quotes) that organization's message. An unquoted reply reaches no organization and gets no automatic answer; for two-way conversations, connect your own WhatsApp number. The one exception is an unquoted STOP, which is also recorded in the thread of the organization that wrote to the person last, so that organization sees the opt-out; an unquoted START is recorded in no organization's thread. STOP and START always apply, quoted or not: a recipient who replies STOP to the shared number is opted out of the messages that go out from it for every organization that sends from it, not only the one whose message they answered. The WhatsApp attempt to them is skipped with the error `opted_out`: the next channel in `channels` takes the message when it can (the request still succeeds, and the skipped attempt shows `opted_out` in `attempts`), and a request with no channel left is refused. A reply of START to Didit's shared number lifts the shared-number opt-out; when the START quotes (replies to) an organization's message it also lifts that organization's own opt-out, and an unquoted START lifts no organization's own opt-out. So after an unquoted START an organization's own opt-out can still answer `opted_out`; only the shared-number opt-out ever applies to every organization. A WhatsApp number you connect yourself keeps consent per organization: a STOP to it only affects your own sends.\n\n**Billing.** SMS: the carrier's price plus Didit's fee, per segment. WhatsApp from Didit's number: WhatsApp's rate for the market plus Didit's fee; from your own connected WhatsApp Business account, WhatsApp bills its rate to your account directly and Didit charges only its fee. Telegram: Didit's fee alone (USD 0.02; USD 0.008 to the United States, USD 0.007 to Canada), charged when Telegram accepts the message; Telegram sends no delivery report, so a message Telegram accepts stops at `sent` and never becomes `delivered` or `read`. Email: a flat price. Your plan's discount applies to the fee, never to the carrier's or WhatsApp's part. A failed SMS, WhatsApp or Telegram attempt, a skipped one and a cancelled one are free; an email is charged once the receiving mail system accepts it, so an email that bounces later is charged. SMS, WhatsApp and Telegram open with a paid plan or after your first top-up (`403 plan_locked`); a sandbox application simulates every message and charges nothing. See the [prices per country](/getting-started/pricing); Telegram prices are listed by `GET /v3/messages/prices/`.\n\n**Retention.** Didit erases a message's text and recipient `retention_days` after its last event (created, sent, delivered, read, failed or cancelled; 30 days unless you set another value with `PATCH /v3/messages/settings/`); the message itself, its status, channel, country, segments, price and timestamps stay, so lists and invoices still add up. A message still waiting to go out (`scheduled`, `queued`, `sending`) keeps them until it goes out; one cancelled before it went out counts from its cancellation. A request no channel can take is refused and nothing of it is stored. To erase a message sooner, delete it with `DELETE /v3/messages/{message_id}/` once it went out or ended: cancel a `scheduled` message first; a `queued` or `sending` one settles within seconds.\n\nA scoped API key needs write access to messages.\n\n**Callback URL.** Give `callback_url` to receive this message's status events at a URL of your own, besides your webhook destinations.\n\n**Telegram.** Telegram reaches only people who opted in: create an opt-in link with `POST /v3/messages/telegram/links/`, show it to the person, and once they tapped Start and shared their phone number with the bot, `channels: [\"telegram\", \"sms\"]` sends on Telegram and falls back to SMS for a number that never connected (`telegram_not_connected`) or opted out. A sandbox application simulates every message, so it reports the Telegram attempt as sent even when no chat is connected and never exercises the fallback; test that fallback on a live application. Telegram carries text only; Didit's verification codes never go through this API.",
+        "description": "Send a transactional SMS, WhatsApp, Telegram or email message to a phone number or an email address, now or scheduled, from one of your templates or as free text. Free text goes out on SMS, email and Telegram; WhatsApp delivers only an approved template, except inside a 24-hour reply window (the person wrote to you first), so a message that lists WhatsApp uses `template_id` for it to go out there.\n\n**Fallback.** List several `channels`: each is tried in order, and the next one is used when a channel cannot take the message (switched off, the recipient opted out, no approved WhatsApp template, no connected Telegram chat, balance) or when the message fails on it later (rejected, undeliverable, expired). Every attempt is in `attempts`; a skipped channel is a `failed` attempt with its `error` and no price.\n\n**Statuses** reach your webhook destinations subscribed to `message.status.updated`; a reply from the person reaches `message.received` (WhatsApp and Telegram) and a change of their consent `contact.consent.updated`.\n\n**Replies on Didit's shared WhatsApp number.** Many organizations send from this number, so a reply reaches an organization only when the person replies to (quotes) that organization's message. An unquoted reply reaches no organization and gets no automatic answer; for two-way conversations, connect your own WhatsApp number. The one exception is an unquoted STOP, which is also recorded in the thread of the organization that wrote to the person last, so that organization sees the opt-out; an unquoted START is recorded in no organization's thread. STOP and START always apply, quoted or not: a recipient who replies STOP to the shared number is opted out of the messages that go out from it for every organization that sends from it, not only the one whose message they answered. The WhatsApp attempt to them is skipped with the error `opted_out`: the next channel in `channels` takes the message when it can (the request still succeeds, and the skipped attempt shows `opted_out` in `attempts`), and a request with no channel left is refused. A reply of START to Didit's shared number lifts the shared-number opt-out; when the START quotes (replies to) an organization's message it also lifts that organization's own opt-out, and an unquoted START lifts no organization's own opt-out. So after an unquoted START an organization's own opt-out can still answer `opted_out`; only the shared-number opt-out ever applies to every organization. A WhatsApp number you connect yourself keeps consent per organization: a STOP to it only affects your own sends.\n\n**Billing.** SMS: the carrier's price plus Didit's fee, per segment. WhatsApp from Didit's number: WhatsApp's rate for the market plus Didit's fee; from your own connected WhatsApp Business account, WhatsApp bills its rate to your account directly and Didit charges only its fee. Telegram: Didit's fee alone (USD 0.02; USD 0.008 to the United States, USD 0.007 to Canada), charged when Telegram accepts the message; Telegram sends no delivery report, so a message Telegram accepts stops at `sent` and never becomes `delivered` or `read`. Email: a flat price. Your plan's discount applies to the fee, never to the carrier's or WhatsApp's part. A failed SMS, WhatsApp or Telegram attempt, a skipped one and a cancelled one are free; an email is charged once the receiving mail system accepts it, so an email that bounces later is charged. SMS, WhatsApp and Telegram open with a paid plan or after your first top-up (`403 plan_locked`); a sandbox application simulates every message and charges nothing. See the [prices per country](/getting-started/pricing); Telegram prices are listed by `GET /v3/messages/prices/`.\n\n**Retention.** Didit erases a message's text and recipient `retention_days` after its last event (created, sent, delivered, read, failed or cancelled; 30 days unless you set another value with `PATCH /v3/messages/settings/`); the message itself, its status, channel, country, segments, price and timestamps stay, so lists and invoices still add up. A message still waiting to go out (`scheduled`, `queued`, `sending`) keeps them until it goes out; one cancelled before it went out counts from its cancellation. A request no channel can take is refused and nothing of it is stored. To erase a message sooner, delete it with `DELETE /v3/messages/{message_id}/` once it went out or ended: cancel a `scheduled` message first; a `queued` or `sending` one settles within seconds.\n\nA scoped API key needs write access to messages.\n\n**Callback URL.** Give `callback_url` to receive this message's status events at a URL of your own, besides your webhook destinations.\n\n**Sender.** `from` names one of the senders `GET /v3/messages/senders/` lists, to send from it instead of the channel's default (for example Didit's shared WhatsApp number instead of your own, or Didit's Telegram bot instead of yours). Only registered senders are accepted.\n\n**Telegram.** Telegram reaches only people who opted in: create an opt-in link with `POST /v3/messages/telegram/links/`, show it to the person, and once they tapped Start and shared their phone number with the bot, `channels: [\"telegram\", \"sms\"]` sends on Telegram and falls back to SMS for a number that never connected (`telegram_not_connected`) or opted out. A sandbox application simulates every message, so it reports the Telegram attempt as sent even when no chat is connected and never exercises the fallback; test that fallback on a live application. Telegram carries text only; Didit's verification codes never go through this API.",
         "requestBody": {
           "required": true,
           "content": {
@@ -111768,6 +111768,11 @@
                     "format": "uuid",
                     "description": "One of your messaging configurations (`POST /v3/messages/configurations/`): its channel order applies unless this request sets `channels` itself, its status callback URL is used for the message's status events, and its `append_opt_out_line` applies unless `options.append_opt_out_line` is sent. A configuration that sets a sender (`from`), an `inbound_url` or `opt_out` rules cannot be used in a send yet and answers `400` on `configuration_id`, as does an id that is not one of your application's configurations or a configuration that lists no channel Messages can send on.",
                     "example": "d7e3d55d-4fc8-4bab-9710-123456789abc"
+                  },
+                  "from": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "The `id` of one of your registered senders (`GET /v3/messages/senders/`) to send from, used on that sender's channel, which `channels` must list; every other channel goes out from its default sender. Sending from Didit's WhatsApp number while your own is connected, or the other way round, is the use. A sender that is not registered is refused (`400 sender_not_found`; `400 sender_channel_not_requested` when `channels` does not list its channel)."
                   }
                 }
               },
@@ -112048,7 +112053,7 @@
             }
           },
           "400": {
-            "description": "Invalid request, or no channel can take the message (`telegram_not_connected` when the recipient never connected Telegram).",
+            "description": "Invalid request, or no channel can take the message (`telegram_not_connected` when the recipient never connected Telegram). `sender_not_found` and `sender_channel_not_requested` for a bad `from`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -117102,6 +117107,103 @@
             "lang": "curl",
             "label": "cURL",
             "source": "curl -X POST 'https://verification.didit.me/v3/messages/telegram/links/' \\\n  -H \"x-api-key: $DIDIT_API_KEY\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"to\": \"+447700900123\", \"expires_in\": 86400}'"
+          }
+        ]
+      }
+    },
+    "/v3/messages/senders/": {
+      "get": {
+        "summary": "List senders",
+        "operationId": "listMessageSenders",
+        "x-didit-sdk": {
+          "resource": "messages.senders",
+          "method": "list",
+          "auth": "api_key",
+          "server": true
+        },
+        "tags": [
+          "Messages"
+        ],
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "description": "The senders your application can send from, per channel: Didit's shared ones and your own (a connected WhatsApp Business number, your own Telegram bot, the SMS sender name and email domain you set in Customization). `default` marks the one a message with no `from` goes out from; pass another one's `id` as `from` in `POST /v3/messages/` to send from it.\n\nConnect your own WhatsApp number or Telegram bot in the console, under Messages > Channels. Your own Telegram bot is the default as soon as it is connected: your opt-in links open it and your messages go out from it. The bot token is stored encrypted and never returned.\n\nA scoped API key needs read access to messages.",
+        "responses": {
+          "200": {
+            "description": "The senders.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageSenderList"
+                },
+                "example": {
+                  "count": 5,
+                  "next": null,
+                  "previous": null,
+                  "results": [
+                    {
+                      "id": "didit-sms",
+                      "channel": "sms",
+                      "kind": "didit",
+                      "name": "Acme",
+                      "status": "active",
+                      "default": true
+                    },
+                    {
+                      "id": "didit-whatsapp",
+                      "channel": "whatsapp",
+                      "kind": "didit",
+                      "name": "Didit",
+                      "status": "active",
+                      "default": false
+                    },
+                    {
+                      "id": "whatsapp-<number id>",
+                      "channel": "whatsapp",
+                      "kind": "customer",
+                      "name": "Acme Shop",
+                      "status": "active",
+                      "default": true
+                    },
+                    {
+                      "id": "didit-telegram",
+                      "channel": "telegram",
+                      "kind": "didit",
+                      "name": "@example_bot",
+                      "status": "active",
+                      "default": true
+                    },
+                    {
+                      "id": "didit-email",
+                      "channel": "email",
+                      "kind": "didit",
+                      "name": "Acme Shop (email sender)",
+                      "status": "active",
+                      "default": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A scoped API key without read access to messages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageAccessDenied"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl -X GET 'https://verification.didit.me/v3/messages/senders/' \\\n  -H 'x-api-key: YOUR_API_KEY'"
           }
         ]
       }
@@ -167582,6 +167684,11 @@
             "format": "uri",
             "maxLength": 2000,
             "description": "An `https://` URL that receives this message's `message.status.updated` events too, besides your subscribed webhook destinations: the same events, signed with your application's webhook secret (`X-Signature-V2`, `X-Timestamp`), logged and retried like a destination's. Never an address inside a private network."
+          },
+          "from": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "The `id` of one of your registered senders (`GET /v3/messages/senders/`) to send from, used on that sender's channel, which `channels` must list; every other channel goes out from its default sender. Sending from Didit's WhatsApp number while your own is connected, or the other way round, is the use. A sender that is not registered is refused (`400 sender_not_found`; `400 sender_channel_not_requested` when `channels` does not list its channel)."
           }
         }
       },
@@ -167669,6 +167776,86 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MessageBatchResult"
+            }
+          }
+        }
+      },
+      "MessageSender": {
+        "type": "object",
+        "required": [
+          "id",
+          "channel",
+          "kind",
+          "name",
+          "status",
+          "default"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "What `from` names: `didit-sms`, `didit-whatsapp`, `didit-telegram`, `didit-email`, or your own: `whatsapp-<number id>`, `telegram-<bot id>`, `own-email`."
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "sms",
+              "whatsapp",
+              "telegram",
+              "email"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "didit",
+              "customer"
+            ],
+            "description": "`didit`: Didit's shared sender; `customer`: your own (a connected WhatsApp Business number, your own Telegram bot, your own email domain)."
+          },
+          "name": {
+            "type": "string",
+            "description": "What the recipient sees: the SMS sender name, the WhatsApp number's name, the bot's `@username` or the email address."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "unavailable"
+            ],
+            "description": "`unavailable`: the sender is not configured, so a message from it is refused (`channel_unavailable`)."
+          },
+          "default": {
+            "type": "boolean",
+            "description": "Whether a message with no `from` goes out from it on its channel."
+          }
+        }
+      },
+      "MessageSenderList": {
+        "type": "object",
+        "required": [
+          "count",
+          "next",
+          "previous",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "description": "Always `null`: the list is short and not paginated."
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "description": "Always `null`."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageSender"
             }
           }
         }
@@ -169363,7 +169550,7 @@
     "message.received": {
       "post": {
         "summary": "Message received",
-        "description": "A person replied to a message sent with `POST /v3/messages/`, on WhatsApp or Telegram. Subscribe a webhook destination to `message.received`. The text is the event's content; the payload never carries the person's number or what you sent: read them with `GET /v3/messages/{message_id}/`.",
+        "description": "A person replied to a message sent with `POST /v3/messages/`, on WhatsApp or Telegram. On Didit's shared WhatsApp number a reply reaches you only when it quotes (replies to) your message, as **Replies on Didit's shared WhatsApp number** on `POST /v3/messages/` explains; on your own WhatsApp number every reply reaches you. Subscribe a webhook destination to `message.received`. The text is the event's content; the payload never carries the person's number or what you sent: read them with `GET /v3/messages/{message_id}/`.",
         "tags": [
           "Webhook"
         ],
