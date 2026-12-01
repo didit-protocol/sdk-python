@@ -12,6 +12,7 @@ from didit.types.components.message_conversation import MessageConversation
 from didit.types.components.message_conversation_webhook import MessageConversationWebhook
 from didit.types.components.message_feedback_response import MessageFeedbackResponse
 from didit.types.components.message_prices import MessagePrices
+from didit.types.components.message_sender_list import MessageSenderList
 from didit.types.components.message_template import MessageTemplate
 from didit.types.components.messages_settings import MessagesSettings
 from didit.types.components.messaging_configuration import MessagingConfiguration
@@ -834,6 +835,70 @@ def test_messages_rules_create() -> None:
         ),
         lambda r: isinstance(r, MessagesRulesCreateResponse),
         lambda r: isinstance(r, MessagesRulesCreateResponse),
+    )
+
+
+def test_messages_senders_list() -> None:
+    """``GET /v3/messages/senders/``"""
+    check_operation(
+        Expect(
+            method="GET",
+            path="/v3/messages/senders/",
+            api="verification",
+            auth="api_key",
+            status=200,
+            response_json={
+                "count": 5,
+                "next": None,
+                "previous": None,
+                "results": [
+                    {
+                        "id": "didit-sms",
+                        "channel": "sms",
+                        "kind": "didit",
+                        "name": "Acme",
+                        "status": "active",
+                        "default": True,
+                    },
+                    {
+                        "id": "didit-whatsapp",
+                        "channel": "whatsapp",
+                        "kind": "didit",
+                        "name": "Didit",
+                        "status": "active",
+                        "default": False,
+                    },
+                    {
+                        "id": "whatsapp-<number id>",
+                        "channel": "whatsapp",
+                        "kind": "customer",
+                        "name": "Acme Shop",
+                        "status": "active",
+                        "default": True,
+                    },
+                    {
+                        "id": "didit-telegram",
+                        "channel": "telegram",
+                        "kind": "didit",
+                        "name": "@example_bot",
+                        "status": "active",
+                        "default": True,
+                    },
+                    {
+                        "id": "didit-email",
+                        "channel": "email",
+                        "kind": "didit",
+                        "name": "Acme Shop (email sender)",
+                        "status": "active",
+                        "default": True,
+                    },
+                ],
+            },
+        ),
+        lambda c: c.messages.senders.list(),
+        lambda c: c.messages.senders.list(),
+        lambda r: isinstance(r, MessageSenderList),
+        lambda r: isinstance(r, MessageSenderList),
     )
 
 
