@@ -50,6 +50,7 @@ TYPED_EVENTS = {
     "transaction.created",
     "transaction.status.updated",
     "travel_rule.status.updated",
+    "wallet.alert.triggered",
     "workflow.compliance_changed",
     "kyb.registry_search.resolved",
     "bank.link.completed",
@@ -119,7 +120,10 @@ def test_every_released_webhook_event_verifies(
 def test_typed_events_are_the_design_set() -> None:
     """The hand-written typed union is exactly DESIGN 9.4, so a new one is a design change."""
     assert set(_BY_TYPE) == TYPED_EVENTS
-    assert TYPED_EVENTS - {"kyb.registry_search.resolved"} <= set(RELEASED_EVENTS)
+    # The API sends wallet.alert.triggered already; the next spec sync brings it to the document.
+    assert TYPED_EVENTS - {"kyb.registry_search.resolved", "wallet.alert.triggered"} <= set(
+        RELEASED_EVENTS
+    )
 
 
 def test_version_contract_agrees_across_release_files() -> None:

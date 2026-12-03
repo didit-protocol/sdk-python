@@ -42,6 +42,7 @@ __all__ = [
     "UnknownEvent",
     "UserDataUpdatedEvent",
     "UserStatusUpdatedEvent",
+    "WalletAlertTriggeredEvent",
     "WebhookEvent",
     "WebhookEventBase",
     "WorkflowComplianceChangedEvent",
@@ -202,6 +203,44 @@ class TravelRuleStatusUpdatedEvent(WebhookEventBase):
     travel_rule_status: str | None = None
     rail: str | None = None
     direction: str | None = None
+
+
+class WalletAlertTriggeredEvent(WebhookEventBase):
+    """``wallet.alert.triggered``: a screened wallet's alert opened, reopened or got worse."""
+
+    webhook_type: Literal["wallet.alert.triggered"] = "wallet.alert.triggered"  # pyright: ignore[reportIncompatibleVariableOverride]
+    alert_id: str | None = None
+    """The alert id."""
+    alert_event: Literal["opened", "reopened", "worsened"] | str | None = None
+    """What happened to the alert: ``opened``, ``reopened`` or ``worsened``."""
+    alert_status: Literal["OPEN", "UNDER_REVIEW", "ESCALATED", "CLEARED"] | str | None = None
+    """The review status: ``OPEN``, ``UNDER_REVIEW``, ``ESCALATED`` or ``CLEARED``."""
+    alert_code: Literal["HIGH_WALLET_RISK_SCORE", "SANCTIONS_EXPOSURE"] | str | None = None
+    """What raised the alert: ``HIGH_WALLET_RISK_SCORE`` or ``SANCTIONS_EXPOSURE``."""
+    alert_title: str | None = None
+    """The alert code's English label."""
+    risk_score: int | None = None
+    """The wallet's risk score, 0 to 100."""
+    severity: Literal["UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL"] | str | None = None
+    """``UNKNOWN``, ``LOW``, ``MEDIUM``, ``HIGH`` or ``CRITICAL``."""
+    sanctions_hit: bool | None = None
+    """Whether the screening found sanctions exposure."""
+    triggered_at: str | None = None
+    """When the alert was last triggered; ``None`` when not known."""
+    screened_address_id: str | None = None
+    """The screened address id."""
+    wallet_address: str | None = None
+    """The wallet address, as it was screened."""
+    blockchain: str | None = None
+    """The chain of the wallet."""
+    dominant_risk_category: str | None = None
+    """The wallet's main risk category; ``None`` when the screening named none."""
+    ongoing_monitoring: bool | None = None
+    """Whether ongoing monitoring is on for the address."""
+    screening_source: Literal["API", "MANUAL", "TRANSACTION", "MONITORING"] | str | None = None
+    """Where the last screening came from: ``API``, ``MANUAL``, ``TRANSACTION`` or ``MONITORING``."""
+    transaction_id: str | None = None
+    """The transaction the wallet was screened for; ``None`` outside transactions."""
 
 
 class WorkflowComplianceChangedEvent(WebhookEventBase):
@@ -482,6 +521,7 @@ WebhookEvent = Union[
     TransactionCreatedEvent,
     TransactionStatusUpdatedEvent,
     TravelRuleStatusUpdatedEvent,
+    WalletAlertTriggeredEvent,
     WorkflowComplianceChangedEvent,
     KybRegistrySearchResolvedEvent,
     BankLinkCompletedEvent,
@@ -515,6 +555,7 @@ _BY_TYPE: dict[str, type[WebhookEventBase]] = {
     "transaction.created": TransactionCreatedEvent,
     "transaction.status.updated": TransactionStatusUpdatedEvent,
     "travel_rule.status.updated": TravelRuleStatusUpdatedEvent,
+    "wallet.alert.triggered": WalletAlertTriggeredEvent,
     "workflow.compliance_changed": WorkflowComplianceChangedEvent,
     "kyb.registry_search.resolved": KybRegistrySearchResolvedEvent,
     "bank.link.completed": BankLinkCompletedEvent,
