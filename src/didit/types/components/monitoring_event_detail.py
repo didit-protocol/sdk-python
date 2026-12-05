@@ -104,6 +104,12 @@ class MonitoringEventDetail(MonitoringEvent):
     session_sequence: int | None
     """`session.sequence` sent with the event."""
 
+    session_page_url: str | None
+    """`session.page_url` sent with the event: the page the visitor was on. `null` when the event carried none."""
+
+    session_referrer: str | None
+    """`session.referrer` sent with the event: where the visitor came to that page from. `null` when the event carried none."""
+
     table_id: str | None
     """Promoted from `payload.table_id`."""
 

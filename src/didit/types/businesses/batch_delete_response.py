@@ -7,5 +7,11 @@ __all__ = ["BusinessesBatchDeleteResponse"]
 
 
 class BusinessesBatchDeleteResponse(BaseModel):
-    deleted: int | None = None
-    """Number of businesses deleted (excludes vendor_data values that didn't match anything)."""
+    deleted: int
+    """Number of companies deleted (excludes values that didn't match anything)."""
+
+    deleted_verifications: int
+    """Verification sessions deleted with the companies: their KYB sessions and the verifications those sessions created for key people and corporate owners."""
+
+    deleted_transactions: int
+    """Transactions deleted with the companies: those no other person or company took part in."""

@@ -42,7 +42,7 @@ class BankCreateLinkParamsSandbox(TypedDict, total=False):
         ]
         | str
     ]
-    """Accepted and reserved for the sandbox simulator: the values change nothing today."""
+    """Test Bank behaviours for this link. `partial_grant`: a person who connects `business_multi` shares only two of its three accounts. `renewal_other_login`: a renewal of the connection signs in with another bank login and fails with `renewal_login_mismatch`. `midnight_booking`: the first movement of each day is booked just after midnight UTC, with the bank's own calendar date. `expired_cursor`, `webhook_twice`, `blocked_popup` and `bank_app_return` are accepted and change nothing yet."""
 
 
 class BankCreateLinkParams(TypedDict, total=False):

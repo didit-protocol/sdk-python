@@ -197,7 +197,7 @@ class DatabaseValidation(SyncAPIResource):
           driver_license_number: Driver licence number for government document-verification services (NZL, IND).
           driver_license_card_number: Physical driver licence card number, where required separately from the licence number.
           driver_license_state: Driver licence state or territory of issue.
-          driver_license_version: Driver licence version code (NZL).
+          driver_license_version: New Zealand only: the 3-digit version number printed on the licence card (field 5b, next to the licence number), for example 123. It changes each time a new card is issued. It is not the licence class or stage.
           passport_number: Passport number for government passport-verification services (NZL, IND, CHN).
           passport_expiration_date: Passport expiry date, `YYYY-MM-DD`, for passport-verification services.
           passport_file_number: Passport file number (IND).
@@ -527,7 +527,7 @@ class AsyncDatabaseValidation(AsyncAPIResource):
           driver_license_number: Driver licence number for government document-verification services (NZL, IND).
           driver_license_card_number: Physical driver licence card number, where required separately from the licence number.
           driver_license_state: Driver licence state or territory of issue.
-          driver_license_version: Driver licence version code (NZL).
+          driver_license_version: New Zealand only: the 3-digit version number printed on the licence card (field 5b, next to the licence number), for example 123. It changes each time a new card is issued. It is not the licence class or stage.
           passport_number: Passport number for government passport-verification services (NZL, IND, CHN).
           passport_expiration_date: Passport expiry date, `YYYY-MM-DD`, for passport-verification services.
           passport_file_number: Passport file number (IND).
