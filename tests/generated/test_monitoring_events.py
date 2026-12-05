@@ -499,6 +499,8 @@ def test_monitoring_events_retrieve() -> None:
                     "device_context.network_context.is_data_center": "server",
                 },
                 "session_sequence": 142,
+                "session_page_url": None,
+                "session_referrer": None,
                 "table_id": None,
                 "hand_id": None,
                 "match_id": None,

@@ -3458,6 +3458,9 @@ class SessionDecisionQuestionnaireResponsesSectionsItems(BaseModel):
     value: str | None
     """Stable node identifier of this form element within the questionnaire graph."""
 
+    field_key: str | None = None
+    """Key this answer is reported under. It equals `value` unless the question declares its own key, so questions that sit on branches one session cannot both take can report the same field."""
+
     element_type: str
     """Type of the questionnaire element"""
 

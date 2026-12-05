@@ -141,6 +141,9 @@ if TYPE_CHECKING:
     from didit.types.billing.retrieve_balance_response import (
         BillingRetrieveBalanceResponse as BillingRetrieveBalanceResponse,
     )
+    from didit.types.billing.top_up_invoices.create_params import (
+        BillingTopUpInvoicesCreateParams as BillingTopUpInvoicesCreateParams,
+    )
     from didit.types.billing.top_up_params import BillingTopUpParams as BillingTopUpParams
     from didit.types.billing.top_up_response import BillingTopUpResponse as BillingTopUpResponse
     from didit.types.biometric_templates.batch_delete_params import (
@@ -764,6 +767,18 @@ if TYPE_CHECKING:
     )
     from didit.types.components.billing_top_up_charge import (
         BillingTopUpCharge as BillingTopUpCharge,
+    )
+    from didit.types.components.billing_top_up_invoice import (
+        BillingTopUpInvoice as BillingTopUpInvoice,
+    )
+    from didit.types.components.billing_top_up_invoice import (
+        BillingTopUpInvoiceBankDetails as BillingTopUpInvoiceBankDetails,
+    )
+    from didit.types.components.billing_top_up_invoice import (
+        BillingTopUpInvoiceMethod as BillingTopUpInvoiceMethod,
+    )
+    from didit.types.components.billing_top_up_invoice import (
+        BillingTopUpInvoicePresented as BillingTopUpInvoicePresented,
     )
     from didit.types.components.biometric_retention import BiometricRetention as BiometricRetention
     from didit.types.components.blocklisted_item import BlocklistedItem as BlocklistedItem
@@ -4563,6 +4578,11 @@ _MODULES: dict[str, str] = {
     "BankVerificationWorkflowsAvailability": "components.bank_verification_workflows_availability",
     "BillingRetrieveBalanceResponse": "billing.retrieve_balance_response",
     "BillingTopUpCharge": "components.billing_top_up_charge",
+    "BillingTopUpInvoice": "components.billing_top_up_invoice",
+    "BillingTopUpInvoiceBankDetails": "components.billing_top_up_invoice",
+    "BillingTopUpInvoiceMethod": "components.billing_top_up_invoice",
+    "BillingTopUpInvoicePresented": "components.billing_top_up_invoice",
+    "BillingTopUpInvoicesCreateParams": "billing.top_up_invoices.create_params",
     "BillingTopUpParams": "billing.top_up_params",
     "BillingTopUpResponse": "billing.top_up_response",
     "BiometricRetention": "components.biometric_retention",
@@ -6194,6 +6214,11 @@ __all__ = [
     "BankVerificationWorkflowsAvailability",
     "BillingRetrieveBalanceResponse",
     "BillingTopUpCharge",
+    "BillingTopUpInvoice",
+    "BillingTopUpInvoiceBankDetails",
+    "BillingTopUpInvoiceMethod",
+    "BillingTopUpInvoicePresented",
+    "BillingTopUpInvoicesCreateParams",
     "BillingTopUpParams",
     "BillingTopUpResponse",
     "BiometricRetention",

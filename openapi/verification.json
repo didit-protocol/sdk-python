@@ -3620,6 +3620,7 @@
                                 {
                                   "uuid": "618636d9-7d5c-41ce-b8d0-1ab2a4be20db",
                                   "value": "question_1",
+                                  "field_key": "question_1",
                                   "element_type": "DROPDOWN",
                                   "is_required": true,
                                   "title": "What is your primary source of funds?",
@@ -3674,6 +3675,7 @@
                                 {
                                   "uuid": "2d16b527-72be-42e0-8e96-b164b818386c",
                                   "value": "question_2",
+                                  "field_key": "question_2",
                                   "element_type": "LONG_TEXT",
                                   "is_required": true,
                                   "title": "Provide details of the primary source.",
@@ -3690,6 +3692,7 @@
                                 {
                                   "uuid": "a9239b7c-fbfb-4ea7-b7e4-c835cd4016e0",
                                   "value": "question_3",
+                                  "field_key": "question_3",
                                   "element_type": "DROPDOWN",
                                   "is_required": true,
                                   "title": "What is your annual income range (pre-tax)?",
@@ -3727,6 +3730,7 @@
                                 {
                                   "uuid": "93dede62-6d0c-4a7f-934d-42175eb94011",
                                   "value": "question_4",
+                                  "field_key": "question_4",
                                   "element_type": "DROPDOWN",
                                   "is_required": true,
                                   "title": "What is your approximate net worth (range)?",
@@ -3764,6 +3768,7 @@
                                 {
                                   "uuid": "2af60d6f-6961-4692-9ee7-24b3033610a6",
                                   "value": "question_5",
+                                  "field_key": "question_5",
                                   "element_type": "LONG_TEXT",
                                   "is_required": true,
                                   "title": "For your initial deposit/funding, indicate the exact source and amount.",
@@ -3780,6 +3785,7 @@
                                 {
                                   "uuid": "0ad9d1aa-736f-46cf-947b-9e1241b53e40",
                                   "value": "question_6",
+                                  "field_key": "question_6",
                                   "element_type": "LONG_TEXT",
                                   "is_required": true,
                                   "title": "Breakdown of sources by percentage.",
@@ -3796,6 +3802,7 @@
                                 {
                                   "uuid": "1bf8a2a3-14ee-48a8-bb3d-175481aae4aa",
                                   "value": "question_7",
+                                  "field_key": "question_7",
                                   "element_type": "SINGLE_CHOICE",
                                   "is_required": true,
                                   "title": "Will any funds originate from third parties? If yes, please provide details.",
@@ -3823,6 +3830,7 @@
                                 {
                                   "uuid": "e18d4dd3-b7bf-4883-ba18-d6046adbe313",
                                   "value": "question_8",
+                                  "field_key": "question_8",
                                   "element_type": "SINGLE_CHOICE",
                                   "is_required": true,
                                   "title": "Do you hold or plan to use virtual assets (e.g., crypto) to fund this account? If yes, please provide details.",
@@ -3850,6 +3858,7 @@
                                 {
                                   "uuid": "a90a073d-e098-404c-bbce-5130d8b12a13",
                                   "value": "question_9",
+                                  "field_key": "question_9",
                                   "element_type": "FILE_UPLOAD",
                                   "is_required": true,
                                   "title": "Upload a proof of funds document",
@@ -3869,6 +3878,7 @@
                                 {
                                   "uuid": "9503b486-7cb8-4c3b-a97d-4b64926a5a47",
                                   "value": "question_10",
+                                  "field_key": "question_10",
                                   "element_type": "LONG_TEXT",
                                   "is_required": false,
                                   "title": "Would you like to add any details to help us expedite our review of the documents you submitted?",
@@ -12588,7 +12598,7 @@
                   "User session": {
                     "summary": "Share a KYC session",
                     "value": {
-                      "share_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uX2lkIjoiMjBiYjNjM2ItNjE0Ni00MzlmLTg0YTQtYmQzMGQwMGFjNmEyIiwiZnJvbV9hcHBsaWNhdGlvbl9pZCI6ImRiZDIwZTM0LTQyZTktNGYyYy1iYTkxLWNmMDc2MjAxNmY2NCIsImZvcl9hcHBsaWNhdGlvbl9pZCI6ImE1ZjNiY2EyLTQ2ZTItNDExZS05MGVmLWE1ODA5MDBhNTdlZSIsImlhdCI6MTc1MzYzMDY2NiwiZXhwIjoxNzUzNjM0MjY2fQ.JJ9pNE_hqZsOtbR0XYZIWw4JzidjdEl279iUrsIkhGE",
+                      "share_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
                       "for_application_id": "a5f3bca2-46e2-411e-90ef-a580900a57ee",
                       "session_kind": "user"
                     }
@@ -15163,7 +15173,7 @@
                   },
                   "driver_license_version": {
                     "type": "string",
-                    "description": "Driver licence version code (NZL)."
+                    "description": "New Zealand only: the 3-digit version number printed on the licence card (field 5b, next to the licence number), for example 123. It changes each time a new card is issued. It is not the licence class or stage."
                   },
                   "passport_number": {
                     "type": "string",
@@ -15596,7 +15606,7 @@
                   },
                   "driver_license_version": {
                     "type": "string",
-                    "description": "Driver licence version code (NZL)."
+                    "description": "New Zealand only: the 3-digit version number printed on the licence card (field 5b, next to the licence number), for example 123. It changes each time a new card is issued. It is not the licence class or stage."
                   },
                   "passport_number": {
                     "type": "string",
@@ -16406,7 +16416,7 @@
             }
           },
           "403": {
-            "description": "Permission denied. Returned when the `x-api-key` header is missing, and also when the calling organization's balance cannot cover the call; a wrong, revoked or expired key returns `401`. A missing key returns `403` with `{\"detail\": ...}`; a wrong, revoked or expired key returns `401`. Credit shortfalls return `403` with `{\"error\": ...}` before any screening or provider call happens.",
+            "description": "Permission denied. Returned when the `x-api-key` header is missing, and also when the calling organization's balance cannot cover the call; a wrong, revoked or expired key returns `401`. A missing key returns `403` with `{\"detail\": ...}`; a wrong, revoked or expired key returns `401`. Credit shortfalls return `403` with `{\"error\": ...}` before any screening or provider call happens. A live application whose organization has not paid for a Growth or Scale plan, has no Enterprise contract and has never made a paid top-up also gets `403` with `{\"detail\": ...}`, before any validation, registry query or billing: free credit does not unlock Database Validation, and nothing is charged. Subscribe to a paid plan or make a first top-up; a sandbox application's key answers without either.",
             "content": {
               "application/json": {
                 "examples": {
@@ -16420,6 +16430,12 @@
                     "summary": "Organization balance cannot cover the call",
                     "value": {
                       "error": "You don't have enough credits to perform this request. Please top up at https://business.didit.me"
+                    }
+                  },
+                  "Top-up required": {
+                    "summary": "Live organization without a paid plan or a first top-up",
+                    "value": {
+                      "detail": "To protect against abuse, database validation is disabled until your organization has a paid plan or makes its first top-up. You can still test it for free on a sandbox application."
                     }
                   }
                 }
@@ -30106,7 +30122,7 @@
     "/v3/billing/top-up/": {
       "post": {
         "summary": "Top up credits",
-        "description": "Add credits to the organization's balance (**\\$50 to \\$20,000** per top-up). Top-ups are available on the Free, Growth and Scale plans, added at face value with no discount or bonus, and last 12 months; Enterprise annual contracts cannot top up.\n\nTwo payment methods, chosen with `payment_method`:\n\n- `checkout` (default): creates a hosted Stripe Checkout session. Redirect the customer to the returned `checkout_session_url` (`200`).\n- `saved_card`: charges the organization's saved primary card off-session, now, at the normal self-serve amounts. Send an `Idempotency-Key` header (required for this method). It answers `201` when the card was charged, and `202` when a request with the same key is still being processed.\n\n**Agent top-ups (`saved_card`).** One switch controls them: \"Connected AI agents can top up with your saved card\". It is off by default and only a person signed in to the console can turn it on (Billing > Payment methods), never an API key or an agent. While it is on, agents and API keys can top up with the primary saved card. When it is off, the request returns `403` `agent_top_up_not_enabled` with a link a person can use to top up in the console.\n\nThe balance is credited once the payment is confirmed, usually within seconds, and tax is added to the amount charged when it applies, so `total` can be higher than `credit_amount`. Read `GET /v3/billing/balance/` to confirm.\n\n**Idempotency.** Retrying with the same `Idempotency-Key` and the same amount returns the same top-up and never charges twice. The same key with another amount returns `409` `idempotency_key_conflict`.\n\nEvery error of a `saved_card` request carries a `code` and a `detail`, and most also a `next_step` (read it only when it is present). When the step needs a person (for example `authentication_required`, where the card's bank asks the cardholder to approve and nothing is charged), `next_step.url` is a signed link to the console that opens the Top up dialog with the amount filled in and says which agent asked; nothing is charged until the person pays. Each top-up is marked with the agent's name in billing history and in the ordinary receipt email.",
+        "description": "Add credits to the organization's balance (**\\$50 to \\$20,000** per top-up). Top-ups are available on the Free, Growth and Scale plans, added at face value with no discount or bonus, and last 12 months; Enterprise annual contracts cannot top up unless the contract includes top-ups.\n\nTo pay by bank transfer instead, create a top-up invoice with `POST /v3/billing/top-up-invoices/`.\n\nTwo payment methods, chosen with `payment_method`:\n\n- `checkout` (default): creates a hosted Stripe Checkout session. Redirect the customer to the returned `checkout_session_url` (`200`).\n- `saved_card`: charges the organization's saved primary card off-session, now, at the normal self-serve amounts. Send an `Idempotency-Key` header (required for this method). It answers `201` when the card was charged, and `202` when a request with the same key is still being processed.\n\n**Agent top-ups (`saved_card`).** One switch controls them: \"Connected AI agents can top up with your saved card\". It is off by default and only a person signed in to the console can turn it on (Billing > Payment methods), never an API key or an agent. While it is on, agents and API keys can top up with the primary saved card. When it is off, the request returns `403` `agent_top_up_not_enabled` with a link a person can use to top up in the console. On an Enterprise contract that includes top-ups the console has no Top up dialog, so create a `checkout` top-up instead and send the person to its `checkout_session_url`.\n\nThe balance is credited once the payment is confirmed, usually within seconds, and tax is added to the amount charged when it applies, so `total` can be higher than `credit_amount`. Read `GET /v3/billing/balance/` to confirm.\n\n**Idempotency.** Retrying with the same `Idempotency-Key` and the same amount returns the same top-up and never charges twice. The same key with another amount returns `409` `idempotency_key_conflict`.\n\nEvery error of a `saved_card` request carries a `code` and a `detail`, and most also a `next_step` (read it only when it is present). When the step needs a person (for example `authentication_required`, where the card's bank asks the cardholder to approve and nothing is charged), `next_step.url` is a signed link to the console that opens the Top up dialog with the amount filled in and says which agent asked; nothing is charged until the person pays. Each top-up is marked with the agent's name in billing history and in the ordinary receipt email.",
         "operationId": "billing_top_up",
         "x-didit-sdk": {
           "resource": "billing",
@@ -30331,7 +30347,7 @@
             }
           },
           "400": {
-            "description": "Invalid payload: the amount is missing, not a number, below the \\$50 minimum or above the \\$20,000 maximum, or the organization is on an Enterprise annual contract (these field errors are a JSON array). A `saved_card` request can also return an object with a `code`: `idempotency_key_required` (no `Idempotency-Key` header) or `billing_address_required` (tax cannot be calculated). An unknown `payment_method` is refused with a field error.",
+            "description": "Invalid payload: the amount is missing, not a number, below the \\$50 minimum or above the \\$20,000 maximum, or the organization is on an Enterprise annual contract that does not include top-ups (these field errors are a JSON array). A `saved_card` request can also return an object with a `code`: `idempotency_key_required` (no `Idempotency-Key` header) or `billing_address_required` (tax cannot be calculated). An unknown `payment_method` is refused with a field error.",
             "content": {
               "application/json": {
                 "examples": {
@@ -30406,7 +30422,7 @@
             }
           },
           "402": {
-            "description": "Saved card top-up: nothing was charged. `authentication_required` means the card's bank asks the cardholder to approve the payment (SCA, 3-D Secure), so a person must top up in the console from `next_step.url`. `card_declined` means the card was declined.",
+            "description": "Saved card top-up: nothing was charged. `authentication_required` means the card's bank asks the cardholder to approve the payment (SCA, 3-D Secure), so a person must top up in the console from `next_step.url`. On an Enterprise contract that includes top-ups the console has no Top up dialog, so create a `checkout` top-up instead and send the person to its `checkout_session_url`. `card_declined` means the card was declined.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30500,7 +30516,7 @@
             }
           },
           "409": {
-            "description": "Saved card top-up conflict: `payment_method_required` (no saved primary card), `top_up_in_progress` (another top-up of the organization is still being paid), `idempotency_key_conflict` (the key was used with another amount, or by another agent) or `top_up_not_allowed` (annual Enterprise contract). `top_up_not_completed`: an earlier request with this `Idempotency-Key` failed before anything could be charged; start a new top-up with a new key. `billing_customer_missing`: the organization has no billing account yet; a person saves a card in the console.",
+            "description": "Saved card top-up conflict: `payment_method_required` (no saved primary card), `top_up_in_progress` (another top-up of the organization is still being paid), `idempotency_key_conflict` (the key was used with another amount, or by another agent) or `top_up_not_allowed` (annual Enterprise contract without top-ups). `top_up_not_completed`: an earlier request with this `Idempotency-Key` failed before anything could be charged; start a new top-up with a new key. `billing_customer_missing`: the organization has no billing account yet; a person saves a card in the console.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30537,7 +30553,7 @@
                   "Top-up not allowed": {
                     "value": {
                       "code": "top_up_not_allowed",
-                      "detail": "Organizations on an annual Enterprise contract cannot top up."
+                      "detail": "You have an annual plan. To top up credits, please contact your account manager at Didit."
                     }
                   },
                   "Top-up not completed": {
@@ -36910,7 +36926,7 @@
     "/v3/businesses/delete/": {
       "post": {
         "summary": "Batch delete businesses",
-        "description": "**Permanently delete** businesses — this cannot be undone. For blocking prefer [Update Business Status](#patch-/v3/businesses/-vendor_data-/update-status/) with `BLOCKED`.\n\n**Filed regulatory reports:** if the selected data is in a finalized regulatory report, the whole request is refused with `409` and nothing is deleted. The body uses `code: in_filed_report` and names each report with `uuid`, `report_number`, `report_type` and `case_uuid`. Delete the reports, then repeat the request.",
+        "description": "**Permanently delete** businesses (companies) and everything about them — this cannot be undone. Each company is deleted with its Business Verification (KYB) sessions, the verifications those sessions created, the transactions only that company took part in, the cases only about it, the list entries about it (blocklists included) and its documents and files. A transaction shared with another person or company stays, with this company erased from it. This endpoint deletes companies, not sessions: to delete a KYB session and keep its company, use [Delete Session](/sessions-api/delete-session). For blocking prefer [Update Business Status](#patch-/v3/businesses/-vendor_data-/update-status/) with `BLOCKED`.\n\n**Filed regulatory reports:** if the selected data is in a finalized regulatory report, the whole request is refused with `409` and nothing is deleted. The body uses `code: in_filed_report` and names each report with `uuid`, `report_number`, `report_type` and `case_uuid`. Delete the reports, then repeat the request.",
         "operationId": "batch_delete_businesses",
         "x-didit-sdk": {
           "resource": "businesses",
@@ -37024,27 +37040,44 @@
         ],
         "responses": {
           "200": {
-            "description": "Businesses deleted. Returns the number of rows actually removed.",
+            "description": "Businesses deleted. Returns how many companies were deleted, and how many verification sessions and transactions went with them.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "required": [
+                    "deleted",
+                    "deleted_verifications",
+                    "deleted_transactions"
+                  ],
                   "properties": {
                     "deleted": {
                       "type": "integer",
-                      "description": "Number of businesses deleted (excludes vendor_data values that didn't match anything)."
+                      "description": "Number of companies deleted (excludes values that didn't match anything)."
+                    },
+                    "deleted_verifications": {
+                      "type": "integer",
+                      "description": "Verification sessions deleted with the companies: their KYB sessions and the verifications those sessions created for key people and corporate owners."
+                    },
+                    "deleted_transactions": {
+                      "type": "integer",
+                      "description": "Transactions deleted with the companies: those no other person or company took part in."
                     }
                   }
                 },
                 "examples": {
                   "Deleted some": {
                     "value": {
-                      "deleted": 2
+                      "deleted": 2,
+                      "deleted_verifications": 5,
+                      "deleted_transactions": 12
                     }
                   },
                   "Nothing matched": {
                     "value": {
-                      "deleted": 0
+                      "deleted": 0,
+                      "deleted_verifications": 0,
+                      "deleted_transactions": 0
                     }
                   }
                 }
@@ -82636,6 +82669,8 @@
                         "device_context.network_context.is_data_center": "server"
                       },
                       "session_sequence": 142,
+                      "session_page_url": null,
+                      "session_referrer": null,
                       "table_id": null,
                       "hand_id": null,
                       "match_id": null,
@@ -102784,7 +102819,7 @@
     "/v1/sandbox/scenarios/": {
       "get": {
         "summary": "List sandbox scenarios and Test VASP metadata",
-        "description": "Read the sandbox catalog Didit serves for testing. Authenticate with your application's API key or access token; a sandbox session's `Session-Token` also reads it, narrowed to the scenarios that session's workflow can produce. `scenarios`, `magic_values`, `risk_cases`, `sample_identity` and `delivery_conventions` describe the mocked session outcomes and the values that trigger them. `travel_rule` is the Didit Test VASP: its identity, the `routes` it answers over, and each scenario's own `route`. Every Test VASP exchange runs in process inside Didit, so `TEST_VASP` is not a live network or email transport and no real VASP is contacted. Pick a Travel Rule scenario by its beneficiary wallet address or by a beneficiary name of the form `Didit Test VASP <suffix>`. See [Travel Rule sandbox testing](/transaction-monitoring/travel-rule-sandbox).",
+        "description": "Read the sandbox catalog Didit serves for testing. Authenticate with your application's API key or access token; a sandbox session's `Session-Token` also reads it, narrowed to the scenarios that session's workflow can produce. A scoped API key needs the Sessions Read permission (Sessions Write includes read). Workflow and approved-only limits do not narrow the catalog, which holds no session data, and still apply on every session endpoint. `scenarios`, `magic_values`, `risk_cases`, `sample_identity` and `delivery_conventions` describe the mocked session outcomes and the values that trigger them. `travel_rule` is the Didit Test VASP: its identity, the `routes` it answers over, and each scenario's own `route`. Every Test VASP exchange runs in process inside Didit, so `TEST_VASP` is not a live network or email transport and no real VASP is contacted. Pick a Travel Rule scenario by its beneficiary wallet address or by a beneficiary name of the form `Didit Test VASP <suffix>`. See [Travel Rule sandbox testing](/transaction-monitoring/travel-rule-sandbox).",
         "operationId": "listSandboxScenarios",
         "x-didit-sdk": {
           "resource": "sandbox",
@@ -102984,7 +103019,7 @@
             }
           },
           "403": {
-            "description": "No Didit-issued credential was sent, the credential is not active, or a live session's token was used."
+            "description": "No Didit-issued credential was sent, the credential is not active, a live session's token was used, or a scoped API key has neither Sessions Read nor Sessions Write (`{\"detail\": \"This API key has no read access to sessions.\"}`)."
           }
         }
       }
@@ -105148,7 +105183,7 @@
     "/v3/organization/{organization_id}/application/{application_id}/reports/{report_uuid}/retry/": {
       "post": {
         "summary": "Retry async report",
-        "description": "Requires read permissions for every resource covered by the report. Application/API-key credentials must belong to the application in the path. Member Bearer tokens must have access to the application. Also requires write permissions for the resources being exported. Omit item_ids to run the original export again, optionally over a replacement date range. A report created as a failed-item retry requires an explicit item_ids selection for further retries. With item_ids, only the original requester (a non-null requested_by_user_id matching the authenticated user) can retry a READY or FAILED SESSION_EXPORT. An API key or application token without that user identity receives 403 for a selective retry. Select only live failed sessions from the original export; deleted sessions cannot be re-exported. The original report remains unchanged. The first selection creates a new report (201); replaying the identical selected set returns the existing retry report (200). Overlapping or different selections already assigned to another retry return 400. See [Retry failed export items](https://docs.didit.me/console/export-pdf-csv#retry-failed-export-items).",
+        "description": "Requires read permissions for every resource covered by the report. Application/API-key credentials must belong to the application in the path. Member Bearer tokens must have access to the application. List exports (sessions, transactions, businesses, people, companies, cases and SLA) need read permissions only; compliance, event and list-entry exports also need write permissions for the resources they cover. Omit item_ids to run the original export again, optionally over a replacement date range. A report created as a failed-item retry requires an explicit item_ids selection for further retries. With item_ids, only the original requester (a non-null requested_by_user_id matching the authenticated user) can retry a READY or FAILED SESSION_EXPORT. An API key or application token without that user identity receives 403 for a selective retry. Select only live failed sessions from the original export; deleted sessions cannot be re-exported. The original report remains unchanged. The first selection creates a new report (201); replaying the identical selected set returns the existing retry report (200). Overlapping or different selections already assigned to another retry return 400. See [Retry failed export items](https://docs.didit.me/console/export-pdf-csv#retry-failed-export-items).",
         "operationId": "retry_reports",
         "tags": [
           "Reports"
@@ -105218,7 +105253,7 @@
             "description": "Missing, invalid or expired credentials."
           },
           "403": {
-            "description": "Missing read/write permissions or selective retry attempted by someone other than the original requester, including a caller without a user identity. Running a case export again answers 403 `plan_upgrade_required` when the plan or the release does not include Cases (`PlanUpgradeRequiredError`).",
+            "description": "Missing the read permissions the report covers (and, for compliance, event and list-entry exports, the write permissions), or a selective retry attempted by someone other than the original requester, including a caller without a user identity. Running a case export again answers 403 `plan_upgrade_required` when the plan or the release does not include Cases (`PlanUpgradeRequiredError`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -114177,7 +114212,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "Its status.",
+              "description": "Its status: `pending` (a code went out and can still be checked), `verified` (a code was checked right, or the verification was approved), `not_delivered` (still pending, and the network reported its last code undelivered), `expired` (its code window ended before a right check), `blocked` (Didit stopped it: a fraud rule, a block list or the risk check refused its send, it was declined, for example after too many wrong codes, or every send it made was refused, for example by a velocity limit or the daily cap, so it never held a code), or `cancelled`.",
               "enum": [
                 "pending",
                 "verified",
@@ -117206,6 +117241,577 @@
             "source": "curl -X GET 'https://verification.didit.me/v3/messages/senders/' \\\n  -H 'x-api-key: YOUR_API_KEY'"
           }
         ]
+      }
+    },
+    "/v3/billing/top-up-invoices/": {
+      "post": {
+        "summary": "Create a top-up invoice",
+        "description": "Issue a USD invoice that tops up the organization's balance when it is paid by bank transfer, from any bank, within **45 days**: the same invoice a person creates in the console's Top up dialog. Built for finance teams that automate top-ups: watch `GET /v3/billing/balance/`, create an invoice, pay it, and follow it with `GET /v3/billing/top-up-invoices/{top_up_id}/`.\n\n- **Amount.** `amount_in_dollars` is the credit, from **\\$1,000 to \\$20,000**, at most two decimals. Tax is added to the invoice when it applies, so `total` (what you transfer) can be higher than `credit_amount`.\n- **Paying it.** While `status` is `open` or `part_paid` and `amount_open` is above zero, transfer `amount_open` with `invoice_number` as the reference, to the account in `bank_details` (`routing_number` for ACH and US wires, `swift_code` for international wires). The organization's billing contacts also receive the invoice by email, and `hosted_invoice_url` and `invoice_pdf` show the same details. When `bank_details` is null, use `hosted_invoice_url`.\n- **Credit.** Only what arrives is added, when it arrives. A transfer of all of `total` adds `credit_amount`; a part payment adds credit in proportion to the share of `total` it pays, and the rest stays open with the same reference until `due_at`, the date stated on the invoice. If `total` has not all arrived by then, the status becomes `expired`; a transfer that still arrives with the reference is added for what it pays.\n- **One at a time.** While an invoice is open or part paid, another returns `409` `top_up_invoice_open` with `open_invoice`: pay what it still owes or wait for it to expire. A person can cancel an invoice in the console only while nothing has arrived.\n- **Billing details.** The invoice is issued to the company's legal name and address, which a person saves once in the console's billing details; until then the request returns `400` `billing_details_required` with the `missing` fields.\n- **Plans.** Available where top-ups are: the Free, Growth and Scale plans, and annual Enterprise contracts that include top-ups. Other annual Enterprise contracts return `409` `top_up_not_allowed`.\n\n**Idempotency.** The `Idempotency-Key` header is required: a missing, blank or longer-than-255-character key returns `400` `idempotency_key_required`. Use one key per invoice you intend to create, store it, and reuse it only to retry that same request: the same key and amount from the same credential returns that invoice (`201`) in whatever state it is now, even paid, cancelled or expired, so give payment instructions only while `status` is `open` or `part_paid` and `amount_open` is above zero. The same key with another amount, or from another credential, returns `409` `idempotency_key_conflict`.\n\n**If a request fails.** A `502` `payment_provider_error` means the invoice's state could not be confirmed. Retry with the same key: the retry returns the invoice if it was issued, or `409` `top_up_not_completed` if nothing was issued. Only after `top_up_not_completed` create a new invoice with a new key; a new key after a `502` alone can find the first invoice still open (`409` `top_up_invoice_open`).",
+        "operationId": "billing_top_up_invoices_create",
+        "x-didit-sdk": {
+          "resource": "billing.top_up_invoices",
+          "method": "create",
+          "auth": "api_key",
+          "server": true
+        },
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "One key per invoice you intend to create, 1 to 255 characters, reused only to retry that request. The same key and amount from the same credential returns the same invoice and never issues two. A missing, blank or longer key returns `400` `idempotency_key_required`.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "amount_in_dollars"
+                ],
+                "properties": {
+                  "amount_in_dollars": {
+                    "type": "number",
+                    "minimum": 1000,
+                    "maximum": 20000,
+                    "description": "The credit to add, in USD, **from 1,000 to 20,000**, with at most two decimals. Tax is added to the invoice when it applies.",
+                    "multipleOf": 0.01
+                  },
+                  "po_number": {
+                    "type": "string",
+                    "maxLength": 140,
+                    "description": "Your purchase order number, printed on the invoice."
+                  }
+                }
+              },
+              "examples": {
+                "Invoice for $5,000 of credit": {
+                  "value": {
+                    "amount_in_dollars": 5000,
+                    "po_number": "PO-88213"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl -X POST 'https://verification.didit.me/v3/billing/top-up-invoices/' \\\n  -H 'x-api-key: YOUR_API_KEY' \\\n  -H 'Content-Type: application/json' \\\n  -H 'Idempotency-Key: 0b8e6f4a-3c2d-4e1f-9a7b-5d6c8e2f1a30' \\\n  -d '{\n    \"amount_in_dollars\": 5000,\n    \"po_number\": \"PO-88213\"\n  }'"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The invoice: new, or the one this key already created, in its current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingTopUpInvoice"
+                },
+                "examples": {
+                  "Issued": {
+                    "value": {
+                      "id": "9a4f2c1e-7b3d-4e8a-a1c5-6f0d2b9e8c47",
+                      "lane": "bank_transfer",
+                      "status": "open",
+                      "credit_amount": "5000.00",
+                      "total": "5000.00",
+                      "tax": "0.00",
+                      "currency": "usd",
+                      "amount_received": "0.00",
+                      "amount_credited": "0.00",
+                      "amount_open": "5000.00",
+                      "presented": null,
+                      "method": {
+                        "type": "customer_balance",
+                        "name": "Bank transfer"
+                      },
+                      "invoice_number": "7F3A2C1B-0012",
+                      "hosted_invoice_url": "https://invoice.example.com/i/7F3A2C1B-0012",
+                      "invoice_pdf": "https://invoice.example.com/i/7F3A2C1B-0012/pdf",
+                      "po_number": "PO-88213",
+                      "due_at": "2027-01-14T10:00:00Z",
+                      "confirmed_at": null,
+                      "closed_at": null,
+                      "failure_reason": null,
+                      "created_at": "2026-11-30T10:00:00Z",
+                      "bank_details": {
+                        "currency": "USD",
+                        "amount_due": "5000.00",
+                        "account_holder_name": "Didit",
+                        "bank_name": "Example Bank, N.A.",
+                        "account_number": "000123456789",
+                        "routing_number": "000000000",
+                        "swift_code": "EXAMUS33XXX",
+                        "reference": "7F3A2C1B-0012"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field error (for example `amount_in_dollars` below \\$1,000, above \\$20,000 or with more than two decimals), an object with a `code`: `idempotency_key_required` (a missing, blank or longer-than-255-character `Idempotency-Key`) or `billing_details_required` (the legal name and address are not saved yet; `missing` lists them). A body that is not valid JSON returns an object with only a `detail`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TopUpInvoiceFieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TopUpInvoiceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TopUpInvoiceDetailError"
+                    }
+                  ]
+                },
+                "examples": {
+                  "Amount below the minimum": {
+                    "value": {
+                      "amount_in_dollars": [
+                        "A bank transfer top-up must be at least $1,000"
+                      ]
+                    }
+                  },
+                  "Billing details missing": {
+                    "value": {
+                      "code": "billing_details_required",
+                      "detail": "Add your billing details (legal name and address) before creating an invoice.",
+                      "missing": [
+                        "legal_name",
+                        "address.line1"
+                      ]
+                    }
+                  },
+                  "Body not valid JSON": {
+                    "value": {
+                      "detail": "JSON parse error - Expecting value: line 1 column 1 (char 0)"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key or the application's access token has expired or was revoked: replace the credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopUpInvoiceDetailError"
+                },
+                "examples": {
+                  "Expired key": {
+                    "value": {
+                      "detail": "This API key has expired."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No credential was sent, or the credential cannot use top-up invoices for this organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopUpInvoiceDetailError"
+                },
+                "examples": {
+                  "No credential": {
+                    "value": {
+                      "detail": "Authentication credentials were not provided."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`billing_not_available`: billing is not available for this organization yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopUpInvoiceError"
+                },
+                "examples": {
+                  "Billing not available": {
+                    "value": {
+                      "code": "billing_not_available",
+                      "detail": "Plans and billing settings are not available yet."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`top_up_invoice_open` (another invoice is open or part paid; `open_invoice` names it), `idempotency_key_conflict` (the key was used with another amount or by another API key), `top_up_not_completed` (an earlier request with this key could not issue its invoice: nothing was issued; create a new invoice with a new key), `top_up_not_allowed` (annual Enterprise contract that does not include top-ups) or `billing_customer_missing` (the organization has no billing account yet; a person sets up billing in the console).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopUpInvoiceError"
+                },
+                "examples": {
+                  "Invoice already open": {
+                    "value": {
+                      "code": "top_up_invoice_open",
+                      "detail": "An invoice is already open. Pay it or cancel it before creating another.",
+                      "open_invoice": {
+                        "id": "9a4f2c1e-7b3d-4e8a-a1c5-6f0d2b9e8c47",
+                        "lane": "bank_transfer",
+                        "status": "open",
+                        "credit_amount": "5000.00",
+                        "total": "5000.00",
+                        "tax": "0.00",
+                        "currency": "usd",
+                        "amount_received": "0.00",
+                        "amount_credited": "0.00",
+                        "amount_open": "5000.00",
+                        "presented": null,
+                        "method": {
+                          "type": "customer_balance",
+                          "name": "Bank transfer"
+                        },
+                        "invoice_number": "7F3A2C1B-0012",
+                        "hosted_invoice_url": "https://invoice.example.com/i/7F3A2C1B-0012",
+                        "invoice_pdf": "https://invoice.example.com/i/7F3A2C1B-0012/pdf",
+                        "po_number": "PO-88213",
+                        "due_at": "2027-01-14T10:00:00Z",
+                        "confirmed_at": null,
+                        "closed_at": null,
+                        "failure_reason": null,
+                        "created_at": "2026-11-30T10:00:00Z"
+                      }
+                    }
+                  },
+                  "Open invoice closed meanwhile": {
+                    "value": {
+                      "code": "top_up_invoice_open",
+                      "detail": "An invoice is already open. Pay it or cancel it before creating another.",
+                      "open_invoice": null
+                    }
+                  },
+                  "Key used for another invoice": {
+                    "value": {
+                      "code": "idempotency_key_conflict",
+                      "detail": "This idempotency key was used for another top-up."
+                    }
+                  },
+                  "Invoice not issued": {
+                    "value": {
+                      "code": "top_up_not_completed",
+                      "detail": "An earlier request with this Idempotency-Key failed before the invoice was issued. Nothing is owed: create a new invoice with a new key."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded; back off and retry after the interval indicated in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Throttled": {
+                    "value": {
+                      "detail": "Write request rate limit exceeded. You can make up to 300 requests per minute.",
+                      "reference": "RL-00000000000040008000000000000001",
+                      "limit": 300,
+                      "remaining": 0,
+                      "reset": 1794358860,
+                      "window_seconds": 60
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitBudgetError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/BudgetRetryAfter"
+              },
+              "X-RateLimit-Scope": {
+                "$ref": "#/components/headers/BudgetXRateLimitScope"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/BudgetXRateLimitLimit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/BudgetXRateLimitRemaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/BudgetXRateLimitReset"
+              }
+            }
+          },
+          "502": {
+            "description": "`payment_provider_error`: the invoice's state could not be confirmed with the payment provider. Retry with the same `Idempotency-Key`: it returns the invoice if it was issued, or `409` `top_up_not_completed` if nothing was issued; only then create a new invoice with a new key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopUpInvoiceError"
+                },
+                "examples": {
+                  "Not issued": {
+                    "value": {
+                      "code": "payment_provider_error",
+                      "detail": "The payment provider is not available. Try again later."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/billing/top-up-invoices/{top_up_id}/": {
+      "get": {
+        "summary": "Get a top-up invoice",
+        "description": "Read one of the organization's top-up invoices: its `status`, what arrived (`amount_received`), what was added to the balance (`amount_credited`), what is still to send (`amount_open`) and, while it can take a transfer, the `bank_details`. Settle on `status` and the amounts, not on the timestamps, and stop following it once `status` is `paid`, `expired`, `cancelled` or `failed`.",
+        "operationId": "billing_top_up_invoices_retrieve",
+        "x-didit-sdk": {
+          "resource": "billing.top_up_invoices",
+          "method": "retrieve",
+          "auth": "api_key",
+          "server": true
+        },
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "top_up_id",
+            "in": "path",
+            "required": true,
+            "description": "The invoice's `id`, from `POST /v3/billing/top-up-invoices/`.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl 'https://verification.didit.me/v3/billing/top-up-invoices/9a4f2c1e-7b3d-4e8a-a1c5-6f0d2b9e8c47/' \\\n  -H 'x-api-key: YOUR_API_KEY'"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The invoice in its current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingTopUpInvoice"
+                },
+                "examples": {
+                  "Open": {
+                    "value": {
+                      "id": "9a4f2c1e-7b3d-4e8a-a1c5-6f0d2b9e8c47",
+                      "lane": "bank_transfer",
+                      "status": "open",
+                      "credit_amount": "5000.00",
+                      "total": "5000.00",
+                      "tax": "0.00",
+                      "currency": "usd",
+                      "amount_received": "0.00",
+                      "amount_credited": "0.00",
+                      "amount_open": "5000.00",
+                      "presented": null,
+                      "method": {
+                        "type": "customer_balance",
+                        "name": "Bank transfer"
+                      },
+                      "invoice_number": "7F3A2C1B-0012",
+                      "hosted_invoice_url": "https://invoice.example.com/i/7F3A2C1B-0012",
+                      "invoice_pdf": "https://invoice.example.com/i/7F3A2C1B-0012/pdf",
+                      "po_number": "PO-88213",
+                      "due_at": "2027-01-14T10:00:00Z",
+                      "confirmed_at": null,
+                      "closed_at": null,
+                      "failure_reason": null,
+                      "created_at": "2026-11-30T10:00:00Z",
+                      "bank_details": {
+                        "currency": "USD",
+                        "amount_due": "5000.00",
+                        "account_holder_name": "Didit",
+                        "bank_name": "Example Bank, N.A.",
+                        "account_number": "000123456789",
+                        "routing_number": "000000000",
+                        "swift_code": "EXAMUS33XXX",
+                        "reference": "7F3A2C1B-0012"
+                      }
+                    }
+                  },
+                  "Part paid": {
+                    "value": {
+                      "id": "9a4f2c1e-7b3d-4e8a-a1c5-6f0d2b9e8c47",
+                      "lane": "bank_transfer",
+                      "status": "part_paid",
+                      "credit_amount": "1000.00",
+                      "total": "1100.00",
+                      "tax": "100.00",
+                      "currency": "usd",
+                      "amount_received": "550.00",
+                      "amount_credited": "500.00",
+                      "amount_open": "550.00",
+                      "presented": null,
+                      "method": {
+                        "type": "customer_balance",
+                        "name": "Bank transfer"
+                      },
+                      "invoice_number": "7F3A2C1B-0012",
+                      "hosted_invoice_url": "https://invoice.example.com/i/7F3A2C1B-0012",
+                      "invoice_pdf": "https://invoice.example.com/i/7F3A2C1B-0012/pdf",
+                      "po_number": null,
+                      "due_at": "2027-01-14T10:00:00Z",
+                      "confirmed_at": "2026-12-04T09:12:00Z",
+                      "closed_at": null,
+                      "failure_reason": null,
+                      "created_at": "2026-11-30T10:00:00Z",
+                      "bank_details": {
+                        "currency": "USD",
+                        "amount_due": "550.00",
+                        "account_holder_name": "Didit",
+                        "bank_name": "Example Bank, N.A.",
+                        "account_number": "000123456789",
+                        "routing_number": "000000000",
+                        "swift_code": "EXAMUS33XXX",
+                        "reference": "7F3A2C1B-0012"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key or the application's access token has expired or was revoked: replace the credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopUpInvoiceDetailError"
+                },
+                "examples": {
+                  "Expired key": {
+                    "value": {
+                      "detail": "This API key has expired."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No credential was sent, or the credential cannot use top-up invoices for this organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopUpInvoiceDetailError"
+                },
+                "examples": {
+                  "No credential": {
+                    "value": {
+                      "detail": "Authentication credentials were not provided."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`top_up_not_found`: no top-up invoice of this organization has this id. `billing_not_available`: billing is not available for this organization yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopUpInvoiceError"
+                },
+                "examples": {
+                  "Not found": {
+                    "value": {
+                      "code": "top_up_not_found",
+                      "detail": "Top-up not found."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded; back off and retry after the interval indicated in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Throttled": {
+                    "value": {
+                      "detail": "GET request rate limit exceeded. You can make up to 600 requests per minute.",
+                      "reference": "RL-00000000000040008000000000000001",
+                      "limit": 600,
+                      "remaining": 0,
+                      "reset": 1794358860,
+                      "window_seconds": 60
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitBudgetError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/BudgetRetryAfter"
+              },
+              "X-RateLimit-Scope": {
+                "$ref": "#/components/headers/BudgetXRateLimitScope"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/BudgetXRateLimitLimit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/BudgetXRateLimitRemaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/BudgetXRateLimitReset"
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -138431,6 +139037,10 @@
                               "nullable": true,
                               "description": "Stable node identifier of this form element within the questionnaire graph."
                             },
+                            "field_key": {
+                              "type": "string",
+                              "description": "Key this answer is reported under. It equals `value` unless the question declares its own key, so questions that sit on branches one session cannot both take can report the same field."
+                            },
                             "element_type": {
                               "type": "string",
                               "description": "Type of the questionnaire element"
@@ -144415,6 +145025,8 @@
               "device_context",
               "field_sources",
               "session_sequence",
+              "session_page_url",
+              "session_referrer",
               "table_id",
               "hand_id",
               "match_id",
@@ -144470,6 +145082,18 @@
                 "format": "int64",
                 "nullable": true,
                 "description": "`session.sequence` sent with the event."
+              },
+              "session_page_url": {
+                "type": "string",
+                "nullable": true,
+                "maxLength": 2048,
+                "description": "`session.page_url` sent with the event: the page the visitor was on. `null` when the event carried none."
+              },
+              "session_referrer": {
+                "type": "string",
+                "nullable": true,
+                "maxLength": 2048,
+                "description": "`session.referrer` sent with the event: where the visitor came to that page from. `null` when the event carried none."
               },
               "table_id": {
                 "type": "string",
@@ -144986,13 +145610,13 @@
                 "type": "string",
                 "nullable": true,
                 "maxLength": 2048,
-                "description": "Validated; not stored on the event."
+                "description": "The page the visitor was on when the event happened. Stored and returned as `session_page_url` on the event detail."
               },
               "referrer": {
                 "type": "string",
                 "nullable": true,
                 "maxLength": 2048,
-                "description": "Validated; not stored on the event."
+                "description": "Where the visitor came to that page from. Stored and returned as `session_referrer` on the event detail."
               }
             }
           },
@@ -158368,7 +158992,7 @@
                     "bank_app_return"
                   ]
                 },
-                "description": "Accepted and reserved for the sandbox simulator: the values change nothing today."
+                "description": "Test Bank behaviours for this link. `partial_grant`: a person who connects `business_multi` shares only two of its three accounts. `renewal_other_login`: a renewal of the connection signs in with another bank login and fails with `renewal_login_mismatch`. `midnight_booking`: the first movement of each day is booked just after midnight UTC, with the bank's own calendar date. `expired_cursor`, `webhook_twice`, `blocked_popup` and `bank_app_return` are accepted and change nothing yet."
               }
             }
           }
@@ -160218,7 +160842,7 @@
           "requires_end_user_email": {
             "type": "boolean",
             "nullable": true,
-            "description": "Whether Bank Link needs a verified email address for the person."
+            "description": "Whether Bank Link requires a verified end-user email address before opening the bank step. When true, Bank Link collects and verifies the person's email address with a one-time code before redirecting to the bank, and reuses that verified address consistently across connections for the same person."
           },
           "corporate_accounts": {
             "type": "boolean",
@@ -165423,7 +166047,7 @@
           },
           "status": {
             "type": "string",
-            "description": "Its status.",
+            "description": "Its status: `pending` (a code went out and can still be checked), `verified` (a code was checked right, or the verification was approved), `not_delivered` (still pending, and the network reported its last code undelivered), `expired` (its code window ended before a right check), `blocked` (Didit stopped it: a fraud rule, a block list or the risk check refused its send, it was declined, for example after too many wrong codes, or every send it made was refused, for example by a velocity limit or the daily cap, so it never held a code), or `cancelled`.",
             "enum": [
               "pending",
               "verified",
@@ -167857,6 +168481,297 @@
             "items": {
               "$ref": "#/components/schemas/MessageSender"
             }
+          }
+        }
+      },
+      "BillingTopUpInvoice": {
+        "type": "object",
+        "description": "A top-up invoice paid by bank transfer: the same invoice the console's Top up dialog issues. Read `status` and the amounts to know where it stands; the timestamps only record events.",
+        "required": [
+          "id",
+          "lane",
+          "status",
+          "credit_amount",
+          "total",
+          "tax",
+          "currency",
+          "amount_received",
+          "amount_credited",
+          "amount_open",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The invoice's identifier: read it again with `GET /v3/billing/top-up-invoices/{top_up_id}/`."
+          },
+          "lane": {
+            "type": "string",
+            "enum": [
+              "bank_transfer"
+            ],
+            "description": "Always `bank_transfer`."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "part_paid",
+              "paid",
+              "expired",
+              "cancelled",
+              "failed"
+            ],
+            "description": "`open`: waiting for the transfer. `part_paid`: part of `total` arrived and its share of the credit was added; send `amount_open` with the same reference before `due_at`. `paid`: `total` arrived and `credit_amount` was added. `expired`: `due_at` passed before all of `total` arrived; what arrived stays added, and a transfer that still arrives with the reference is added for what it pays. `cancelled`: a person cancelled it in the console before anything arrived (an invoice can no longer be cancelled once money arrived). `failed`: the invoice could not be issued; nothing was issued."
+          },
+          "credit_amount": {
+            "type": "string",
+            "description": "What is added to the balance when `total` is paid in full, in USD, before tax.",
+            "example": "5000.00"
+          },
+          "total": {
+            "type": "string",
+            "description": "What the invoice asks for, in USD, tax included. It can be higher than `credit_amount`.",
+            "example": "5000.00"
+          },
+          "tax": {
+            "type": "string",
+            "description": "Tax on the invoice, in USD. `0.00` when none applies.",
+            "example": "5000.00"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "usd"
+            ],
+            "description": "Always `usd`."
+          },
+          "amount_received": {
+            "type": "string",
+            "description": "What has arrived so far, in USD.",
+            "example": "5000.00"
+          },
+          "amount_credited": {
+            "type": "string",
+            "description": "What has been added to the balance so far, in USD. A part payment adds credit in proportion to the share of `total` it pays: 550.00 of a 1,100.00 invoice for 1,000.00 of credit adds 500.00.",
+            "example": "5000.00"
+          },
+          "amount_open": {
+            "type": "string",
+            "description": "What is still to send, in USD, while `status` is `open` or `part_paid`: transfer exactly this, with `invoice_number` as the reference. Ignore it once the invoice is closed.",
+            "example": "5000.00"
+          },
+          "presented": {
+            "type": "object",
+            "nullable": true,
+            "description": "Always null for a top-up invoice.",
+            "properties": {
+              "amount": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              }
+            }
+          },
+          "method": {
+            "type": "object",
+            "nullable": true,
+            "description": "How it is paid, as billing history names it.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "example": "customer_balance"
+              },
+              "name": {
+                "type": "string",
+                "example": "Bank transfer"
+              }
+            }
+          },
+          "invoice_number": {
+            "type": "string",
+            "nullable": true,
+            "description": "The invoice number. Put it in the transfer as the reference: a transfer without it cannot be matched to the invoice."
+          },
+          "hosted_invoice_url": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "description": "The invoice's page, with the bank details."
+          },
+          "invoice_pdf": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "description": "The invoice as a PDF."
+          },
+          "po_number": {
+            "type": "string",
+            "nullable": true,
+            "description": "The purchase order number printed on the invoice, when one was sent."
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The due date stated on the invoice: use this value, never a formula. New invoices are due 45 days after they are issued; an invoice issued under earlier terms keeps the date it was issued with. If `total` has not all arrived by then, the status becomes `expired`; a paid invoice stays `paid`."
+          },
+          "confirmed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the latest transfer was confirmed, a part payment included. It does not mean the invoice is settled: read `status` and `amount_open`."
+          },
+          "closed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the invoice failed, expired or was cancelled. Null for an open, part-paid or paid invoice."
+          },
+          "failure_reason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why it failed or expired, when it did."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was issued."
+          },
+          "bank_details": {
+            "type": "object",
+            "nullable": true,
+            "description": "Where to send the money, while the invoice can take a transfer (`open` or `part_paid`). Null once it is closed, and also when the bank details cannot be read right now: then use `hosted_invoice_url`, which shows them too. Not part of `open_invoice` in an error.",
+            "required": [
+              "currency",
+              "amount_due",
+              "account_holder_name",
+              "bank_name",
+              "account_number",
+              "routing_number",
+              "swift_code",
+              "reference"
+            ],
+            "properties": {
+              "currency": {
+                "type": "string",
+                "description": "Always `USD`."
+              },
+              "amount_due": {
+                "type": "string",
+                "description": "What to send, in USD: the same as `amount_open`."
+              },
+              "account_holder_name": {
+                "type": "string",
+                "description": "The account the money goes to."
+              },
+              "bank_name": {
+                "type": "string",
+                "description": "The receiving bank."
+              },
+              "account_number": {
+                "type": "string",
+                "description": "The receiving account number."
+              },
+              "routing_number": {
+                "type": "string",
+                "description": "For ACH and US wires."
+              },
+              "swift_code": {
+                "type": "string",
+                "description": "For international wires."
+              },
+              "reference": {
+                "type": "string",
+                "description": "The invoice number. It must be in the transfer."
+              }
+            }
+          }
+        }
+      },
+      "TopUpInvoiceFieldErrors": {
+        "type": "object",
+        "description": "A field error: each invalid request field with its messages, such as an amount below \\$1,000.",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "example": {
+          "amount_in_dollars": [
+            "A bank transfer top-up must be at least $1,000"
+          ]
+        }
+      },
+      "TopUpInvoiceError": {
+        "type": "object",
+        "description": "Error body of a top-up invoice request.",
+        "required": [
+          "code",
+          "detail"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "idempotency_key_required",
+              "billing_details_required",
+              "top_up_invoice_open",
+              "idempotency_key_conflict",
+              "top_up_not_allowed",
+              "top_up_not_completed",
+              "billing_customer_missing",
+              "billing_not_available",
+              "top_up_not_found",
+              "payment_provider_error"
+            ],
+            "description": "Stable error code."
+          },
+          "detail": {
+            "type": "string",
+            "description": "Human-readable explanation."
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "On `billing_details_required`: the billing details still to save, such as `legal_name` or `address.line1`."
+          },
+          "open_invoice": {
+            "description": "On `top_up_invoice_open`: the invoice that is open or part paid, without `bank_details` (read it to get them). Null when it closed before the answer was written: create the invoice again.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BillingTopUpInvoice"
+              },
+              {
+                "$ref": "#/components/schemas/TopUpInvoiceNoOpenInvoice"
+              }
+            ]
+          }
+        }
+      },
+      "TopUpInvoiceNoOpenInvoice": {
+        "description": "No invoice: the open one closed before the answer was written.",
+        "enum": [
+          null
+        ],
+        "nullable": true
+      },
+      "TopUpInvoiceDetailError": {
+        "type": "object",
+        "description": "A refusal with only a `detail`: an expired or revoked credential (401), a missing key or a permission the credential lacks (403), or a body that is not valid JSON (400).",
+        "required": [
+          "detail"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "type": "string",
+            "description": "Human-readable explanation."
           }
         }
       }
