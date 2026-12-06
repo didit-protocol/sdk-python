@@ -41,6 +41,13 @@ def _write(path: pathlib.Path, value: Any) -> None:
     path.write_text(json.dumps(value, indent=1, ensure_ascii=False), "utf-8")
 
 
+def _resource(files: dict[str, str], name: str) -> str:
+    """A resource's generated module: `<name>.py`, or `<name>/__init__.py` once it has
+    sub-resources (the generator then emits a package, as for `messages`)."""
+    module = files.get(f"src/didit/resources/{name}.py")
+    return module if module is not None else files[f"src/didit/resources/{name}/__init__.py"]
+
+
 def _spec_operation(openapi_dir: pathlib.Path, key: str) -> tuple[pathlib.Path, Any, Any]:
     """The spec file, its document and the operation behind an overlay key."""
     file = openapi_dir / ("account.json" if key.startswith("account ") else "verification.json")
@@ -314,7 +321,7 @@ def test_removed_operation_stays_as_a_deprecated_method(openapi: pathlib.Path) -
     assert "GET /v3/billing/balance/" not in _read(openapi / "overlay.json")["operations"]
 
     files = generate(openapi)
-    billing = files["src/didit/resources/billing.py"]
+    billing = _resource(files, "billing")
     assert "@deprecated(" in billing
     assert "def retrieve_balance(" in billing
     assert "removed in version 0.5.0" in billing
@@ -343,7 +350,7 @@ def test_renamed_method_stays_as_a_deprecated_alias(openapi: pathlib.Path) -> No
     assert entry["replacement"] == "billing.get_balance"
 
     files = generate(openapi)
-    billing = files["src/didit/resources/billing.py"]
+    billing = _resource(files, "billing")
     assert "def get_balance(" in billing
     assert "def retrieve_balance(" in billing
     assert "Renamed to billing.get_balance" in billing
@@ -447,7 +454,7 @@ def test_an_operation_that_stops_being_a_server_operation_is_removed(
     # Never kept: server SDKs do not expose device-token operations (DESIGN 4).
     assert _read(openapi / "deprecated-operations.json")["methods"] == {}
     files = generate(openapi)
-    assert "def retrieve_balance(" not in files["src/didit/resources/billing.py"]
+    assert "def retrieve_balance(" not in _resource(files, "billing")
 
 
 def test_an_operation_that_loses_its_naming_is_called_out(openapi: pathlib.Path) -> None:
@@ -688,11 +695,7 @@ def test_body_branches_preserve_shared_and_variant_requirements(
     }
     _write(openapi / "verification.json", spec)
     files = generate(openapi)
-    # `messages` is a module, or a package once it has sub-resources.
-    resource = (
-        files.get("src/didit/resources/messages.py")
-        or files["src/didit/resources/messages/__init__.py"]
-    )
+    resource = _resource(files, "messages")
     assert resource.count("body: MessagesSendParams,") == 2
     assert 'body={"to": "sample", "body": "sample"}' in files["tests/generated/test_messages.py"]
 
