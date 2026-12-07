@@ -85,7 +85,7 @@ class PreparedRequest:
     method: str
     url: str
     auth: AuthKind
-    origin: str
+    base_url: str
     params: list[tuple[str, str]] = field(default_factory=lambda: [])
     json_content: bytes | None = None
     data: dict[str, str] | None = None
@@ -343,7 +343,7 @@ class BaseClient:
             method=method.upper(),
             url=url,
             auth=auth,
-            origin=origin_of(base),
+            base_url=base,
             params=all_query,
             json_content=json_content,
             data=data,
@@ -374,10 +374,11 @@ class BaseClient:
             absolute = current.join(next_url)
         except httpx.InvalidURL as exc:
             raise DiditError(f"The API returned an invalid pagination link: {exc}") from exc
-        if absolute.scheme not in ("http", "https") or origin_of(absolute) != prepared.origin:
+        allowed_origin = origin_of(prepared.base_url)
+        if absolute.scheme not in ("http", "https") or origin_of(absolute) != allowed_origin:
             raise DiditError(
                 f"Refusing to follow a pagination link to another origin ({origin_of(absolute)}); "
-                f"the API key is only sent to {prepared.origin}."
+                f"the API key is only sent to {allowed_origin}."
             )
         return replace(prepared, url=str(absolute), params=[])
 
