@@ -6,11 +6,37 @@
     if isinstance(event, didit.webhooks.SessionStatusUpdatedEvent):
         ...
 
+Team alerts (``alert.*``, from an Alert webhook destination) are signed
+differently; verify them with ``didit.webhooks.verify_alert``.
+
 The verifier has no framework dependency; see ``examples/`` for FastAPI, Flask
 and Django receivers.
 """
 
 from .._exceptions import WebhookVerificationError, WebhookVerificationReason
+from ._alerts import (
+    AlertData,
+    AlertOrganization,
+    AlertWebhookEnvelope,
+    AlertWebhookPayload,
+    AmlMonitoringHitAlert,
+    BillingAutorefillFailedAlert,
+    BillingAutorefillFailedAlertData,
+    BillingBackupCardChargedAlert,
+    BillingBankConnectionsEndingAlert,
+    BillingLowBalanceAlert,
+    BusinessVerificationInReviewAlert,
+    ServiceDegradedAlert,
+    ServiceRecoveredAlert,
+    ServiceStatusAlertData,
+    TestAlert,
+    TransactionHeldAlert,
+    UnknownAlert,
+    VerificationInReviewAlert,
+    WebhookDeliveryFailingAlert,
+    parse_alert,
+    verify_alert,
+)
 from ._canonical import canonical_json
 from ._events import (
     ActivityCreatedEvent,
@@ -52,6 +78,11 @@ from ._verify import DEFAULT_TOLERANCE, HeadersLike, verify, verify_parsed
 
 __all__ = [
     "ActivityCreatedEvent",
+    "AlertData",
+    "AlertOrganization",
+    "AlertWebhookEnvelope",
+    "AlertWebhookPayload",
+    "AmlMonitoringHitAlert",
     "BankConnectionConsentExpiringEvent",
     "BankConnectionCreatedEvent",
     "BankConnectionDeletedEvent",
@@ -70,26 +101,42 @@ __all__ = [
     "BankSyncCompletedEvent",
     "BankSyncFailedEvent",
     "BankSyncRecoveredEvent",
+    "BillingAutorefillFailedAlert",
+    "BillingAutorefillFailedAlertData",
+    "BillingBackupCardChargedAlert",
+    "BillingBankConnectionsEndingAlert",
+    "BillingLowBalanceAlert",
     "BusinessDataUpdatedEvent",
     "BusinessStatusUpdatedEvent",
+    "BusinessVerificationInReviewAlert",
     "DEFAULT_TOLERANCE",
     "HeadersLike",
     "KybRegistrySearchResolvedEvent",
+    "ServiceDegradedAlert",
+    "ServiceRecoveredAlert",
+    "ServiceStatusAlertData",
     "SessionDataUpdatedEvent",
     "SessionStatusUpdatedEvent",
+    "TestAlert",
     "TransactionCreatedEvent",
+    "TransactionHeldAlert",
     "TransactionStatusUpdatedEvent",
     "TravelRuleStatusUpdatedEvent",
+    "UnknownAlert",
     "UnknownEvent",
     "UserDataUpdatedEvent",
     "UserStatusUpdatedEvent",
+    "VerificationInReviewAlert",
+    "WebhookDeliveryFailingAlert",
     "WebhookEvent",
     "WebhookEventBase",
     "WebhookVerificationError",
     "WebhookVerificationReason",
     "WorkflowComplianceChangedEvent",
     "canonical_json",
+    "parse_alert",
     "parse_event",
     "verify",
+    "verify_alert",
     "verify_parsed",
 ]

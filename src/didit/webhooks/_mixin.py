@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from ._alerts import AlertWebhookPayload, verify_alert
 from ._events import WebhookEvent
 from ._verify import DEFAULT_TOLERANCE, HeadersLike, verify, verify_parsed
 
@@ -12,8 +13,9 @@ __all__ = ["WebhooksMixin"]
 
 
 class WebhooksMixin:
-    """Adds :func:`didit.webhooks.verify` and :func:`didit.webhooks.verify_parsed`
-    to ``client.webhooks``. They need no API key and send no request."""
+    """Adds :func:`didit.webhooks.verify`, :func:`didit.webhooks.verify_parsed`
+    and :func:`didit.webhooks.verify_alert` to ``client.webhooks``. They need no
+    API key and send no request."""
 
     def verify(
         self,
@@ -37,3 +39,14 @@ class WebhooksMixin:
     ) -> WebhookEvent:
         """See :func:`didit.webhooks.verify_parsed`."""
         return verify_parsed(payload, headers, secret, tolerance=tolerance)
+
+    def verify_alert(
+        self,
+        raw_body: bytes | bytearray | memoryview | str,
+        headers: HeadersLike,
+        secret: str | Sequence[str] | None,
+        *,
+        tolerance: int = DEFAULT_TOLERANCE,
+    ) -> AlertWebhookPayload:
+        """See :func:`didit.webhooks.verify_alert`."""
+        return verify_alert(raw_body, headers, secret, tolerance=tolerance)

@@ -21,7 +21,11 @@ from didit._resource import AsyncAPIResource, SyncAPIResource
 OPENAPI = pathlib.Path(__file__).resolve().parents[1] / "openapi"
 METHODS = ("get", "put", "post", "delete", "patch", "head", "options")
 # Hand-written helpers that are not API operations.
-CORE_METHODS = {("webhooks", "verify"), ("webhooks", "verify_parsed")}
+CORE_METHODS = {
+    ("webhooks", "verify"),
+    ("webhooks", "verify_parsed"),
+    ("webhooks", "verify_alert"),
+}
 
 
 def _deprecated() -> dict[str, dict[str, Any]]:
