@@ -22,16 +22,11 @@ __all__ = [
     "encode_json",
     "encode_path",
     "env",
-    "is_given",
     "multipart_fields",
     "query_params",
     "strip_not_given",
     "user_agent",
 ]
-
-
-def is_given(value: object) -> bool:
-    return not isinstance(value, NotGiven)
 
 
 def env(name: str) -> str | None:

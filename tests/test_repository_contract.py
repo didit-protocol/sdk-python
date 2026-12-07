@@ -39,3 +39,32 @@ def test_customer_copy_avoids_internal_claims() -> None:
         for name in set(re.findall(r"[a-z0-9]+", content)):
             if len(name) in {9, 11}:
                 assert hashlib.sha256(name.encode()).hexdigest() not in supplier_names, path
+
+
+def test_readme_covers_the_integration_flows() -> None:
+    readme = (ROOT / "README.md").read_text("utf-8")
+    headings = set(re.findall(r"^## (.+)$", readme, re.MULTILINE))
+    assert {
+        "Install",
+        "Quickstart",
+        "Configuration",
+        "Errors",
+        "Pagination",
+        "Webhooks",
+        "Authentication",
+        "Supported runtimes",
+        "Versioning",
+    } <= headings
+    assert "https://docs.didit.me" in readme
+    for example in (
+        "quickstart",
+        "id_verification",
+        "aml_screening",
+        "transaction_screening",
+        "travel_rule",
+        "authentication",
+        "webhooks/flask_app",
+        "webhooks/django_app",
+        "webhooks/fastapi_app",
+    ):
+        assert (ROOT / "examples" / (example + ".py")).is_file()

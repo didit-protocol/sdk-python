@@ -21,6 +21,7 @@ import sys
 from typing import Any
 
 import pytest
+from packaging.requirements import Requirement
 
 import didit
 from didit import webhooks
@@ -132,3 +133,28 @@ def test_version_contract_agrees_across_release_files() -> None:
     assert len(locked) == 1
     assert didit.__version__ == pyproject["project"]["version"] == manifest["."]
     assert locked[0]["version"] == didit.__version__
+
+
+def test_package_metadata_and_dependency_contract() -> None:
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]
+    assert project["license"] == "MIT"
+    assert project["urls"]["Homepage"] == "https://didit.me"
+    assert project["urls"]["Documentation"] == "https://docs.didit.me"
+    assert {
+        "identity verification",
+        "kyc",
+        "kyb",
+        "aml",
+        "liveness",
+        "transaction monitoring",
+        "travel rule",
+        "didit",
+    } <= set(project["keywords"])
+    assert {Requirement(dep).name for dep in project["dependencies"]} == {
+        "httpx",
+        "pydantic",
+        "typing-extensions",
+    }
+    assert {Requirement(dep).name for dep in project["optional-dependencies"]["auth"]} == {
+        "cryptography"
+    }
