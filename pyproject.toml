@@ -52,12 +52,17 @@ Changelog = "https://github.com/didit-protocol/sdk-python/blob/main/CHANGELOG.md
 [dependency-groups]
 dev = [
   "cryptography>=42",
+  "hypothesis>=6",
   "mypy>=1.13",
   "pyright>=1.1.390",
   "pytest>=8",
   "pytest-cov>=5",
   "ruff>=0.8",
 ]
+
+[[tool.uv.index]]
+url = "https://pypi.org/simple"
+default = true
 
 [build-system]
 requires = ["hatchling>=1.32.4"]
