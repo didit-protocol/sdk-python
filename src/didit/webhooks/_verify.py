@@ -164,18 +164,17 @@ def verify(
     normalised = _normalise_headers(headers)
     _timestamp(payload, normalised, tolerance, time.time())
 
-    present = [h for h in (*_RAW, *_V2, *_SIMPLE) if normalised.get(h)]
-    if not present:
+    raw_candidates = [normalised[h] for h in _RAW if normalised.get(h)]
+    if raw_candidates and _matches(raw, keys, raw_candidates):
+        return parse_event(payload, "signature")
+    v2_candidates = [normalised[h] for h in _V2 if normalised.get(h)]
+    simple_candidates = [normalised[h] for h in _SIMPLE if normalised.get(h)]
+    if not (raw_candidates or v2_candidates or simple_candidates):
         raise WebhookVerificationError(
             "missing_signature", "The delivery has no X-Signature header."
         )
     verified_by: VerifiedBy | None = None
-    raw_candidates = [normalised[h] for h in _RAW if normalised.get(h)]
-    v2_candidates = [normalised[h] for h in _V2 if normalised.get(h)]
-    simple_candidates = [normalised[h] for h in _SIMPLE if normalised.get(h)]
-    if raw_candidates and _matches(raw, keys, raw_candidates):
-        verified_by = "signature"
-    elif v2_candidates and _matches(_canonical_bytes(payload), keys, v2_candidates):
+    if v2_candidates and _matches(_canonical_bytes(payload), keys, v2_candidates):
         verified_by = "signature_v2"
     elif (
         allow_simple

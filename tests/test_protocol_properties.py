@@ -24,6 +24,9 @@ def test_binary_mac(message: bytes, key: bytes) -> None:
     with patch("hmac.compare_digest", wraps=hmac.compare_digest) as compare:
         assert _matches(message, [key], [digest])
         compare.assert_called_once_with(digest, digest)
+    if message:
+        altered = bytes([message[0] ^ 1]) + message[1:]
+        assert not _matches(altered, [key], [digest])
 
 
 def flips(value: bytes) -> list[bytes]:
@@ -71,9 +74,9 @@ def test_unicode_delivery_and_replay_edges(text: str, tolerance: int) -> None:
             assert exc.value.reason == "timestamp_out_of_tolerance"
 
 
-@given(st.text().filter(lambda value: value.strip() != "1"))
+@given(st.text())
 def test_malformed_timestamp(value: str) -> None:
-    # A header may have leading zeroes but must still be ASCII decimal.
+    # A non-decimal prefix invalidates the timestamp regardless of the suffix.
     with pytest.raises(WebhookVerificationError) as exc:
         webhooks.verify(b'{"timestamp":1}', {"X-Timestamp": "!" + value}, "k")
     assert exc.value.reason == "timestamp_mismatch"
@@ -105,7 +108,11 @@ def test_retry_budget_and_malformed_error(budget: int, suffix: bytes) -> None:
     api = MockAPI()
     for _ in range(budget + 1):
         api.add(
-            httpx.Response(503, content=suffix + API_KEY.encode(), headers={"retry-after": "0"})
+            httpx.Response(
+                503,
+                content=suffix + API_KEY.encode(),
+                headers={"retry-after": "0", "x-request-id": API_KEY},
+            )
         )
     with api.client(max_retries=budget) as client, pytest.raises(APIStatusError) as exc:
         client.sessions.retrieve_decision("s")

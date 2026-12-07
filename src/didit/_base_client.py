@@ -302,9 +302,9 @@ class BaseClient:
         files: list[tuple[str, HttpxFile]] | None = None
         if body is None or isinstance(body, Mapping):
             if body is not None or extra_body:
-                merged: dict[str, object] = dict(body or {})
+                merged = body or {}
                 if extra_body:
-                    merged.update(extra_body)
+                    merged = {**merged, **extra_body}
                 use_multipart = multipart is True or (
                     multipart == "auto"
                     and any(merged.get(name) not in (None, NOT_GIVEN) for name in file_fields)
@@ -487,7 +487,7 @@ class BaseClient:
                 request.url.path,
                 response.status_code,
                 (time.monotonic() - started) * 1000,
-                _request_id(response.headers) or "-",
+                _request_id(response.headers, self._redactions()) or "-",
             )
 
     def _log_retry(
