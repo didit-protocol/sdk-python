@@ -76,7 +76,6 @@ _KEY_HEADER_LOWER = IDEMPOTENCY_KEY_HEADER.lower()
 _NOT_SENT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout, httpx.ProxyError)
 
 T = TypeVar("T")
-ItemT = TypeVar("ItemT")
 
 
 @dataclass(frozen=True)
@@ -130,7 +129,7 @@ def is_idempotency_key_in_progress(response: httpx.Response) -> bool:
     """Whether a (fully read) 409 says the first request with this key is still running."""
     try:
         body = response.json()
-    except ValueError:
+    except (ValueError, RecursionError):
         return False
     if not isinstance(body, dict):
         return False
@@ -196,7 +195,9 @@ def retry_delay(retries_taken: int, headers: httpx.Headers | None) -> float:
         retry_after = parse_retry_after(headers)
         if retry_after is not None:
             return retry_after
-    ceiling = min(MAX_RETRY_DELAY, INITIAL_RETRY_DELAY * (2**retries_taken))
+    # The doubling ceiling reaches 8 seconds at retry four. Bound the exponent
+    # first so even very large retry budgets stay within float range.
+    ceiling = min(MAX_RETRY_DELAY, INITIAL_RETRY_DELAY * (2 ** min(retries_taken, 4)))
     return random.uniform(0, ceiling)  # noqa: S311 - jitter, not cryptography
 
 
@@ -442,7 +443,7 @@ class BaseClient:
         body: object
         try:
             body = response.json()
-        except ValueError:
+        except (ValueError, RecursionError):
             body = response.text or None
         return make_status_error(response, body, redact=self._redactions())
 

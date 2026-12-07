@@ -26,23 +26,8 @@ def shorten_floats(value: object) -> object:
     return value
 
 
-def _check_finite(value: object) -> None:
-    stack = [value]
-    while stack:
-        cur = stack.pop()
-        if isinstance(cur, float) and not math.isfinite(cur):
-            raise WebhookVerificationError(
-                "invalid_payload", "The webhook body holds a non-finite number."
-            )
-        if isinstance(cur, dict):
-            stack.extend(cast("dict[str, object]", cur).values())
-        elif isinstance(cur, list):
-            stack.extend(cast("list[object]", cur))
-
-
 def canonical_json(value: object) -> str:
     """The canonical JSON text of a parsed webhook body."""
-    _check_finite(value)
     try:
         return json.dumps(
             shorten_floats(value),
@@ -61,11 +46,18 @@ def _reject_constant(name: str) -> Any:
     raise ValueError(f"{name} is not valid JSON")
 
 
+def _finite_float(text: str) -> float:
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError("JSON number exceeds the finite float range")
+    return value
+
+
 def parse_body(raw: bytes) -> dict[str, Any]:
     """Parse a webhook body strictly: UTF-8, standard JSON (no ``NaN``), an object."""
     try:
         text = raw.decode("utf-8")
-        value = json.loads(text, parse_constant=_reject_constant)
+        value = json.loads(text, parse_constant=_reject_constant, parse_float=_finite_float)
     except (
         UnicodeDecodeError,
         ValueError,
@@ -76,6 +68,4 @@ def parse_body(raw: bytes) -> dict[str, Any]:
         ) from exc
     if not isinstance(value, dict):
         raise WebhookVerificationError("invalid_payload", "The webhook body is not a JSON object.")
-    body = cast("dict[str, Any]", value)
-    _check_finite(body)
-    return body
+    return cast("dict[str, Any]", value)

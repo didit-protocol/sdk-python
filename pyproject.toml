@@ -60,10 +60,6 @@ dev = [
   "ruff>=0.8",
 ]
 
-[[tool.uv.index]]
-url = "https://pypi.org/simple"
-default = true
-
 [build-system]
 requires = ["hatchling>=1.32.4"]
 build-backend = "hatchling.build"
