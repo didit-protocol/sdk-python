@@ -305,7 +305,7 @@ def test_header_names_are_case_insensitive_and_pairs_work() -> None:
     lower = {k.lower(): v for k, v in headers.items()}
     assert isinstance(webhooks.verify_alert(body, lower, SECRET), TestAlert)
     assert isinstance(webhooks.verify_alert(body, list(headers.items()), SECRET), TestAlert)
-    asgi = [(k.lower().encode(), v.encode()) for k, v in headers.items()]
+    asgi: Any = [(k.lower().encode(), v.encode()) for k, v in headers.items()]
     assert isinstance(webhooks.verify_alert(body, asgi, SECRET), TestAlert)
     wsgi = {"HTTP_" + k.upper().replace("-", "_"): v for k, v in headers.items()}
     assert isinstance(webhooks.verify_alert(body, wsgi, SECRET), TestAlert)
