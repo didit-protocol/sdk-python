@@ -167,7 +167,9 @@ def test_raw_bytes_are_signed_not_a_re_serialisation() -> None:
     alert = webhooks.verify_alert(body, headers, SECRET)
     assert alert.organization is not None
     assert alert.organization.name == "Café — Ünïcode"
-    assert webhooks.verify_alert(body.decode("utf-8"), headers, SECRET).alert_id == payload["alert_id"]
+    assert (
+        webhooks.verify_alert(body.decode("utf-8"), headers, SECRET).alert_id == payload["alert_id"]
+    )
     assert webhooks.verify_alert(memoryview(body), headers, SECRET).alert_id == payload["alert_id"]
 
 
@@ -349,7 +351,7 @@ def test_the_timestamp_is_checked_before_the_signature() -> None:
 # --- parsing happens last ------------------------------------------------------
 
 
-@pytest.mark.parametrize("body", [b"{not json", b"[1,2]", b'"text"', b"\xff\xfe", b"{\"a\":NaN}"])
+@pytest.mark.parametrize("body", [b"{not json", b"[1,2]", b'"text"', b"\xff\xfe", b'{"a":NaN}'])
 def test_a_signed_body_that_is_not_a_json_object_is_invalid_payload(body: bytes) -> None:
     headers = {"X-Timestamp": str(NOW), "X-Signature-V2": _sign(str(NOW), body)}
     assert _reason(body, headers) == "invalid_payload"
@@ -361,7 +363,7 @@ def test_an_unsigned_body_is_rejected_before_it_is_parsed() -> None:
 
 
 def test_a_str_body_with_a_lone_surrogate_is_invalid_payload() -> None:
-    assert _reason("{\"a\":\"\ud800\"}", {"X-Timestamp": str(NOW)}) == "invalid_payload"
+    assert _reason('{"a":"\ud800"}', {"X-Timestamp": str(NOW)}) == "invalid_payload"
 
 
 # --- configuration -------------------------------------------------------------
@@ -412,7 +414,9 @@ def test_parse_alert_never_checks_a_signature() -> None:
 
 def test_client_webhooks_verify_alert_delegates() -> None:
     body, headers = _delivery(EXAMPLES["alert.aml.monitoring_hit"])
-    assert isinstance(Didit(api_key=None).webhooks.verify_alert(body, headers, SECRET), AmlMonitoringHitAlert)
+    assert isinstance(
+        Didit(api_key=None).webhooks.verify_alert(body, headers, SECRET), AmlMonitoringHitAlert
+    )
     assert isinstance(
         AsyncDidit(api_key=None).webhooks.verify_alert(body, headers, SECRET), AmlMonitoringHitAlert
     )

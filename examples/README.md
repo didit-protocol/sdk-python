@@ -18,6 +18,7 @@ Use a sandbox application while you try them.
 | `webhooks/fastapi_app.py` | Webhook receiver for FastAPI |
 | `webhooks/flask_app.py` | Webhook receiver for Flask |
 | `webhooks/django_app.py` | Webhook receiver for Django (single file) |
+| `webhooks/flask_alerts_app.py` | Team alert receiver for Flask (`alert.*`, its own destination and secret) |
 
 ```
 pip install didit-sdk
@@ -26,4 +27,6 @@ python examples/quickstart.py
 
 The webhook receivers need their framework (`pip install fastapi uvicorn`, `flask` or `django`)
 and `DIDIT_WEBHOOK_SECRET`, the secret of the webhook destination. Always pass the raw request
-body to `didit.webhooks.verify`; verify before you parse.
+body to `didit.webhooks.verify`; verify before you parse. The alert receiver needs
+`DIDIT_ALERT_WEBHOOK_SECRET`, the full `whsec_` secret of the Alert webhook destination, and
+uses `didit.webhooks.verify_alert`.
