@@ -195,11 +195,11 @@ _STATUS_ERRORS: dict[int, type[APIStatusError]] = {
 _REQUEST_ID_HEADERS = ("x-request-id", "request-id", "x-amzn-requestid", "x-correlation-id")
 
 
-def _request_id(headers: httpx.Headers) -> str | None:
+def _request_id(headers: httpx.Headers, redact: tuple[str, ...] = ()) -> str | None:
     for name in _REQUEST_ID_HEADERS:
         value: str | None = headers.get(name)
         if value:
-            return value
+            return "[redacted]" if any(secret and secret in value for secret in redact) else value
     return None
 
 
@@ -249,4 +249,6 @@ def make_status_error(
     cls = _STATUS_ERRORS.get(status)
     if cls is None:
         cls = InternalServerError if status >= 500 else APIStatusError
-    return cls(message, response=response, body=body)
+    error = cls(message, response=response, body=body)
+    error.request_id = _request_id(response.headers, redact)
+    return error

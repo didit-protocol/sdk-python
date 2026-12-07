@@ -474,7 +474,7 @@ class _AuthenticationBase:
             body: object
             try:
                 body = response.json()
-            except ValueError:
+            except (ValueError, RecursionError):
                 body = response.text or None
             raise make_status_error(response, body, redact=call.secrets)
         if response.status_code == 204 or not response.content:

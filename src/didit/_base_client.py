@@ -76,7 +76,6 @@ _KEY_HEADER_LOWER = IDEMPOTENCY_KEY_HEADER.lower()
 _NOT_SENT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout, httpx.ProxyError)
 
 T = TypeVar("T")
-ItemT = TypeVar("ItemT")
 
 
 @dataclass(frozen=True)
@@ -86,7 +85,7 @@ class PreparedRequest:
     method: str
     url: str
     auth: AuthKind
-    origin: str
+    base_url: str
     params: list[tuple[str, str]] = field(default_factory=lambda: [])
     json_content: bytes | None = None
     data: dict[str, str] | None = None
@@ -130,7 +129,7 @@ def is_idempotency_key_in_progress(response: httpx.Response) -> bool:
     """Whether a (fully read) 409 says the first request with this key is still running."""
     try:
         body = response.json()
-    except ValueError:
+    except (ValueError, RecursionError):
         return False
     if not isinstance(body, dict):
         return False
@@ -196,7 +195,9 @@ def retry_delay(retries_taken: int, headers: httpx.Headers | None) -> float:
         retry_after = parse_retry_after(headers)
         if retry_after is not None:
             return retry_after
-    ceiling = min(MAX_RETRY_DELAY, INITIAL_RETRY_DELAY * (2**retries_taken))
+    # The doubling ceiling reaches 8 seconds at retry four. Bound the exponent
+    # first so even very large retry budgets stay within float range.
+    ceiling = min(MAX_RETRY_DELAY, INITIAL_RETRY_DELAY * (2 ** min(retries_taken, 4)))
     return random.uniform(0, ceiling)  # noqa: S311 - jitter, not cryptography
 
 
@@ -301,9 +302,9 @@ class BaseClient:
         files: list[tuple[str, HttpxFile]] | None = None
         if body is None or isinstance(body, Mapping):
             if body is not None or extra_body:
-                merged: dict[str, object] = dict(body or {})
+                merged = body or {}
                 if extra_body:
-                    merged.update(extra_body)
+                    merged = {**merged, **extra_body}
                 use_multipart = multipart is True or (
                     multipart == "auto"
                     and any(merged.get(name) not in (None, NOT_GIVEN) for name in file_fields)
@@ -342,7 +343,7 @@ class BaseClient:
             method=method.upper(),
             url=url,
             auth=auth,
-            origin=origin_of(base),
+            base_url=base,
             params=all_query,
             json_content=json_content,
             data=data,
@@ -373,10 +374,11 @@ class BaseClient:
             absolute = current.join(next_url)
         except httpx.InvalidURL as exc:
             raise DiditError(f"The API returned an invalid pagination link: {exc}") from exc
-        if absolute.scheme not in ("http", "https") or origin_of(absolute) != prepared.origin:
+        allowed_origin = origin_of(prepared.base_url)
+        if absolute.scheme not in ("http", "https") or origin_of(absolute) != allowed_origin:
             raise DiditError(
                 f"Refusing to follow a pagination link to another origin ({origin_of(absolute)}); "
-                f"the API key is only sent to {prepared.origin}."
+                f"the API key is only sent to {allowed_origin}."
             )
         return replace(prepared, url=str(absolute), params=[])
 
@@ -442,7 +444,7 @@ class BaseClient:
         body: object
         try:
             body = response.json()
-        except ValueError:
+        except (ValueError, RecursionError):
             body = response.text or None
         return make_status_error(response, body, redact=self._redactions())
 
@@ -485,7 +487,7 @@ class BaseClient:
                 request.url.path,
                 response.status_code,
                 (time.monotonic() - started) * 1000,
-                _request_id(response.headers) or "-",
+                _request_id(response.headers, self._redactions()) or "-",
             )
 
     def _log_retry(

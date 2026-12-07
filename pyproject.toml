@@ -52,6 +52,7 @@ Changelog = "https://github.com/didit-protocol/sdk-python/blob/main/CHANGELOG.md
 [dependency-groups]
 dev = [
   "cryptography>=42",
+  "hypothesis>=6",
   "mypy>=1.13",
   "pyright>=1.1.390",
   "pytest>=8",

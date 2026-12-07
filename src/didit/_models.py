@@ -59,18 +59,22 @@ class BaseModel(pydantic.BaseModel):
         """
         by_alias = {(field.alias or name): name for name, field in cls.model_fields.items()}
         values: dict[str, Any] = {}
+        extras: dict[str, Any] = {}
         sent: set[str] = set()
         for key, value in data.items():
             name = by_alias.get(key)
             if name is None:
-                values[key] = value
+                extras[key] = value
                 continue
             sent.add(name)
             values[key] = construct_type(cls.model_fields[name].annotation, value)
         for name, field in cls.model_fields.items():
             if name not in sent and field.is_required():
                 values[field.alias or name] = None
-        return cls.model_construct(_fields_set=sent, **values)
+        model = cls.model_construct(_fields_set=sent, **values)
+        if model.model_extra is not None:
+            model.model_extra.update(extras)
+        return model
 
 
 @functools.cache

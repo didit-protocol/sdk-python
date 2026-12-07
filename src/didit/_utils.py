@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as _dt
+import functools
 import json
 import os
 import platform
@@ -21,16 +22,11 @@ __all__ = [
     "encode_json",
     "encode_path",
     "env",
-    "is_given",
     "multipart_fields",
     "query_params",
     "strip_not_given",
     "user_agent",
 ]
-
-
-def is_given(value: object) -> bool:
-    return not isinstance(value, NotGiven)
 
 
 def env(name: str) -> str | None:
@@ -44,6 +40,8 @@ def env(name: str) -> str | None:
 def strip_not_given(value: object) -> Any:
     """Drop omitted (``NOT_GIVEN``) values, encode dates as ISO 8601 text and turn
     response models back into the JSON the API sent (so a result can be posted again)."""
+    if type(value) in (str, int, bool, float) or value is None:
+        return value
     if isinstance(value, pydantic.BaseModel):
         return value.model_dump(mode="json", by_alias=True, exclude_unset=True, warnings=False)
     if isinstance(value, Mapping):
@@ -131,6 +129,7 @@ def encode_path(template: str, params: Mapping[str, object]) -> str:
     return out
 
 
+@functools.cache
 def user_agent() -> str:
     system = platform.system() or "unknown"
     return (
