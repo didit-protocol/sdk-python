@@ -304,22 +304,22 @@ class BaseClient:
         timeout: Timeout | NotGiven,
         accept: str,
     ) -> PreparedRequest:
-        self._check_credentials(auth)
-        base = self.account_base_url if api == "account" else self.base_url
         if scope == "application":
             if not self.organization_id or not self.application_id:
                 raise ConfigurationError(
                     "This method is application scoped: pass organization_id and application_id "
                     "to the client (or set DIDIT_ORGANIZATION_ID and DIDIT_APPLICATION_ID)."
                 )
+            self._check_credentials(auth)
+            base = self.account_base_url if api == "account" else self.base_url
             params: dict[str, object] = dict(path_params or {})
             params["organization_id"] = self.organization_id
             params["application_id"] = self.application_id
             url = base + encode_path(path, params)
-        elif path_params:
-            url = base + encode_path(path, path_params)
         else:
-            url = base + path
+            self._check_credentials(auth)
+            base = self.account_base_url if api == "account" else self.base_url
+            url = base + encode_path(path, path_params) if path_params else base + path
 
         all_query = query_params(query) if query else []
         if extra_query:
@@ -419,36 +419,50 @@ class BaseClient:
     ) -> httpx.Request:
         # Header names are case-insensitive: a later value replaces an earlier one
         # whatever its case, so no header is ever sent twice.
-        headers: dict[str, str] = {}
-        removed: set[str] = set()
+        removed: set[str] | None = None
+        if prepared.accept == "application/json" and not prepared.headers and not self._default_has_cred:
+            headers = self._base_headers.copy()
+            if prepared.auth == "api_key" and self.api_key:
+                headers["x-api-key"] = self.api_key
+            elif prepared.auth == "account_token" and self.account_token:
+                headers["Authorization"] = f"Bearer {self.account_token}"
+            has_content_type = self._default_has_content_type
+        else:
+            headers = {}
+            lower_map: dict[str, str] = {}
+            removed = set()
 
-        def put(name: str, value: str | None) -> None:
-            for existing in [k for k in headers if k.lower() == name.lower()]:
-                del headers[existing]
-            if value is None:
-                removed.add(name.lower())
-            else:
-                removed.discard(name.lower())
-                headers[name] = value
+            def put(name: str, value: str | None) -> None:
+                lower = name.lower()
+                existing = lower_map.pop(lower, None)
+                if existing is not None:
+                    del headers[existing]
+                if value is None:
+                    removed.add(lower)
+                else:
+                    removed.discard(lower)
+                    headers[name] = value
+                    lower_map[lower] = name
 
-        put("Accept", prepared.accept)
-        put("User-Agent", user_agent())
-        put("X-Didit-Client", client_header())
-        for name, default in self.default_headers.items():
-            if name.lower() == _KEY_HEADER_LOWER:
-                continue  # a client-wide default never counts as an idempotency key
-            put(name, default)
-        # Credentials are only ever attached for the origin the request was built for.
-        if prepared.auth == "api_key" and self.api_key:
-            put("x-api-key", self.api_key)
-        elif prepared.auth == "account_token" and self.account_token:
-            put("Authorization", f"Bearer {self.account_token}")
-        for name, override in prepared.headers.items():
-            put(name, override)
+            put("Accept", prepared.accept)
+            put("User-Agent", user_agent())
+            put("X-Didit-Client", client_header())
+            for name, default in self.default_headers.items():
+                if name.lower() == _KEY_HEADER_LOWER:
+                    continue  # a client-wide default never counts as an idempotency key
+                put(name, default)
+            # Credentials are only ever attached for the origin the request was built for.
+            if prepared.auth == "api_key" and self.api_key:
+                put("x-api-key", self.api_key)
+            elif prepared.auth == "account_token" and self.account_token:
+                put("Authorization", f"Bearer {self.account_token}")
+            for name, override in prepared.headers.items():
+                put(name, override)
+            has_content_type = "content-type" in lower_map
 
         kwargs: dict[str, Any] = {"headers": headers, "params": prepared.params or None}
         if prepared.json_content is not None:
-            if not any(k.lower() == "content-type" for k in headers):
+            if not has_content_type:
                 headers["Content-Type"] = "application/json"
             kwargs["content"] = prepared.json_content
         elif prepared.files is not None or prepared.data is not None:
@@ -462,9 +476,10 @@ class BaseClient:
         kwargs["timeout"] = timeout
         request = client.build_request(prepared.method, prepared.url, **kwargs)
         # httpx adds its own defaults (User-Agent, ...); honour an explicit removal.
-        for name in removed:
-            if name in request.headers:
-                del request.headers[name]
+        if removed:
+            for name in removed:
+                if name in request.headers:
+                    del request.headers[name]
         return request
 
     # Response handling ------------------------------------------------------
@@ -499,7 +514,7 @@ class BaseClient:
             return None
         try:
             data = response.json()
-        except ValueError as exc:
+        except (ValueError, RecursionError) as exc:
             raise APIResponseValidationError(
                 response=response,
                 message=(
