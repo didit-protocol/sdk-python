@@ -164,7 +164,7 @@ def validate_response(type_: Any, data: object) -> Any:
         return data
     try:
         if isinstance(type_, type) and issubclass(type_, BaseModel):
-            return cast("type[BaseModel]", type_).model_validate(data)
+            return type_.model_validate(data)
         return _adapter(type_).validate_python(data)
     except pydantic.ValidationError as exc:
         log.debug(

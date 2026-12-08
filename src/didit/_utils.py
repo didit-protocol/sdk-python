@@ -41,9 +41,9 @@ _JSON_PRIMITIVES: frozenset[type[object]] = frozenset({str, int, bool, float, ty
 _COMPACT_ENCODER = json.JSONEncoder(separators=(",", ":"), allow_nan=False)
 
 
-def _prepare_json(value: object) -> Any:
-    """Prepare ``value`` for JSON encoding without allocating copies when no nested
-    element requires stripping or conversion."""
+def strip_not_given(value: object) -> Any:
+    """Drop omitted (``NOT_GIVEN``) values, encode dates as ISO 8601 text and turn
+    response models back into the JSON the API sent (so a result can be posted again)."""
     vtype = type(value)
     if vtype in _JSON_PRIMITIVES:
         return value
@@ -63,7 +63,7 @@ def _prepare_json(value: object) -> Any:
                             break
                         out_dict[prev_k] = prev_v
                 continue
-            converted = _prepare_json(v)
+            converted = strip_not_given(v)
             if out_dict is not None:
                 out_dict[k] = converted
             elif converted is not v:
@@ -79,38 +79,21 @@ def _prepare_json(value: object) -> Any:
         for idx, v in enumerate(items):
             if type(v) in _JSON_PRIMITIVES:
                 continue
-            converted = _prepare_json(v)
+            converted = strip_not_given(v)
             if converted is not v:
                 out_list: list[Any] = items[:idx]
                 out_list.append(converted)
-                out_list.extend(_prepare_json(rest) for rest in items[idx + 1 :])
+                out_list.extend(strip_not_given(rest) for rest in items[idx + 1 :])
                 return out_list
         return items
     if isinstance(value, pydantic.BaseModel):
         return value.model_dump(mode="json", by_alias=True, exclude_unset=True, warnings=False)
     if isinstance(value, Mapping):
         return {
-            k: _prepare_json(v)
+            k: strip_not_given(v)
             for k, v in cast("Mapping[str, object]", value).items()
             if not isinstance(v, NotGiven)
         }
-    if isinstance(value, (list, tuple)):
-        return [_prepare_json(v) for v in cast("Iterable[object]", value)]
-    if isinstance(value, (_dt.datetime, _dt.date)):
-        return value.isoformat()
-    return value
-
-
-def strip_not_given(value: object) -> Any:
-    """Drop omitted (``NOT_GIVEN``) values, encode dates as ISO 8601 text and turn
-    response models back into the JSON the API sent (so a result can be posted again)."""
-    if type(value) in _JSON_PRIMITIVES:
-        return value
-    if isinstance(value, pydantic.BaseModel):
-        return value.model_dump(mode="json", by_alias=True, exclude_unset=True, warnings=False)
-    if isinstance(value, Mapping):
-        items = cast("Mapping[str, object]", value).items()
-        return {k: strip_not_given(v) for k, v in items if not isinstance(v, NotGiven)}
     if isinstance(value, (list, tuple)):
         return [strip_not_given(v) for v in cast("Iterable[object]", value)]
     if isinstance(value, (_dt.datetime, _dt.date)):
@@ -122,7 +105,7 @@ def encode_json(value: object) -> bytes:
     """Compact JSON for a request body; raises :class:`DiditError` for values JSON
     cannot carry (``NaN``, ``Infinity``, arbitrary objects) before anything is sent."""
     try:
-        return _COMPACT_ENCODER.encode(_prepare_json(value)).encode()
+        return _COMPACT_ENCODER.encode(strip_not_given(value)).encode()
     except (TypeError, ValueError) as exc:
         raise DiditError(f"The request body cannot be sent as JSON: {exc}") from exc
 

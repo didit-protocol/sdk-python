@@ -43,10 +43,10 @@ def shorten_floats(value: object) -> object:
     vtype = type(value)
     if vtype in _PASSTHROUGH_TYPES:
         return value
-    if vtype is float:
+    if vtype is float or isinstance(value, float):
         f = cast("float", value)
         return int(f) if f.is_integer() else f
-    if vtype is dict:
+    if vtype is dict or isinstance(value, dict):
         mapping = cast("dict[str, object]", value)
         out_dict: dict[str, object] | None = None
         for k, v in mapping.items():
@@ -65,7 +65,7 @@ def shorten_floats(value: object) -> object:
                     out_dict[prev_k] = prev_v
                 out_dict[k] = shortened
         return mapping if out_dict is None else out_dict
-    if vtype is list:
+    if vtype is list or isinstance(value, list):
         items = cast("list[object]", value)
         for idx, v in enumerate(items):
             if type(v) in _PASSTHROUGH_TYPES:
@@ -77,12 +77,6 @@ def shorten_floats(value: object) -> object:
                 out_list.extend(shorten_floats(rest) for rest in items[idx + 1 :])
                 return out_list
         return items
-    if isinstance(value, dict):
-        return {k: shorten_floats(v) for k, v in cast("dict[str, object]", value).items()}
-    if isinstance(value, list):
-        return [shorten_floats(v) for v in cast("list[object]", value)]
-    if isinstance(value, float) and value.is_integer():
-        return int(value)
     return value
 
 
