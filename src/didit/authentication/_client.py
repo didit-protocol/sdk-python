@@ -35,7 +35,7 @@ from .._exceptions import (
     make_status_error,
 )
 from .._models import BaseModel, validate_response
-from .._utils import client_header, encode_path, user_agent
+from .._utils import client_header, decode_json_bytes, encode_path, user_agent
 from ._cache import Discovery, IssuerCache, KeySet, parse_discovery, parse_key_set
 from ._crypto import verify_es256
 from ._errors import TokenVerificationError
@@ -158,7 +158,7 @@ def _sanitized_response(call: _Call, response: httpx.Response) -> httpx.Response
         content = _REDACTED.encode()
     else:
         try:
-            body = _redacted(response.json(), call.secrets)
+            body = _redacted(decode_json_bytes(response.content), call.secrets)
             content = json.dumps(body, separators=(",", ":")).encode("utf-8")
         except (ValueError, RecursionError):
             # Not JSON, or nested past the parser's or the walk's depth limit: not JSON.
@@ -468,21 +468,23 @@ class _AuthenticationBase:
                 # Every error of a consent call is built from a sanitized copy only.
                 response = _sanitized_response(call, response)
                 private_body: object = (
-                    _REDACTED if response.content == _REDACTED.encode() else response.json()
+                    _REDACTED
+                    if response.content == _REDACTED.encode()
+                    else decode_json_bytes(response.content)
                 )
                 raise make_status_error(response, private_body)
             body: object
             try:
-                body = response.json()
+                body = decode_json_bytes(response.content)
             except (ValueError, RecursionError):
                 body = response.text or None
             raise make_status_error(response, body, redact=call.secrets)
         if response.status_code == 204 or not response.content:
             return None
-        parse_error: ValueError | None = None
+        parse_error: ValueError | RecursionError | None = None
         try:
-            return response.json()
-        except ValueError as exc:
+            return decode_json_bytes(response.content)
+        except (ValueError, RecursionError) as exc:
             parse_error = exc
         # Raised outside the except block: the parser's error quotes the raw input, so for a consent
         # call it is neither the cause nor the context.
