@@ -124,7 +124,7 @@ def test_every_released_webhook_event_verifies(
 def test_typed_events_are_the_design_set() -> None:
     """The hand-written typed union is exactly DESIGN 9.4, so a new one is a design change."""
     assert set(_BY_TYPE) == TYPED_EVENTS
-    assert TYPED_EVENTS - NOT_IN_RELEASED_ENUM <= set(RELEASED_EVENTS)
+    assert set(RELEASED_EVENTS) >= TYPED_EVENTS - NOT_IN_RELEASED_ENUM
 
 
 def test_version_contract_agrees_across_release_files() -> None:
