@@ -164,13 +164,13 @@ def validate_response(type_: Any, data: object) -> Any:
         return data
     try:
         if isinstance(type_, type) and issubclass(type_, BaseModel):
-            return type_.model_validate(data)
+            return cast("type[BaseModel]", type_).model_validate(data)
         return _adapter(type_).validate_python(data)
     except pydantic.ValidationError as exc:
         log.debug(
             "Response does not match the published schema of %s (%d errors); "
             "returning it without validation.",
-            getattr(type_, "__name__", type_),
+            getattr(type_, "__name__", str(type_)),
             exc.error_count(),
         )
         return construct_type(type_, data)

@@ -227,7 +227,10 @@ def test_deeply_nested_success_bodies_raise_typed_validation_error() -> None:
     assert exc.value.response.request.headers["x-api-key"] == "[redacted]"
 
     api_page = MockAPI().add(httpx.Response(200, content=deep))
-    with api_page.client(max_retries=0) as client, pytest.raises(APIResponseValidationError) as exc2:
+    with (
+        api_page.client(max_retries=0) as client,
+        pytest.raises(APIResponseValidationError) as exc2,
+    ):
         client.businesses.list()
     assert exc2.value.response.request.headers["x-api-key"] == "[redacted]"
 

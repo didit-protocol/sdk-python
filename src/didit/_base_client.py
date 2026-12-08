@@ -420,7 +420,11 @@ class BaseClient:
         # Header names are case-insensitive: a later value replaces an earlier one
         # whatever its case, so no header is ever sent twice.
         removed: set[str] | None = None
-        if prepared.accept == "application/json" and not prepared.headers and not self._default_has_cred:
+        if (
+            prepared.accept == "application/json"
+            and not prepared.headers
+            and not self._default_has_cred
+        ):
             headers = self._base_headers.copy()
             if prepared.auth == "api_key" and self.api_key:
                 headers["x-api-key"] = self.api_key
