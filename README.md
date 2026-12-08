@@ -249,21 +249,26 @@ Didit can also send team alerts (`alert.*`: a session in review, a low balance, 
 import didit
 from didit.webhooks import BillingLowBalanceAlert, UnknownAlert, VerificationInReviewAlert
 
-# raw_body: the exact request bytes. ALERT_SECRET: the full secret, "whsec_" prefix included.
-try:
-    alert = didit.webhooks.verify_alert(raw_body, request.headers, ALERT_SECRET)
-except didit.WebhookVerificationError as err:
-    ...  # answer 400 with err.reason
 
-if isinstance(alert, VerificationInReviewAlert):
-    print("review", alert.data.value, alert.url)
-elif isinstance(alert, BillingLowBalanceAlert):
-    print("top up", alert.data.value)
-elif isinstance(alert, UnknownAlert):
-    pass  # a newer alert type; alert.payload holds the whole body
+def handle_alert(raw_body: bytes, headers) -> int:
+    """raw_body: the exact request bytes. ALERT_SECRET: the full secret, "whsec_" included."""
+    try:
+        alert = didit.webhooks.verify_alert(raw_body, headers, ALERT_SECRET)
+    except didit.WebhookVerificationError as err:
+        print("rejected:", err.reason)
+        return 400  # answer 400, never 401/403/404/410
+
+    value = alert.data.value if alert.data else None  # every field may be None
+    if isinstance(alert, VerificationInReviewAlert):
+        print("review", value, alert.url)
+    elif isinstance(alert, BillingLowBalanceAlert):
+        print("top up", value)
+    elif isinstance(alert, UnknownAlert):
+        pass  # a newer alert type; alert.payload holds the whole body
+    return 204
 ```
 
-- `X-Signature-V2` must be the hex HMAC-SHA256 of `<X-Timestamp>.<raw body>` keyed with the full secret, compared in constant time; `X-Timestamp` must be within `tolerance` seconds (default 300) of now. Both are checked before the body is parsed.
+- `X-Signature-V2` must be the hex HMAC-SHA256 of `<X-Timestamp>.<raw body>` keyed with the full secret, compared in constant time; `X-Timestamp` must be within `tolerance` seconds (default 300) of now. Both headers are checked exactly as received (no trimming; a repeated header is rejected) before the body is read, and the body must be a JSON object with a string `webhook_type`.
 - Errors use the same `WebhookVerificationError` reasons: `missing_timestamp`, `timestamp_out_of_tolerance`, `missing_signature`, `invalid_signature`, `invalid_payload`. A missing or empty secret raises `ConfigurationError`.
 - Alerts: `VerificationInReviewAlert`, `BusinessVerificationInReviewAlert`, `TransactionHeldAlert`, `AmlMonitoringHitAlert`, `BillingLowBalanceAlert`, `BillingBankConnectionsEndingAlert`, `BillingAutorefillFailedAlert` (`data.paused`), `BillingBackupCardChargedAlert`, `WebhookDeliveryFailingAlert`, `ServiceDegradedAlert` and `ServiceRecoveredAlert` (`data` is a `ServiceStatusAlertData`), `TestAlert`, and `UnknownAlert` for types this version does not know. Every alert reads `alert_id` (the same on retries, so skip ones you handled), `created_at`, `severity`, `organization`, `title`, `subtitle`, `data` (`event`, `label`, `value`) and `url`; unknown keys stay readable.
 - `client.webhooks.verify_alert(...)` does the same. See `examples/webhooks/flask_alerts_app.py`.

@@ -348,8 +348,19 @@ def test_tolerance_is_configurable() -> None:
 
 @pytest.mark.parametrize(
     "value",
-    [None, "", "abc", "-1", "+1795594600", "1795594600.0", " ", " 1795594600", "1795594600 ",
-     "1795594600\n", "\u0661\u0667\u0669\u0665"],
+    [
+        None,
+        "",
+        "abc",
+        "-1",
+        "+1795594600",
+        "1795594600.0",
+        " ",
+        " 1795594600",
+        "1795594600 ",
+        "1795594600\n",
+        "\u0661\u0667\u0669\u0665",
+    ],
 )
 def test_a_missing_or_malformed_timestamp_is_rejected(value: str | None) -> None:
     body, headers = _delivery(EXAMPLES["alert.test"])
@@ -375,7 +386,9 @@ def test_a_repeated_header_is_rejected(name: str) -> None:
     assert _reason(body, pairs) == expected
     assert _reason(body, {**headers, name: [headers[name], headers[name]]}) == expected
     # One value in a list (multi-value header APIs) is still accepted.
-    assert isinstance(webhooks.verify_alert(body, {**headers, name: [headers[name]]}, SECRET), TestAlert)
+    assert isinstance(
+        webhooks.verify_alert(body, {**headers, name: [headers[name]]}, SECRET), TestAlert
+    )
 
 
 def test_a_header_that_is_not_text_is_rejected() -> None:
