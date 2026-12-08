@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import hmac
 import math
 import re
@@ -28,6 +27,7 @@ matched case-insensitively."""
 _RAW = ("x-signature", "x-signature-previous")
 _V2 = ("x-signature-v2", "x-signature-v2-previous")
 _SIMPLE = ("x-signature-simple", "x-signature-simple-previous")
+_WANTED_HEADERS = frozenset({"x-timestamp", *_RAW, *_V2, *_SIMPLE})
 
 
 def _normalise_headers(headers: HeadersLike) -> dict[str, str]:
@@ -35,22 +35,36 @@ def _normalise_headers(headers: HeadersLike) -> dict[str, str]:
     pairs = cast("Mapping[Any, Any]", headers).items() if isinstance(headers, Mapping) else headers
     out: dict[str, str] = {}
     for raw_name, raw_value in pairs:
-        if isinstance(raw_name, bytes):  # raw ASGI scope["headers"]
-            raw_name = raw_name.decode("latin-1")
-        name = str(raw_name).lower()
+        if type(raw_name) is str:
+            name = raw_name.lower()
+        elif isinstance(raw_name, bytes):  # raw ASGI scope["headers"]
+            name = raw_name.decode("latin-1").lower()
+        else:
+            name = str(raw_name).lower()
         if name.startswith("http_"):  # WSGI environ / Django request.META
             name = name[5:].replace("_", "-")
-        value = raw_value
-        if isinstance(value, (list, tuple)):
-            items = cast("Sequence[Any]", value)
-            value = items[0] if items else ""
-        if isinstance(value, bytes):
-            value = value.decode("latin-1")
-        out.setdefault(name, str(value).strip())
+        if name not in _WANTED_HEADERS or name in out:
+            continue
+        if type(raw_value) is str:
+            out[name] = raw_value.strip()
+        else:
+            value = raw_value
+            if isinstance(value, (list, tuple)):
+                items = cast("Sequence[Any]", value)
+                value = items[0] if items else ""
+            if isinstance(value, bytes):
+                value = value.decode("latin-1")
+            out[name] = str(value).strip()
     return out
 
 
 def _secrets(secret: str | Sequence[str] | None) -> list[bytes]:
+    if type(secret) is str:
+        if not secret:
+            raise ConfigurationError(
+                "The webhook secret is empty; copy it from the webhook destination in the console."
+            )
+        return [secret.encode("utf-8")]
     if secret is None:
         raise ConfigurationError(
             "No webhook secret (None); copy it from the webhook destination in the console, "
@@ -114,7 +128,7 @@ def _matches(message: bytes, secrets: list[bytes], candidates: list[str]) -> boo
     if not good:
         return False
     for key in secrets:
-        expected = hmac.new(key, message, hashlib.sha256).hexdigest()
+        expected = hmac.digest(key, message, "sha256").hex()
         for candidate in good:
             if hmac.compare_digest(expected, candidate):
                 return True
@@ -155,7 +169,12 @@ def verify(
     keys = _secrets(secret)
     _check_tolerance(tolerance)
     try:
-        raw = raw_body.encode("utf-8") if isinstance(raw_body, str) else bytes(raw_body)
+        if type(raw_body) is bytes:
+            raw = raw_body
+        elif isinstance(raw_body, str):
+            raw = raw_body.encode("utf-8")
+        else:
+            raw = bytes(raw_body)
     except UnicodeEncodeError as exc:  # a str with a lone surrogate
         raise WebhookVerificationError(
             "invalid_payload", "The webhook body is not valid UTF-8 text."
@@ -164,18 +183,17 @@ def verify(
     normalised = _normalise_headers(headers)
     _timestamp(payload, normalised, tolerance, time.time())
 
-    present = [h for h in (*_RAW, *_V2, *_SIMPLE) if normalised.get(h)]
-    if not present:
+    raw_candidates = [normalised[h] for h in _RAW if normalised.get(h)]
+    if raw_candidates and _matches(raw, keys, raw_candidates):
+        return parse_event(payload, "signature")
+    v2_candidates = [normalised[h] for h in _V2 if normalised.get(h)]
+    simple_candidates = [normalised[h] for h in _SIMPLE if normalised.get(h)]
+    if not (raw_candidates or v2_candidates or simple_candidates):
         raise WebhookVerificationError(
             "missing_signature", "The delivery has no X-Signature header."
         )
     verified_by: VerifiedBy | None = None
-    raw_candidates = [normalised[h] for h in _RAW if normalised.get(h)]
-    v2_candidates = [normalised[h] for h in _V2 if normalised.get(h)]
-    simple_candidates = [normalised[h] for h in _SIMPLE if normalised.get(h)]
-    if raw_candidates and _matches(raw, keys, raw_candidates):
-        verified_by = "signature"
-    elif v2_candidates and _matches(_canonical_bytes(payload), keys, v2_candidates):
+    if v2_candidates and _matches(_canonical_bytes(payload), keys, v2_candidates):
         verified_by = "signature_v2"
     elif (
         allow_simple

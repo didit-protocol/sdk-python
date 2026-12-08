@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import email.utils
 import logging
+import math
 import random
 import time
 from collections.abc import Callable, Mapping, Sequence
@@ -33,6 +34,7 @@ from ._response import APIResponse, AsyncAPIResponse, response_mode
 from ._types import NOT_GIVEN, Headers, NotGiven, Query, Timeout
 from ._utils import (
     client_header,
+    decode_json_bytes,
     encode_json,
     encode_path,
     multipart_fields,
@@ -76,7 +78,6 @@ _KEY_HEADER_LOWER = IDEMPOTENCY_KEY_HEADER.lower()
 _NOT_SENT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout, httpx.ProxyError)
 
 T = TypeVar("T")
-ItemT = TypeVar("ItemT")
 
 
 @dataclass(frozen=True)
@@ -86,7 +87,7 @@ class PreparedRequest:
     method: str
     url: str
     auth: AuthKind
-    origin: str
+    base_url: str
     params: list[tuple[str, str]] = field(default_factory=lambda: [])
     json_content: bytes | None = None
     data: dict[str, str] | None = None
@@ -129,8 +130,8 @@ def validate_idempotency_key(key: object) -> str:
 def is_idempotency_key_in_progress(response: httpx.Response) -> bool:
     """Whether a (fully read) 409 says the first request with this key is still running."""
     try:
-        body = response.json()
-    except ValueError:
+        body = decode_json_bytes(response.content)
+    except (ValueError, RecursionError):
         return False
     if not isinstance(body, dict):
         return False
@@ -181,10 +182,10 @@ def parse_retry_after(headers: httpx.Headers, now: float | None = None) -> float
     except ValueError:
         try:
             parsed = email.utils.parsedate_to_datetime(value)
-        except (TypeError, ValueError, IndexError):
+            seconds = parsed.timestamp() - (time.time() if now is None else now)
+        except (TypeError, ValueError, IndexError, OverflowError, OSError):
             return None
-        seconds = parsed.timestamp() - (time.time() if now is None else now)
-    if seconds != seconds:  # NaN
+    if not math.isfinite(seconds):
         return None
     return max(0.0, min(seconds, MAX_RETRY_AFTER))
 
@@ -196,7 +197,9 @@ def retry_delay(retries_taken: int, headers: httpx.Headers | None) -> float:
         retry_after = parse_retry_after(headers)
         if retry_after is not None:
             return retry_after
-    ceiling = min(MAX_RETRY_DELAY, INITIAL_RETRY_DELAY * (2**retries_taken))
+    # The doubling ceiling reaches 8 seconds at retry four. Bound the exponent
+    # first so even very large retry budgets stay within float range.
+    ceiling = min(MAX_RETRY_DELAY, INITIAL_RETRY_DELAY * (2 ** min(max(retries_taken, 0), 4)))
     return random.uniform(0, ceiling)  # noqa: S311 - jitter, not cryptography
 
 
@@ -249,6 +252,29 @@ class BaseClient:
         self.idempotency_key = (
             None if idempotency_key is None else validate_idempotency_key(idempotency_key)
         )
+        base_headers: dict[str, str] = {
+            "Accept": "application/json",
+            "User-Agent": user_agent(),
+            "X-Didit-Client": client_header(),
+        }
+        base_lower: dict[str, str] = {
+            "accept": "Accept",
+            "user-agent": "User-Agent",
+            "x-didit-client": "X-Didit-Client",
+        }
+        for name, default in self.default_headers.items():
+            lower = name.lower()
+            if lower == _KEY_HEADER_LOWER:
+                continue  # a client-wide default never counts as an idempotency key
+            prev = base_lower.get(lower)
+            if prev is not None and prev != name:
+                del base_headers[prev]
+            base_headers[name] = default
+            base_lower[lower] = name
+        self._base_headers = base_headers
+        self._base_headers_lower = base_lower
+        self._default_has_content_type = "content-type" in base_lower
+        self._default_has_cred = "x-api-key" in base_lower or "authorization" in base_lower
 
     def __repr__(self) -> str:
         return (
@@ -279,20 +305,24 @@ class BaseClient:
         timeout: Timeout | NotGiven,
         accept: str,
     ) -> PreparedRequest:
-        params = dict(path_params or {})
         if scope == "application":
             if not self.organization_id or not self.application_id:
                 raise ConfigurationError(
                     "This method is application scoped: pass organization_id and application_id "
                     "to the client (or set DIDIT_ORGANIZATION_ID and DIDIT_APPLICATION_ID)."
                 )
+            self._check_credentials(auth)
+            base = self.account_base_url if api == "account" else self.base_url
+            params: dict[str, object] = dict(path_params or {})
             params["organization_id"] = self.organization_id
             params["application_id"] = self.application_id
-        self._check_credentials(auth)
-        base = self.account_base_url if api == "account" else self.base_url
-        url = base + encode_path(path, params)
+            url = base + encode_path(path, params)
+        else:
+            self._check_credentials(auth)
+            base = self.account_base_url if api == "account" else self.base_url
+            url = base + encode_path(path, path_params) if path_params else base + path
 
-        all_query = query_params(query)
+        all_query = query_params(query) if query else []
         if extra_query:
             all_query.extend(query_params(extra_query))
 
@@ -301,9 +331,9 @@ class BaseClient:
         files: list[tuple[str, HttpxFile]] | None = None
         if body is None or isinstance(body, Mapping):
             if body is not None or extra_body:
-                merged: dict[str, object] = dict(body or {})
+                merged = body or {}
                 if extra_body:
-                    merged.update(extra_body)
+                    merged = {**merged, **extra_body}
                 use_multipart = multipart is True or (
                     multipart == "auto"
                     and any(merged.get(name) not in (None, NOT_GIVEN) for name in file_fields)
@@ -322,27 +352,31 @@ class BaseClient:
 
         # The effective idempotency key: generated parameter, then raw per-request
         # headers, then the option (names compared case-insensitively, last wins).
+        method_upper = method.upper()
         merged_headers: dict[str, str | None] = {}
         effective_key: object = None
-        for source in (headers or {}, extra_headers or {}):
-            for name, value in source.items():
-                if isinstance(value, NotGiven):
+        if headers or extra_headers:
+            for source in (headers, extra_headers):
+                if not source:
                     continue
-                if name.lower() == _KEY_HEADER_LOWER:
-                    effective_key = value
-                else:
-                    merged_headers[name] = value
+                for name, value in source.items():
+                    if isinstance(value, NotGiven):
+                        continue
+                    if name.lower() == _KEY_HEADER_LOWER:
+                        effective_key = value
+                    else:
+                        merged_headers[name] = value
         if self.idempotency_key is not None:
             effective_key = self.idempotency_key
         if effective_key is not None:
             checked = validate_idempotency_key(effective_key)
-            if method.upper() in _KEY_METHODS:
+            if method_upper in _KEY_METHODS:
                 merged_headers[IDEMPOTENCY_KEY_HEADER] = checked
         return PreparedRequest(
-            method=method.upper(),
+            method=method_upper,
             url=url,
             auth=auth,
-            origin=origin_of(base),
+            base_url=base,
             params=all_query,
             json_content=json_content,
             data=data,
@@ -373,10 +407,11 @@ class BaseClient:
             absolute = current.join(next_url)
         except httpx.InvalidURL as exc:
             raise DiditError(f"The API returned an invalid pagination link: {exc}") from exc
-        if absolute.scheme not in ("http", "https") or origin_of(absolute) != prepared.origin:
+        allowed_origin = origin_of(prepared.base_url)
+        if absolute.scheme not in ("http", "https") or origin_of(absolute) != allowed_origin:
             raise DiditError(
                 f"Refusing to follow a pagination link to another origin ({origin_of(absolute)}); "
-                f"the API key is only sent to {prepared.origin}."
+                f"the API key is only sent to {allowed_origin}."
             )
         return replace(prepared, url=str(absolute), params=[])
 
@@ -385,36 +420,54 @@ class BaseClient:
     ) -> httpx.Request:
         # Header names are case-insensitive: a later value replaces an earlier one
         # whatever its case, so no header is ever sent twice.
-        headers: dict[str, str] = {}
-        removed: set[str] = set()
+        removed: set[str] | None = None
+        if (
+            prepared.accept == "application/json"
+            and not prepared.headers
+            and not self._default_has_cred
+        ):
+            headers = self._base_headers.copy()
+            if prepared.auth == "api_key" and self.api_key:
+                headers["x-api-key"] = self.api_key
+            elif prepared.auth == "account_token" and self.account_token:
+                headers["Authorization"] = f"Bearer {self.account_token}"
+            has_content_type = self._default_has_content_type
+        else:
+            headers = {}
+            lower_map: dict[str, str] = {}
+            removed = set()
 
-        def put(name: str, value: str | None) -> None:
-            for existing in [k for k in headers if k.lower() == name.lower()]:
-                del headers[existing]
-            if value is None:
-                removed.add(name.lower())
-            else:
-                removed.discard(name.lower())
-                headers[name] = value
+            def put(name: str, value: str | None) -> None:
+                lower = name.lower()
+                existing = lower_map.pop(lower, None)
+                if existing is not None:
+                    del headers[existing]
+                if value is None:
+                    removed.add(lower)
+                else:
+                    removed.discard(lower)
+                    headers[name] = value
+                    lower_map[lower] = name
 
-        put("Accept", prepared.accept)
-        put("User-Agent", user_agent())
-        put("X-Didit-Client", client_header())
-        for name, default in self.default_headers.items():
-            if name.lower() == _KEY_HEADER_LOWER:
-                continue  # a client-wide default never counts as an idempotency key
-            put(name, default)
-        # Credentials are only ever attached for the origin the request was built for.
-        if prepared.auth == "api_key" and self.api_key:
-            put("x-api-key", self.api_key)
-        elif prepared.auth == "account_token" and self.account_token:
-            put("Authorization", f"Bearer {self.account_token}")
-        for name, override in prepared.headers.items():
-            put(name, override)
+            put("Accept", prepared.accept)
+            put("User-Agent", user_agent())
+            put("X-Didit-Client", client_header())
+            for name, default in self.default_headers.items():
+                if name.lower() == _KEY_HEADER_LOWER:
+                    continue  # a client-wide default never counts as an idempotency key
+                put(name, default)
+            # Credentials are only ever attached for the origin the request was built for.
+            if prepared.auth == "api_key" and self.api_key:
+                put("x-api-key", self.api_key)
+            elif prepared.auth == "account_token" and self.account_token:
+                put("Authorization", f"Bearer {self.account_token}")
+            for name, override in prepared.headers.items():
+                put(name, override)
+            has_content_type = "content-type" in lower_map
 
         kwargs: dict[str, Any] = {"headers": headers, "params": prepared.params or None}
         if prepared.json_content is not None:
-            if not any(k.lower() == "content-type" for k in headers):
+            if not has_content_type:
                 headers["Content-Type"] = "application/json"
             kwargs["content"] = prepared.json_content
         elif prepared.files is not None or prepared.data is not None:
@@ -428,9 +481,10 @@ class BaseClient:
         kwargs["timeout"] = timeout
         request = client.build_request(prepared.method, prepared.url, **kwargs)
         # httpx adds its own defaults (User-Agent, ...); honour an explicit removal.
-        for name in removed:
-            if name in request.headers:
-                del request.headers[name]
+        if removed:
+            for name in removed:
+                if name in request.headers:
+                    del request.headers[name]
         return request
 
     # Response handling ------------------------------------------------------
@@ -441,8 +495,8 @@ class BaseClient:
     def _status_error(self, response: httpx.Response) -> DiditError:
         body: object
         try:
-            body = response.json()
-        except ValueError:
+            body = decode_json_bytes(response.content)
+        except (ValueError, RecursionError):
             body = response.text or None
         return make_status_error(response, body, redact=self._redactions())
 
@@ -464,8 +518,8 @@ class BaseClient:
         if response.status_code == 204 or not response.content:
             return None
         try:
-            data = response.json()
-        except ValueError as exc:
+            data = decode_json_bytes(response.content)
+        except (ValueError, RecursionError) as exc:
             raise APIResponseValidationError(
                 response=response,
                 message=(
@@ -485,7 +539,7 @@ class BaseClient:
                 request.url.path,
                 response.status_code,
                 (time.monotonic() - started) * 1000,
-                _request_id(response.headers) or "-",
+                _request_id(response.headers, self._redactions()) or "-",
             )
 
     def _log_retry(

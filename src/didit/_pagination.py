@@ -20,6 +20,7 @@ import httpx
 from ._exceptions import APIResponseValidationError, DiditError
 from ._models import BaseModel, validate_response
 from ._response import response_mode
+from ._utils import decode_json_bytes
 
 if TYPE_CHECKING:
     from ._base_client import AsyncAPIClient, PreparedRequest, SyncAPIClient
@@ -66,8 +67,8 @@ class _BasePage(Generic[ItemT]):
     @staticmethod
     def _fields(response: httpx.Response, cast_to: Any, item_type: Any) -> dict[str, Any]:
         try:
-            data: object = response.json() if response.content else None
-        except ValueError:
+            data: object = decode_json_bytes(response.content) if response.content else None
+        except (ValueError, RecursionError):
             data = None
         if not isinstance(data, dict):
             raise APIResponseValidationError(

@@ -57,20 +57,29 @@ class BaseModel(pydantic.BaseModel):
         A required field the API left out reads ``None`` (instead of raising
         ``AttributeError`` on access) and stays out of ``model_fields_set``.
         """
-        by_alias = {(field.alias or name): name for name, field in cls.model_fields.items()}
+        by_alias = _by_alias(cls)
         values: dict[str, Any] = {}
+        extras: dict[str, Any] = {}
         sent: set[str] = set()
         for key, value in data.items():
             name = by_alias.get(key)
             if name is None:
-                values[key] = value
+                extras[key] = value
                 continue
             sent.add(name)
             values[key] = construct_type(cls.model_fields[name].annotation, value)
         for name, field in cls.model_fields.items():
             if name not in sent and field.is_required():
                 values[field.alias or name] = None
-        return cls.model_construct(_fields_set=sent, **values)
+        model = cls.model_construct(_fields_set=sent, **values)
+        if model.model_extra is not None:
+            model.model_extra.update(extras)
+        return model
+
+
+@functools.cache
+def _by_alias(cls: type[BaseModel]) -> dict[str, str]:
+    return {(field.alias or name): name for name, field in cls.model_fields.items()}
 
 
 @functools.cache
@@ -122,12 +131,12 @@ def construct_type(type_: Any, value: object) -> object:
             except pydantic.ValidationError:
                 return type_.construct_lenient(cast("dict[str, Any]", value))
         return value
-    if origin in (list, list):
+    if origin is list:
         if isinstance(value, list):
             (inner,) = get_args(type_) or (Any,)
             return [construct_type(inner, item) for item in cast("list[object]", value)]
         return value
-    if origin in (dict, dict):
+    if origin is dict:
         if isinstance(value, dict):
             args = get_args(type_)
             inner = args[1] if len(args) == 2 else Any
@@ -146,21 +155,23 @@ def construct_type(type_: Any, value: object) -> object:
 
 
 def _overlap(model: type[BaseModel], data: dict[str, Any]) -> int:
-    names = {(field.alias or name) for name, field in model.model_fields.items()}
-    return len(names.intersection(data))
+    return len(_by_alias(model).keys() & data.keys())
 
 
 def validate_response(type_: Any, data: object) -> Any:
     """Validate ``data`` as ``type_``; fall back to :func:`construct_type`."""
     if type_ is Any or type_ is object:
         return data
+    adapter_type: Any = type_
     try:
-        return _adapter(type_).validate_python(data)
+        if isinstance(type_, type) and issubclass(type_, BaseModel):
+            return type_.model_validate(data)
+        return _adapter(adapter_type).validate_python(data)
     except pydantic.ValidationError as exc:
         log.debug(
             "Response does not match the published schema of %s (%d errors); "
             "returning it without validation.",
-            getattr(type_, "__name__", type_),
+            getattr(adapter_type, "__name__", adapter_type),
             exc.error_count(),
         )
-        return construct_type(type_, data)
+        return construct_type(adapter_type, data)

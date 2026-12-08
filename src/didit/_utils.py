@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import datetime as _dt
+import functools
 import json
 import os
 import platform
+import re
 import urllib.parse
 from collections.abc import Iterable, Mapping
 from typing import Any, cast
@@ -18,19 +20,17 @@ from ._types import NotGiven
 from ._version import __version__
 
 __all__ = [
+    "MAX_JSON_DEPTH",
+    "check_json_depth",
+    "decode_json_bytes",
     "encode_json",
     "encode_path",
     "env",
-    "is_given",
     "multipart_fields",
     "query_params",
     "strip_not_given",
     "user_agent",
 ]
-
-
-def is_given(value: object) -> bool:
-    return not isinstance(value, NotGiven)
 
 
 def env(name: str) -> str | None:
@@ -41,14 +41,97 @@ def env(name: str) -> str | None:
     return value or None
 
 
+_JSON_PRIMITIVES: frozenset[type[object]] = frozenset({str, int, bool, float, type(None)})
+_COMPACT_ENCODER = json.JSONEncoder(separators=(",", ":"), allow_nan=False)
+
+# Bounded JSON container depth enforced identically across Python 3.10-3.14 (Python 3.14's C
+# json parser checks OS stack size instead of a fixed counter and would otherwise accept tens
+# of thousands of nested containers that later overflow Pydantic serialization or recursive walks).
+MAX_JSON_DEPTH = 256
+# Strictly linear-time scanner: matches a JSON string (including unclosed strings at EOF
+# without backtracking) or a single container delimiter.
+_JSON_TOKEN_RE = re.compile(r'"[^"\\]*(?:\\[\s\S][^"\\]*)*(?:"|\\?\Z)|([{\[\]}])')
+
+
+def check_json_depth(text: str, max_depth: int = MAX_JSON_DEPTH) -> None:
+    """Raise :class:`ValueError` if JSON container nesting in ``text`` exceeds ``max_depth``."""
+    if len(text) <= max_depth or text.count("[") + text.count("{") <= max_depth:
+        return
+    depth = 0
+    for match in _JSON_TOKEN_RE.finditer(text):
+        ch = match.group(1)
+        if not ch:
+            continue
+        if ch == "[" or ch == "{":
+            depth += 1
+            if depth > max_depth:
+                raise ValueError(f"JSON nesting depth exceeds maximum of {max_depth}.")
+        elif depth > 0:
+            depth -= 1
+
+
+def decode_json_bytes(raw: bytes, *, max_depth: int = MAX_JSON_DEPTH) -> Any:
+    """Decode JSON ``bytes`` with a deterministic container nesting limit."""
+    if len(raw) <= max_depth or raw.count(b"[") + raw.count(b"{") <= max_depth:
+        return json.loads(raw)
+    text = raw.decode(json.detect_encoding(raw), "surrogatepass")
+    check_json_depth(text, max_depth)
+    return json.loads(text)
+
+
 def strip_not_given(value: object) -> Any:
     """Drop omitted (``NOT_GIVEN``) values, encode dates as ISO 8601 text and turn
     response models back into the JSON the API sent (so a result can be posted again)."""
+    vtype = type(value)
+    if vtype in _JSON_PRIMITIVES:
+        return value
+    if vtype is dict:
+        mapping = cast("dict[str, object]", value)
+        out_dict: dict[str, Any] | None = None
+        for k, v in mapping.items():
+            if type(v) in _JSON_PRIMITIVES:
+                if out_dict is not None:
+                    out_dict[k] = v
+                continue
+            if isinstance(v, NotGiven):
+                if out_dict is None:
+                    out_dict = {}
+                    for prev_k, prev_v in mapping.items():
+                        if prev_k == k:
+                            break
+                        out_dict[prev_k] = prev_v
+                continue
+            converted = strip_not_given(v)
+            if out_dict is not None:
+                out_dict[k] = converted
+            elif converted is not v:
+                out_dict = {}
+                for prev_k, prev_v in mapping.items():
+                    if prev_k == k:
+                        break
+                    out_dict[prev_k] = prev_v
+                out_dict[k] = converted
+        return mapping if out_dict is None else out_dict
+    if vtype is list:
+        items = cast("list[object]", value)
+        for idx, v in enumerate(items):
+            if type(v) in _JSON_PRIMITIVES:
+                continue
+            converted = strip_not_given(v)
+            if converted is not v:
+                out_list: list[Any] = items[:idx]
+                out_list.append(converted)
+                out_list.extend(strip_not_given(rest) for rest in items[idx + 1 :])
+                return out_list
+        return items
     if isinstance(value, pydantic.BaseModel):
         return value.model_dump(mode="json", by_alias=True, exclude_unset=True, warnings=False)
     if isinstance(value, Mapping):
-        items = cast("Mapping[str, object]", value).items()
-        return {k: strip_not_given(v) for k, v in items if not isinstance(v, NotGiven)}
+        return {
+            k: strip_not_given(v)
+            for k, v in cast("Mapping[str, object]", value).items()
+            if not isinstance(v, NotGiven)
+        }
     if isinstance(value, (list, tuple)):
         return [strip_not_given(v) for v in cast("Iterable[object]", value)]
     if isinstance(value, (_dt.datetime, _dt.date)):
@@ -60,7 +143,7 @@ def encode_json(value: object) -> bytes:
     """Compact JSON for a request body; raises :class:`DiditError` for values JSON
     cannot carry (``NaN``, ``Infinity``, arbitrary objects) before anything is sent."""
     try:
-        return json.dumps(strip_not_given(value), separators=(",", ":"), allow_nan=False).encode()
+        return _COMPACT_ENCODER.encode(strip_not_given(value)).encode()
     except (TypeError, ValueError) as exc:
         raise DiditError(f"The request body cannot be sent as JSON: {exc}") from exc
 
@@ -131,6 +214,7 @@ def encode_path(template: str, params: Mapping[str, object]) -> str:
     return out
 
 
+@functools.cache
 def user_agent() -> str:
     system = platform.system() or "unknown"
     return (
@@ -139,5 +223,6 @@ def user_agent() -> str:
     )
 
 
+@functools.cache
 def client_header() -> str:
     return f"python/{__version__}"
