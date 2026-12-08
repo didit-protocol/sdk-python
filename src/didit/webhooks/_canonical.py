@@ -15,31 +15,7 @@ from .._exceptions import WebhookVerificationError
 __all__ = ["canonical_json", "parse_body", "shorten_floats"]
 
 
-def shorten_floats(value: object) -> object:
-    """Write floats with an integral value as integers (``87.0`` -> ``87``), recursively."""
-    if isinstance(value, dict):
-        return {k: shorten_floats(v) for k, v in cast("dict[str, object]", value).items()}
-    if isinstance(value, list):
-        return [shorten_floats(v) for v in cast("list[object]", value)]
-    if isinstance(value, float) and value.is_integer():
-        return int(value)
-    return value
-
-
-def canonical_json(value: object) -> str:
-    """The canonical JSON text of a parsed webhook body."""
-    try:
-        return json.dumps(
-            shorten_floats(value),
-            sort_keys=True,
-            separators=(",", ":"),
-            ensure_ascii=False,
-            allow_nan=False,
-        )
-    except (TypeError, ValueError, RecursionError) as exc:
-        raise WebhookVerificationError(
-            "invalid_payload", "The webhook payload is not JSON data Didit sends."
-        ) from exc
+_PASSTHROUGH_TYPES: frozenset[type[object]] = frozenset({str, int, bool, type(None)})
 
 
 def _reject_constant(name: str) -> Any:
@@ -53,11 +29,72 @@ def _finite_float(text: str) -> float:
     return value
 
 
+_JSON_DECODER = json.JSONDecoder(parse_constant=_reject_constant, parse_float=_finite_float)
+_CANONICAL_ENCODER = json.JSONEncoder(
+    sort_keys=True,
+    separators=(",", ":"),
+    ensure_ascii=False,
+    allow_nan=False,
+)
+
+
+def shorten_floats(value: object) -> object:
+    """Write floats with an integral value as integers (``87.0`` -> ``87``), recursively."""
+    vtype = type(value)
+    if vtype in _PASSTHROUGH_TYPES:
+        return value
+    if vtype is float or isinstance(value, float):
+        f = cast("float", value)
+        return int(f) if f.is_integer() else f
+    if vtype is dict or isinstance(value, dict):
+        mapping = cast("dict[str, object]", value)
+        out_dict: dict[str, object] | None = None
+        for k, v in mapping.items():
+            if type(v) in _PASSTHROUGH_TYPES:
+                if out_dict is not None:
+                    out_dict[k] = v
+                continue
+            shortened = shorten_floats(v)
+            if out_dict is not None:
+                out_dict[k] = shortened
+            elif shortened is not v:
+                out_dict = {}
+                for prev_k, prev_v in mapping.items():
+                    if prev_k == k:
+                        break
+                    out_dict[prev_k] = prev_v
+                out_dict[k] = shortened
+        return mapping if out_dict is None else out_dict
+    if vtype is list or isinstance(value, list):
+        items = cast("list[object]", value)
+        for idx, v in enumerate(items):
+            if type(v) in _PASSTHROUGH_TYPES:
+                continue
+            shortened = shorten_floats(v)
+            if shortened is not v:
+                out_list: list[object] = items[:idx]
+                out_list.append(shortened)
+                out_list.extend(shorten_floats(rest) for rest in items[idx + 1 :])
+                return out_list
+        return items
+    return value
+
+
+def canonical_json(value: object) -> str:
+    """The canonical JSON text of a parsed webhook body."""
+    try:
+        return _CANONICAL_ENCODER.encode(shorten_floats(value))
+    except (TypeError, ValueError, RecursionError) as exc:
+        raise WebhookVerificationError(
+            "invalid_payload", "The webhook payload is not JSON data Didit sends."
+        ) from exc
+
+
 def parse_body(raw: bytes) -> dict[str, Any]:
     """Parse a webhook body strictly: UTF-8, standard JSON (no ``NaN``), an object."""
     try:
         text = raw.decode("utf-8")
-        value = json.loads(text, parse_constant=_reject_constant, parse_float=_finite_float)
+        value = _JSON_DECODER.decode(text)
     except (
         UnicodeDecodeError,
         ValueError,
