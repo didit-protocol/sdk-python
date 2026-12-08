@@ -9,9 +9,10 @@ own entry point; :func:`didit.webhooks.verify` rejects every alert delivery.
 
 from __future__ import annotations
 
+import re
 import time
-from collections.abc import Sequence
-from typing import Any, Literal, Union
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any, Literal, Union, cast
 
 from pydantic import Field
 
@@ -19,12 +20,11 @@ from .._exceptions import WebhookVerificationError
 from .._models import BaseModel, validate_response
 from ._canonical import parse_body
 from ._verify import (
-    _DIGITS,  # pyright: ignore[reportPrivateUsage]
+    _HEX,  # pyright: ignore[reportPrivateUsage]
     DEFAULT_TOLERANCE,
     HeadersLike,
     _check_tolerance,  # pyright: ignore[reportPrivateUsage]
     _matches,  # pyright: ignore[reportPrivateUsage]
-    _normalise_headers,  # pyright: ignore[reportPrivateUsage]
     _secrets,  # pyright: ignore[reportPrivateUsage]
 )
 
@@ -246,6 +246,38 @@ def parse_alert(payload: dict[str, Any]) -> AlertWebhookPayload:
     return validate_response(cls, payload)  # type: ignore[no-any-return]
 
 
+_ALERT_DIGITS = re.compile(r"^[0-9]+\Z")
+_MAX_TIMESTAMP_DIGITS = 20  # longer is centuries away from now: out of tolerance
+_MALFORMED = object()  # a header sent more than once, or not text
+
+
+def _alert_headers(headers: HeadersLike) -> dict[str, object]:
+    """``X-Timestamp`` and ``X-Signature-V2`` exactly as received: never
+    trimmed, and ``_MALFORMED`` when one is repeated or is not a string."""
+    wanted = ("x-timestamp", "x-signature-v2")
+    pairs: Iterable[tuple[Any, Any]]
+    pairs = cast("Mapping[Any, Any]", headers).items() if isinstance(headers, Mapping) else headers
+    out: dict[str, object] = {}
+    for raw_name, raw_value in pairs:
+        if isinstance(raw_name, bytes):  # raw ASGI scope["headers"]
+            raw_name = raw_name.decode("latin-1")
+        name = str(raw_name).lower()
+        if name.startswith("http_"):  # WSGI environ / Django request.META
+            name = name[5:].replace("_", "-")
+        if name not in wanted:
+            continue
+        value: object = raw_value
+        if isinstance(value, (list, tuple)):
+            items = cast("Sequence[Any]", value)
+            value = items[0] if len(items) == 1 else _MALFORMED
+        if isinstance(value, bytes):
+            value = value.decode("latin-1")
+        if not isinstance(value, str):
+            value = _MALFORMED
+        out[name] = _MALFORMED if name in out else value
+    return out
+
+
 def verify_alert(
     raw_body: bytes | bytearray | memoryview | str,
     headers: HeadersLike,
@@ -260,9 +292,14 @@ def verify_alert(
     secrets while you switch to a rotated one). The checks run in this order,
     and the body is parsed only after all of them pass:
 
-    1. ``X-Timestamp`` is unix seconds within ``tolerance`` seconds of now;
-    2. ``X-Signature-V2`` equals the hex HMAC-SHA256 of ``<X-Timestamp>.<raw body>``,
-       compared in constant time.
+    1. ``X-Timestamp`` is unix seconds (ASCII digits only) within ``tolerance``
+       seconds of now;
+    2. ``X-Signature-V2`` is 64 lowercase hex characters equal to the HMAC-SHA256
+       of ``<X-Timestamp>.<raw body>``, compared in constant time;
+    3. the body is a JSON object with a string ``webhook_type``.
+
+    Both headers are checked as received, before the body is read: a value
+    with surrounding whitespace, or a header sent twice, is rejected.
 
     Raises :class:`didit.WebhookVerificationError` (see ``reason``) for anything
     the request carries, or :class:`didit.ConfigurationError` for a missing or
@@ -270,32 +307,48 @@ def verify_alert(
     """
     keys = _secrets(secret)
     _check_tolerance(tolerance)
-    try:
-        raw = raw_body.encode("utf-8") if isinstance(raw_body, str) else bytes(raw_body)
-    except UnicodeEncodeError as exc:  # a str with a lone surrogate
-        raise WebhookVerificationError(
-            "invalid_payload", "The alert body is not valid UTF-8 text."
-        ) from exc
-    normalised = _normalise_headers(headers)
+    received = _alert_headers(headers)
 
-    header = normalised.get("x-timestamp", "")
-    if not _DIGITS.match(header):
+    # 1-2. The timestamp, as received: ASCII digits only, then the replay window.
+    header = received.get("x-timestamp")
+    if not isinstance(header, str) or not _ALERT_DIGITS.match(header):
         raise WebhookVerificationError(
             "missing_timestamp", "The alert delivery has no X-Timestamp of unix seconds."
         )
-    if abs(time.time() - int(header)) > tolerance:
+    if len(header) > _MAX_TIMESTAMP_DIGITS or abs(time.time() - int(header)) > tolerance:
         raise WebhookVerificationError(
             "timestamp_out_of_tolerance",
             f"X-Timestamp is more than {tolerance} seconds away from now; it may be a replay.",
         )
 
-    signature = normalised.get("x-signature-v2")
-    if not signature:
+    # 3. The signature, as received: present, then 64 lowercase hex characters,
+    # before the body is touched.
+    signature = received.get("x-signature-v2")
+    if signature is None or signature == "":
         raise WebhookVerificationError(
             "missing_signature", "The alert delivery has no X-Signature-V2 header."
         )
+    if not isinstance(signature, str) or not _HEX.match(signature):
+        raise WebhookVerificationError(
+            "invalid_signature", "X-Signature-V2 is not a lowercase hex HMAC-SHA256."
+        )
+
+    # 4. The HMAC over the exact body bytes, compared in constant time.
+    try:
+        raw = raw_body.encode("utf-8") if isinstance(raw_body, str) else bytes(raw_body)
+    except UnicodeEncodeError as exc:  # a str with a lone surrogate was never signed
+        raise WebhookVerificationError(
+            "invalid_signature", "The alert body is not the text Didit signed."
+        ) from exc
     if not _matches(header.encode("ascii") + b"." + raw, keys, [signature]):
         raise WebhookVerificationError(
             "invalid_signature", "The alert signature does not match the secret."
         )
-    return parse_alert(parse_body(raw))
+
+    # 5. Only now parse the body.
+    payload = parse_body(raw)
+    if not isinstance(payload.get("webhook_type"), str):
+        raise WebhookVerificationError(
+            "invalid_payload", "The alert body has no string webhook_type."
+        )
+    return parse_alert(payload)

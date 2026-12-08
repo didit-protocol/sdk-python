@@ -217,10 +217,20 @@ def test_a_body_that_does_not_match_the_schema_still_parses() -> None:
     assert alert.alert_id == payload["alert_id"]
 
 
-def test_a_body_without_webhook_type_is_unknown() -> None:
+@pytest.mark.parametrize("webhook_type", [None, 7, ["alert.test"]])
+def test_a_signed_body_without_a_string_webhook_type_is_invalid_payload(
+    webhook_type: Any,
+) -> None:
     payload = {k: v for k, v in EXAMPLES["alert.test"].items() if k != "webhook_type"}
+    if webhook_type is not None:
+        payload["webhook_type"] = webhook_type
     body, headers = _delivery(payload)
-    alert = webhooks.verify_alert(body, headers, SECRET)
+    assert _reason(body, headers) == "invalid_payload"
+
+
+def test_parse_alert_keeps_a_body_without_webhook_type_as_unknown() -> None:
+    payload = {k: v for k, v in EXAMPLES["alert.test"].items() if k != "webhook_type"}
+    alert = webhooks.parse_alert(payload)
     assert isinstance(alert, UnknownAlert)
     assert alert.payload == payload
 
@@ -276,6 +286,10 @@ def test_a_signature_made_without_the_prefix_is_rejected() -> None:
         lambda s: s[:-1] + ("0" if s[-1] != "0" else "1"),
         lambda s: "sha256=" + s,
         lambda s: "g" * 64,
+        lambda s: " " + s,
+        lambda s: s + " ",
+        lambda s: s + "\n",
+        lambda s: "\t" + s,
     ],
 )
 def test_malformed_or_wrong_signatures_are_rejected(mangle: Any) -> None:
@@ -332,7 +346,11 @@ def test_tolerance_is_configurable() -> None:
     assert isinstance(webhooks.verify_alert(body, headers, SECRET, tolerance=60), TestAlert)
 
 
-@pytest.mark.parametrize("value", [None, "", "abc", "-1", "1795594600.0", " ", "1" * 21])
+@pytest.mark.parametrize(
+    "value",
+    [None, "", "abc", "-1", "+1795594600", "1795594600.0", " ", " 1795594600", "1795594600 ",
+     "1795594600\n", "\u0661\u0667\u0669\u0665"],
+)
 def test_a_missing_or_malformed_timestamp_is_rejected(value: str | None) -> None:
     body, headers = _delivery(EXAMPLES["alert.test"])
     if value is None:
@@ -340,6 +358,50 @@ def test_a_missing_or_malformed_timestamp_is_rejected(value: str | None) -> None
     else:
         headers["X-Timestamp"] = value
     assert _reason(body, headers) == "missing_timestamp"
+
+
+@pytest.mark.parametrize("value", ["1" * 21, "9" * 5000, "0" * 30 + str(NOW)])
+def test_a_very_long_timestamp_is_out_of_tolerance_without_converting(value: str) -> None:
+    body, headers = _delivery(EXAMPLES["alert.test"])
+    headers["X-Timestamp"] = value
+    assert _reason(body, headers) == "timestamp_out_of_tolerance"
+
+
+@pytest.mark.parametrize("name", ["X-Timestamp", "X-Signature-V2"])
+def test_a_repeated_header_is_rejected(name: str) -> None:
+    body, headers = _delivery(EXAMPLES["alert.test"])
+    pairs = [*headers.items(), (name, headers[name])]
+    expected = "missing_timestamp" if name == "X-Timestamp" else "invalid_signature"
+    assert _reason(body, pairs) == expected
+    assert _reason(body, {**headers, name: [headers[name], headers[name]]}) == expected
+    # One value in a list (multi-value header APIs) is still accepted.
+    assert isinstance(webhooks.verify_alert(body, {**headers, name: [headers[name]]}, SECRET), TestAlert)
+
+
+def test_a_header_that_is_not_text_is_rejected() -> None:
+    body, headers = _delivery(EXAMPLES["alert.test"])
+    assert _reason(body, {**headers, "X-Timestamp": NOW}) == "missing_timestamp"
+    assert _reason(body, {**headers, "X-Signature-V2": 5}) == "invalid_signature"
+
+
+def test_a_malformed_signature_is_rejected_before_the_body_is_read() -> None:
+    class Untouchable(bytes):
+        def __bytes__(self) -> bytes:
+            raise AssertionError("the body was read")
+
+    headers = {"X-Timestamp": str(NOW), "X-Signature-V2": "nothex"}
+    assert _reason(Untouchable(b"{}"), headers) == "invalid_signature"
+
+
+def test_the_checks_run_in_the_documented_order() -> None:
+    body = b"{not json"
+    stale = str(NOW - 3600)
+    assert _reason(body, {"X-Signature-V2": "x"}) == "missing_timestamp"
+    assert _reason(body, {"X-Timestamp": stale}) == "timestamp_out_of_tolerance"
+    assert _reason(body, {"X-Timestamp": str(NOW)}) == "missing_signature"
+    assert _reason(body, {"X-Timestamp": str(NOW), "X-Signature-V2": "x"}) == "invalid_signature"
+    good = {"X-Timestamp": str(NOW), "X-Signature-V2": _sign(str(NOW), body)}
+    assert _reason(body, good) == "invalid_payload"
 
 
 def test_the_timestamp_is_checked_before_the_signature() -> None:
@@ -362,8 +424,10 @@ def test_an_unsigned_body_is_rejected_before_it_is_parsed() -> None:
     assert _reason(b"{not json", headers) == "invalid_signature"
 
 
-def test_a_str_body_with_a_lone_surrogate_is_invalid_payload() -> None:
-    assert _reason('{"a":"\ud800"}', {"X-Timestamp": str(NOW)}) == "invalid_payload"
+def test_a_str_body_with_a_lone_surrogate_is_invalid_signature() -> None:
+    headers = {"X-Timestamp": str(NOW), "X-Signature-V2": "0" * 64}
+    assert _reason('{"a":"\ud800"}', headers) == "invalid_signature"
+    assert _reason('{"a":"\ud800"}', {"X-Timestamp": str(NOW)}) == "missing_signature"
 
 
 # --- configuration -------------------------------------------------------------
