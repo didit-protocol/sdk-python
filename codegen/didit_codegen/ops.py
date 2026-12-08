@@ -67,10 +67,6 @@ class Method:
     description: str = ""
     deps: set[str] = field(default_factory=lambda: set())
 
-    @property
-    def is_async_def(self) -> bool:
-        return self.response.kind != "page"
-
 
 def types_module(resource: str, method: str, kind: str) -> str:
     return ".".join([*resource.split("."), f"{method}_{kind}"])

@@ -1,8 +1,34 @@
-"""Rules for the repository and customer-visible SDK material."""
+"""Executable contract tests for repository rules and DESIGN.md invariants."""
+
+from __future__ import annotations
 
 import hashlib
+import platform
 import re
 from pathlib import Path
+from typing import get_args
+
+import didit
+from didit._base_client import (
+    DEFAULT_ACCOUNT_BASE_URL,
+    DEFAULT_BASE_URL,
+    DEFAULT_MAX_RETRIES,
+    DEFAULT_TIMEOUT,
+    IDEMPOTENCY_KEY_HEADER,
+    INITIAL_RETRY_DELAY,
+    MAX_IDEMPOTENCY_KEY_LENGTH,
+    MAX_RETRY_AFTER,
+    MAX_RETRY_DELAY,
+)
+from didit._exceptions import _STATUS_ERRORS  # pyright: ignore[reportPrivateUsage]
+from didit._utils import client_header, user_agent
+from didit.authentication import AuthenticationTokenError
+from didit.webhooks import DEFAULT_TOLERANCE, WebhookVerificationReason
+from didit.webhooks._verify import (  # pyright: ignore[reportPrivateUsage]
+    _RAW,
+    _SIMPLE,
+    _V2,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -30,6 +56,8 @@ def test_customer_copy_avoids_internal_claims() -> None:
     }
     for path in [
         ROOT / "README.md",
+        ROOT / "CONTRIBUTING.md",
+        ROOT / "SECURITY.md",
         *sorted((ROOT / "examples").rglob("*.md")),
         *sorted((ROOT / "examples").rglob("*.py")),
         *sorted((ROOT / "src/didit").rglob("*.py")),
@@ -39,6 +67,70 @@ def test_customer_copy_avoids_internal_claims() -> None:
         for name in set(re.findall(r"[a-z0-9]+", content)):
             if len(name) in {9, 11}:
                 assert hashlib.sha256(name.encode()).hexdigest() not in supplier_names, path
+
+
+def test_error_hierarchy_contract() -> None:
+    assert issubclass(didit.DiditError, Exception)
+    for direct in (
+        didit.ConfigurationError,
+        didit.APIConnectionError,
+        didit.APIResponseValidationError,
+        didit.APIStatusError,
+        didit.WebhookVerificationError,
+        AuthenticationTokenError,
+    ):
+        assert issubclass(direct, didit.DiditError)
+    assert issubclass(didit.APITimeoutError, didit.APIConnectionError)
+    expected_status_map = {
+        400: didit.BadRequestError,
+        401: didit.AuthenticationError,
+        403: didit.PermissionDeniedError,
+        404: didit.NotFoundError,
+        409: didit.ConflictError,
+        422: didit.UnprocessableEntityError,
+        429: didit.RateLimitError,
+    }
+    assert _STATUS_ERRORS == expected_status_map
+    for cls in (*expected_status_map.values(), didit.InternalServerError):
+        assert issubclass(cls, didit.APIStatusError)
+        assert cls.__name__ in didit.__all__
+
+
+def test_client_defaults_and_retry_contract() -> None:
+    assert DEFAULT_BASE_URL == "https://verification.didit.me"
+    assert DEFAULT_ACCOUNT_BASE_URL == "https://apx.didit.me/auth/v2"
+    assert DEFAULT_TIMEOUT == 60.0
+    assert DEFAULT_MAX_RETRIES == 2
+    assert INITIAL_RETRY_DELAY == 0.5
+    assert MAX_RETRY_DELAY == 8.0
+    assert MAX_RETRY_AFTER == 60.0
+    assert IDEMPOTENCY_KEY_HEADER == "Idempotency-Key"
+    assert MAX_IDEMPOTENCY_KEY_LENGTH == 255
+
+
+def test_user_agent_and_client_header_contract() -> None:
+    expected_ua = (
+        f"didit-python/{didit.__version__} "
+        f"({platform.python_implementation()} {platform.python_version()}; "
+        f"{platform.system() or 'unknown'})"
+    )
+    assert user_agent() == expected_ua
+    assert client_header() == f"python/{didit.__version__}"
+
+
+def test_webhook_header_and_reason_contract() -> None:
+    assert DEFAULT_TOLERANCE == 300
+    assert _RAW == ("x-signature", "x-signature-previous")
+    assert _V2 == ("x-signature-v2", "x-signature-v2-previous")
+    assert _SIMPLE == ("x-signature-simple", "x-signature-simple-previous")
+    assert set(get_args(WebhookVerificationReason)) == {
+        "missing_signature",
+        "invalid_signature",
+        "missing_timestamp",
+        "timestamp_mismatch",
+        "timestamp_out_of_tolerance",
+        "invalid_payload",
+    }
 
 
 def test_readme_covers_the_integration_flows() -> None:

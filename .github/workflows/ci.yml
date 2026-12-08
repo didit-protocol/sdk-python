@@ -39,6 +39,9 @@ jobs:
           persist-credentials: false
       - name: Set up uv
         uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
       - name: Check that uv.lock matches pyproject.toml
         run: env -u UV_FROZEN uv lock --check
       - name: Install dependencies
@@ -63,6 +66,9 @@ jobs:
           persist-credentials: false
       - name: Set up uv
         uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
       - name: Install dependencies
         run: uv sync --frozen
       - name: Run type checker
@@ -79,6 +85,9 @@ jobs:
           persist-credentials: false
       - name: Set up uv
         uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
       - name: Install dependencies
         run: uv sync --frozen
       - name: Regenerate and compare with the committed code
@@ -135,6 +144,9 @@ jobs:
           persist-credentials: false
       - name: Set up uv
         uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
       - name: Build the sdist and the wheel
         run: uv build
       - name: Install the wheel into a fresh virtual environment

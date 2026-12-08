@@ -67,7 +67,7 @@ class _BasePage(Generic[ItemT]):
     def _fields(response: httpx.Response, cast_to: Any, item_type: Any) -> dict[str, Any]:
         try:
             data: object = response.json() if response.content else None
-        except ValueError:
+        except (ValueError, RecursionError):
             data = None
         if not isinstance(data, dict):
             raise APIResponseValidationError(

@@ -57,7 +57,7 @@ class BaseModel(pydantic.BaseModel):
         A required field the API left out reads ``None`` (instead of raising
         ``AttributeError`` on access) and stays out of ``model_fields_set``.
         """
-        by_alias = {(field.alias or name): name for name, field in cls.model_fields.items()}
+        by_alias = _by_alias(cls)
         values: dict[str, Any] = {}
         extras: dict[str, Any] = {}
         sent: set[str] = set()
@@ -75,6 +75,11 @@ class BaseModel(pydantic.BaseModel):
         if model.model_extra is not None:
             model.model_extra.update(extras)
         return model
+
+
+@functools.cache
+def _by_alias(cls: type[BaseModel]) -> dict[str, str]:
+    return {(field.alias or name): name for name, field in cls.model_fields.items()}
 
 
 @functools.cache
@@ -126,12 +131,12 @@ def construct_type(type_: Any, value: object) -> object:
             except pydantic.ValidationError:
                 return type_.construct_lenient(cast("dict[str, Any]", value))
         return value
-    if origin in (list, list):
+    if origin is list:
         if isinstance(value, list):
             (inner,) = get_args(type_) or (Any,)
             return [construct_type(inner, item) for item in cast("list[object]", value)]
         return value
-    if origin in (dict, dict):
+    if origin is dict:
         if isinstance(value, dict):
             args = get_args(type_)
             inner = args[1] if len(args) == 2 else Any
@@ -150,8 +155,7 @@ def construct_type(type_: Any, value: object) -> object:
 
 
 def _overlap(model: type[BaseModel], data: dict[str, Any]) -> int:
-    names = {(field.alias or name) for name, field in model.model_fields.items()}
-    return len(names.intersection(data))
+    return len(_by_alias(model).keys() & data.keys())
 
 
 def validate_response(type_: Any, data: object) -> Any:
@@ -159,6 +163,8 @@ def validate_response(type_: Any, data: object) -> Any:
     if type_ is Any or type_ is object:
         return data
     try:
+        if isinstance(type_, type) and issubclass(type_, BaseModel):
+            return type_.model_validate(data)
         return _adapter(type_).validate_python(data)
     except pydantic.ValidationError as exc:
         log.debug(
