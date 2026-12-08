@@ -115,10 +115,6 @@ class Operation:
     deprecation_note: str | None = None
     parameters: list[Json] = field(default_factory=lambda: [])
 
-    @property
-    def operation_id(self) -> str:
-        return str(self.op.get("operationId") or self.key)
-
 
 @dataclass
 class Model:
