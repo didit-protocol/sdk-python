@@ -34,6 +34,7 @@ from ._response import APIResponse, AsyncAPIResponse, response_mode
 from ._types import NOT_GIVEN, Headers, NotGiven, Query, Timeout
 from ._utils import (
     client_header,
+    decode_json_bytes,
     encode_json,
     encode_path,
     multipart_fields,
@@ -129,7 +130,7 @@ def validate_idempotency_key(key: object) -> str:
 def is_idempotency_key_in_progress(response: httpx.Response) -> bool:
     """Whether a (fully read) 409 says the first request with this key is still running."""
     try:
-        body = response.json()
+        body = decode_json_bytes(response.content)
     except (ValueError, RecursionError):
         return False
     if not isinstance(body, dict):
@@ -494,7 +495,7 @@ class BaseClient:
     def _status_error(self, response: httpx.Response) -> DiditError:
         body: object
         try:
-            body = response.json()
+            body = decode_json_bytes(response.content)
         except (ValueError, RecursionError):
             body = response.text or None
         return make_status_error(response, body, redact=self._redactions())
@@ -517,7 +518,7 @@ class BaseClient:
         if response.status_code == 204 or not response.content:
             return None
         try:
-            data = response.json()
+            data = decode_json_bytes(response.content)
         except (ValueError, RecursionError) as exc:
             raise APIResponseValidationError(
                 response=response,

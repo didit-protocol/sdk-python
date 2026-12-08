@@ -44,6 +44,40 @@ def env(name: str) -> str | None:
 _JSON_PRIMITIVES: frozenset[type[object]] = frozenset({str, int, bool, float, type(None)})
 _COMPACT_ENCODER = json.JSONEncoder(separators=(",", ":"), allow_nan=False)
 
+# Bounded JSON container depth enforced identically across Python 3.10-3.14 (Python 3.14's C
+# json parser checks OS stack size instead of a fixed counter and would otherwise accept tens
+# of thousands of nested containers that later overflow Pydantic serialization or recursive walks).
+MAX_JSON_DEPTH = 256
+# Strictly linear-time scanner: matches a JSON string (including unclosed strings at EOF
+# without backtracking) or a single container delimiter.
+_JSON_TOKEN_RE = re.compile(r'"[^"\\]*(?:\\[\s\S][^"\\]*)*(?:"|\\?\Z)|([{\[\]}])')
+
+
+def check_json_depth(text: str, max_depth: int = MAX_JSON_DEPTH) -> None:
+    """Raise :class:`ValueError` if JSON container nesting in ``text`` exceeds ``max_depth``."""
+    if len(text) <= max_depth or text.count("[") + text.count("{") <= max_depth:
+        return
+    depth = 0
+    for match in _JSON_TOKEN_RE.finditer(text):
+        ch = match.group(1)
+        if not ch:
+            continue
+        if ch == "[" or ch == "{":
+            depth += 1
+            if depth > max_depth:
+                raise ValueError(f"JSON nesting depth exceeds maximum of {max_depth}.")
+        elif depth > 0:
+            depth -= 1
+
+
+def decode_json_bytes(raw: bytes, *, max_depth: int = MAX_JSON_DEPTH) -> Any:
+    """Decode JSON ``bytes`` with a deterministic container nesting limit."""
+    if len(raw) <= max_depth or raw.count(b"[") + raw.count(b"{") <= max_depth:
+        return json.loads(raw)
+    text = raw.decode(json.detect_encoding(raw), "surrogatepass")
+    check_json_depth(text, max_depth)
+    return json.loads(text)
+
 
 def strip_not_given(value: object) -> Any:
     """Drop omitted (``NOT_GIVEN``) values, encode dates as ISO 8601 text and turn

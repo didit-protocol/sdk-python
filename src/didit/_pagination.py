@@ -20,6 +20,7 @@ import httpx
 from ._exceptions import APIResponseValidationError, DiditError
 from ._models import BaseModel, validate_response
 from ._response import response_mode
+from ._utils import decode_json_bytes
 
 if TYPE_CHECKING:
     from ._base_client import AsyncAPIClient, PreparedRequest, SyncAPIClient
