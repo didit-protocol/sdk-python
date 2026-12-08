@@ -7,6 +7,7 @@ import functools
 import json
 import os
 import platform
+import re
 import urllib.parse
 from collections.abc import Iterable, Mapping
 from typing import Any, cast
@@ -19,6 +20,9 @@ from ._types import NotGiven
 from ._version import __version__
 
 __all__ = [
+    "MAX_JSON_DEPTH",
+    "check_json_depth",
+    "decode_json_bytes",
     "encode_json",
     "encode_path",
     "env",
