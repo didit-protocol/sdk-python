@@ -105,12 +105,12 @@ def test_rejects_a_changed_body() -> None:
 
 def test_a_malformed_body_never_raises_and_keeps_values_as_sent() -> None:
     event = webhooks.parse_event(
-        {**BODY, "risk_score": "high", "sanctions_hit": "yes", "alert_id": ["x"]}
+        {**BODY, "risk_score": "high", "sanctions_hit": {"x": 1}, "alert_id": ["x"]}
     )
     assert isinstance(event, WalletAlertTriggeredEvent)
     loose: Any = event
     assert loose.risk_score == "high"
-    assert loose.sanctions_hit == "yes"
+    assert loose.sanctions_hit == {"x": 1}
     assert loose.alert_id == ["x"]
     assert event.wallet_address == BODY["wallet_address"]
 
