@@ -22,7 +22,7 @@ from didit._base_client import (
 )
 from didit._exceptions import _STATUS_ERRORS  # pyright: ignore[reportPrivateUsage]
 from didit._utils import client_header, user_agent
-from didit.authentication import AuthenticationTokenError
+from didit.authentication import TokenVerificationError
 from didit.webhooks import DEFAULT_TOLERANCE, WebhookVerificationReason
 from didit.webhooks._verify import (  # pyright: ignore[reportPrivateUsage]
     _RAW,
@@ -77,7 +77,7 @@ def test_error_hierarchy_contract() -> None:
         didit.APIResponseValidationError,
         didit.APIStatusError,
         didit.WebhookVerificationError,
-        AuthenticationTokenError,
+        TokenVerificationError,
     ):
         assert issubclass(direct, didit.DiditError)
     assert issubclass(didit.APITimeoutError, didit.APIConnectionError)
@@ -90,7 +90,7 @@ def test_error_hierarchy_contract() -> None:
         422: didit.UnprocessableEntityError,
         429: didit.RateLimitError,
     }
-    assert _STATUS_ERRORS == expected_status_map
+    assert expected_status_map == _STATUS_ERRORS
     for cls in (*expected_status_map.values(), didit.InternalServerError):
         assert issubclass(cls, didit.APIStatusError)
         assert cls.__name__ in didit.__all__
