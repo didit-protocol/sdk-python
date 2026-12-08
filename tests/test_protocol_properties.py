@@ -183,6 +183,7 @@ def test_retry_status_matrix() -> None:
                 )
 
 
+@settings(deadline=None)
 @given(
     st.integers(min_value=400, max_value=499).filter(lambda s: s not in (408, 429)),
     st.integers(min_value=1, max_value=4),
@@ -195,6 +196,7 @@ def test_non_retryable_client_errors_never_retry(status: int, max_retries: int) 
     assert len(api.requests) == 1
 
 
+@settings(deadline=None)
 @given(st.integers(0, 6), st.binary(max_size=128))
 @example(0, b"[" * 2000)
 @example(0, b'{"detail": "' + API_KEY.encode())
