@@ -162,15 +162,16 @@ def validate_response(type_: Any, data: object) -> Any:
     """Validate ``data`` as ``type_``; fall back to :func:`construct_type`."""
     if type_ is Any or type_ is object:
         return data
+    adapter_type: Any = type_
     try:
         if isinstance(type_, type) and issubclass(type_, BaseModel):
             return type_.model_validate(data)
-        return _adapter(type_).validate_python(data)
+        return _adapter(adapter_type).validate_python(data)
     except pydantic.ValidationError as exc:
         log.debug(
             "Response does not match the published schema of %s (%d errors); "
             "returning it without validation.",
-            getattr(type_, "__name__", str(type_)),
+            getattr(adapter_type, "__name__", adapter_type),
             exc.error_count(),
         )
-        return construct_type(type_, data)
+        return construct_type(adapter_type, data)
