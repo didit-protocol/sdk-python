@@ -241,6 +241,38 @@ Events: `SessionStatusUpdatedEvent`, `SessionDataUpdatedEvent`, `UserStatusUpdat
 `BankConnectionUpdatedEvent` has two shapes: a revocation starting reads `revocation_status` (`"pending"`), every other update reads `status_reason` (`"insufficient_balance"`, `"first_sync_failed"` or `None`) and `ends_at` (a date-time string or `None`); the fields of the other shape read `None`.
 `BankConnectionRevokedEvent` may read `ended_by` `"system"` with `status_reason` `"unpaid"`: Didit ended the connection because its coming month was not paid.
 
+### Team alerts
+
+Didit can also send team alerts (`alert.*`: a session in review, a low balance, a degraded service and so on) to an Alert webhook destination, set up in Organization settings > Team notifications. They are signed differently from the webhooks above, so verify them with `didit.webhooks.verify_alert`, never with `verify`:
+
+```python
+import didit
+from didit.webhooks import BillingLowBalanceAlert, UnknownAlert, VerificationInReviewAlert
+
+
+def handle_alert(raw_body: bytes, headers) -> int:
+    """raw_body: the exact request bytes. ALERT_SECRET: the full secret, "whsec_" included."""
+    try:
+        alert = didit.webhooks.verify_alert(raw_body, headers, ALERT_SECRET)
+    except didit.WebhookVerificationError as err:
+        print("rejected:", err.reason)
+        return 400  # answer 400, never 401/403/404/410
+
+    value = alert.data.value if alert.data else None  # every field may be None
+    if isinstance(alert, VerificationInReviewAlert):
+        print("review", value, alert.url)
+    elif isinstance(alert, BillingLowBalanceAlert):
+        print("top up", value)
+    elif isinstance(alert, UnknownAlert):
+        pass  # a newer alert type; alert.payload holds the whole body
+    return 204
+```
+
+- `X-Signature-V2` must be the hex HMAC-SHA256 of `<X-Timestamp>.<raw body>` keyed with the full secret, compared in constant time; `X-Timestamp` must be within `tolerance` seconds (default 300) of now. Both headers are checked exactly as received (no trimming; a repeated header is rejected) before the body is read, and the body must be a JSON object with a string `webhook_type`.
+- Errors use the same `WebhookVerificationError` reasons: `missing_timestamp`, `timestamp_out_of_tolerance`, `missing_signature`, `invalid_signature`, `invalid_payload`. A missing or empty secret raises `ConfigurationError`.
+- Alerts: `VerificationInReviewAlert`, `BusinessVerificationInReviewAlert`, `TransactionHeldAlert`, `AmlMonitoringHitAlert`, `BillingLowBalanceAlert`, `BillingBankConnectionsEndingAlert`, `BillingAutorefillFailedAlert` (`data.paused`), `BillingBackupCardChargedAlert`, `WebhookDeliveryFailingAlert`, `ServiceDegradedAlert` and `ServiceRecoveredAlert` (`data` is a `ServiceStatusAlertData`), `TestAlert`, and `UnknownAlert` for types this version does not know. Every alert reads `alert_id` (the same on retries, so skip ones you handled), `created_at`, `severity`, `organization`, `title`, `subtitle`, `data` (`event`, `label`, `value`) and `url`; unknown keys stay readable.
+- `client.webhooks.verify_alert(...)` does the same. See `examples/webhooks/flask_alerts_app.py`.
+
 ## Authentication
 
 [Didit Authentication](https://docs.didit.me) gives your application its own OpenID Connect issuer for your end users (early access; production with the 2026-11-01 release). The `didit.authentication` module verifies the tokens that issuer signs, in your backend, and calls its token, session and step-up endpoints. It never uses the API key. Install it with `pip install "didit-sdk[auth]"`.
