@@ -38,7 +38,6 @@ SECRET = "whsec_test_release_contract_0001"
 NOW = 1_760_702_400
 
 # The events DESIGN 9.4 types (the Bank events included), plus the registry-search event it names there.
-# kyb.registry_search.resolved and wallet.alert.triggered are not in the released WebhookEvent enum yet.
 # Everything else the released document accepts arrives as UnknownEvent, which
 # keeps the whole body in ``payload`` (DESIGN 9.4).
 TYPED_EVENTS = {
@@ -72,8 +71,6 @@ TYPED_EVENTS = {
     "bank.sync.failed",
     "bank.sync.recovered",
 }
-
-NOT_IN_RELEASED_ENUM = {"kyb.registry_search.resolved", "wallet.alert.triggered"}
 
 
 def _sign(message: bytes) -> str:
@@ -124,7 +121,7 @@ def test_every_released_webhook_event_verifies(
 def test_typed_events_are_the_design_set() -> None:
     """The hand-written typed union is exactly DESIGN 9.4, so a new one is a design change."""
     assert set(_BY_TYPE) == TYPED_EVENTS
-    assert set(RELEASED_EVENTS) >= TYPED_EVENTS - NOT_IN_RELEASED_ENUM
+    assert TYPED_EVENTS - {"kyb.registry_search.resolved"} <= set(RELEASED_EVENTS)
 
 
 def test_version_contract_agrees_across_release_files() -> None:
