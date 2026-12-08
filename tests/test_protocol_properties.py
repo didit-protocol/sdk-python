@@ -20,6 +20,7 @@ from didit import (
 )
 from didit._base_client import parse_retry_after, retry_delay, should_retry_status
 from didit._models import BaseModel, validate_response
+from didit._utils import MAX_JSON_DEPTH, decode_json_bytes
 from didit.webhooks._verify import _matches
 from tests.mock_api import API_KEY, MockAPI
 

@@ -11,6 +11,7 @@ import math
 from typing import Any, cast
 
 from .._exceptions import WebhookVerificationError
+from .._utils import check_json_depth
 
 __all__ = ["canonical_json", "parse_body", "shorten_floats"]
 
@@ -94,6 +95,7 @@ def parse_body(raw: bytes) -> dict[str, Any]:
     """Parse a webhook body strictly: UTF-8, standard JSON (no ``NaN``), an object."""
     try:
         text = raw.decode("utf-8")
+        check_json_depth(text)
         value = _JSON_DECODER.decode(text)
     except (
         UnicodeDecodeError,
