@@ -20,6 +20,7 @@ from didit import (
 )
 from didit._base_client import parse_retry_after, retry_delay, should_retry_status
 from didit._models import BaseModel, validate_response
+from didit._utils import MAX_JSON_DEPTH, decode_json_bytes
 from didit.webhooks._verify import _matches
 from tests.mock_api import API_KEY, MockAPI
 
@@ -232,19 +233,56 @@ def test_retry_budget_and_malformed_error_redaction(budget: int, suffix: bytes) 
 
 
 def test_deeply_nested_success_bodies_raise_typed_validation_error() -> None:
-    deep = b"[" * 30_000 + b"]" * 30_000
-    api = MockAPI().add(httpx.Response(200, content=deep))
-    with api.client(max_retries=0) as client, pytest.raises(APIResponseValidationError) as exc:
-        client.sessions.retrieve_decision("s")
-    assert exc.value.response.request.headers["x-api-key"] == "[redacted]"
-
-    api_page = MockAPI().add(httpx.Response(200, content=deep))
-    with (
-        api_page.client(max_retries=0) as client,
-        pytest.raises(APIResponseValidationError) as exc2,
+    for deep in (
+        b"[" * 30_000 + b"]" * 30_000,
+        b'{"a":' * 30_000 + b"1" + b"}" * 30_000,
     ):
-        client.businesses.list()
-    assert exc2.value.response.request.headers["x-api-key"] == "[redacted]"
+        api = MockAPI().add(httpx.Response(200, content=deep))
+        with api.client(max_retries=0) as client, pytest.raises(APIResponseValidationError) as exc:
+            client.sessions.retrieve_decision("s")
+        assert exc.value.response.request.headers["x-api-key"] == "[redacted]"
+
+        api_page = MockAPI().add(httpx.Response(200, content=deep))
+        with (
+            api_page.client(max_retries=0) as client,
+            pytest.raises(APIResponseValidationError) as exc2,
+        ):
+            client.businesses.list()
+        assert exc2.value.response.request.headers["x-api-key"] == "[redacted]"
+
+
+def test_json_nesting_depth_boundaries() -> None:
+    # Exact boundary: MAX_JSON_DEPTH succeeds, MAX_JSON_DEPTH + 1 raises ValueError.
+    assert isinstance(decode_json_bytes(b"[" * MAX_JSON_DEPTH + b"]" * MAX_JSON_DEPTH), list)
+    with pytest.raises(ValueError, match="nesting depth"):
+        decode_json_bytes(b"[" * (MAX_JSON_DEPTH + 1) + b"]" * (MAX_JSON_DEPTH + 1))
+
+    deep_obj_ok = b'{"a":' * MAX_JSON_DEPTH + b"1" + b"}" * MAX_JSON_DEPTH
+    deep_obj_bad = b'{"a":' * (MAX_JSON_DEPTH + 1) + b"1" + b"}" * (MAX_JSON_DEPTH + 1)
+    assert isinstance(decode_json_bytes(deep_obj_ok), dict)
+    with pytest.raises(ValueError, match="nesting depth"):
+        decode_json_bytes(deep_obj_bad)
+
+    # Wide-but-shallow payloads and brackets inside strings (with escapes) are never rejected.
+    wide = json.dumps([{"i": i} for i in range(MAX_JSON_DEPTH + 50)]).encode()
+    assert len(decode_json_bytes(wide)) == MAX_JSON_DEPTH + 50
+
+    tricky_string = json.dumps(
+        {"text": "[" * (MAX_JSON_DEPTH + 50) + '\\"\\\\' + "{" * (MAX_JSON_DEPTH + 50)}
+    ).encode()
+    assert isinstance(decode_json_bytes(tricky_string), dict)
+
+    # UTF-8 BOM and UTF-16 respect the same depth boundary.
+    bom_wide = b"\xef\xbb\xbf" + wide
+    assert len(decode_json_bytes(bom_wide)) == MAX_JSON_DEPTH + 50
+    utf16_bad = ("[" * (MAX_JSON_DEPTH + 1) + "]" * (MAX_JSON_DEPTH + 1)).encode("utf-16")
+    with pytest.raises(ValueError, match="nesting depth"):
+        decode_json_bytes(utf16_bad)
+
+    # Leading closing brackets never let depth underflow to bypass the limit.
+    underflow = b"]" * 500 + b"[" * (MAX_JSON_DEPTH + 1) + b"]" * (MAX_JSON_DEPTH + 1)
+    with pytest.raises(ValueError, match="nesting depth"):
+        decode_json_bytes(underflow)
 
 
 class FutureResponse(BaseModel):

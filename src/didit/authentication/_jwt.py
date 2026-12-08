@@ -18,6 +18,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Literal, NoReturn
 
+from .._utils import check_json_depth
 from ._errors import TokenVerificationError, TokenVerificationReason
 
 __all__ = [
@@ -87,8 +88,10 @@ def _json_object(segment: str, part: str) -> dict[str, Any]:
     if raw is None:
         _fail("malformed", f"The token {part} is not base64url.")
     try:
+        text = raw.decode("utf-8")
+        check_json_depth(text)
         value: object = json.loads(
-            raw.decode("utf-8"), object_pairs_hook=_no_duplicates, parse_constant=_no_constants
+            text, object_pairs_hook=_no_duplicates, parse_constant=_no_constants
         )
     except (UnicodeDecodeError, ValueError, RecursionError):
         _fail("malformed", f"The token {part} is not valid JSON.")
