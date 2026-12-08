@@ -119,15 +119,25 @@ def test_unicode_delivery_buffers_and_replay_edges(text: str, tolerance: int, ts
 @example("-1")
 @example("1.0")
 @example("9" * 21)
+@example("0" * 20 + "1")
+@example("1 ")
+@example("1\r")
+@example(" 1")
+@example("01")
+@example("0001")
 def test_malformed_timestamp_headers(value: str) -> None:
-    # A non-decimal or out-of-range header value never matches timestamp=1.
-    bad = value if value != "1" else "!" + value
+    # A stripped 1-to-20-digit ASCII decimal equal to 1 matches timestamp=1 and
+    # proceeds to signature verification; every other value fails timestamp check.
+    stripped = value.strip()
+    matches_one = (
+        len(stripped) <= 20 and stripped.isascii() and stripped.isdigit() and int(stripped) == 1
+    )
     with (
         patch("didit.webhooks._verify.time.time", return_value=1),
         pytest.raises(WebhookVerificationError) as exc,
     ):
-        webhooks.verify(b'{"timestamp":1}', {"X-Timestamp": bad, "X-Signature": "0" * 64}, "k")
-    assert exc.value.reason == "timestamp_mismatch"
+        webhooks.verify(b'{"timestamp":1}', {"X-Timestamp": value, "X-Signature": "0" * 64}, "k")
+    assert exc.value.reason == ("invalid_signature" if matches_one else "timestamp_mismatch")
 
 
 @given(st.text(min_size=1, max_size=128))
