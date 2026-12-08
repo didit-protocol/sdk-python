@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.61.0](https://github.com/didit-protocol/sdk-python/compare/v1.60.0...v1.61.0) (2026-12-08)
+
+
+### Features
+
+* **webhooks:** type alert webhooks and verify their signatures ([daa308c](https://github.com/didit-protocol/sdk-python/commit/daa308c813141bb2677f85fe1c0481cacd49fbf9))
+
 ## [1.60.0](https://github.com/didit-protocol/sdk-python/compare/v1.59.0...v1.60.0) (2026-12-01)
 
 
