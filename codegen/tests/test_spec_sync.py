@@ -716,6 +716,25 @@ def test_the_sync_downloads_the_authentication_document() -> None:
     assert source["authentication.json"]["sha256"] == hashlib.sha256(data).hexdigest()
 
 
+def test_a_sync_whose_checks_pass_marks_its_draft_pull_request_ready() -> None:
+    # create-pull-request sets `draft` only when it opens the pull request, and the bot
+    # holds a draft sync, so a draft left by a failed sync stayed held after later green
+    # syncs (#201, 29 Nov to 9 Dec 2026) unless a later step clears it.
+    workflow = (REPO / ".github" / "workflows" / "spec-sync.yml").read_text("utf-8")
+    steps = {chunk.split("\n", 1)[0]: chunk for chunk in workflow.split("\n      - name: ")[1:]}
+    names = list(steps)
+    assert "id: pr\n" in steps["Open or update the spec sync pull request"]
+    ready = steps["Mark the pull request ready once its checks pass"]
+    assert "steps.checks.outputs.failed != 'true'" in ready
+    assert "steps.pr.outputs.pull-request-number != ''" in ready
+    assert 'gh pr ready "$NUMBER"' in ready
+    assert (
+        names.index("Open or update the spec sync pull request")
+        < names.index("Mark the pull request ready once its checks pass")
+        < names.index("Fail the run when a check failed")
+    )
+
+
 # Command line ----------------------------------------------------------------------------------
 
 
