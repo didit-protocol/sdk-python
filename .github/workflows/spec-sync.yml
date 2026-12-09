@@ -187,6 +187,7 @@ jobs:
             echo "$delimiter"
           } >> "$GITHUB_OUTPUT"
       - name: Open or update the spec sync pull request
+        id: pr
         if: steps.sync.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
@@ -207,6 +208,16 @@ jobs:
             tests/generated
           author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
           committer: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+      - name: Mark the pull request ready once its checks pass
+        # A sync that failed a check opens a draft; a later run whose checks pass clears it.
+        if: steps.sync.outputs.changed == 'true' && steps.checks.outputs.failed != 'true' && steps.pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ steps.pr.outputs.pull-request-number }}
+        run: |
+          if [ "$(gh pr view "$NUMBER" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = "true" ]; then
+            gh pr ready "$NUMBER" --repo "$GITHUB_REPOSITORY"
+          fi
       - name: Fail the run when a check failed
         if: steps.checks.outputs.failed == 'true'
         run: |
