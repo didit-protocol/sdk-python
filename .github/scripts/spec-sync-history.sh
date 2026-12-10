@@ -8,11 +8,13 @@ is_bot() {
 
 # Read all pages before using either the creation marker or the most recent conversion.
 sync_draft_history() {
-  gh api --paginate "repos/${1}/issues/${2}/timeline?per_page=100" | jq -ces '
+  local pages
+  pages="$(gh api --paginate "repos/${1}/issues/${2}/timeline?per_page=100")" || return 1
+  jq -ces '
     if length == 0 or any(.[]; type != "array") then error("expected timeline pages") else add end
     | {
         marked: any(.[]; .event == "labeled" and .actor.login == "github-actions[bot]"
                     and .label.name == "spec-sync-created-draft"),
         conversion: (map(select(.event == "convert_to_draft")) | last)
-      }'
+      }' <<< "$pages" || return 1
 }
