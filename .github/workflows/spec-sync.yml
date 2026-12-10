@@ -210,7 +210,7 @@ jobs:
           committer: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
       - name: Mark the pull request ready once its checks pass
         # A sync that failed a check opens a draft; a later run whose checks pass clears it,
-        # unless a person converted it to a draft (.github/scripts/spec-sync-ready.sh).
+        # unless a person opened it as or converted it to a draft (.github/scripts/spec-sync-ready.sh).
         if: steps.sync.outputs.changed == 'true' && steps.checks.outputs.failed == 'false' && steps.pr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ github.token }}
