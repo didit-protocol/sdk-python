@@ -746,22 +746,29 @@ sys.exit(99)
 @pytest.mark.skipif(sys.platform == "win32", reason="the step runs on ubuntu-latest only")
 @pytest.mark.skipif(shutil.which("jq") is None, reason="the script needs jq, as on ubuntu-latest")
 @pytest.mark.parametrize(
-    ("number", "exit_code", "calls"),
+    ("number", "exit_code", "calls", "damaged_page"),
     [
         # opened as a draft by a failed sync, never converted
-        ("101", 0, ["pr view", "api --paginate", "pr ready"]),
-        ("102", 0, ["pr view"]),  # already ready
+        ("101", 0, ["pr view", "api --paginate", "pr ready"], None),
+        ("102", 0, ["pr view"], None),  # already ready
         # converted to a draft by a maintainer (on the timeline's second page)
-        ("103", 0, ["pr view", "api --paginate"]),
+        ("103", 0, ["pr view", "api --paginate"], None),
         # opened as a draft by a maintainer, never converted
-        ("104", 0, ["pr view", "api --paginate"]),
-        ("105", 1, ["pr view"]),  # the draft lookup fails
+        ("104", 0, ["pr view", "api --paginate"], None),
+        ("105", 1, ["pr view"], None),  # the draft lookup fails
         # a draft from the sync, and the timeline lookup fails
-        ("106", 1, ["pr view", "api --paginate"]),
+        ("106", 1, ["pr view", "api --paginate"], None),
+        ("107", 0, ["pr view", "api --paginate", "pr ready"], None),  # token owner, Actions marker
+        ("108", 0, ["pr view", "api --paginate"], None),  # marked, later held by a maintainer
+        ("109", 0, ["pr view", "api --paginate", "pr ready"], None),  # valid empty timeline
+        ("110", 0, ["pr view", "api --paginate"], None),  # maintainer applied the marker label
+        ("101", 1, ["pr view", "api --paginate"], ""),
+        ("101", 1, ["pr view", "api --paginate"], "{}"),
+        ("101", 1, ["pr view", "api --paginate"], "[]{}"),
     ],
 )
 def test_a_green_sync_marks_only_a_draft_from_a_failed_sync_ready(
-    tmp_path: pathlib.Path, number: str, exit_code: int, calls: list[str]
+    tmp_path: pathlib.Path, number: str, exit_code: int, calls: list[str], damaged_page: str | None
 ) -> None:
     repository = "example-org/sdk-sample"
     bin_dir = tmp_path / "bin"
@@ -770,12 +777,19 @@ def test_a_green_sync_marks_only_a_draft_from_a_failed_sync_ready(
     gh = bin_dir / "gh"
     gh.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{bin_dir / "gh.py"}" "$@"\n', "utf-8")
     gh.chmod(0o755)
+    fixture = FIXTURES / "spec-sync-ready-gh.json"
+    if damaged_page is not None:
+        calls_to_replay = json.loads(fixture.read_text("utf-8"))
+        timeline = next(call for call in calls_to_replay if call["args"][0] == "api")
+        timeline["stdout"] = damaged_page
+        fixture = tmp_path / "damaged.json"
+        fixture.write_text(json.dumps(calls_to_replay), "utf-8")
     log = tmp_path / "gh.log"
     env = {
         **os.environ,
         "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
         "GITHUB_REPOSITORY": repository,
-        "GH_FIXTURE": str(FIXTURES / "spec-sync-ready-gh.json"),
+        "GH_FIXTURE": str(fixture),
         "GH_LOG": str(log),
     }
     bash = shutil.which("bash")
@@ -797,6 +811,14 @@ def test_the_sync_runs_the_ready_step_only_after_passing_checks() -> None:
     steps = {chunk.split("\n", 1)[0]: chunk for chunk in workflow.split("\n      - name: ")[1:]}
     names = list(steps)
     assert "id: pr\n" in steps["Open or update the spec sync pull request"]
+    marker = steps["Record the draft created by this sync"]
+    assert "steps.pr.outputs.pull-request-operation == 'created'" in marker
+    assert "steps.checks.outputs.failed == 'true'" in marker
+    assert "GH_TOKEN: ${{ github.token }}" in marker
+    assert (
+        'gh pr edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --add-label spec-sync-created-draft'
+        in marker
+    )
     ready = steps["Mark the pull request ready once its checks pass"]
     assert (
         "if: steps.sync.outputs.changed == 'true' && steps.checks.outputs.failed == 'false'"
