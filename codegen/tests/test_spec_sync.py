@@ -723,15 +723,15 @@ def test_the_sync_downloads_the_authentication_document() -> None:
 # sync, so a draft left by a failed sync stayed held after later green syncs (#201, 29 Nov to
 # 9 Dec 2026). .github/scripts/spec-sync-ready.sh clears it. The stand-in `gh` replays the shapes
 # of the responses GitHub gave on 10 Dec 2026 to the script's own commands, with a fictional
-# repository, pull requests and actors; it only logs `gh pr ready`.
+# repository, pull requests and actors; it logs every call and acts out only `gh pr ready`.
 
 READY_SCRIPT = REPO / ".github" / "scripts" / "spec-sync-ready.sh"
 GH_STUB = """
 import json, os, sys
 args = sys.argv[1:]
+with open(os.environ["GH_LOG"], "a") as log:
+    log.write(" ".join(args) + "\\n")
 if args[:2] == ["pr", "ready"]:
-    with open(os.environ["GH_READY_LOG"], "a") as log:
-        log.write(" ".join(args) + "\\n")
     sys.exit(0)
 for call in json.load(open(os.environ["GH_FIXTURE"])):
     if call["args"] == args:
@@ -746,18 +746,22 @@ sys.exit(99)
 @pytest.mark.skipif(sys.platform == "win32", reason="the step runs on ubuntu-latest only")
 @pytest.mark.skipif(shutil.which("jq") is None, reason="the script needs jq, as on ubuntu-latest")
 @pytest.mark.parametrize(
-    ("number", "exit_code", "ready"),
+    ("number", "exit_code", "calls"),
     [
-        ("101", 0, True),  # opened as a draft by a failed sync, never converted
-        ("102", 0, False),  # already ready
-        ("103", 0, False),  # converted to a draft by a maintainer (on the timeline's second page)
-        ("104", 0, False),  # opened as a draft by a maintainer, never converted
-        ("105", 1, False),  # the draft lookup fails
-        ("106", 1, False),  # a draft from the sync, and the timeline lookup fails
+        # opened as a draft by a failed sync, never converted
+        ("101", 0, ["pr view", "api --paginate", "pr ready"]),
+        ("102", 0, ["pr view"]),  # already ready
+        # converted to a draft by a maintainer (on the timeline's second page)
+        ("103", 0, ["pr view", "api --paginate"]),
+        # opened as a draft by a maintainer, never converted
+        ("104", 0, ["pr view", "api --paginate"]),
+        ("105", 1, ["pr view"]),  # the draft lookup fails
+        # a draft from the sync, and the timeline lookup fails
+        ("106", 1, ["pr view", "api --paginate"]),
     ],
 )
 def test_a_green_sync_marks_only_a_draft_from_a_failed_sync_ready(
-    tmp_path: pathlib.Path, number: str, exit_code: int, ready: bool
+    tmp_path: pathlib.Path, number: str, exit_code: int, calls: list[str]
 ) -> None:
     repository = "example-org/sdk-sample"
     bin_dir = tmp_path / "bin"
@@ -766,13 +770,13 @@ def test_a_green_sync_marks_only_a_draft_from_a_failed_sync_ready(
     gh = bin_dir / "gh"
     gh.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{bin_dir / "gh.py"}" "$@"\n', "utf-8")
     gh.chmod(0o755)
-    log = tmp_path / "ready.log"
+    log = tmp_path / "gh.log"
     env = {
         **os.environ,
         "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
         "GITHUB_REPOSITORY": repository,
         "GH_FIXTURE": str(FIXTURES / "spec-sync-ready-gh.json"),
-        "GH_READY_LOG": str(log),
+        "GH_LOG": str(log),
     }
     bash = shutil.which("bash")
     assert bash is not None
@@ -781,8 +785,11 @@ def test_a_green_sync_marks_only_a_draft_from_a_failed_sync_ready(
     )
     assert result.returncode == exit_code, result.stdout + result.stderr
     assert "no recorded response" not in result.stderr
-    calls = log.read_text("utf-8").splitlines() if log.exists() else []
-    assert calls == ([f"pr ready {number} --repo {repository}"] if ready else [])
+    made = log.read_text("utf-8").splitlines()
+    assert [" ".join(call.split(" ")[:2]) for call in made] == calls
+    assert [c for c in made if c.startswith("pr ready")] == (
+        [f"pr ready {number} --repo {repository}"] if "pr ready" in calls else []
+    )
 
 
 def test_the_sync_runs_the_ready_step_only_after_passing_checks() -> None:
