@@ -815,7 +815,10 @@ def test_the_sync_runs_the_ready_step_only_after_passing_checks() -> None:
     assert "steps.pr.outputs.pull-request-operation == 'created'" in marker
     assert "steps.checks.outputs.failed == 'true'" in marker
     assert "GH_TOKEN: ${{ github.token }}" in marker
-    assert 'gh pr edit "$NUMBER"' in marker and "--add-label spec-sync-created-draft" in marker
+    assert (
+        'gh pr edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --add-label spec-sync-created-draft'
+        in marker
+    )
     ready = steps["Mark the pull request ready once its checks pass"]
     assert (
         "if: steps.sync.outputs.changed == 'true' && steps.checks.outputs.failed == 'false'"
