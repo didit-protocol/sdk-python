@@ -209,15 +209,13 @@ jobs:
           author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
           committer: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
       - name: Mark the pull request ready once its checks pass
-        # A sync that failed a check opens a draft; a later run whose checks pass clears it.
-        if: steps.sync.outputs.changed == 'true' && steps.checks.outputs.failed != 'true' && steps.pr.outputs.pull-request-number != ''
+        # A sync that failed a check opens a draft; a later run whose checks pass clears it,
+        # unless a person converted it to a draft (.github/scripts/spec-sync-ready.sh).
+        if: steps.sync.outputs.changed == 'true' && steps.checks.outputs.failed == 'false' && steps.pr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ steps.pr.outputs.pull-request-number }}
-        run: |
-          if [ "$(gh pr view "$NUMBER" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = "true" ]; then
-            gh pr ready "$NUMBER" --repo "$GITHUB_REPOSITORY"
-          fi
+        run: bash .github/scripts/spec-sync-ready.sh "$NUMBER"
       - name: Fail the run when a check failed
         if: steps.checks.outputs.failed == 'true'
         run: |
