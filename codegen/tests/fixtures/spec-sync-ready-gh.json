@@ -1,0 +1,90 @@
+[
+  {
+    "args": [
+      "pr",
+      "view",
+      "201",
+      "--repo",
+      "didit-protocol/sdk-python",
+      "--json",
+      "isDraft",
+      "--jq",
+      ".isDraft"
+    ],
+    "stdout": "true\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "api",
+      "--paginate",
+      "repos/didit-protocol/sdk-python/issues/201/timeline",
+      "--jq",
+      ".[] | select(.event == \"convert_to_draft\") | \"\\(.actor.login) at \\(.created_at)\""
+    ],
+    "stdout": "",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "pr",
+      "view",
+      "133",
+      "--repo",
+      "didit-protocol/sdk-python",
+      "--json",
+      "isDraft",
+      "--jq",
+      ".isDraft"
+    ],
+    "stdout": "false\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "pr",
+      "view",
+      "49",
+      "--repo",
+      "didit-protocol/sdk-web",
+      "--json",
+      "isDraft",
+      "--jq",
+      ".isDraft"
+    ],
+    "stdout": "true\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "api",
+      "--paginate",
+      "repos/didit-protocol/sdk-web/issues/49/timeline",
+      "--jq",
+      ".[] | select(.event == \"convert_to_draft\") | \"\\(.actor.login) at \\(.created_at)\""
+    ],
+    "stdout": "arosasg at 2026-11-22T06:26:01Z\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "pr",
+      "view",
+      "99999",
+      "--repo",
+      "didit-protocol/sdk-python",
+      "--json",
+      "isDraft",
+      "--jq",
+      ".isDraft"
+    ],
+    "stdout": "",
+    "stderr": "GraphQL: Could not resolve to a PullRequest with the number of 99999. (repository.pullRequest)\n",
+    "exit": 1
+  }
+]
