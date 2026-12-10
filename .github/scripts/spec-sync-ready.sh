@@ -10,22 +10,14 @@
 #
 # - converted to a draft: the actor of the latest conversion decides. The sync never converts,
 #   so in practice that is a maintainer's hold, and the draft is kept.
-# - never converted: it was a draft from the start, and its author decides. A pull request a
-#   maintainer opened as a draft is kept.
-#
-# Only this repository's automation counts (the same logins as is_bot in bot-pull-request.sh).
+# - never converted: trust the workflow's creation marker or a recognized automation author.
 # A failed or unexpected lookup fails the step and leaves the pull request as it is.
 set -euo pipefail
 
 number="${1:?usage: spec-sync-ready.sh <pull request number>}"
 repo="${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is not set}"
 
-is_bot() {
-  case "$1" in
-    github-actions | 'github-actions[bot]' | app/github-actions) return 0 ;;
-    *) return 1 ;;
-  esac
-}
+source "$(dirname "${BASH_SOURCE[0]}")/spec-sync-history.sh"
 
 state="$(gh pr view "$number" --repo "$repo" --json isDraft,author --jq '"\(.isDraft) \(.author.login)"')"
 is_draft="${state%% *}"
@@ -42,22 +34,17 @@ case "$is_draft" in
     ;;
 esac
 
-# Every page, and the events themselves: the timeline's count ignores a type filter. gh prints
-# one JSON array per page; jq -s joins them, and fails the step on anything that is not JSON.
-timeline="$(gh api --paginate "repos/${repo}/issues/${number}/timeline?per_page=100")"
-conversions="$(jq -rs '[.[][] | select(.event == "convert_to_draft")] | length' <<< "$timeline")"
-if [ "$conversions" -gt 0 ]; then
-  decider="$(jq -rs '[.[][] | select(.event == "convert_to_draft")] | last | .actor.login // ""' <<< "$timeline")"
-  how="converted to a draft by ${decider:-an unknown actor} (latest of ${conversions} conversions)"
-else
-  decider="$author"
-  how="opened as a draft by ${decider}"
-fi
-
-if ! is_bot "$decider"; then
-  echo "#${number} was ${how}; left a draft."
+history="$(sync_draft_history "$repo" "$number")"
+if jq -e '.conversion != null' <<< "$history" > /dev/null; then
+  actor="$(jq -r '.conversion.actor.login // ""' <<< "$history")"
+  if ! is_bot "$actor"; then
+    echo "#${number} was converted to a draft by ${actor:-an unknown actor}; left a draft."
+    exit 0
+  fi
+elif ! is_bot "$author" && ! jq -e '.marked' <<< "$history" > /dev/null; then
+  echo "#${number} has no record of a sync-created draft; left a draft."
   exit 0
 fi
 
 gh pr ready "$number" --repo "$repo"
-echo "#${number} was ${how}, a failed sync; marked ready for review."
+echo "#${number} marked ready after its sync checks passed."

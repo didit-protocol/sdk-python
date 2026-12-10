@@ -208,6 +208,15 @@ jobs:
             tests/generated
           author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
           committer: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+      - name: Record the draft created by this sync
+        if: steps.pr.outputs.pull-request-operation == 'created' && steps.checks.outputs.failed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ steps.pr.outputs.pull-request-number }}
+        run: |
+          gh label create spec-sync-created-draft --repo "$GITHUB_REPOSITORY" --force \
+            --description "Opened as a draft by the spec sync workflow"
+          gh pr edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --add-label spec-sync-created-draft
       - name: Mark the pull request ready once its checks pass
         # A sync that failed a check opens a draft; a later run whose checks pass clears it,
         # unless a person opened it as or converted it to a draft (.github/scripts/spec-sync-ready.sh).

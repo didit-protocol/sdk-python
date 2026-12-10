@@ -124,12 +124,7 @@ case "$kind" in
   *) usage ;;
 esac
 
-is_bot() {
-  case "$1" in
-    github-actions | 'github-actions[bot]' | app/github-actions) return 0 ;;
-    *) return 1 ;;
-  esac
-}
+source "$(dirname "${BASH_SOURCE[0]}")/spec-sync-history.sh"
 
 # Turns auto-merge off and, unless the label is there already, labels and comments once.
 hold() {
@@ -164,8 +159,15 @@ handle() {
   author="$(jq -r '.author.login' <<< "$pr")"
 
   if ! is_bot "$author"; then
-    echo "#${number} was opened by ${author}, not by this repository's automation; left alone."
-    return 0
+    local history
+    if [ "$kind" != spec-sync ]; then
+      return 0
+    fi
+    history="$(sync_draft_history "$repo" "$number")"
+    if ! jq -e '.marked' <<< "$history" > /dev/null; then
+      echo "#${number} was opened by ${author} without a sync creation marker; left alone."
+      return 0
+    fi
   fi
   if jq -e --arg l "$person_hold_label" '.labels | any(.name == $l)' <<< "$pr" > /dev/null; then
     echo "#${number} is labelled ${person_hold_label}; left alone."
