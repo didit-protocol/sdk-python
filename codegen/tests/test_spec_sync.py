@@ -11,9 +11,11 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import os
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 from typing import Any
 
@@ -716,18 +718,77 @@ def test_the_sync_downloads_the_authentication_document() -> None:
     assert source["authentication.json"]["sha256"] == hashlib.sha256(data).hexdigest()
 
 
-def test_a_sync_whose_checks_pass_marks_its_draft_pull_request_ready() -> None:
-    # create-pull-request sets `draft` only when it opens the pull request, and the bot
-    # holds a draft sync, so a draft left by a failed sync stayed held after later green
-    # syncs (#201, 29 Nov to 9 Dec 2026) unless a later step clears it.
+# A draft sync pull request after a green sync ----------------------------------------------
+# create-pull-request sets `draft` only when it opens the pull request, and the bot holds a draft
+# sync, so a draft left by a failed sync stayed held after later green syncs (#201, 29 Nov to
+# 9 Dec 2026). .github/scripts/spec-sync-ready.sh clears it. The stand-in `gh` replays the
+# responses GitHub gave on 10 Dec 2026 to the script's own commands; it only logs `gh pr ready`.
+
+READY_SCRIPT = REPO / ".github" / "scripts" / "spec-sync-ready.sh"
+GH_STUB = """
+import json, os, sys
+args = sys.argv[1:]
+if args[:2] == ["pr", "ready"]:
+    with open(os.environ["GH_READY_LOG"], "a") as log:
+        log.write(" ".join(args) + "\\n")
+    sys.exit(0)
+for call in json.load(open(os.environ["GH_FIXTURE"])):
+    if call["args"] == args:
+        sys.stdout.write(call["stdout"])
+        sys.stderr.write(call["stderr"])
+        sys.exit(call["exit"])
+sys.stderr.write("no recorded response for: gh " + " ".join(args) + "\\n")
+sys.exit(99)
+"""
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the step runs on ubuntu-latest only")
+@pytest.mark.parametrize(
+    ("repository", "number", "exit_code", "ready"),
+    [
+        ("didit-protocol/sdk-python", "201", 0, True),  # draft opened by the failed 29 Nov sync
+        ("didit-protocol/sdk-python", "133", 0, False),  # already ready
+        ("didit-protocol/sdk-web", "49", 0, False),  # converted to a draft by a maintainer
+        ("didit-protocol/sdk-python", "99999", 1, False),  # the draft lookup fails
+    ],
+)
+def test_a_green_sync_marks_only_a_draft_from_a_failed_sync_ready(
+    tmp_path: pathlib.Path, repository: str, number: str, exit_code: int, ready: bool
+) -> None:
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "gh.py").write_text(GH_STUB, "utf-8")
+    gh = bin_dir / "gh"
+    gh.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{bin_dir / "gh.py"}" "$@"\n', "utf-8")
+    gh.chmod(0o755)
+    log = tmp_path / "ready.log"
+    env = {
+        **os.environ,
+        "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
+        "GITHUB_REPOSITORY": repository,
+        "GH_FIXTURE": str(FIXTURES / "spec-sync-ready-gh.json"),
+        "GH_READY_LOG": str(log),
+    }
+    result = subprocess.run(
+        ["bash", str(READY_SCRIPT), number], env=env, capture_output=True, text=True, timeout=60
+    )
+    assert result.returncode == exit_code, result.stdout + result.stderr
+    assert "no recorded response" not in result.stderr
+    calls = log.read_text("utf-8").splitlines() if log.exists() else []
+    assert calls == ([f"pr ready {number} --repo {repository}"] if ready else [])
+
+
+def test_the_sync_runs_the_ready_step_only_after_passing_checks() -> None:
     workflow = (REPO / ".github" / "workflows" / "spec-sync.yml").read_text("utf-8")
     steps = {chunk.split("\n", 1)[0]: chunk for chunk in workflow.split("\n      - name: ")[1:]}
     names = list(steps)
     assert "id: pr\n" in steps["Open or update the spec sync pull request"]
     ready = steps["Mark the pull request ready once its checks pass"]
-    assert "steps.checks.outputs.failed != 'true'" in ready
-    assert "steps.pr.outputs.pull-request-number != ''" in ready
-    assert 'gh pr ready "$NUMBER"' in ready
+    assert (
+        "if: steps.sync.outputs.changed == 'true' && steps.checks.outputs.failed == 'false'"
+        " && steps.pr.outputs.pull-request-number != ''\n"
+    ) in ready
+    assert 'run: bash .github/scripts/spec-sync-ready.sh "$NUMBER"\n' in ready
     assert (
         names.index("Open or update the spec sync pull request")
         < names.index("Mark the pull request ready once its checks pass")
