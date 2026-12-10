@@ -721,8 +721,9 @@ def test_the_sync_downloads_the_authentication_document() -> None:
 # A draft sync pull request after a green sync ----------------------------------------------
 # create-pull-request sets `draft` only when it opens the pull request, and the bot holds a draft
 # sync, so a draft left by a failed sync stayed held after later green syncs (#201, 29 Nov to
-# 9 Dec 2026). .github/scripts/spec-sync-ready.sh clears it. The stand-in `gh` replays the
-# responses GitHub gave on 10 Dec 2026 to the script's own commands; it only logs `gh pr ready`.
+# 9 Dec 2026). .github/scripts/spec-sync-ready.sh clears it. The stand-in `gh` replays the shapes
+# of the responses GitHub gave on 10 Dec 2026 to the script's own commands, with a fictional
+# repository, pull requests and actors; it only logs `gh pr ready`.
 
 READY_SCRIPT = REPO / ".github" / "scripts" / "spec-sync-ready.sh"
 GH_STUB = """
@@ -743,18 +744,22 @@ sys.exit(99)
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="the step runs on ubuntu-latest only")
+@pytest.mark.skipif(shutil.which("jq") is None, reason="the script needs jq, as on ubuntu-latest")
 @pytest.mark.parametrize(
-    ("repository", "number", "exit_code", "ready"),
+    ("number", "exit_code", "ready"),
     [
-        ("didit-protocol/sdk-python", "201", 0, True),  # draft opened by the failed 29 Nov sync
-        ("didit-protocol/sdk-python", "133", 0, False),  # already ready
-        ("didit-protocol/sdk-web", "49", 0, False),  # converted to a draft by a maintainer
-        ("didit-protocol/sdk-python", "99999", 1, False),  # the draft lookup fails
+        ("101", 0, True),  # opened as a draft by a failed sync, never converted
+        ("102", 0, False),  # already ready
+        ("103", 0, False),  # converted to a draft by a maintainer (on the timeline's second page)
+        ("104", 0, False),  # opened as a draft by a maintainer, never converted
+        ("105", 1, False),  # the draft lookup fails
+        ("106", 1, False),  # a draft from the sync, and the timeline lookup fails
     ],
 )
 def test_a_green_sync_marks_only_a_draft_from_a_failed_sync_ready(
-    tmp_path: pathlib.Path, repository: str, number: str, exit_code: int, ready: bool
+    tmp_path: pathlib.Path, number: str, exit_code: int, ready: bool
 ) -> None:
+    repository = "example-org/sdk-sample"
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     (bin_dir / "gh.py").write_text(GH_STUB, "utf-8")
