@@ -769,8 +769,10 @@ def test_a_green_sync_marks_only_a_draft_from_a_failed_sync_ready(
         "GH_FIXTURE": str(FIXTURES / "spec-sync-ready-gh.json"),
         "GH_READY_LOG": str(log),
     }
+    bash = shutil.which("bash")
+    assert bash is not None
     result = subprocess.run(
-        ["bash", str(READY_SCRIPT), number], env=env, capture_output=True, text=True, timeout=60
+        [bash, str(READY_SCRIPT), number], env=env, capture_output=True, text=True, timeout=60
     )
     assert result.returncode == exit_code, result.stdout + result.stderr
     assert "no recorded response" not in result.stderr

@@ -20,7 +20,7 @@ The rules are held by `openapi/breaking-vectors.json`, which the other six serve
 
 `openapi/authentication.json` is synced like the others, but the `didit.authentication` module stays hand-written (DESIGN section 10). When a sync adds, removes or renames one of its server operations, the body lists it under "Authentication module" and `tests/test_authentication_contract.py` fails until the module follows on the sync branch.
 
-When a sync fails a check, the pull request opens as a draft; push the fix (usually an `openapi/overlay.json` entry) to its branch `chore/spec-sync`. While that branch carries a commit that is not from the sync, later syncs leave it alone, so the fix is never overwritten: merge or close the pull request and the next sync picks up anything that changed since.
+When a sync fails a check, the pull request opens as a draft; push the fix (usually an `openapi/overlay.json` entry) to its branch `chore/spec-sync`. The next sync whose checks pass marks that draft ready for review (`.github/scripts/spec-sync-ready.sh`), unless a person converted it to a draft: that hold stays until they mark it ready. While that branch carries a commit that is not from the sync, later syncs leave it alone, so the fix is never overwritten: merge or close the pull request and the next sync picks up anything that changed since.
 
 ### Deprecations
 
