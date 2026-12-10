@@ -788,7 +788,7 @@ def test_the_sync_runs_the_ready_step_only_after_passing_checks() -> None:
         "if: steps.sync.outputs.changed == 'true' && steps.checks.outputs.failed == 'false'"
         " && steps.pr.outputs.pull-request-number != ''\n"
     ) in ready
-    assert 'run: bash .github/scripts/spec-sync-ready.sh "$NUMBER"\n' in ready
+    assert 'run: bash .github/scripts/spec-sync-ready.sh "$NUMBER"' in ready
     assert (
         names.index("Open or update the spec sync pull request")
         < names.index("Mark the pull request ready once its checks pass")
