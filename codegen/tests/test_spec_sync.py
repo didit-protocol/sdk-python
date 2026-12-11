@@ -11,9 +11,11 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import os
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 from typing import Any
 
@@ -714,6 +716,120 @@ def test_the_sync_downloads_the_authentication_document() -> None:
     data = (REPO / "openapi" / "authentication.json").read_bytes()
     assert source["authentication.json"]["url"] == spec_sync.UPSTREAM["authentication.json"]
     assert source["authentication.json"]["sha256"] == hashlib.sha256(data).hexdigest()
+
+
+# A draft sync pull request after a green sync ----------------------------------------------
+# create-pull-request sets `draft` only when it opens the pull request, and the bot holds a draft
+# sync, so a draft left by a failed sync stayed held after later green syncs (#201, 29 Nov to
+# 9 Dec 2026). .github/scripts/spec-sync-ready.sh clears it. The stand-in `gh` replays the shapes
+# of the responses GitHub gave on 10 Dec 2026 to the script's own commands, with a fictional
+# repository, pull requests and actors; it logs every call and acts out only `gh pr ready`.
+
+READY_SCRIPT = REPO / ".github" / "scripts" / "spec-sync-ready.sh"
+GH_STUB = """
+import json, os, sys
+args = sys.argv[1:]
+with open(os.environ["GH_LOG"], "a") as log:
+    log.write(" ".join(args) + "\\n")
+if args[:2] == ["pr", "ready"]:
+    sys.exit(0)
+for call in json.load(open(os.environ["GH_FIXTURE"])):
+    if call["args"] == args:
+        sys.stdout.write(call["stdout"])
+        sys.stderr.write(call["stderr"])
+        sys.exit(call["exit"])
+sys.stderr.write("no recorded response for: gh " + " ".join(args) + "\\n")
+sys.exit(99)
+"""
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the step runs on ubuntu-latest only")
+@pytest.mark.skipif(shutil.which("jq") is None, reason="the script needs jq, as on ubuntu-latest")
+@pytest.mark.parametrize(
+    ("number", "exit_code", "calls", "damaged_page"),
+    [
+        # opened as a draft by a failed sync, never converted
+        ("101", 0, ["pr view", "api --paginate", "pr ready"], None),
+        ("102", 0, ["pr view"], None),  # already ready
+        # converted to a draft by a maintainer (on the timeline's second page)
+        ("103", 0, ["pr view", "api --paginate"], None),
+        # opened as a draft by a maintainer, never converted
+        ("104", 0, ["pr view", "api --paginate"], None),
+        ("105", 1, ["pr view"], None),  # the draft lookup fails
+        # a draft from the sync, and the timeline lookup fails
+        ("106", 1, ["pr view", "api --paginate"], None),
+        ("107", 0, ["pr view", "api --paginate", "pr ready"], None),  # token owner, Actions marker
+        ("108", 0, ["pr view", "api --paginate"], None),  # marked, later held by a maintainer
+        ("109", 0, ["pr view", "api --paginate", "pr ready"], None),  # valid empty timeline
+        ("110", 0, ["pr view", "api --paginate"], None),  # maintainer applied the marker label
+        ("101", 1, ["pr view", "api --paginate"], ""),
+        ("101", 1, ["pr view", "api --paginate"], "{}"),
+        ("101", 1, ["pr view", "api --paginate"], "[]{}"),
+    ],
+)
+def test_a_green_sync_marks_only_a_draft_from_a_failed_sync_ready(
+    tmp_path: pathlib.Path, number: str, exit_code: int, calls: list[str], damaged_page: str | None
+) -> None:
+    repository = "example-org/sdk-sample"
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "gh.py").write_text(GH_STUB, "utf-8")
+    gh = bin_dir / "gh"
+    gh.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{bin_dir / "gh.py"}" "$@"\n', "utf-8")
+    gh.chmod(0o755)
+    fixture = FIXTURES / "spec-sync-ready-gh.json"
+    if damaged_page is not None:
+        calls_to_replay = json.loads(fixture.read_text("utf-8"))
+        timeline = next(call for call in calls_to_replay if call["args"][0] == "api")
+        timeline["stdout"] = damaged_page
+        fixture = tmp_path / "damaged.json"
+        fixture.write_text(json.dumps(calls_to_replay), "utf-8")
+    log = tmp_path / "gh.log"
+    env = {
+        **os.environ,
+        "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
+        "GITHUB_REPOSITORY": repository,
+        "GH_FIXTURE": str(fixture),
+        "GH_LOG": str(log),
+    }
+    bash = shutil.which("bash")
+    assert bash is not None
+    result = subprocess.run(
+        [bash, str(READY_SCRIPT), number], env=env, capture_output=True, text=True, timeout=60
+    )
+    assert result.returncode == exit_code, result.stdout + result.stderr
+    assert "no recorded response" not in result.stderr
+    made = log.read_text("utf-8").splitlines()
+    assert [" ".join(call.split(" ")[:2]) for call in made] == calls
+    assert [c for c in made if c.startswith("pr ready")] == (
+        [f"pr ready {number} --repo {repository}"] if "pr ready" in calls else []
+    )
+
+
+def test_the_sync_runs_the_ready_step_only_after_passing_checks() -> None:
+    workflow = (REPO / ".github" / "workflows" / "spec-sync.yml").read_text("utf-8")
+    steps = {chunk.split("\n", 1)[0]: chunk for chunk in workflow.split("\n      - name: ")[1:]}
+    names = list(steps)
+    assert "id: pr\n" in steps["Open or update the spec sync pull request"]
+    marker = steps["Record the draft created by this sync"]
+    assert "steps.pr.outputs.pull-request-operation == 'created'" in marker
+    assert "steps.checks.outputs.failed == 'true'" in marker
+    assert "GH_TOKEN: ${{ github.token }}" in marker
+    assert (
+        'gh pr edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --add-label spec-sync-created-draft'
+        in marker
+    )
+    ready = steps["Mark the pull request ready once its checks pass"]
+    assert (
+        "if: steps.sync.outputs.changed == 'true' && steps.checks.outputs.failed == 'false'"
+        " && steps.pr.outputs.pull-request-number != ''\n"
+    ) in ready
+    assert 'run: bash .github/scripts/spec-sync-ready.sh "$NUMBER"' in ready
+    assert (
+        names.index("Open or update the spec sync pull request")
+        < names.index("Mark the pull request ready once its checks pass")
+        < names.index("Fail the run when a check failed")
+    )
 
 
 # Command line ----------------------------------------------------------------------------------
