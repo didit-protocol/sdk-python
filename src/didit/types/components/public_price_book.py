@@ -20,7 +20,7 @@ class PublicPriceBook(BaseModel):
     """The white label price per finished session."""
 
     messages_fee_usd: str | None
-    """Didit's fee per SMS segment, excluding the carrier's price. A WhatsApp message's own, lower fee is in `message_fee_usd_by_channel`."""
+    """Didit's standard fee per SMS segment, excluding the carrier's price; SMS to a few countries carries a lower fee (0.006 to the United States). A WhatsApp message's own, lower fee is in `message_fee_usd_by_channel`."""
 
     message_fee_usd_by_channel: PublicPriceBookMessageFees
     """Didit's fee on each carrier-priced Messages channel, excluding the carrier's or WhatsApp's price, which is passed on at cost. Null where the fee is not published."""

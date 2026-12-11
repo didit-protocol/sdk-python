@@ -2093,6 +2093,7 @@ def test_sessions_retrieve_decision() -> None:
                                     {
                                         "uuid": "618636d9-7d5c-41ce-b8d0-1ab2a4be20db",
                                         "value": "question_1",
+                                        "field_key": "question_1",
                                         "element_type": "DROPDOWN",
                                         "is_required": True,
                                         "title": "What is your primary source of funds?",
@@ -2130,6 +2131,7 @@ def test_sessions_retrieve_decision() -> None:
                                     {
                                         "uuid": "2d16b527-72be-42e0-8e96-b164b818386c",
                                         "value": "question_2",
+                                        "field_key": "question_2",
                                         "element_type": "LONG_TEXT",
                                         "is_required": True,
                                         "title": "Provide details of the primary source.",
@@ -2144,6 +2146,7 @@ def test_sessions_retrieve_decision() -> None:
                                     {
                                         "uuid": "a9239b7c-fbfb-4ea7-b7e4-c835cd4016e0",
                                         "value": "question_3",
+                                        "field_key": "question_3",
                                         "element_type": "DROPDOWN",
                                         "is_required": True,
                                         "title": "What is your annual income range (pre-tax)?",
@@ -2164,6 +2167,7 @@ def test_sessions_retrieve_decision() -> None:
                                     {
                                         "uuid": "93dede62-6d0c-4a7f-934d-42175eb94011",
                                         "value": "question_4",
+                                        "field_key": "question_4",
                                         "element_type": "DROPDOWN",
                                         "is_required": True,
                                         "title": "What is your approximate net worth (range)?",
@@ -2184,6 +2188,7 @@ def test_sessions_retrieve_decision() -> None:
                                     {
                                         "uuid": "2af60d6f-6961-4692-9ee7-24b3033610a6",
                                         "value": "question_5",
+                                        "field_key": "question_5",
                                         "element_type": "LONG_TEXT",
                                         "is_required": True,
                                         "title": "For your initial deposit/funding, indicate the exact source and amount.",
@@ -2198,6 +2203,7 @@ def test_sessions_retrieve_decision() -> None:
                                     {
                                         "uuid": "0ad9d1aa-736f-46cf-947b-9e1241b53e40",
                                         "value": "question_6",
+                                        "field_key": "question_6",
                                         "element_type": "LONG_TEXT",
                                         "is_required": True,
                                         "title": "Breakdown of sources by percentage.",
@@ -2212,6 +2218,7 @@ def test_sessions_retrieve_decision() -> None:
                                     {
                                         "uuid": "1bf8a2a3-14ee-48a8-bb3d-175481aae4aa",
                                         "value": "question_7",
+                                        "field_key": "question_7",
                                         "element_type": "SINGLE_CHOICE",
                                         "is_required": True,
                                         "title": "Will any funds originate from third parties? If yes, please provide details.",
@@ -2233,6 +2240,7 @@ def test_sessions_retrieve_decision() -> None:
                                     {
                                         "uuid": "e18d4dd3-b7bf-4883-ba18-d6046adbe313",
                                         "value": "question_8",
+                                        "field_key": "question_8",
                                         "element_type": "SINGLE_CHOICE",
                                         "is_required": True,
                                         "title": "Do you hold or plan to use virtual assets (e.g., crypto) to fund this account? If yes, please provide details.",
@@ -2254,6 +2262,7 @@ def test_sessions_retrieve_decision() -> None:
                                     {
                                         "uuid": "a90a073d-e098-404c-bbce-5130d8b12a13",
                                         "value": "question_9",
+                                        "field_key": "question_9",
                                         "element_type": "FILE_UPLOAD",
                                         "is_required": True,
                                         "title": "Upload a proof of funds document",
@@ -2268,6 +2277,7 @@ def test_sessions_retrieve_decision() -> None:
                                     {
                                         "uuid": "9503b486-7cb8-4c3b-a97d-4b64926a5a47",
                                         "value": "question_10",
+                                        "field_key": "question_10",
                                         "element_type": "LONG_TEXT",
                                         "is_required": False,
                                         "title": "Would you like to add any details to help us expedite our review of the documents you submitted?",
@@ -4866,6 +4876,7 @@ def test_sessions_webhooks_list() -> None:
                     "webhook_type": "status.updated",
                     "request_header": '{"Content-Type": "application/json", "X-Signature": "9188851d160b5b3aacfc946e4dde1f061b7e568662518942c927ddaf507f533d", "X-Signature-V2": "381236af514d3fb538579365ac5a24f2464ce1b8224c6e770c60d8201c43ecc5", "X-Signature-Simple": "4740131dc38f29e78a8508371979be74967d5307464494bd3148a03b4d6c8716", "X-Timestamp": "1792056139", "User-Agent": "DiditWebhook/2.0 +https://didit.me"}',
                     "request_body": '{"application_id":"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","created_at":1792056057,"environment":"live","event_id":"33333333-4444-5555-6666-777777777777","sandbox_scenario":null,"session_id":"22222222-3333-4444-5555-666666666666","status":"In Progress","timestamp":1792056139,"vendor_data":"user-123","webhook_type":"status.updated","workflow_id":"44444444-5555-6666-7777-888888888888","workflow_version":3}',
+                    "request_body_as_sent": True,
                     "created_at": "2026-10-15T09:22:19.104233Z",
                 },
                 {
@@ -4877,6 +4888,7 @@ def test_sessions_webhooks_list() -> None:
                     "webhook_type": "status.updated",
                     "request_header": '{"Content-Type": "application/json", "X-Signature": "a5e02a03404e1337a0198e6be15d34abbd053c658a0e51e5d0e78554213ef29b", "X-Signature-V2": "927e7cb770c94ce745939bff73f04aa200015f3bc64795ba46c2aaf78a6cedc5", "X-Signature-Simple": "e37b0d4c716c72bb5ae7127b9cc455d28ab4686e9e22312b4ec2327409a73302", "X-Timestamp": "1792056078", "User-Agent": "DiditWebhook/2.0 +https://didit.me"}',
                     "request_body": '{"application_id":"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","created_at":1792056057,"environment":"live","event_id":"33333333-4444-5555-6666-777777777777","sandbox_scenario":null,"session_id":"22222222-3333-4444-5555-666666666666","status":"In Progress","timestamp":1792056078,"vendor_data":"user-123","webhook_type":"status.updated","workflow_id":"44444444-5555-6666-7777-888888888888","workflow_version":3}',
+                    "request_body_as_sent": True,
                     "created_at": "2026-10-15T09:21:18.412345Z",
                 },
             ],
@@ -4906,6 +4918,7 @@ def test_sessions_webhooks_resend() -> None:
                 "webhook_type": "status.updated",
                 "request_header": '{"Content-Type": "application/json", "X-Signature": "b8eb1e376517ee0cad8ba98ff7f8fd35fc72eca231000963a96a335f82328835", "X-Signature-V2": "9efd2ce9ed1303e1d05273ef9608a59363ed9789a05253db4748b3e8e50cb109", "X-Signature-Simple": "bf3a9dc04b2c20ab539203b0cd5cca2a10f630bf62d8feb6d68d82af80f64774", "X-Timestamp": "1792159542", "User-Agent": "DiditWebhook/2.0 +https://didit.me"}',
                 "request_body": '{"application_id":"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","created_at":1792056057,"environment":"live","event_id":"33333333-4444-5555-6666-777777777777","sandbox_scenario":null,"session_id":"22222222-3333-4444-5555-666666666666","status":"In Progress","timestamp":1792159542,"vendor_data":"user-123","webhook_type":"status.updated","workflow_id":"44444444-5555-6666-7777-888888888888","workflow_version":3}',
+                "request_body_as_sent": True,
                 "created_at": "2026-10-16T14:05:42.330981Z",
             },
         ),
@@ -4938,6 +4951,7 @@ def test_sessions_webhooks_retrieve() -> None:
                 "webhook_type": "status.updated",
                 "request_header": '{"Content-Type": "application/json", "X-Signature": "a5e02a03404e1337a0198e6be15d34abbd053c658a0e51e5d0e78554213ef29b", "X-Signature-V2": "927e7cb770c94ce745939bff73f04aa200015f3bc64795ba46c2aaf78a6cedc5", "X-Signature-Simple": "e37b0d4c716c72bb5ae7127b9cc455d28ab4686e9e22312b4ec2327409a73302", "X-Timestamp": "1792056078", "User-Agent": "DiditWebhook/2.0 +https://didit.me"}',
                 "request_body": '{"application_id":"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","created_at":1792056057,"environment":"live","event_id":"33333333-4444-5555-6666-777777777777","sandbox_scenario":null,"session_id":"22222222-3333-4444-5555-666666666666","status":"In Progress","timestamp":1792056078,"vendor_data":"user-123","webhook_type":"status.updated","workflow_id":"44444444-5555-6666-7777-888888888888","workflow_version":3}',
+                "request_body_as_sent": True,
                 "created_at": "2026-10-15T09:21:18.412345Z",
             },
         ),

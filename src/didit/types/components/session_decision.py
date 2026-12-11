@@ -360,7 +360,7 @@ class SessionDecisionDatabaseValidationsValidations(BaseModel):
     """Human-readable explanation of `outcome_code`, when provided by the service."""
 
     source_data: dict[str, object] | None = None
-    """The data returned from the government database. Common fields: identification_number, first_name, last_name, full_name, date_of_birth, gender. Additional fields by country: BRA always includes lgpd_minor, minor_under_18, and minor_under_16 on successful CPF matches; it also includes the upstream HTTP status when CPF data is withheld under LGPD (HTTP 422/451). ECU adds street, formatted_address, nationality, education, marital_status, spouse, mother_name, father_name, profession. PER adds paternal_name, maternal_name, verification_number, verification_letter. ESP adds document_type, expiration_date. VEN/COL add document_type."""
+    """The data returned from the government database. Common fields: identification_number, first_name, last_name, full_name, date_of_birth, gender. Additional fields by country: BRA always includes lgpd_minor, minor_under_18, and minor_under_16 on successful CPF matches; it also includes the upstream HTTP status when CPF data is withheld under LGPD (HTTP 422/451). ECU adds street, formatted_address, nationality, education, marital_status, spouse, mother_name, father_name, profession. PER adds paternal_name, maternal_name, verification_number, verification_letter. ESP adds document_type, expiration_date. COL adds cedula_status. VEN returns only identification_number, first_name, last_name, full_name and date_of_birth."""
 
 
 class SessionDecisionDatabaseValidationsWarnings(BaseModel):
@@ -408,7 +408,7 @@ class SessionDecisionDatabaseValidations(BaseModel):
     """Unique identifier for this database validation step in the workflow graph."""
 
     issuing_state: str | None = None
-    """ISO 3166-1 alpha-3 code of the country whose government/registry sources were queried (e.g. `BRA`, `MEX`, `ESP`, `NGA`, `IDN`). Database Validation covers 60+ countries across the Americas, Europe, Africa, the Middle East and Asia-Pacific, plus global multi-country sources - coverage expands regularly, so treat the value as an open set rather than a fixed enum."""
+    """ISO 3166-1 alpha-3 code of the country whose government/registry sources were queried (e.g. `BRA`, `MEX`, `ESP`, `NGA`, `IDN`). Database Validation covers 41 countries across the Americas, Europe, Africa and Asia-Pacific, plus global multi-country sources, and more countries are activated on demand - coverage expands regularly, so treat the value as an open set rather than a fixed enum."""
 
     validation_type: Literal["one_by_one", "two_by_two", "not_enabled"] | str | None = None
     """How the result was corroborated: `one_by_one` (single-service outcome), `two_by_two` (two or more distinct services independently full-matched the identification number), or `not_enabled` (persisted when no service produced a usable match). The value is never `null`. Dedicated biometric 2x2 validation modes are currently available for `ECU` and `PER`."""
@@ -936,6 +936,9 @@ class SessionDecisionExpectedDetails(BaseModel):
 
     identification_number: str | None = None
     """The user's document number, personal number, or tax number. For example, `123456789`."""
+
+    identification_number_type: Literal["NIN", "BVN"] | str | None = None
+    """Which kind of number `identification_number` is (Nigeria: `NIN` or `BVN`), or `null` when none was sent."""
 
     ip_address: str | None = None
     """Expected IP address for the session. If the actual IP address differs from this value, a warning will be logged. For example, `192.168.1.100`."""
@@ -2074,7 +2077,7 @@ class SessionDecisionIpAnalyses(BaseModel):
     """Accuracy radius, in metres, of the coordinates the device reported."""
 
     raw_device_data: dict[str, object] | None = None
-    """Raw device signals collected for the step."""
+    """The device object the session's client sent for the step. Its keys depend on the client. A device fingerprint inside it (`fingerprint_v2` or `fingerprintV2`, or an object that is itself a fingerprint) is returned without its `evidence` member, which Didit reads to decide whether a tool is driving the device. A fingerprint that is not a JSON object, or the JSON text of one, cannot be read and is left out. The object is not a complete copy of the request: the attestation token a native SDK sends inside `integrity` is not part of it."""
 
 
 class SessionDecisionKeyPeopleChecksListedCompanyDeclaration(BaseModel):
@@ -3022,7 +3025,7 @@ class SessionDecisionPhoneVerificationsLifecycleDetails(BaseModel):
     status: str | None = None
 
     reason: str | None = None
-    """Send events: why the send was blocked (`invalid_phone_number`, `repeated_attempts`, `suspicious`, `spam`, `unknown`), `null` otherwise. Delivery events on `PHONE_DELIVERY_UNDELIVERABLE`: `expired`, `rejected`, `unreachable`, `blocked` or `unknown` for a message, and `unreachable_number`, `no_answer`, `busy` or `undeliverable` for a call - a fixed customer-safe word, never the provider's status or error code."""
+    """Send events: why the send was blocked (`invalid_phone_number`, `repeated_attempts`, `suspicious`, `spam`, `blocked_by_list`, `unknown`), `null` otherwise. Delivery events on `PHONE_DELIVERY_UNDELIVERABLE`: `expired`, `rejected`, `unreachable`, `blocked` or `unknown` for a message, and `unreachable_number`, `no_answer`, `busy` or `undeliverable` for a call - a fixed customer-safe word, never the provider's status or error code."""
 
     channel: str | None = None
 
@@ -3368,7 +3371,7 @@ class SessionDecisionPoaVerifications(BaseModel):
     """URL of the proof of address document"""
 
     issuing_state: str | None = None
-    """Two-letter country code of the issuing state"""
+    """Country that issued the document, ISO 3166-1 alpha-3 (e.g. `TUR`). For a government-issued document whose issuer names a single country's government, it is that country even when the holder's address is abroad. Otherwise, including when the issuer names no single country or its country cannot be determined, it is the country of the address on the document, or the country of a known issuer when the address country cannot be read. The holder's country of residence is `poa_parsed_address.country`."""
 
     document_type: str | None = None
     """Type of proof of address document"""
@@ -3457,6 +3460,9 @@ class SessionDecisionQuestionnaireResponsesSectionsItems(BaseModel):
 
     value: str | None
     """Stable node identifier of this form element within the questionnaire graph."""
+
+    field_key: str | None = None
+    """Key this answer is reported under. It equals `value` unless the question declares its own key, so questions that sit on branches one session cannot both take can report the same field."""
 
     element_type: str
     """Type of the questionnaire element"""
@@ -4008,7 +4014,7 @@ class SessionDecision(BaseModel):
     """**Array of AML screening reports** - always a JSON array, never a singular `aml` object. `null` until at least one AML step has produced data. Each item is the full report, including `node_id`, feature-level `status`, `total_hits`, `entity_type`, `hits[]`, `score`, `screened_data`, `is_ongoing_monitoring_enabled`, and `warnings[]`."""
 
     ip_analyses: list[SessionDecisionIpAnalyses] | None = None
-    """**Array of Device & IP Analysis reports** - always a JSON array, never a singular `ip_analysis` object. `null` until at least one IP-analysis step has produced data. Each item is the full report, including `node_id`, feature-level `status`, IP and geolocation data, device fingerprint, and `warnings[]`. Entries with duplicate `(node_id, ip_address, device_fingerprint)` are deduplicated server-side."""
+    """**Array of Device & IP Analysis reports** - always a JSON array, never a singular `ip_analysis` object. `null` until at least one IP-analysis step has produced data. Each item is the full report, including `node_id`, feature-level `status`, IP and geolocation data, device fingerprint, and `warnings[]`. Entries with duplicate `(node_id, ip_address, device_fingerprint)` are deduplicated server-side: the entry kept is the most recent observation, in this decision and in the webhooks that carry it, for user and Business Verification sessions alike."""
 
     geolocation_checks: list[GeolocationCheck] | None = None
     """**Array of Location verification results**, one per Location verification step: that step's accepted attempt. `null` until a Location verification step has produced data. Earlier attempts of the same step are in `geolocation_attempts`."""
@@ -4027,9 +4033,9 @@ class SessionDecision(BaseModel):
 
     **CHL (Chile)**: screened_data: {personal_number, first_name, last_name, date_of_birth}. source_data: {identification_number, first_name, last_name, date_of_birth, gender}
 
-    **COL (Colombia)**: screened_data: {document_number, document_type, first_name, last_name}. source_data: {identification_number, first_name, last_name, full_name, date_of_birth, document_type}
+    **COL (Colombia)**: screened_data: {personal_number, date_of_issue, first_name, last_name}. source_data: {identification_number, first_name, last_name, cedula_status}
 
-    **CRI (Costa Rica)**: screened_data: {personal_number, first_name, last_name}. source_data: {identification_number, first_name, last_name, full_name}
+    **CRI (Costa Rica)**: screened_data: {personal_number, first_name, last_name}; `personal_number` is the 9-digit cédula as submitted, after surrounding spaces are trimmed (`123456789`, `1-2345-6789` or `1 2345 6789`), or an 11-12 digit DIMEX. source_data: {identification_number, first_name, last_name, full_name}; a DIMEX, or a cédula the electoral roll does not hold, is looked up in the national taxpayer registry: when it holds the number, source_data carries the holder's `full_name` from the registry and `identification_number`, the identifier used for the lookup (no separate `first_name` or `last_name`); when neither register holds it, the check ends `INCONCLUSIVE` with empty source_data, goes to review and is not billed. Besides the match outcomes it can end `INVALID_DOCUMENT_FORMAT` (the registry rejected the number) or `REGISTRY_UNAVAILABLE` (no answer, not billed)
 
     **DOM (Dominican Republic)**: screened_data: {personal_number}. source_data: {identification_number} (returns valid/invalid only)
 
@@ -4053,7 +4059,7 @@ class SessionDecision(BaseModel):
 
     **URY (Uruguay)**: screened_data: {personal_number, date_of_birth, first_name, last_name}. source_data: {identification_number, first_name, last_name, full_name}
 
-    **VEN (Venezuela)**: screened_data: {document_number, first_name, last_name}. source_data: {identification_number, first_name, last_name, full_name, gender, date_of_birth, document_type}
+    **VEN (Venezuela)**: screened_data: {document_number, first_name, last_name}. source_data: {identification_number, first_name, last_name, full_name, date_of_birth}
     """
 
     database_validation_not_performed_reason: (

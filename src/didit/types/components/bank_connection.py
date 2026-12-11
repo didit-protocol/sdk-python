@@ -82,7 +82,7 @@ class BankConnection(BaseModel):
     end_user: BankConnectionEndUser | None = None
 
     manage_url: str | None = None
-    """The person's own access page. `null` until the access page is available."""
+    """Persistent access URL for emails or receipts when present. One-time connections and seeded demo connections return null. Use the value the API returns. The person proves their identity by bank sign-in or email code before viewing or stopping access. Only live connections send proof emails, and only a live ongoing connection with an email address on record gets a consent receipt. Sandbox sends neither and uses the test code. You can separately mint a single-use manage link for the signed-in connection owner, including for a one-time read."""
 
     billing: BankConnectionBilling | None = None
     """What this connection costs. Sandbox is never charged."""

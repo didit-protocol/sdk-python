@@ -147,7 +147,7 @@ class DatabaseValidation(SyncAPIResource):
     ) -> DatabaseValidationValidateResponse:
         """Database Validation (standalone).
 
-        Validate a person's identity data against official government and registry sources - CPF in Brazil, RENAPER in Argentina, DNI registries in Spain and Peru, INE in Mexico, and 100+ more services across 60+ countries.
+        Validate a person's identity data against official government and registry sources - CPF in Brazil, RENAPER in Argentina, DNI registries in Spain and Peru, INE in Mexico, and 100+ more live services across 41 countries plus a Global group of multi-country sources (more countries are activated on demand).
 
         **Service selection.** Each country exposes one or more catalog services identified by a `service_id` (e.g. `bra_cpf`, `arg_renaper`, `pan_cedula_sib`). Pin the services you want with the `services` array - if you omit it, exactly **one** default service runs (the longest-established live service for the country). Sending `services` also switches the response to the extended shape with `services_used` and `match_score`. Discover services, their required fields, and prices via `GET /v1/organization/database-validation-countries/` (a catalog endpoint not documented in this spec) or the Business Console workflow editor. Some services are flagged `requires_consent=true` in the catalog and demand `consent=true`; others require onboarding for your organization before they can be called.
 
@@ -159,7 +159,7 @@ class DatabaseValidation(SyncAPIResource):
 
         **Billing.** Per-service: each service that returns a billable result is charged its own catalog price. Failed or skipped services are not billed, and requests rejected with `400` cost nothing. The pre-flight balance check covers the sum of the selected services' prices (`403` when short).
 
-        **Failures.** When no selected service returns a usable result, the API returns `400` with `validation_errors` if every unanswered attempt explicitly refused the input (`provider_rejected_input`, `retryable: false`). Correct the input before trying again. Otherwise it returns `502` with `validation_errors` (`empty_provider_response`, `retryable: true`), including mixed input rejection and unavailable fallback attempts; nothing is billed (a session is still recorded with status `Not Finished` when `save_api_request=true`). When only some services fail, the `200` response carries their failures in `database_validation.errors`.
+        **Failures.** When no selected service returns a usable result, the API returns `400` with `validation_errors` if every unanswered attempt explicitly refused the input (`provider_rejected_input`, `retryable: false`). Correct the input before trying again. Otherwise it returns `502` with `validation_errors`. When every attempt was refused and at least one source answered but rejected the values it was sent (`provider_invalid_input`, `provider_validation_error`), correct the input: retrying the same values cannot succeed. When a source did not answer (`empty_provider_response`, `retryable: true`), try again later. Nothing is billed (a session is still recorded with status `Not Finished` when `save_api_request=true`). When only some services fail, the `200` response leaves them out of `services_used`, and `database_validation.errors` carries reasons for some of them (a source that returned nothing, refused to run the query, or rejected the values it was sent) but is not a complete list: compare the services you requested with `services_used` to find every one that returned no result.
 
         **Sandbox.** Keys from sandbox applications skip the registry calls and billing and return a static `full_match` response - the sandbox payload always includes `services_used` and `match_score: 100` regardless of how `services` was sent, so don't validate the live extended-shape gating or the 0.0–1.0 `match_score` fraction against sandbox responses.
 
@@ -179,7 +179,7 @@ class DatabaseValidation(SyncAPIResource):
           middle_name: Middle name, used by some country services (NZL, …).
           full_name: Full name - some services accept this in lieu of first/last name (e.g. CHN services, which match the native-script name).
           date_of_birth: Date of birth, `YYYY-MM-DD`. Required by many services.
-          personal_number: Government-issued unique personal identifier. Used by: CHL (RUT), COL (Cédula), CRI, DOM, ECU, ESP (DNI/NIE), MEX (CURP), PAN (Cédula), PER (DNI), URY. Consider `identification_number` instead.
+          personal_number: Government-issued unique personal identifier. Used by: CHL (RUT), COL (Cédula), CRI (after surrounding spaces are trimmed: a 9-digit cédula written `123456789`, `1-2345-6789` or `1 2345 6789`, or an 11-12 digit DIMEX; any other spelling is refused with `400` before a lookup), DOM, ECU, ESP (DNI/NIE), MEX (CURP), PAN (Cédula), PER (DNI), URY. Consider `identification_number` instead.
           tax_number: Tax identification number. Used by: BRA (CPF, 11 digits). Consider `identification_number` instead.
           document_number: Document number. Used by: ARG (DNI), BOL (CI), GTM (DPI), HND (DNI), PRY (CI), SLV (DUI), VEN (Cédula). Consider `identification_number` instead.
           document_type: Type of document being validated: `P` passport, `DL` driver license, `ID` national ID, `RP` residence permit (plus `SSC`, `HIC`, `WP`, `TC`, `VISA`, `PSC`, `BC`, `OTHER`). Required by some services (e.g. ESP).
@@ -197,7 +197,7 @@ class DatabaseValidation(SyncAPIResource):
           driver_license_number: Driver licence number for government document-verification services (NZL, IND).
           driver_license_card_number: Physical driver licence card number, where required separately from the licence number.
           driver_license_state: Driver licence state or territory of issue.
-          driver_license_version: Driver licence version code (NZL).
+          driver_license_version: New Zealand only: the 3-digit version number printed on the licence card (field 5b, next to the licence number), for example 123. It changes each time a new card is issued. It is not the licence class or stage.
           passport_number: Passport number for government passport-verification services (NZL, IND, CHN).
           passport_expiration_date: Passport expiry date, `YYYY-MM-DD`, for passport-verification services.
           passport_file_number: Passport file number (IND).
@@ -246,7 +246,7 @@ class DatabaseValidation(SyncAPIResource):
           landline: Landline number for phone-verification services.
           email: Email address for identity-verification services.
           country_of_residence: ISO 3166-1 alpha-2 country of residence. It was used only by the retired global identity-enrichment service (`glb_identity_enrichment`), which Didit no longer offers.
-          partial_match_action: What a `partial_match` does to `database_validation.status`. Defaults to `NO_ACTION` (status stays `Approved`, with a warning). When the registry confirmed the identification number but returned a different name, `NO_ACTION` answers `In Review` instead of `Approved`; `DECLINE` still declines.
+          partial_match_action: What a `partial_match` does to `database_validation.status`. Defaults to `NO_ACTION` (the partial-match warning does not change the status). When the partial-match warning carries a name mismatch from a registry that returns the holder's own name (`per_dni` or `bra_cpf` confirmed the identification number but returned a different name), `NO_ACTION` sends it to review instead; otherwise `NO_ACTION` records the warning without changing the status. A name so different that the aggregate `match_type` is `no_match` raises the no-match warning instead, which follows `no_match_action`. The final status still follows every other warning in the response (an inconclusive or unavailable service can send it to `In Review`). `DECLINE` still declines.
           no_match_action: What a `no_match` does to `database_validation.status`. Defaults to `DECLINE`.
           save_api_request: Persist the validation as a session (console visibility, decision endpoint, `status.updated` webhook). Also changes the `validations` response shape: per-service objects when `true` (default), a merged field map when `false`.
           vendor_data: Your identifier for the validated user; echoed back and stored with the session.
@@ -477,7 +477,7 @@ class AsyncDatabaseValidation(AsyncAPIResource):
     ) -> DatabaseValidationValidateResponse:
         """Database Validation (standalone).
 
-        Validate a person's identity data against official government and registry sources - CPF in Brazil, RENAPER in Argentina, DNI registries in Spain and Peru, INE in Mexico, and 100+ more services across 60+ countries.
+        Validate a person's identity data against official government and registry sources - CPF in Brazil, RENAPER in Argentina, DNI registries in Spain and Peru, INE in Mexico, and 100+ more live services across 41 countries plus a Global group of multi-country sources (more countries are activated on demand).
 
         **Service selection.** Each country exposes one or more catalog services identified by a `service_id` (e.g. `bra_cpf`, `arg_renaper`, `pan_cedula_sib`). Pin the services you want with the `services` array - if you omit it, exactly **one** default service runs (the longest-established live service for the country). Sending `services` also switches the response to the extended shape with `services_used` and `match_score`. Discover services, their required fields, and prices via `GET /v1/organization/database-validation-countries/` (a catalog endpoint not documented in this spec) or the Business Console workflow editor. Some services are flagged `requires_consent=true` in the catalog and demand `consent=true`; others require onboarding for your organization before they can be called.
 
@@ -489,7 +489,7 @@ class AsyncDatabaseValidation(AsyncAPIResource):
 
         **Billing.** Per-service: each service that returns a billable result is charged its own catalog price. Failed or skipped services are not billed, and requests rejected with `400` cost nothing. The pre-flight balance check covers the sum of the selected services' prices (`403` when short).
 
-        **Failures.** When no selected service returns a usable result, the API returns `400` with `validation_errors` if every unanswered attempt explicitly refused the input (`provider_rejected_input`, `retryable: false`). Correct the input before trying again. Otherwise it returns `502` with `validation_errors` (`empty_provider_response`, `retryable: true`), including mixed input rejection and unavailable fallback attempts; nothing is billed (a session is still recorded with status `Not Finished` when `save_api_request=true`). When only some services fail, the `200` response carries their failures in `database_validation.errors`.
+        **Failures.** When no selected service returns a usable result, the API returns `400` with `validation_errors` if every unanswered attempt explicitly refused the input (`provider_rejected_input`, `retryable: false`). Correct the input before trying again. Otherwise it returns `502` with `validation_errors`. When every attempt was refused and at least one source answered but rejected the values it was sent (`provider_invalid_input`, `provider_validation_error`), correct the input: retrying the same values cannot succeed. When a source did not answer (`empty_provider_response`, `retryable: true`), try again later. Nothing is billed (a session is still recorded with status `Not Finished` when `save_api_request=true`). When only some services fail, the `200` response leaves them out of `services_used`, and `database_validation.errors` carries reasons for some of them (a source that returned nothing, refused to run the query, or rejected the values it was sent) but is not a complete list: compare the services you requested with `services_used` to find every one that returned no result.
 
         **Sandbox.** Keys from sandbox applications skip the registry calls and billing and return a static `full_match` response - the sandbox payload always includes `services_used` and `match_score: 100` regardless of how `services` was sent, so don't validate the live extended-shape gating or the 0.0–1.0 `match_score` fraction against sandbox responses.
 
@@ -509,7 +509,7 @@ class AsyncDatabaseValidation(AsyncAPIResource):
           middle_name: Middle name, used by some country services (NZL, …).
           full_name: Full name - some services accept this in lieu of first/last name (e.g. CHN services, which match the native-script name).
           date_of_birth: Date of birth, `YYYY-MM-DD`. Required by many services.
-          personal_number: Government-issued unique personal identifier. Used by: CHL (RUT), COL (Cédula), CRI, DOM, ECU, ESP (DNI/NIE), MEX (CURP), PAN (Cédula), PER (DNI), URY. Consider `identification_number` instead.
+          personal_number: Government-issued unique personal identifier. Used by: CHL (RUT), COL (Cédula), CRI (after surrounding spaces are trimmed: a 9-digit cédula written `123456789`, `1-2345-6789` or `1 2345 6789`, or an 11-12 digit DIMEX; any other spelling is refused with `400` before a lookup), DOM, ECU, ESP (DNI/NIE), MEX (CURP), PAN (Cédula), PER (DNI), URY. Consider `identification_number` instead.
           tax_number: Tax identification number. Used by: BRA (CPF, 11 digits). Consider `identification_number` instead.
           document_number: Document number. Used by: ARG (DNI), BOL (CI), GTM (DPI), HND (DNI), PRY (CI), SLV (DUI), VEN (Cédula). Consider `identification_number` instead.
           document_type: Type of document being validated: `P` passport, `DL` driver license, `ID` national ID, `RP` residence permit (plus `SSC`, `HIC`, `WP`, `TC`, `VISA`, `PSC`, `BC`, `OTHER`). Required by some services (e.g. ESP).
@@ -527,7 +527,7 @@ class AsyncDatabaseValidation(AsyncAPIResource):
           driver_license_number: Driver licence number for government document-verification services (NZL, IND).
           driver_license_card_number: Physical driver licence card number, where required separately from the licence number.
           driver_license_state: Driver licence state or territory of issue.
-          driver_license_version: Driver licence version code (NZL).
+          driver_license_version: New Zealand only: the 3-digit version number printed on the licence card (field 5b, next to the licence number), for example 123. It changes each time a new card is issued. It is not the licence class or stage.
           passport_number: Passport number for government passport-verification services (NZL, IND, CHN).
           passport_expiration_date: Passport expiry date, `YYYY-MM-DD`, for passport-verification services.
           passport_file_number: Passport file number (IND).
@@ -576,7 +576,7 @@ class AsyncDatabaseValidation(AsyncAPIResource):
           landline: Landline number for phone-verification services.
           email: Email address for identity-verification services.
           country_of_residence: ISO 3166-1 alpha-2 country of residence. It was used only by the retired global identity-enrichment service (`glb_identity_enrichment`), which Didit no longer offers.
-          partial_match_action: What a `partial_match` does to `database_validation.status`. Defaults to `NO_ACTION` (status stays `Approved`, with a warning). When the registry confirmed the identification number but returned a different name, `NO_ACTION` answers `In Review` instead of `Approved`; `DECLINE` still declines.
+          partial_match_action: What a `partial_match` does to `database_validation.status`. Defaults to `NO_ACTION` (the partial-match warning does not change the status). When the partial-match warning carries a name mismatch from a registry that returns the holder's own name (`per_dni` or `bra_cpf` confirmed the identification number but returned a different name), `NO_ACTION` sends it to review instead; otherwise `NO_ACTION` records the warning without changing the status. A name so different that the aggregate `match_type` is `no_match` raises the no-match warning instead, which follows `no_match_action`. The final status still follows every other warning in the response (an inconclusive or unavailable service can send it to `In Review`). `DECLINE` still declines.
           no_match_action: What a `no_match` does to `database_validation.status`. Defaults to `DECLINE`.
           save_api_request: Persist the validation as a session (console visibility, decision endpoint, `status.updated` webhook). Also changes the `validations` response shape: per-service objects when `true` (default), a merged field map when `false`.
           vendor_data: Your identifier for the validated user; echoed back and stored with the session.

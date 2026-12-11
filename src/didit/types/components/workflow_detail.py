@@ -78,7 +78,7 @@ class WorkflowDetail(BaseModel):
     """Public URL that starts a session with this workflow."""
 
     workflow_graph: dict[str, object] | None = None
-    """Graph structure of the workflow (nodes and edges). `null` for simple workflows."""
+    """Graph structure of the workflow (nodes and edges). `null` for simple workflows. Rule conditions in the graph, and in the workflow's feature status rules, name workflow field paths. Two Proof of Address PDF forensics paths read the same decision that raises `SUSPECTED_DOCUMENT_MANIPULATION`: `poa.overlay_manipulation_detected` is `true` when text re-typeset over the PDF is a standing finding, and `poa.image_anomalies_detected` is `true` when an image pasted into the PDF is a standing finding corroborated by editing evidence. Both are `false` when nothing was found or the finding was withheld or not corroborated, and empty for image uploads (JPEG or PNG), which get no PDF structure analysis. A rule saved under the former paths `poa.document_metadata.overlay_manipulation.detected` and `poa.document_metadata.image_anomalies.detected` is returned under these paths and evaluates the same way."""
 
     features: str | None = None
     """Enabled features joined with `" + "`, for example `"OCR + LIVENESS"`."""

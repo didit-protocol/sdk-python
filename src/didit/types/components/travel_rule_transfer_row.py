@@ -111,6 +111,6 @@ class TravelRuleTransferRow(BaseModel):
     """How many webhook delivery attempts Didit recorded for this transfer's transaction, across every event type. Each retry and each manual resend is a separate attempt and counts. Scoped to the calling application; deleted transactions are not counted."""
 
     deadline_at: _dt.datetime | None = None
-    """When the transfer expires if it is still waiting on its counterparty. Set on every transfer you create with `POST /v3/transactions/` that needs an exchange, outbound or inbound. Null below the threshold, on a Lightning payment the Travel Rule does not apply to, and on inbound transfers Didit creates when a counterparty reaches you (an inbound TRP inquiry, a network message or the INTERNAL inbound leg)."""
+    """Confirmation deadline for an outbound exchange. Null below threshold and on Lightning payments exempt from the Travel Rule. Newly reported inbound deposits have `deadline_at: null`. For older deposits, read the returned `deadline_at`. A waiting transfer with a past deadline can expire."""
 
     created_at: _dt.datetime | None = None

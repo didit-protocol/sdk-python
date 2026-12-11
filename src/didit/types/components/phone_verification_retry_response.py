@@ -50,4 +50,4 @@ class PhoneVerificationRetryResponse(BaseModel):
     """True when the channel accepts the retry and returns a send ID. Delivery confirmation can arrive later. Check the verification's attempt history for the delivery status and price."""
 
     reason: str | None = None
-    """Returned on a blocked send. May be null when no reason is available."""
+    """Returned on a blocked send, for example `suspicious` or `blocked_by_list`. May be null when no reason is available."""

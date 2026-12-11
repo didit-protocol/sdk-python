@@ -237,37 +237,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# This call needs no API key.\nclient = Didit()\n\nresult = client.account.register(\n    email=\"you@yourdomain.com\",\n    password=\"MyStr0ng!Pass\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# This call needs no API key.\nclient = Didit()\n\nresult = client.account.register(\n    email=\"you@yourdomain.com\",\n    password=\"MyStr0ng!Pass\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// This call needs no API key.\nconst didit = new Didit();\n\nconst result = await didit.account.register({\n  email: \"you@yourdomain.com\",\n  password: \"MyStr0ng!Pass\",\n});\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// This call needs no API key.\nconst didit = new Didit();\n\nconst result = await didit.account.register({\n  email: \"you@yourdomain.com\",\n  password: \"MyStr0ng!Pass\",\n});\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// This call needs no API key.\nclient := didit.NewClient()\n\nresult, err := client.Account.Register(ctx, didit.RegisterRequest{\n\tEmail:    \"you@yourdomain.com\",\n\tPassword: \"MyStr0ng!Pass\",\n})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// This call needs no API key.\nclient := didit.NewClient()\n\n_, err := client.Account.Register(ctx, didit.RegisterRequest{\n\tEmail:    \"you@yourdomain.com\",\n\tPassword: \"MyStr0ng!Pass\",\n})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\nimport me.didit.types.RegisterRequest;\n\n// This call needs no API key.\nDidit client = new Didit();\n\nvar result = client.account().register(RegisterRequest.builder()\n        .email(\"you@yourdomain.com\")\n        .password(\"MyStr0ng!Pass\")\n        .build());\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\nimport me.didit.types.RegisterRequest;\n\n// This call needs no API key.\nDidit client = new Didit();\n\nvar result = client.account().register(RegisterRequest.builder()\n        .email(\"you@yourdomain.com\")\n        .password(\"MyStr0ng!Pass\")\n        .build());\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// This call needs no API key.\n$didit = new DiditClient();\n\n$result = $didit->account->register([\n    'email' => 'you@yourdomain.com',\n    'password' => 'MyStr0ng!Pass',\n]);\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// This call needs no API key.\n$didit = new DiditClient();\n\n$result = $didit->account->register([\n    'email' => 'you@yourdomain.com',\n    'password' => 'MyStr0ng!Pass',\n]);\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# This call needs no API key.\ndidit = Didit::Client.new\n\nresult = didit.account.register(\n  email: \"you@yourdomain.com\",\n  password: \"MyStr0ng!Pass\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# This call needs no API key.\ndidit = Didit::Client.new\n\nresult = didit.account.register(\n  email: \"you@yourdomain.com\",\n  password: \"MyStr0ng!Pass\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// This call needs no API key.\nusing var client = new DiditClient();\n\nvar result = await client.Account.RegisterAsync(new RegisterRequest\n{\n    Email = \"you@yourdomain.com\",\n    Password = \"MyStr0ng!Pass\",\n});\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// This call needs no API key.\nusing var client = new DiditClient();\n\nvar result = await client.Account.RegisterAsync(new RegisterRequest\n{\n    Email = \"you@yourdomain.com\",\n    Password = \"MyStr0ng!Pass\",\n});\nConsole.WriteLine(\"Request completed.\");"
           }
         ],
         "security": [
@@ -474,37 +474,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# This call needs no API key.\nclient = Didit()\n\nresult = client.account.verify_email(\n    email=\"you@yourdomain.com\",\n    code=\"A3K9F2\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# This call needs no API key.\nclient = Didit()\n\nresult = client.account.verify_email(\n    email=\"you@yourdomain.com\",\n    code=\"A3K9F2\",\n)\n# If 2fa_required is true, use temp_token to complete the second-factor challenge.\n# For `access_token`, `refresh_token`, `application.api_key`, `sandbox_application.api_key`, store only a nonempty, unmasked value returned by the API.\n# Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// This call needs no API key.\nconst didit = new Didit();\n\nconst result = await didit.account.verifyEmail({\n  email: \"you@yourdomain.com\",\n  code: \"A3K9F2\",\n});\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// This call needs no API key.\nconst didit = new Didit();\n\nconst result = await didit.account.verifyEmail({\n  email: \"you@yourdomain.com\",\n  code: \"A3K9F2\",\n});\n// If 2fa_required is true, use temp_token to complete the second-factor challenge.\n// For `access_token`, `refresh_token`, `application.api_key`, `sandbox_application.api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// This call needs no API key.\nclient := didit.NewClient()\n\nresult, err := client.Account.VerifyEmail(ctx, didit.VerifyEmailRequest{\n\tEmail: \"you@yourdomain.com\",\n\tCode:  \"A3K9F2\",\n})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// This call needs no API key.\nclient := didit.NewClient()\n\nresult, err := client.Account.VerifyEmail(ctx, didit.VerifyEmailRequest{\n\tEmail: \"you@yourdomain.com\",\n\tCode:  \"A3K9F2\",\n})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\n// If 2fa_required is true, use temp_token to complete the second-factor challenge.\n// For `access_token`, `refresh_token`, `application.api_key`, `sandbox_application.api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it.\n_ = result"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\nimport me.didit.types.VerifyEmailRequest;\n\n// This call needs no API key.\nDidit client = new Didit();\n\nvar result = client.account().verifyEmail(VerifyEmailRequest.builder()\n        .email(\"you@yourdomain.com\")\n        .code(\"A3K9F2\")\n        .build());\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\nimport me.didit.types.VerifyEmailRequest;\n\n// This call needs no API key.\nDidit client = new Didit();\n\nvar result = client.account().verifyEmail(VerifyEmailRequest.builder()\n        .email(\"you@yourdomain.com\")\n        .code(\"A3K9F2\")\n        .build());\n// If 2fa_required is true, use temp_token to complete the second-factor challenge.\n// For `access_token`, `refresh_token`, `application.api_key`, `sandbox_application.api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// This call needs no API key.\n$didit = new DiditClient();\n\n$result = $didit->account->verifyEmail([\n    'email' => 'you@yourdomain.com',\n    'code' => 'A3K9F2',\n]);\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// This call needs no API key.\n$didit = new DiditClient();\n\n$result = $didit->account->verifyEmail([\n    'email' => 'you@yourdomain.com',\n    'code' => 'A3K9F2',\n]);\n// If 2fa_required is true, use temp_token to complete the second-factor challenge.\n// For `access_token`, `refresh_token`, `application.api_key`, `sandbox_application.api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# This call needs no API key.\ndidit = Didit::Client.new\n\nresult = didit.account.verify_email(\n  email: \"you@yourdomain.com\",\n  code: \"A3K9F2\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# This call needs no API key.\ndidit = Didit::Client.new\n\nresult = didit.account.verify_email(\n  email: \"you@yourdomain.com\",\n  code: \"A3K9F2\"\n)\n# If 2fa_required is true, use temp_token to complete the second-factor challenge.\n# For `access_token`, `refresh_token`, `application.api_key`, `sandbox_application.api_key`, store only a nonempty, unmasked value returned by the API.\n# Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// This call needs no API key.\nusing var client = new DiditClient();\n\nvar result = await client.Account.VerifyEmailAsync(new VerifyEmailRequest\n{\n    Email = \"you@yourdomain.com\",\n    Code = \"A3K9F2\",\n});\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// This call needs no API key.\nusing var client = new DiditClient();\n\nvar result = await client.Account.VerifyEmailAsync(new VerifyEmailRequest\n{\n    Email = \"you@yourdomain.com\",\n    Code = \"A3K9F2\",\n});\n// If 2fa_required is true, use temp_token to complete the second-factor challenge.\n// For `access_token`, `refresh_token`, `application.api_key`, `sandbox_application.api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           }
         ],
         "security": [
@@ -598,7 +598,7 @@
             }
           },
           "401": {
-            "description": "Authentication refused.",
+            "description": "Authentication refused. A wrong password and an email with no account get the same response.",
             "content": {
               "application/json": {
                 "schema": {
@@ -622,7 +622,7 @@
             }
           },
           "403": {
-            "description": "The account was recovered and must set up a new sign-in method before it can log in. A link to do that was emailed to the account's address. An account whose organization enforces SSO gets `403` with `error: sso_required`, `organization_name`, `organization_slug` and `sso_url`.",
+            "description": "The account was recovered and must set up a new sign-in method before it can log in. A link to do that was emailed to the account's address. An account whose organization enforces SSO gets `403` with `error: sso_required`, `organization_name`, `organization_slug` and `sso_url`, only after the password has been verified: a wrong password gets the same response as an email with no account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -699,37 +699,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# This call needs no API key.\nclient = Didit()\n\nresult = client.account.login(\n    email=\"you@yourdomain.com\",\n    password=\"MyStr0ng!Pass\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# This call needs no API key.\nclient = Didit()\n\nresult = client.account.login(\n    email=\"you@yourdomain.com\",\n    password=\"MyStr0ng!Pass\",\n)\n# If 2fa_required is true, use temp_token to complete the second-factor challenge.\n# For `access_token`, `refresh_token`, store only a nonempty, unmasked value returned by the API.\n# Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// This call needs no API key.\nconst didit = new Didit();\n\nconst result = await didit.account.login({\n  email: \"you@yourdomain.com\",\n  password: \"MyStr0ng!Pass\",\n});\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// This call needs no API key.\nconst didit = new Didit();\n\nconst result = await didit.account.login({\n  email: \"you@yourdomain.com\",\n  password: \"MyStr0ng!Pass\",\n});\n// If 2fa_required is true, use temp_token to complete the second-factor challenge.\n// For `access_token`, `refresh_token`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// This call needs no API key.\nclient := didit.NewClient()\n\nresult, err := client.Account.Login(ctx, didit.LoginRequest{\n\tEmail:    \"you@yourdomain.com\",\n\tPassword: \"MyStr0ng!Pass\",\n})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// This call needs no API key.\nclient := didit.NewClient()\n\nresult, err := client.Account.Login(ctx, didit.LoginRequest{\n\tEmail:    \"you@yourdomain.com\",\n\tPassword: \"MyStr0ng!Pass\",\n})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\n// If 2fa_required is true, use temp_token to complete the second-factor challenge.\n// For `access_token`, `refresh_token`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it.\n_ = result"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\nimport me.didit.types.LoginRequest;\n\n// This call needs no API key.\nDidit client = new Didit();\n\nvar result = client.account().login(LoginRequest.builder()\n        .email(\"you@yourdomain.com\")\n        .password(\"MyStr0ng!Pass\")\n        .build());\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\nimport me.didit.types.LoginRequest;\n\n// This call needs no API key.\nDidit client = new Didit();\n\nvar result = client.account().login(LoginRequest.builder()\n        .email(\"you@yourdomain.com\")\n        .password(\"MyStr0ng!Pass\")\n        .build());\n// If 2fa_required is true, use temp_token to complete the second-factor challenge.\n// For `access_token`, `refresh_token`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// This call needs no API key.\n$didit = new DiditClient();\n\n$result = $didit->account->login([\n    'email' => 'you@yourdomain.com',\n    'password' => 'MyStr0ng!Pass',\n]);\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// This call needs no API key.\n$didit = new DiditClient();\n\n$result = $didit->account->login([\n    'email' => 'you@yourdomain.com',\n    'password' => 'MyStr0ng!Pass',\n]);\n// If 2fa_required is true, use temp_token to complete the second-factor challenge.\n// For `access_token`, `refresh_token`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# This call needs no API key.\ndidit = Didit::Client.new\n\nresult = didit.account.login(\n  email: \"you@yourdomain.com\",\n  password: \"MyStr0ng!Pass\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# This call needs no API key.\ndidit = Didit::Client.new\n\nresult = didit.account.login(\n  email: \"you@yourdomain.com\",\n  password: \"MyStr0ng!Pass\"\n)\n# If 2fa_required is true, use temp_token to complete the second-factor challenge.\n# For `access_token`, `refresh_token`, store only a nonempty, unmasked value returned by the API.\n# Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// This call needs no API key.\nusing var client = new DiditClient();\n\nvar result = await client.Account.LoginAsync(new LoginRequest\n{\n    Email = \"you@yourdomain.com\",\n    Password = \"MyStr0ng!Pass\",\n});\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// This call needs no API key.\nusing var client = new DiditClient();\n\nvar result = await client.Account.LoginAsync(new LoginRequest\n{\n    Email = \"you@yourdomain.com\",\n    Password = \"MyStr0ng!Pass\",\n});\n// If 2fa_required is true, use temp_token to complete the second-factor challenge.\n// For `access_token`, `refresh_token`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           }
         ],
         "security": [
@@ -851,37 +851,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Use the access token that account.login returns.\nclient = Didit(account_token=\"YOUR_ACCESS_TOKEN\")\n\nfor item in client.account.organizations.list():\n    print(item)"
+            "source": "from didit import Didit\n\n# Use the access token that account.login returns.\nclient = Didit(account_token=\"YOUR_ACCESS_TOKEN\")\n\ncount = sum(1 for _ in client.account.organizations.list())\nprint(f\"Items returned: {count}\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Use the access token that account.login returns.\nconst didit = new Didit({ accountToken: \"YOUR_ACCESS_TOKEN\" });\n\nfor await (const item of didit.account.organizations.list()) {\n  console.log(item);\n}"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Use the access token that account.login returns.\nconst didit = new Didit({ accountToken: \"YOUR_ACCESS_TOKEN\" });\n\nlet count = 0;\nfor await (const _item of didit.account.organizations.list()) {\n  count++;\n}\nconsole.log(\"Items returned:\", count);"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Use the access token that account.login returns.\nclient := didit.NewClient(option.WithAccountToken(\"YOUR_ACCESS_TOKEN\"))\n\niter := client.Account.Organizations.ListAutoPaging(ctx, didit.AccountOrganizationsListParams{})\nfor iter.Next() {\n\tfmt.Printf(\"%+v\\n\", iter.Current())\n}\nif err := iter.Err(); err != nil {\n\tlog.Fatal(err)\n}"
+            "source": "ctx := context.Background()\n// Use the access token that account.login returns.\nclient := didit.NewClient(option.WithAccountToken(\"YOUR_ACCESS_TOKEN\"))\n\niter := client.Account.Organizations.ListAutoPaging(ctx, didit.AccountOrganizationsListParams{})\ncount := 0\nfor iter.Next() {\n\tcount++\n}\nif err := iter.Err(); err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Items returned:\", count)"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\n\n// Use the access token that account.login returns.\nDidit client = Didit.builder().accountToken(\"YOUR_ACCESS_TOKEN\").build();\n\nfor (var item : client.account().organizations().list()) {\n    System.out.println(item);\n}"
+            "source": "import me.didit.Didit;\n\n// Use the access token that account.login returns.\nDidit client = Didit.builder().accountToken(\"YOUR_ACCESS_TOKEN\").build();\n\nint count = 0;\nfor (var item : client.account().organizations().list()) {\n    count++;\n}\nSystem.out.println(\"Items returned: \" + count);"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Use the access token that account.login returns.\n$didit = new DiditClient(accountToken: 'YOUR_ACCESS_TOKEN');\n\nforeach ($didit->account->organizations->list() as $item) {\n    print_r($item->toArray());\n}"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Use the access token that account.login returns.\n$didit = new DiditClient(accountToken: 'YOUR_ACCESS_TOKEN');\n\n$count = 0;\nforeach ($didit->account->organizations->list() as $item) {\n    $count++;\n}\necho \"Items returned: \", $count, PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Use the access token that account.login returns.\ndidit = Didit::Client.new(account_token: \"YOUR_ACCESS_TOKEN\")\n\ndidit.account.organizations.list.auto_paging_each do |item|\n  puts item.to_h\nend"
+            "source": "require \"didit\"\n\n# Use the access token that account.login returns.\ndidit = Didit::Client.new(account_token: \"YOUR_ACCESS_TOKEN\")\n\ncount = didit.account.organizations.list.auto_paging_each.count\nputs \"Items returned: #{count}\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Use the access token that account.login returns.\nusing var client = new DiditClient(new DiditClientOptions { AccountToken = \"YOUR_ACCESS_TOKEN\" });\n\nawait foreach (var item in await client.Account.Organizations.ListAsync())\n{\n    Console.WriteLine(JsonSerializer.Serialize(item));\n}"
+            "source": "using System;\nusing Didit;\n\n// Use the access token that account.login returns.\nusing var client = new DiditClient(new DiditClientOptions { AccountToken = \"YOUR_ACCESS_TOKEN\" });\n\nint count = 0;\nawait foreach (var item in await client.Account.Organizations.ListAsync())\n{\n    count++;\n}\nConsole.WriteLine($\"Items returned: {count}\");"
           }
         ],
         "parameters": [
@@ -1181,37 +1181,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Use the access token that account.login returns.\nclient = Didit(account_token=\"YOUR_ACCESS_TOKEN\")\n\nresult = client.account.applications.create(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    name=\"Acme Customer App\",\n    website_url=\"https://acme.example\",\n    redirect_uris=[\"https://acme.example/callback\"],\n    terms_url=\"https://acme.example/terms\",\n    privacy_url=\"https://acme.example/privacy\",\n    data_location=\"eu\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Use the access token that account.login returns.\nclient = Didit(account_token=\"YOUR_ACCESS_TOKEN\")\n\nresult = client.account.applications.create(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    name=\"Acme Customer App\",\n    website_url=\"https://acme.example\",\n    redirect_uris=[\"https://acme.example/callback\"],\n    terms_url=\"https://acme.example/terms\",\n    privacy_url=\"https://acme.example/privacy\",\n    data_location=\"eu\",\n)\n# For `api_key`, store only a nonempty, unmasked value returned by the API.\n# Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Use the access token that account.login returns.\nconst didit = new Didit({ accountToken: \"YOUR_ACCESS_TOKEN\" });\n\nconst result = await didit.account.applications.create(\"a1b2c3d4-5678-90ab-cdef-111111111111\", {\n  name: \"Acme Customer App\",\n  website_url: \"https://acme.example\",\n  redirect_uris: [\"https://acme.example/callback\"],\n  terms_url: \"https://acme.example/terms\",\n  privacy_url: \"https://acme.example/privacy\",\n  data_location: \"eu\",\n});\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Use the access token that account.login returns.\nconst didit = new Didit({ accountToken: \"YOUR_ACCESS_TOKEN\" });\n\nconst result = await didit.account.applications.create(\"a1b2c3d4-5678-90ab-cdef-111111111111\", {\n  name: \"Acme Customer App\",\n  website_url: \"https://acme.example\",\n  redirect_uris: [\"https://acme.example/callback\"],\n  terms_url: \"https://acme.example/terms\",\n  privacy_url: \"https://acme.example/privacy\",\n  data_location: \"eu\",\n});\n// For `api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Use the access token that account.login returns.\nclient := didit.NewClient(option.WithAccountToken(\"YOUR_ACCESS_TOKEN\"))\n\nresult, err := client.Account.Applications.Create(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", didit.ApplicationCreateRequest{\n\tName:         didit.String(\"Acme Customer App\"),\n\tWebsiteURL:   didit.String(\"https://acme.example\"),\n\tRedirectURIs: didit.Some([]string{\"https://acme.example/callback\"}),\n\tTermsURL:     didit.String(\"https://acme.example/terms\"),\n\tPrivacyURL:   didit.String(\"https://acme.example/privacy\"),\n\tDataLocation: didit.Some(didit.ApplicationDataLocation(\"eu\")),\n})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Use the access token that account.login returns.\nclient := didit.NewClient(option.WithAccountToken(\"YOUR_ACCESS_TOKEN\"))\n\nresult, err := client.Account.Applications.Create(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", didit.ApplicationCreateRequest{\n\tName:         didit.String(\"Acme Customer App\"),\n\tWebsiteURL:   didit.String(\"https://acme.example\"),\n\tRedirectURIs: didit.Some([]string{\"https://acme.example/callback\"}),\n\tTermsURL:     didit.String(\"https://acme.example/terms\"),\n\tPrivacyURL:   didit.String(\"https://acme.example/privacy\"),\n\tDataLocation: didit.Some(didit.ApplicationDataLocation(\"eu\")),\n})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\n// For `api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it.\n_ = result"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import java.util.List;\nimport me.didit.Didit;\nimport me.didit.types.ApplicationCreateRequest;\nimport me.didit.types.ApplicationDataLocation;\n\n// Use the access token that account.login returns.\nDidit client = Didit.builder().accountToken(\"YOUR_ACCESS_TOKEN\").build();\n\nvar result = client.account().applications().create(\"a1b2c3d4-5678-90ab-cdef-111111111111\", ApplicationCreateRequest.builder()\n        .name(\"Acme Customer App\")\n        .websiteUrl(\"https://acme.example\")\n        .redirectUris(List.of(\"https://acme.example/callback\"))\n        .termsUrl(\"https://acme.example/terms\")\n        .privacyUrl(\"https://acme.example/privacy\")\n        .dataLocation(ApplicationDataLocation.of(\"eu\"))\n        .build());\nSystem.out.println(result);"
+            "source": "import java.util.List;\nimport me.didit.Didit;\nimport me.didit.types.ApplicationCreateRequest;\nimport me.didit.types.ApplicationDataLocation;\n\n// Use the access token that account.login returns.\nDidit client = Didit.builder().accountToken(\"YOUR_ACCESS_TOKEN\").build();\n\nvar result = client.account().applications().create(\"a1b2c3d4-5678-90ab-cdef-111111111111\", ApplicationCreateRequest.builder()\n        .name(\"Acme Customer App\")\n        .websiteUrl(\"https://acme.example\")\n        .redirectUris(List.of(\"https://acme.example/callback\"))\n        .termsUrl(\"https://acme.example/terms\")\n        .privacyUrl(\"https://acme.example/privacy\")\n        .dataLocation(ApplicationDataLocation.of(\"eu\"))\n        .build());\n// For `api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Use the access token that account.login returns.\n$didit = new DiditClient(accountToken: 'YOUR_ACCESS_TOKEN');\n\n$result = $didit->account->applications->create('a1b2c3d4-5678-90ab-cdef-111111111111', [\n    'name' => 'Acme Customer App',\n    'website_url' => 'https://acme.example',\n    'redirect_uris' => ['https://acme.example/callback'],\n    'terms_url' => 'https://acme.example/terms',\n    'privacy_url' => 'https://acme.example/privacy',\n    'data_location' => 'eu',\n]);\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Use the access token that account.login returns.\n$didit = new DiditClient(accountToken: 'YOUR_ACCESS_TOKEN');\n\n$result = $didit->account->applications->create('a1b2c3d4-5678-90ab-cdef-111111111111', [\n    'name' => 'Acme Customer App',\n    'website_url' => 'https://acme.example',\n    'redirect_uris' => ['https://acme.example/callback'],\n    'terms_url' => 'https://acme.example/terms',\n    'privacy_url' => 'https://acme.example/privacy',\n    'data_location' => 'eu',\n]);\n// For `api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Use the access token that account.login returns.\ndidit = Didit::Client.new(account_token: \"YOUR_ACCESS_TOKEN\")\n\nresult = didit.account.applications.create(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  name: \"Acme Customer App\",\n  website_url: \"https://acme.example\",\n  redirect_uris: [\"https://acme.example/callback\"],\n  terms_url: \"https://acme.example/terms\",\n  privacy_url: \"https://acme.example/privacy\",\n  data_location: \"eu\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Use the access token that account.login returns.\ndidit = Didit::Client.new(account_token: \"YOUR_ACCESS_TOKEN\")\n\nresult = didit.account.applications.create(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  name: \"Acme Customer App\",\n  website_url: \"https://acme.example\",\n  redirect_uris: [\"https://acme.example/callback\"],\n  terms_url: \"https://acme.example/terms\",\n  privacy_url: \"https://acme.example/privacy\",\n  data_location: \"eu\"\n)\n# For `api_key`, store only a nonempty, unmasked value returned by the API.\n# Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Use the access token that account.login returns.\nusing var client = new DiditClient(new DiditClientOptions { AccountToken = \"YOUR_ACCESS_TOKEN\" });\n\nvar result = await client.Account.Applications.CreateAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", new ApplicationCreateRequest\n{\n    Name = \"Acme Customer App\",\n    WebsiteUrl = \"https://acme.example\",\n    RedirectUris = new string[] { \"https://acme.example/callback\" },\n    TermsUrl = \"https://acme.example/terms\",\n    PrivacyUrl = \"https://acme.example/privacy\",\n    DataLocation = new ApplicationDataLocation(\"eu\"),\n});\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Use the access token that account.login returns.\nusing var client = new DiditClient(new DiditClientOptions { AccountToken = \"YOUR_ACCESS_TOKEN\" });\n\nvar result = await client.Account.Applications.CreateAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", new ApplicationCreateRequest\n{\n    Name = \"Acme Customer App\",\n    WebsiteUrl = \"https://acme.example\",\n    RedirectUris = new string[] { \"https://acme.example/callback\" },\n    TermsUrl = \"https://acme.example/terms\",\n    PrivacyUrl = \"https://acme.example/privacy\",\n    DataLocation = new ApplicationDataLocation(\"eu\"),\n});\n// For `api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           }
         ]
       },
@@ -1475,37 +1475,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Use the access token that account.login returns.\nclient = Didit(account_token=\"YOUR_ACCESS_TOKEN\")\n\nfor item in client.account.applications.list(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n):\n    print(item)"
+            "source": "from didit import Didit\n\n# Use the access token that account.login returns.\nclient = Didit(account_token=\"YOUR_ACCESS_TOKEN\")\n\nfor item in client.account.applications.list(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n):\n    print(item.uuid)"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Use the access token that account.login returns.\nconst didit = new Didit({ accountToken: \"YOUR_ACCESS_TOKEN\" });\n\nfor await (const item of didit.account.applications.list(\"a1b2c3d4-5678-90ab-cdef-111111111111\")) {\n  console.log(item);\n}"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Use the access token that account.login returns.\nconst didit = new Didit({ accountToken: \"YOUR_ACCESS_TOKEN\" });\n\nfor await (const item of didit.account.applications.list(\"a1b2c3d4-5678-90ab-cdef-111111111111\")) {\n  console.log(item.uuid);\n}"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Use the access token that account.login returns.\nclient := didit.NewClient(option.WithAccountToken(\"YOUR_ACCESS_TOKEN\"))\n\niter := client.Account.Applications.ListAutoPaging(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", didit.AccountApplicationsListParams{})\nfor iter.Next() {\n\tfmt.Printf(\"%+v\\n\", iter.Current())\n}\nif err := iter.Err(); err != nil {\n\tlog.Fatal(err)\n}"
+            "source": "ctx := context.Background()\n// Use the access token that account.login returns.\nclient := didit.NewClient(option.WithAccountToken(\"YOUR_ACCESS_TOKEN\"))\n\niter := client.Account.Applications.ListAutoPaging(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", didit.AccountApplicationsListParams{})\nfor iter.Next() {\n\tfmt.Println(iter.Current().UUID)\n}\nif err := iter.Err(); err != nil {\n\tlog.Fatal(\"Request failed.\")\n}"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\n\n// Use the access token that account.login returns.\nDidit client = Didit.builder().accountToken(\"YOUR_ACCESS_TOKEN\").build();\n\nfor (var item : client.account().applications().list(\"a1b2c3d4-5678-90ab-cdef-111111111111\")) {\n    System.out.println(item);\n}"
+            "source": "import me.didit.Didit;\n\n// Use the access token that account.login returns.\nDidit client = Didit.builder().accountToken(\"YOUR_ACCESS_TOKEN\").build();\n\nfor (var item : client.account().applications().list(\"a1b2c3d4-5678-90ab-cdef-111111111111\")) {\n    item.uuid().ifPresent(System.out::println);\n}"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Use the access token that account.login returns.\n$didit = new DiditClient(accountToken: 'YOUR_ACCESS_TOKEN');\n\nforeach ($didit->account->applications->list('a1b2c3d4-5678-90ab-cdef-111111111111') as $item) {\n    print_r($item->toArray());\n}"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Use the access token that account.login returns.\n$didit = new DiditClient(accountToken: 'YOUR_ACCESS_TOKEN');\n\nforeach ($didit->account->applications->list('a1b2c3d4-5678-90ab-cdef-111111111111') as $item) {\n    echo $item->uuid, PHP_EOL;\n}"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Use the access token that account.login returns.\ndidit = Didit::Client.new(account_token: \"YOUR_ACCESS_TOKEN\")\n\ndidit.account.applications.list(\"a1b2c3d4-5678-90ab-cdef-111111111111\").auto_paging_each do |item|\n  puts item.to_h\nend"
+            "source": "require \"didit\"\n\n# Use the access token that account.login returns.\ndidit = Didit::Client.new(account_token: \"YOUR_ACCESS_TOKEN\")\n\ndidit.account.applications.list(\"a1b2c3d4-5678-90ab-cdef-111111111111\").auto_paging_each do |item|\n  puts item.uuid\nend"
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Use the access token that account.login returns.\nusing var client = new DiditClient(new DiditClientOptions { AccountToken = \"YOUR_ACCESS_TOKEN\" });\n\nawait foreach (var item in await client.Account.Applications.ListAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\"))\n{\n    Console.WriteLine(JsonSerializer.Serialize(item));\n}"
+            "source": "using System;\nusing Didit;\n\n// Use the access token that account.login returns.\nusing var client = new DiditClient(new DiditClientOptions { AccountToken = \"YOUR_ACCESS_TOKEN\" });\n\nawait foreach (var item in await client.Account.Applications.ListAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\"))\n{\n    Console.WriteLine(item.Uuid);\n}"
           }
         ]
       }
@@ -1705,37 +1705,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Use the access token that account.login returns.\nclient = Didit(account_token=\"YOUR_ACCESS_TOKEN\")\n\nresult = client.account.applications.retrieve(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"b2c3d4e5-6789-01bc-defg-222222222222\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Use the access token that account.login returns.\nclient = Didit(account_token=\"YOUR_ACCESS_TOKEN\")\n\nresult = client.account.applications.retrieve(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"b2c3d4e5-6789-01bc-defg-222222222222\",\n)\n# For `api_key`, store only a nonempty, unmasked value returned by the API.\n# Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Use the access token that account.login returns.\nconst didit = new Didit({ accountToken: \"YOUR_ACCESS_TOKEN\" });\n\nconst result = await didit.account.applications.retrieve(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"b2c3d4e5-6789-01bc-defg-222222222222\",\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Use the access token that account.login returns.\nconst didit = new Didit({ accountToken: \"YOUR_ACCESS_TOKEN\" });\n\nconst result = await didit.account.applications.retrieve(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"b2c3d4e5-6789-01bc-defg-222222222222\",\n);\n// For `api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Use the access token that account.login returns.\nclient := didit.NewClient(option.WithAccountToken(\"YOUR_ACCESS_TOKEN\"))\n\nresult, err := client.Account.Applications.Retrieve(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"b2c3d4e5-6789-01bc-defg-222222222222\")\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Use the access token that account.login returns.\nclient := didit.NewClient(option.WithAccountToken(\"YOUR_ACCESS_TOKEN\"))\n\nresult, err := client.Account.Applications.Retrieve(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"b2c3d4e5-6789-01bc-defg-222222222222\")\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\n// For `api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it.\n_ = result"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\n\n// Use the access token that account.login returns.\nDidit client = Didit.builder().accountToken(\"YOUR_ACCESS_TOKEN\").build();\n\nvar result = client.account().applications().retrieve(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"b2c3d4e5-6789-01bc-defg-222222222222\");\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\n\n// Use the access token that account.login returns.\nDidit client = Didit.builder().accountToken(\"YOUR_ACCESS_TOKEN\").build();\n\nvar result = client.account().applications().retrieve(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"b2c3d4e5-6789-01bc-defg-222222222222\");\n// For `api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Use the access token that account.login returns.\n$didit = new DiditClient(accountToken: 'YOUR_ACCESS_TOKEN');\n\n$result = $didit->account->applications->retrieve('a1b2c3d4-5678-90ab-cdef-111111111111', 'b2c3d4e5-6789-01bc-defg-222222222222');\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Use the access token that account.login returns.\n$didit = new DiditClient(accountToken: 'YOUR_ACCESS_TOKEN');\n\n$result = $didit->account->applications->retrieve('a1b2c3d4-5678-90ab-cdef-111111111111', 'b2c3d4e5-6789-01bc-defg-222222222222');\n// For `api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Use the access token that account.login returns.\ndidit = Didit::Client.new(account_token: \"YOUR_ACCESS_TOKEN\")\n\nresult = didit.account.applications.retrieve(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"b2c3d4e5-6789-01bc-defg-222222222222\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Use the access token that account.login returns.\ndidit = Didit::Client.new(account_token: \"YOUR_ACCESS_TOKEN\")\n\nresult = didit.account.applications.retrieve(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"b2c3d4e5-6789-01bc-defg-222222222222\"\n)\n# For `api_key`, store only a nonempty, unmasked value returned by the API.\n# Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Use the access token that account.login returns.\nusing var client = new DiditClient(new DiditClientOptions { AccountToken = \"YOUR_ACCESS_TOKEN\" });\n\nvar result = await client.Account.Applications.RetrieveAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"b2c3d4e5-6789-01bc-defg-222222222222\");\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Use the access token that account.login returns.\nusing var client = new DiditClient(new DiditClientOptions { AccountToken = \"YOUR_ACCESS_TOKEN\" });\n\nvar result = await client.Account.Applications.RetrieveAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"b2c3d4e5-6789-01bc-defg-222222222222\");\n// For `api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           }
         ]
       },
@@ -2035,37 +2035,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Use the access token that account.login returns.\nclient = Didit(account_token=\"YOUR_ACCESS_TOKEN\")\n\nresult = client.account.applications.update(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"b2c3d4e5-6789-01bc-defg-222222222222\",\n    name=\"Acme Production App\",\n    website_url=\"https://app.acme.example\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Use the access token that account.login returns.\nclient = Didit(account_token=\"YOUR_ACCESS_TOKEN\")\n\nresult = client.account.applications.update(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"b2c3d4e5-6789-01bc-defg-222222222222\",\n    name=\"Acme Production App\",\n    website_url=\"https://app.acme.example\",\n)\n# For `api_key`, store only a nonempty, unmasked value returned by the API.\n# Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Use the access token that account.login returns.\nconst didit = new Didit({ accountToken: \"YOUR_ACCESS_TOKEN\" });\n\nconst result = await didit.account.applications.update(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"b2c3d4e5-6789-01bc-defg-222222222222\",\n  {\n    name: \"Acme Production App\",\n    website_url: \"https://app.acme.example\",\n  },\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Use the access token that account.login returns.\nconst didit = new Didit({ accountToken: \"YOUR_ACCESS_TOKEN\" });\n\nconst result = await didit.account.applications.update(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"b2c3d4e5-6789-01bc-defg-222222222222\",\n  {\n    name: \"Acme Production App\",\n    website_url: \"https://app.acme.example\",\n  },\n);\n// For `api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Use the access token that account.login returns.\nclient := didit.NewClient(option.WithAccountToken(\"YOUR_ACCESS_TOKEN\"))\n\nresult, err := client.Account.Applications.Update(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"b2c3d4e5-6789-01bc-defg-222222222222\", didit.ApplicationUpdateRequest{\n\tName:       didit.String(\"Acme Production App\"),\n\tWebsiteURL: didit.String(\"https://app.acme.example\"),\n})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Use the access token that account.login returns.\nclient := didit.NewClient(option.WithAccountToken(\"YOUR_ACCESS_TOKEN\"))\n\nresult, err := client.Account.Applications.Update(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"b2c3d4e5-6789-01bc-defg-222222222222\", didit.ApplicationUpdateRequest{\n\tName:       didit.String(\"Acme Production App\"),\n\tWebsiteURL: didit.String(\"https://app.acme.example\"),\n})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\n// For `api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it.\n_ = result"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\nimport me.didit.types.ApplicationUpdateRequest;\n\n// Use the access token that account.login returns.\nDidit client = Didit.builder().accountToken(\"YOUR_ACCESS_TOKEN\").build();\n\nvar result = client.account().applications().update(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"b2c3d4e5-6789-01bc-defg-222222222222\", ApplicationUpdateRequest.builder()\n        .name(\"Acme Production App\")\n        .websiteUrl(\"https://app.acme.example\")\n        .build());\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\nimport me.didit.types.ApplicationUpdateRequest;\n\n// Use the access token that account.login returns.\nDidit client = Didit.builder().accountToken(\"YOUR_ACCESS_TOKEN\").build();\n\nvar result = client.account().applications().update(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"b2c3d4e5-6789-01bc-defg-222222222222\", ApplicationUpdateRequest.builder()\n        .name(\"Acme Production App\")\n        .websiteUrl(\"https://app.acme.example\")\n        .build());\n// For `api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Use the access token that account.login returns.\n$didit = new DiditClient(accountToken: 'YOUR_ACCESS_TOKEN');\n\n$result = $didit->account->applications->update('a1b2c3d4-5678-90ab-cdef-111111111111', 'b2c3d4e5-6789-01bc-defg-222222222222', [\n    'name' => 'Acme Production App',\n    'website_url' => 'https://app.acme.example',\n]);\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Use the access token that account.login returns.\n$didit = new DiditClient(accountToken: 'YOUR_ACCESS_TOKEN');\n\n$result = $didit->account->applications->update('a1b2c3d4-5678-90ab-cdef-111111111111', 'b2c3d4e5-6789-01bc-defg-222222222222', [\n    'name' => 'Acme Production App',\n    'website_url' => 'https://app.acme.example',\n]);\n// For `api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Use the access token that account.login returns.\ndidit = Didit::Client.new(account_token: \"YOUR_ACCESS_TOKEN\")\n\nresult = didit.account.applications.update(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"b2c3d4e5-6789-01bc-defg-222222222222\",\n  name: \"Acme Production App\",\n  website_url: \"https://app.acme.example\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Use the access token that account.login returns.\ndidit = Didit::Client.new(account_token: \"YOUR_ACCESS_TOKEN\")\n\nresult = didit.account.applications.update(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"b2c3d4e5-6789-01bc-defg-222222222222\",\n  name: \"Acme Production App\",\n  website_url: \"https://app.acme.example\"\n)\n# For `api_key`, store only a nonempty, unmasked value returned by the API.\n# Otherwise keep the existing credential. Use a secret manager and never print or log it."
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Use the access token that account.login returns.\nusing var client = new DiditClient(new DiditClientOptions { AccountToken = \"YOUR_ACCESS_TOKEN\" });\n\nvar result = await client.Account.Applications.UpdateAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"b2c3d4e5-6789-01bc-defg-222222222222\", new ApplicationUpdateRequest\n{\n    Name = \"Acme Production App\",\n    WebsiteUrl = \"https://app.acme.example\",\n});\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Use the access token that account.login returns.\nusing var client = new DiditClient(new DiditClientOptions { AccountToken = \"YOUR_ACCESS_TOKEN\" });\n\nvar result = await client.Account.Applications.UpdateAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"b2c3d4e5-6789-01bc-defg-222222222222\", new ApplicationUpdateRequest\n{\n    Name = \"Acme Production App\",\n    WebsiteUrl = \"https://app.acme.example\",\n});\n// For `api_key`, store only a nonempty, unmasked value returned by the API.\n// Otherwise keep the existing credential. Use a secret manager and never print or log it."
           }
         ]
       }
@@ -2146,7 +2146,7 @@
             }
           },
           "400": {
-            "description": "Missing required email or password, invalid email/password, or the email is already verified.",
+            "description": "Missing required email or password, invalid email/password, or the email is already verified. A wrong password and an email with no account get the same `Invalid email or password.` response; `already verified` is returned only after the password has been verified.",
             "content": {
               "application/json": {
                 "examples": {
@@ -2201,37 +2201,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# This call needs no API key.\nclient = Didit()\n\nresult = client.account.resend_otp(\n    email=\"dev@example.com\",\n    password=\"S3cure-Passw0rd!\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# This call needs no API key.\nclient = Didit()\n\nresult = client.account.resend_otp(\n    email=\"dev@example.com\",\n    password=\"S3cure-Passw0rd!\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// This call needs no API key.\nconst didit = new Didit();\n\nconst result = await didit.account.resendOtp({\n  email: \"dev@example.com\",\n  password: \"S3cure-Passw0rd!\",\n});\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// This call needs no API key.\nconst didit = new Didit();\n\nconst result = await didit.account.resendOtp({\n  email: \"dev@example.com\",\n  password: \"S3cure-Passw0rd!\",\n});\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// This call needs no API key.\nclient := didit.NewClient()\n\nresult, err := client.Account.ResendOTP(ctx, didit.AccountResendOTPParams{\n\tEmail:    \"dev@example.com\",\n\tPassword: \"S3cure-Passw0rd!\",\n})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// This call needs no API key.\nclient := didit.NewClient()\n\n_, err := client.Account.ResendOTP(ctx, didit.AccountResendOTPParams{\n\tEmail:    \"dev@example.com\",\n\tPassword: \"S3cure-Passw0rd!\",\n})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\nimport me.didit.types.AccountResendOtpParams;\n\n// This call needs no API key.\nDidit client = new Didit();\n\nvar result = client.account().resendOtp(AccountResendOtpParams.builder()\n        .email(\"dev@example.com\")\n        .password(\"S3cure-Passw0rd!\")\n        .build());\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\nimport me.didit.types.AccountResendOtpParams;\n\n// This call needs no API key.\nDidit client = new Didit();\n\nvar result = client.account().resendOtp(AccountResendOtpParams.builder()\n        .email(\"dev@example.com\")\n        .password(\"S3cure-Passw0rd!\")\n        .build());\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// This call needs no API key.\n$didit = new DiditClient();\n\n$result = $didit->account->resendOtp([\n    'email' => 'dev@example.com',\n    'password' => 'S3cure-Passw0rd!',\n]);\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// This call needs no API key.\n$didit = new DiditClient();\n\n$result = $didit->account->resendOtp([\n    'email' => 'dev@example.com',\n    'password' => 'S3cure-Passw0rd!',\n]);\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# This call needs no API key.\ndidit = Didit::Client.new\n\nresult = didit.account.resend_otp(\n  email: \"dev@example.com\",\n  password: \"S3cure-Passw0rd!\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# This call needs no API key.\ndidit = Didit::Client.new\n\nresult = didit.account.resend_otp(\n  email: \"dev@example.com\",\n  password: \"S3cure-Passw0rd!\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// This call needs no API key.\nusing var client = new DiditClient();\n\nvar result = await client.Account.ResendOtpAsync(new AccountResendOtpParams\n{\n    Email = \"dev@example.com\",\n    Password = \"S3cure-Passw0rd!\",\n});\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// This call needs no API key.\nusing var client = new DiditClient();\n\nvar result = await client.Account.ResendOtpAsync(new AccountResendOtpParams\n{\n    Email = \"dev@example.com\",\n    Password = \"S3cure-Passw0rd!\",\n});\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       }
@@ -2364,37 +2364,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_configuration(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_configuration(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getConfiguration(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getConfiguration(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.GetConfiguration(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.GetConfiguration(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getConfiguration(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getConfiguration(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getConfiguration('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getConfiguration('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_configuration(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_configuration(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetConfigurationAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetConfigurationAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       },
@@ -2520,37 +2520,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.update_configuration(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    session_lifetime=604800,\n    signup_policy=\"invited\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.update_configuration(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    session_lifetime=604800,\n    signup_policy=\"invited\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.updateConfiguration(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  {\n    session_lifetime: 604800,\n    signup_policy: \"invited\",\n  },\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.updateConfiguration(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  {\n    session_lifetime: 604800,\n    signup_policy: \"invited\",\n  },\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.UpdateConfiguration(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.SetupConfigurationUpdate{\n\tSessionLifetime: didit.Some[any](604800),\n\tSignupPolicy:    didit.Some(didit.SetupConfigurationUpdateSignupPolicy(\"invited\")),\n})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.UpdateConfiguration(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.SetupConfigurationUpdate{\n\tSessionLifetime: didit.Some[any](604800),\n\tSignupPolicy:    didit.Some(didit.SetupConfigurationUpdateSignupPolicy(\"invited\")),\n})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\nimport me.didit.types.SetupConfigurationUpdate;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().updateConfiguration(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", SetupConfigurationUpdate.builder()\n        .sessionLifetime(604800L)\n        .signupPolicy(SetupConfigurationUpdate.SignupPolicy.of(\"invited\"))\n        .build());\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\nimport me.didit.types.SetupConfigurationUpdate;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().updateConfiguration(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", SetupConfigurationUpdate.builder()\n        .sessionLifetime(604800L)\n        .signupPolicy(SetupConfigurationUpdate.SignupPolicy.of(\"invited\"))\n        .build());\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->updateConfiguration('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', [\n    'session_lifetime' => 604800,\n    'signup_policy' => 'invited',\n]);\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->updateConfiguration('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', [\n    'session_lifetime' => 604800,\n    'signup_policy' => 'invited',\n]);\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.update_configuration(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  session_lifetime: 604800,\n  signup_policy: \"invited\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.update_configuration(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  session_lifetime: 604800,\n  signup_policy: \"invited\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.UpdateConfigurationAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", new SetupConfigurationUpdate\n{\n    SessionLifetime = 604800,\n    SignupPolicy = new SetupConfigurationUpdateSignupPolicy(\"invited\"),\n});\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.UpdateConfigurationAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", new SetupConfigurationUpdate\n{\n    SessionLifetime = 604800,\n    SignupPolicy = new SetupConfigurationUpdateSignupPolicy(\"invited\"),\n});\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       }
@@ -2714,37 +2714,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.set_method(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    \"code\",\n    enabled=True,\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.set_method(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    \"code\",\n    enabled=True,\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.setMethod(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  \"code\",\n  {\n    enabled: true,\n  },\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.setMethod(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  \"code\",\n  {\n    enabled: true,\n  },\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.SetMethod(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", \"code\", didit.SetupMethodUpdate{\n\tEnabled: true,\n})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.SetMethod(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", \"code\", didit.SetupMethodUpdate{\n\tEnabled: true,\n})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\nimport me.didit.types.SetupMethodUpdate;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().setMethod(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", \"code\", SetupMethodUpdate.builder()\n        .enabled(true)\n        .build());\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\nimport me.didit.types.SetupMethodUpdate;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().setMethod(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", \"code\", SetupMethodUpdate.builder()\n        .enabled(true)\n        .build());\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->setMethod('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', 'code', [\n    'enabled' => true,\n]);\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->setMethod('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', 'code', [\n    'enabled' => true,\n]);\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.set_method(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  \"code\",\n  enabled: true\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.set_method(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  \"code\",\n  enabled: true\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.SetMethodAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", \"code\", new SetupMethodUpdate\n{\n    Enabled = true,\n});\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.SetMethodAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", \"code\", new SetupMethodUpdate\n{\n    Enabled = true,\n});\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       }
@@ -2843,37 +2843,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_onboarding(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_onboarding(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getOnboarding(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getOnboarding(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.GetOnboarding(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.GetOnboarding(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getOnboarding(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getOnboarding(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getOnboarding('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getOnboarding('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_onboarding(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_onboarding(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetOnboardingAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetOnboardingAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       },
@@ -2964,37 +2964,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.update_onboarding(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    sign_in_ui=\"own\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.update_onboarding(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    sign_in_ui=\"own\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.updateOnboarding(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  {\n    sign_in_ui: \"own\",\n  },\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.updateOnboarding(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  {\n    sign_in_ui: \"own\",\n  },\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.UpdateOnboarding(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.SetupOnboardingUpdate{\n\tSignInUI: didit.Some(didit.SetupOnboardingUpdateSignInUI(\"own\")),\n})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.UpdateOnboarding(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.SetupOnboardingUpdate{\n\tSignInUI: didit.Some(didit.SetupOnboardingUpdateSignInUI(\"own\")),\n})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\nimport me.didit.types.SetupOnboardingUpdate;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().updateOnboarding(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", SetupOnboardingUpdate.builder()\n        .signInUi(SetupOnboardingUpdate.SignInUi.of(\"own\"))\n        .build());\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\nimport me.didit.types.SetupOnboardingUpdate;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().updateOnboarding(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", SetupOnboardingUpdate.builder()\n        .signInUi(SetupOnboardingUpdate.SignInUi.of(\"own\"))\n        .build());\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->updateOnboarding('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', [\n    'sign_in_ui' => 'own',\n]);\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->updateOnboarding('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', [\n    'sign_in_ui' => 'own',\n]);\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.update_onboarding(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  sign_in_ui: \"own\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.update_onboarding(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  sign_in_ui: \"own\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.UpdateOnboardingAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", new SetupOnboardingUpdate\n{\n    SignInUi = new SetupOnboardingUpdateSignInUi(\"own\"),\n});\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.UpdateOnboardingAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", new SetupOnboardingUpdate\n{\n    SignInUi = new SetupOnboardingUpdateSignInUi(\"own\"),\n});\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       }
@@ -3097,37 +3097,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_settings(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_settings(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getSettings(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getSettings(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.GetSettings(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.GetSettings(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getSettings(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getSettings(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getSettings('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getSettings('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_settings(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_settings(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetSettingsAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetSettingsAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       },
@@ -3223,37 +3223,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.update_settings(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    mfa_policy=\"everyone\",\n    default_member_role=\"member\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.update_settings(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    mfa_policy=\"everyone\",\n    default_member_role=\"member\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.updateSettings(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  {\n    mfa_policy: \"everyone\",\n    default_member_role: \"member\",\n  },\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.updateSettings(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  {\n    mfa_policy: \"everyone\",\n    default_member_role: \"member\",\n  },\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.UpdateSettings(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.SetupSettingsUpdate{\n\tMFAPolicy:         didit.Some(didit.SetupSettingsUpdateMFAPolicy(\"everyone\")),\n\tDefaultMemberRole: didit.Some(didit.SetupSettingsUpdateDefaultMemberRole(\"member\")),\n})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.UpdateSettings(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.SetupSettingsUpdate{\n\tMFAPolicy:         didit.Some(didit.SetupSettingsUpdateMFAPolicy(\"everyone\")),\n\tDefaultMemberRole: didit.Some(didit.SetupSettingsUpdateDefaultMemberRole(\"member\")),\n})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\nimport me.didit.types.SetupSettingsUpdate;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().updateSettings(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", SetupSettingsUpdate.builder()\n        .mfaPolicy(SetupSettingsUpdate.MfaPolicy.of(\"everyone\"))\n        .defaultMemberRole(SetupSettingsUpdate.DefaultMemberRole.of(\"member\"))\n        .build());\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\nimport me.didit.types.SetupSettingsUpdate;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().updateSettings(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", SetupSettingsUpdate.builder()\n        .mfaPolicy(SetupSettingsUpdate.MfaPolicy.of(\"everyone\"))\n        .defaultMemberRole(SetupSettingsUpdate.DefaultMemberRole.of(\"member\"))\n        .build());\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->updateSettings('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', [\n    'mfa_policy' => 'everyone',\n    'default_member_role' => 'member',\n]);\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->updateSettings('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', [\n    'mfa_policy' => 'everyone',\n    'default_member_role' => 'member',\n]);\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.update_settings(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  mfa_policy: \"everyone\",\n  default_member_role: \"member\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.update_settings(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  mfa_policy: \"everyone\",\n  default_member_role: \"member\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.UpdateSettingsAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", new SetupSettingsUpdate\n{\n    MfaPolicy = new SetupSettingsUpdateMfaPolicy(\"everyone\"),\n    DefaultMemberRole = new SetupSettingsUpdateDefaultMemberRole(\"member\"),\n});\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.UpdateSettingsAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", new SetupSettingsUpdate\n{\n    MfaPolicy = new SetupSettingsUpdateMfaPolicy(\"everyone\"),\n    DefaultMemberRole = new SetupSettingsUpdateDefaultMemberRole(\"member\"),\n});\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       }
@@ -3392,37 +3392,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_branding(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_branding(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getBranding(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getBranding(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.GetBranding(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.AuthenticationSetupGetBrandingParams{})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.GetBranding(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.AuthenticationSetupGetBrandingParams{})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getBranding(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getBranding(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getBranding('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getBranding('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_branding(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_branding(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetBrandingAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetBrandingAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       },
@@ -3542,37 +3542,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.update_branding(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    terms_url=\"https://example.com/terms\",\n    privacy_url=\"https://example.com/privacy\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.update_branding(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    terms_url=\"https://example.com/terms\",\n    privacy_url=\"https://example.com/privacy\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.updateBranding(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  {\n    terms_url: \"https://example.com/terms\",\n    privacy_url: \"https://example.com/privacy\",\n  },\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.updateBranding(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  {\n    terms_url: \"https://example.com/terms\",\n    privacy_url: \"https://example.com/privacy\",\n  },\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.UpdateBranding(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.SetupBrandingUpdate{\n\tTermsURL:   didit.String(\"https://example.com/terms\"),\n\tPrivacyURL: didit.String(\"https://example.com/privacy\"),\n})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.UpdateBranding(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.SetupBrandingUpdate{\n\tTermsURL:   didit.String(\"https://example.com/terms\"),\n\tPrivacyURL: didit.String(\"https://example.com/privacy\"),\n})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\nimport me.didit.types.SetupBrandingUpdate;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().updateBranding(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", SetupBrandingUpdate.builder()\n        .termsUrl(\"https://example.com/terms\")\n        .privacyUrl(\"https://example.com/privacy\")\n        .build());\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\nimport me.didit.types.SetupBrandingUpdate;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().updateBranding(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", SetupBrandingUpdate.builder()\n        .termsUrl(\"https://example.com/terms\")\n        .privacyUrl(\"https://example.com/privacy\")\n        .build());\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->updateBranding('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', [\n    'terms_url' => 'https://example.com/terms',\n    'privacy_url' => 'https://example.com/privacy',\n]);\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->updateBranding('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', [\n    'terms_url' => 'https://example.com/terms',\n    'privacy_url' => 'https://example.com/privacy',\n]);\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.update_branding(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  terms_url: \"https://example.com/terms\",\n  privacy_url: \"https://example.com/privacy\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.update_branding(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  terms_url: \"https://example.com/terms\",\n  privacy_url: \"https://example.com/privacy\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.UpdateBrandingAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", new SetupBrandingUpdate\n{\n    TermsUrl = \"https://example.com/terms\",\n    PrivacyUrl = \"https://example.com/privacy\",\n});\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.UpdateBrandingAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", new SetupBrandingUpdate\n{\n    TermsUrl = \"https://example.com/terms\",\n    PrivacyUrl = \"https://example.com/privacy\",\n});\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       }
@@ -3697,37 +3697,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_emails(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_emails(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getEmails(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getEmails(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.GetEmails(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.AuthenticationSetupGetEmailsParams{})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.GetEmails(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.AuthenticationSetupGetEmailsParams{})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getEmails(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getEmails(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getEmails('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getEmails('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_emails(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_emails(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetEmailsAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetEmailsAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       }
@@ -3887,37 +3887,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_email(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    \"code\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_email(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    \"code\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getEmail(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  \"code\",\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getEmail(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  \"code\",\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.GetEmail(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", \"code\", didit.AuthenticationSetupGetEmailParams{})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.GetEmail(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", \"code\", didit.AuthenticationSetupGetEmailParams{})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getEmail(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", \"code\");\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getEmail(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", \"code\");\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getEmail('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', 'code');\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getEmail('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', 'code');\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_email(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  \"code\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_email(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  \"code\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetEmailAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", \"code\");\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetEmailAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", \"code\");\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       }
@@ -4081,37 +4081,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_protection(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_protection(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getProtection(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getProtection(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.GetProtection(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.GetProtection(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getProtection(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getProtection(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getProtection('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getProtection('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_protection(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_protection(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetProtectionAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetProtectionAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       },
@@ -4272,37 +4272,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.update_protection(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    enabled=True,\n    policies={\"bots\": \"block\", \"stuffing\": \"challenge\", \"brute\": \"challenge\"},\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.update_protection(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    enabled=True,\n    policies={\"bots\": \"block\", \"stuffing\": \"challenge\", \"brute\": \"challenge\"},\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.updateProtection(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  {\n    enabled: true,\n    policies: { bots: \"block\", stuffing: \"challenge\", brute: \"challenge\" },\n  },\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.updateProtection(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  {\n    enabled: true,\n    policies: { bots: \"block\", stuffing: \"challenge\", brute: \"challenge\" },\n  },\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.UpdateProtection(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.SetupProtectionUpdate{\n\tEnabled:  didit.Bool(true),\n\tPolicies: didit.Some(map[string]didit.SetupProtectionUpdatePolicies{\"bots\": \"block\", \"stuffing\": \"challenge\", \"brute\": \"challenge\"}),\n})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.UpdateProtection(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.SetupProtectionUpdate{\n\tEnabled:  didit.Bool(true),\n\tPolicies: didit.Some(map[string]didit.SetupProtectionUpdatePolicies{\"bots\": \"block\", \"stuffing\": \"challenge\", \"brute\": \"challenge\"}),\n})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import java.util.Map;\nimport me.didit.Didit;\nimport me.didit.types.SetupProtectionUpdate;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().updateProtection(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", SetupProtectionUpdate.builder()\n        .enabled(true)\n        .policies(Map.of(\"bots\", SetupProtectionUpdate.PoliciesValue.of(\"block\"), \"stuffing\", SetupProtectionUpdate.PoliciesValue.of(\"challenge\"), \"brute\", SetupProtectionUpdate.PoliciesValue.of(\"challenge\")))\n        .build());\nSystem.out.println(result);"
+            "source": "import java.util.Map;\nimport me.didit.Didit;\nimport me.didit.types.SetupProtectionUpdate;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().updateProtection(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", SetupProtectionUpdate.builder()\n        .enabled(true)\n        .policies(Map.of(\"bots\", SetupProtectionUpdate.PoliciesValue.of(\"block\"), \"stuffing\", SetupProtectionUpdate.PoliciesValue.of(\"challenge\"), \"brute\", SetupProtectionUpdate.PoliciesValue.of(\"challenge\")))\n        .build());\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->updateProtection('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', [\n    'enabled' => true,\n    'policies' => ['bots' => 'block', 'stuffing' => 'challenge', 'brute' => 'challenge'],\n]);\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->updateProtection('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', [\n    'enabled' => true,\n    'policies' => ['bots' => 'block', 'stuffing' => 'challenge', 'brute' => 'challenge'],\n]);\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.update_protection(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  enabled: true,\n  policies: { bots: \"block\", stuffing: \"challenge\", brute: \"challenge\" }\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.update_protection(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  enabled: true,\n  policies: { bots: \"block\", stuffing: \"challenge\", brute: \"challenge\" }\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Collections.Generic;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.UpdateProtectionAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", new SetupProtectionUpdate\n{\n    Enabled = true,\n    Policies = new Dictionary<string, SetupProtectionUpdatePoliciesValue> { [\"bots\"] = \"block\", [\"stuffing\"] = \"challenge\", [\"brute\"] = \"challenge\" },\n});\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing System.Collections.Generic;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.UpdateProtectionAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", new SetupProtectionUpdate\n{\n    Enabled = true,\n    Policies = new Dictionary<string, SetupProtectionUpdatePoliciesValue> { [\"bots\"] = \"block\", [\"stuffing\"] = \"challenge\", [\"brute\"] = \"challenge\" },\n});\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       }
@@ -4439,37 +4439,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_verified(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_verified(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getVerified(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getVerified(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.GetVerified(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.GetVerified(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getVerified(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getVerified(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getVerified('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getVerified('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_verified(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_verified(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetVerifiedAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetVerifiedAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       },
@@ -4612,37 +4612,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.update_verified(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    signup_level=\"liveness\",\n    rules=[{\n        \"rule\": \"payout\",\n        \"enabled\": True,\n        \"method\": \"selfie\",\n        \"threshold\": \"500.00\",\n        \"currency\": \"EUR\",\n    }],\n    claims=[\"over_18\", \"given_name\", \"country\"],\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.update_verified(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    signup_level=\"liveness\",\n    rules=[{\n        \"rule\": \"payout\",\n        \"enabled\": True,\n        \"method\": \"selfie\",\n        \"threshold\": \"500.00\",\n        \"currency\": \"EUR\",\n    }],\n    claims=[\"over_18\", \"given_name\", \"country\"],\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.updateVerified(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  {\n    signup_level: \"liveness\",\n    rules: [{\n      rule: \"payout\",\n      enabled: true,\n      method: \"selfie\",\n      threshold: \"500.00\",\n      currency: \"EUR\",\n    }],\n    claims: [\"over_18\", \"given_name\", \"country\"],\n  },\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.updateVerified(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  {\n    signup_level: \"liveness\",\n    rules: [{\n      rule: \"payout\",\n      enabled: true,\n      method: \"selfie\",\n      threshold: \"500.00\",\n      currency: \"EUR\",\n    }],\n    claims: [\"over_18\", \"given_name\", \"country\"],\n  },\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.UpdateVerified(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.SetupVerifiedUpdate{\n\tSignupLevel: didit.Some(didit.SetupVerifiedUpdateSignupLevel(\"liveness\")),\n\tRules: didit.Some([]didit.SetupVerifiedUpdateRules{{\n\t\tRule:      \"payout\",\n\t\tEnabled:   didit.Bool(true),\n\t\tMethod:    didit.Some(didit.SetupVerifiedUpdateRulesMethod(\"selfie\")),\n\t\tThreshold: didit.String(\"500.00\"),\n\t\tCurrency:  didit.String(\"EUR\"),\n\t}}),\n\tClaims: didit.Some([]string{\"over_18\", \"given_name\", \"country\"}),\n})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.UpdateVerified(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.SetupVerifiedUpdate{\n\tSignupLevel: didit.Some(didit.SetupVerifiedUpdateSignupLevel(\"liveness\")),\n\tRules: didit.Some([]didit.SetupVerifiedUpdateRules{{\n\t\tRule:      \"payout\",\n\t\tEnabled:   didit.Bool(true),\n\t\tMethod:    didit.Some(didit.SetupVerifiedUpdateRulesMethod(\"selfie\")),\n\t\tThreshold: didit.String(\"500.00\"),\n\t\tCurrency:  didit.String(\"EUR\"),\n\t}}),\n\tClaims: didit.Some([]string{\"over_18\", \"given_name\", \"country\"}),\n})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import java.util.List;\nimport me.didit.Didit;\nimport me.didit.types.SetupVerifiedUpdate;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().updateVerified(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", SetupVerifiedUpdate.builder()\n        .signupLevel(SetupVerifiedUpdate.SignupLevel.of(\"liveness\"))\n        .rules(List.of(SetupVerifiedUpdate.Rules.builder()\n                .rule(SetupVerifiedUpdate.Rules.Rule.of(\"payout\"))\n                .enabled(true)\n                .method(SetupVerifiedUpdate.Rules.Method.of(\"selfie\"))\n                .threshold(\"500.00\")\n                .currency(\"EUR\")\n                .build()))\n        .claims(List.of(\"over_18\", \"given_name\", \"country\"))\n        .build());\nSystem.out.println(result);"
+            "source": "import java.util.List;\nimport me.didit.Didit;\nimport me.didit.types.SetupVerifiedUpdate;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().updateVerified(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", SetupVerifiedUpdate.builder()\n        .signupLevel(SetupVerifiedUpdate.SignupLevel.of(\"liveness\"))\n        .rules(List.of(SetupVerifiedUpdate.Rules.builder()\n                .rule(SetupVerifiedUpdate.Rules.Rule.of(\"payout\"))\n                .enabled(true)\n                .method(SetupVerifiedUpdate.Rules.Method.of(\"selfie\"))\n                .threshold(\"500.00\")\n                .currency(\"EUR\")\n                .build()))\n        .claims(List.of(\"over_18\", \"given_name\", \"country\"))\n        .build());\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->updateVerified('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', [\n    'signup_level' => 'liveness',\n    'rules' => [[\n        'rule' => 'payout',\n        'enabled' => true,\n        'method' => 'selfie',\n        'threshold' => '500.00',\n        'currency' => 'EUR',\n    ]],\n    'claims' => ['over_18', 'given_name', 'country'],\n]);\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->updateVerified('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', [\n    'signup_level' => 'liveness',\n    'rules' => [[\n        'rule' => 'payout',\n        'enabled' => true,\n        'method' => 'selfie',\n        'threshold' => '500.00',\n        'currency' => 'EUR',\n    ]],\n    'claims' => ['over_18', 'given_name', 'country'],\n]);\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.update_verified(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  signup_level: \"liveness\",\n  rules: [{\n    rule: \"payout\",\n    enabled: true,\n    method: \"selfie\",\n    threshold: \"500.00\",\n    currency: \"EUR\",\n  }],\n  claims: [\"over_18\", \"given_name\", \"country\"]\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.update_verified(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  signup_level: \"liveness\",\n  rules: [{\n    rule: \"payout\",\n    enabled: true,\n    method: \"selfie\",\n    threshold: \"500.00\",\n    currency: \"EUR\",\n  }],\n  claims: [\"over_18\", \"given_name\", \"country\"]\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.UpdateVerifiedAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", new SetupVerifiedUpdate\n{\n    SignupLevel = new SetupVerifiedUpdateSignupLevel(\"liveness\"),\n    Rules = new SetupVerifiedUpdateRules[]\n    {\n        new()\n        {\n            Rule = \"payout\",\n            Enabled = true,\n            Method = new SetupVerifiedUpdateRulesMethod(\"selfie\"),\n            Threshold = \"500.00\",\n            Currency = \"EUR\",\n        },\n    },\n    Claims = new string[] { \"over_18\", \"given_name\", \"country\" },\n});\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.UpdateVerifiedAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", new SetupVerifiedUpdate\n{\n    SignupLevel = new SetupVerifiedUpdateSignupLevel(\"liveness\"),\n    Rules = new SetupVerifiedUpdateRules[]\n    {\n        new()\n        {\n            Rule = \"payout\",\n            Enabled = true,\n            Method = new SetupVerifiedUpdateRulesMethod(\"selfie\"),\n            Threshold = \"500.00\",\n            Currency = \"EUR\",\n        },\n    },\n    Claims = new string[] { \"over_18\", \"given_name\", \"country\" },\n});\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       }
@@ -4760,37 +4760,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_domain(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_domain(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getDomain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getDomain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.GetDomain(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.GetDomain(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getDomain(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getDomain(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getDomain('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getDomain('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_domain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_domain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetDomainAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetDomainAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       },
@@ -4903,37 +4903,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.set_domain(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    domain=\"login.example.com\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.set_domain(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    domain=\"login.example.com\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.setDomain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  {\n    domain: \"login.example.com\",\n  },\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.setDomain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  {\n    domain: \"login.example.com\",\n  },\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.SetDomain(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.SetupDomainRequest{\n\tDomain: \"login.example.com\",\n})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.SetDomain(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.SetupDomainRequest{\n\tDomain: \"login.example.com\",\n})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\nimport me.didit.types.SetupDomainRequest;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().setDomain(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", SetupDomainRequest.builder()\n        .domain(\"login.example.com\")\n        .build());\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\nimport me.didit.types.SetupDomainRequest;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().setDomain(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", SetupDomainRequest.builder()\n        .domain(\"login.example.com\")\n        .build());\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->setDomain('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', [\n    'domain' => 'login.example.com',\n]);\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->setDomain('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', [\n    'domain' => 'login.example.com',\n]);\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.set_domain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  domain: \"login.example.com\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.set_domain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  domain: \"login.example.com\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.SetDomainAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", new SetupDomainRequest\n{\n    Domain = \"login.example.com\",\n});\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.SetDomainAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", new SetupDomainRequest\n{\n    Domain = \"login.example.com\",\n});\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       },
@@ -5009,37 +5009,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.remove_domain(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.remove_domain(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.removeDomain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.removeDomain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.RemoveDomain(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.RemoveDomain(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().removeDomain(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().removeDomain(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->removeDomain('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->removeDomain('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.remove_domain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.remove_domain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.RemoveDomainAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.RemoveDomainAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       }
@@ -5207,37 +5207,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.verify_domain(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.verify_domain(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.verifyDomain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.verifyDomain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.VerifyDomain(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.VerifyDomain(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().verifyDomain(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().verifyDomain(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->verifyDomain('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->verifyDomain('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.verify_domain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.verify_domain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.VerifyDomainAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.VerifyDomainAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       }
@@ -5379,37 +5379,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.activate_domain(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.activate_domain(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.activateDomain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.activateDomain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.ActivateDomain(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.ActivateDomain(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().activateDomain(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().activateDomain(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->activateDomain('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->activateDomain('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.activate_domain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.activate_domain(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.ActivateDomainAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.ActivateDomainAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       }
@@ -5512,37 +5512,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_native_apps(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.get_native_apps(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getNativeApps(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.getNativeApps(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.GetNativeApps(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.GetNativeApps(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\")\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getNativeApps(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(result);"
+            "source": "import me.didit.Didit;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().getNativeApps(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getNativeApps('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->getNativeApps('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d');\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_native_apps(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.get_native_apps(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\"\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetNativeAppsAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.GetNativeAppsAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\");\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       },
@@ -5647,37 +5647,37 @@
           {
             "lang": "python",
             "label": "Python",
-            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.update_native_apps(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    ios_app_ids=[\"A1B2C3D4E5.com.example.app\"],\n    android_apps=[{\n        \"package_name\": \"com.example.app\",\n        \"sha256_cert_fingerprints\": [\"AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89\"],\n    }],\n)\nprint(result)"
+            "source": "from didit import Didit\n\n# Reads DIDIT_API_KEY.\nclient = Didit()\n\nresult = client.authentication_setup.update_native_apps(\n    \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n    \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n    ios_app_ids=[\"A1B2C3D4E5.com.example.app\"],\n    android_apps=[{\n        \"package_name\": \"com.example.app\",\n        \"sha256_cert_fingerprints\": [\"AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89\"],\n    }],\n)\nprint(\"Request completed.\")"
           },
           {
             "lang": "javascript",
             "label": "Node.js",
-            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.updateNativeApps(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  {\n    ios_app_ids: [\"A1B2C3D4E5.com.example.app\"],\n    android_apps: [{\n      package_name: \"com.example.app\",\n      sha256_cert_fingerprints: [\"AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89\"],\n    }],\n  },\n);\nconsole.log(result);"
+            "source": "import Didit from \"@didit-protocol/sdk-node\";\n\n// Reads DIDIT_API_KEY.\nconst didit = new Didit();\n\nconst result = await didit.authenticationSetup.updateNativeApps(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  {\n    ios_app_ids: [\"A1B2C3D4E5.com.example.app\"],\n    android_apps: [{\n      package_name: \"com.example.app\",\n      sha256_cert_fingerprints: [\"AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89\"],\n    }],\n  },\n);\nconsole.log(\"Request completed.\");"
           },
           {
             "lang": "go",
             "label": "Go",
-            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\nresult, err := client.AuthenticationSetup.UpdateNativeApps(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.SetupNativeAppsUpdate{\n\tIosAppIDs: []string{\"A1B2C3D4E5.com.example.app\"},\n\tAndroidApps: []didit.SetupAndroidAppParam{{\n\t\tPackageName:            \"com.example.app\",\n\t\tSha256CertFingerprints: []string{\"AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89\"},\n\t}},\n})\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Printf(\"%+v\\n\", result)"
+            "source": "ctx := context.Background()\n// Reads DIDIT_API_KEY.\nclient := didit.NewClient()\n\n_, err := client.AuthenticationSetup.UpdateNativeApps(ctx, \"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", didit.SetupNativeAppsUpdate{\n\tIosAppIDs: []string{\"A1B2C3D4E5.com.example.app\"},\n\tAndroidApps: []didit.SetupAndroidAppParam{{\n\t\tPackageName:            \"com.example.app\",\n\t\tSha256CertFingerprints: []string{\"AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89\"},\n\t}},\n})\nif err != nil {\n\tlog.Fatal(\"Request failed.\")\n}\nfmt.Println(\"Request completed.\")"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "import java.util.List;\nimport me.didit.Didit;\nimport me.didit.types.SetupAndroidApp;\nimport me.didit.types.SetupNativeAppsUpdate;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().updateNativeApps(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", SetupNativeAppsUpdate.builder()\n        .iosAppIds(List.of(\"A1B2C3D4E5.com.example.app\"))\n        .androidApps(List.of(SetupAndroidApp.builder()\n                .packageName(\"com.example.app\")\n                .sha256CertFingerprints(List.of(\"AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89\"))\n                .build()))\n        .build());\nSystem.out.println(result);"
+            "source": "import java.util.List;\nimport me.didit.Didit;\nimport me.didit.types.SetupAndroidApp;\nimport me.didit.types.SetupNativeAppsUpdate;\n\n// Reads DIDIT_API_KEY.\nDidit client = new Didit();\n\nvar result = client.authenticationSetup().updateNativeApps(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", SetupNativeAppsUpdate.builder()\n        .iosAppIds(List.of(\"A1B2C3D4E5.com.example.app\"))\n        .androidApps(List.of(SetupAndroidApp.builder()\n                .packageName(\"com.example.app\")\n                .sha256CertFingerprints(List.of(\"AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89\"))\n                .build()))\n        .build());\nSystem.out.println(\"Request completed.\");"
           },
           {
             "lang": "php",
             "label": "PHP",
-            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->updateNativeApps('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', [\n    'ios_app_ids' => ['A1B2C3D4E5.com.example.app'],\n    'android_apps' => [[\n        'package_name' => 'com.example.app',\n        'sha256_cert_fingerprints' => ['AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89'],\n    ]],\n]);\nprint_r($result->toArray());"
+            "source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Didit\\DiditClient;\n\n// Reads DIDIT_API_KEY.\n$didit = new DiditClient();\n\n$result = $didit->authenticationSetup->updateNativeApps('a1b2c3d4-5678-90ab-cdef-111111111111', '7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d', [\n    'ios_app_ids' => ['A1B2C3D4E5.com.example.app'],\n    'android_apps' => [[\n        'package_name' => 'com.example.app',\n        'sha256_cert_fingerprints' => ['AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89'],\n    ]],\n]);\necho \"Request completed.\", PHP_EOL;"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.update_native_apps(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  ios_app_ids: [\"A1B2C3D4E5.com.example.app\"],\n  android_apps: [{\n    package_name: \"com.example.app\",\n    sha256_cert_fingerprints: [\"AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89\"],\n  }]\n)\nputs result.to_h"
+            "source": "require \"didit\"\n\n# Reads DIDIT_API_KEY.\ndidit = Didit::Client.new\n\nresult = didit.authentication_setup.update_native_apps(\n  \"a1b2c3d4-5678-90ab-cdef-111111111111\",\n  \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\",\n  ios_app_ids: [\"A1B2C3D4E5.com.example.app\"],\n  android_apps: [{\n    package_name: \"com.example.app\",\n    sha256_cert_fingerprints: [\"AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89\"],\n  }]\n)\nputs \"Request completed.\""
           },
           {
             "lang": "csharp",
             "label": ".NET",
-            "source": "using System;\nusing System.Text.Json;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.UpdateNativeAppsAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", new SetupNativeAppsUpdate\n{\n    IosAppIds = new string[] { \"A1B2C3D4E5.com.example.app\" },\n    AndroidApps = new SetupAndroidApp[]\n    {\n        new()\n        {\n            PackageName = \"com.example.app\",\n            Sha256CertFingerprints = new string[] { \"AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89\" },\n        },\n    },\n});\nConsole.WriteLine(JsonSerializer.Serialize(result));"
+            "source": "using System;\nusing Didit;\n\n// Reads DIDIT_API_KEY.\nusing var client = new DiditClient();\n\nvar result = await client.AuthenticationSetup.UpdateNativeAppsAsync(\"a1b2c3d4-5678-90ab-cdef-111111111111\", \"7b0a6c2e-3f41-4c9a-8d55-1e2f3a4b5c6d\", new SetupNativeAppsUpdate\n{\n    IosAppIds = new string[] { \"A1B2C3D4E5.com.example.app\" },\n    AndroidApps = new SetupAndroidApp[]\n    {\n        new()\n        {\n            PackageName = \"com.example.app\",\n            Sha256CertFingerprints = new string[] { \"AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89\" },\n        },\n    },\n});\nConsole.WriteLine(\"Request completed.\");"
           }
         ]
       }

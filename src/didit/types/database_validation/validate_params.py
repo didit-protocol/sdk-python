@@ -60,7 +60,7 @@ class DatabaseValidationValidateParams(TypedDict, total=False):
     """Date of birth, `YYYY-MM-DD`. Required by many services."""
 
     personal_number: str
-    """Government-issued unique personal identifier. Used by: CHL (RUT), COL (Cédula), CRI, DOM, ECU, ESP (DNI/NIE), MEX (CURP), PAN (Cédula), PER (DNI), URY. Consider `identification_number` instead."""
+    """Government-issued unique personal identifier. Used by: CHL (RUT), COL (Cédula), CRI (after surrounding spaces are trimmed: a 9-digit cédula written `123456789`, `1-2345-6789` or `1 2345 6789`, or an 11-12 digit DIMEX; any other spelling is refused with `400` before a lookup), DOM, ECU, ESP (DNI/NIE), MEX (CURP), PAN (Cédula), PER (DNI), URY. Consider `identification_number` instead."""
 
     tax_number: str
     """Tax identification number. Used by: BRA (CPF, 11 digits). Consider `identification_number` instead."""
@@ -116,7 +116,7 @@ class DatabaseValidationValidateParams(TypedDict, total=False):
     """Driver licence state or territory of issue."""
 
     driver_license_version: str
-    """Driver licence version code (NZL)."""
+    """New Zealand only: the 3-digit version number printed on the licence card (field 5b, next to the licence number), for example 123. It changes each time a new card is issued. It is not the licence class or stage."""
 
     passport_number: str
     """Passport number for government passport-verification services (NZL, IND, CHN)."""
@@ -261,7 +261,7 @@ class DatabaseValidationValidateParams(TypedDict, total=False):
     """ISO 3166-1 alpha-2 country of residence. It was used only by the retired global identity-enrichment service (`glb_identity_enrichment`), which Didit no longer offers."""
 
     partial_match_action: Literal["DECLINE", "NO_ACTION"] | str
-    """What a `partial_match` does to `database_validation.status`. Defaults to `NO_ACTION` (status stays `Approved`, with a warning). When the registry confirmed the identification number but returned a different name, `NO_ACTION` answers `In Review` instead of `Approved`; `DECLINE` still declines."""
+    """What a `partial_match` does to `database_validation.status`. Defaults to `NO_ACTION` (the partial-match warning does not change the status). When the partial-match warning carries a name mismatch from a registry that returns the holder's own name (`per_dni` or `bra_cpf` confirmed the identification number but returned a different name), `NO_ACTION` sends it to review instead; otherwise `NO_ACTION` records the warning without changing the status. A name so different that the aggregate `match_type` is `no_match` raises the no-match warning instead, which follows `no_match_action`. The final status still follows every other warning in the response (an inconclusive or unavailable service can send it to `In Review`). `DECLINE` still declines."""
 
     no_match_action: Literal["DECLINE", "NO_ACTION"] | str
     """What a `no_match` does to `database_validation.status`. Defaults to `DECLINE`."""

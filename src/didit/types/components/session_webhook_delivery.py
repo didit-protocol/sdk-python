@@ -10,7 +10,7 @@ __all__ = ["SessionWebhookDelivery"]
 
 
 class SessionWebhookDelivery(BaseModel):
-    """One webhook delivery attempt recorded for a verification session, with the exact request headers and body Didit sent."""
+    """One webhook delivery attempt recorded for a verification session, with the request headers and body recorded for it; `request_body_as_sent` says whether the API shows them unchanged."""
 
     uuid: str
     """Delivery ID. Use it as `{webhook_uuid}` to get or resend this delivery."""
@@ -31,10 +31,13 @@ class SessionWebhookDelivery(BaseModel):
     """Supported webhook event name. Use these exact strings in `subscribed_events`; unsupported values are rejected."""
 
     request_header: str
-    """JSON text (a string) of the request headers Didit sent: `Content-Type`, `X-Signature`, `X-Signature-V2`, `X-Signature-Simple`, `X-Timestamp` and `User-Agent`. Parse it with a JSON parser. It holds signatures, never the signing secret."""
+    """JSON text (a string) of the request headers recorded for the attempt: `Content-Type`, `X-Signature`, `X-Signature-V2`, `X-Signature-Simple`, `X-Timestamp` and `User-Agent`. Parse it with a JSON parser. It holds signatures, never the signing secret. When the body shown was rewritten (a delivery recorded before an internal document name was removed from webhook payloads, or one whose biometric data was erased), the `X-Signature*` headers are left out, because they signed the body as sent. The signatures cover the body only, not headers such as `User-Agent`."""
 
     request_body: str
-    """JSON text (a string) of the exact payload Didit sent, keys sorted, including `event_id` and `timestamp`. Parse it with a JSON parser; see [Payload shape](https://docs.didit.me/integration/webhooks#payload-shape). For a scoped key without `media: read`, media URLs inside it are `null`; without `sessions: write`, session tokens and hosted verification links are `null`. A body changed that way no longer matches its signatures. Didit does not record the response body your endpoint returned."""
+    """JSON text (a string) of the payload recorded for the attempt, keys sorted, including `event_id` and `timestamp`, unless `request_body_as_sent` is `false`. Parse it with a JSON parser; see [Payload shape](https://docs.didit.me/integration/webhooks#payload-shape). For a scoped key without `media: read`, media URLs inside it are `null`; without `sessions: write`, session tokens and hosted verification links are `null`; `request_body_as_sent` is then `false` and the copy cannot verify the original full payload. Didit does not record the response body your endpoint returned."""
+
+    request_body_as_sent: bool
+    """`true` when the API shows the recorded `request_body` and `request_header` unchanged. It does not show that your endpoint received the request (a queued attempt has not been sent yet, and sandbox example deliveries are never sent), and the signatures cover the body only, not headers such as `User-Agent`. `false` when the body shown was rewritten after it was sent, so the copy cannot verify the original full payload: for a delivery recorded before an internal document name was removed from webhook payloads (its `X-Signature*` headers are left out too), for a delivery whose biometric data was erased afterwards (its `X-Signature*` headers are left out too), and for a scoped key whose permissions null media URLs or session links inside it (the signature headers stay, and `X-Signature-Simple` can still match, but it cannot authenticate the redacted body). Verify signatures against the raw bytes your endpoint received, never against this copy."""
 
     created_at: _dt.datetime
     """When the delivery was created."""

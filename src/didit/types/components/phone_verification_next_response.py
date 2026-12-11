@@ -35,4 +35,4 @@ class PhoneVerificationNextResponse(BaseModel):
     """A successful send remains pending. A blocked send ends the verification."""
 
     reason: str | None = None
-    """Returned on a blocked send. May be null when no reason is available."""
+    """Returned on a blocked send, for example `suspicious` or `blocked_by_list`. May be null when no reason is available."""

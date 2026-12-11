@@ -30,7 +30,7 @@ def test_businesses_batch_delete() -> None:
             auth="api_key",
             json_body={"vendor_data_list": ["company-123", "company-456"]},
             status=200,
-            response_json={"deleted": 2},
+            response_json={"deleted": 2, "deleted_verifications": 5, "deleted_transactions": 12},
         ),
         lambda c: c.businesses.batch_delete(vendor_data_list=["company-123", "company-456"]),
         lambda c: c.businesses.batch_delete(vendor_data_list=["company-123", "company-456"]),

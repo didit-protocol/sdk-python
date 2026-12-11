@@ -21,7 +21,7 @@ class ProofOfAddressVerifyParams(TypedDict, total=False):
     """Address to verify against the document. It is geocoded and compared with the extracted address; a mismatch (or an expected address that cannot be geocoded/verified) adds `ADDRESS_MISMATCH_WITH_PROVIDED`, governed by `poa_address_mismatch_action`. The geocoded form is echoed back in `expected_details_formatted_address` / `expected_details_parsed_address`."""
 
     expected_country: str
-    """Country to verify against the document (ISO 3166-1 code, e.g. `ARG` or `AR`). A mismatch with the document's country adds `POA_COUNTRY_MISMATCH_WITH_PROVIDED`, governed by `poa_address_mismatch_action`."""
+    """Country of the holder's address to verify against the document (ISO 3166-1 code, e.g. `ARG` or `AR`). It is compared with the country of the address printed on the document (`poa_parsed_address.country`), not with `issuing_state`: a different readable address country adds `POA_COUNTRY_MISMATCH_WITH_PROVIDED`, governed by `poa_address_mismatch_action`. When the address country cannot be read, no mismatch is raised."""
 
     expected_first_name: str
     """First name to verify against `name_on_document` (fuzzy match, transliteration-aware). A score below the match threshold adds `NAME_MISMATCH_WITH_PROVIDED`, governed by `poa_address_mismatch_action`."""

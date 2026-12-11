@@ -131,7 +131,7 @@ class MessagesConversations(SyncAPIResource):
 
         A scoped API key needs write access to messages. It also needs read access to sessions, and its workflow and approved-only session limits apply: a conversation outside them, or one whose session was deleted, answers 404 as another application's would.
 
-        The stored answer is replayed only while the conversation is inside your key's access: once the session was erased the key is refused with `409` `idempotency_key_forgotten`, and a repeat the access no longer reaches answers `404`. Send it again with a new key.
+        The stored answer is replayed only while the conversation is inside your key's access: once the session was erased the key is refused with `409` `idempotency_key_forgotten`, and a repeat the access no longer reaches answers `404`. The first write already ran: if you only need its result, do not resend; to write again, send it again with a new key.
 
         ``PATCH /v3/messages/conversations/{conversation_id}/``
 
@@ -257,7 +257,7 @@ class AsyncMessagesConversations(AsyncAPIResource):
 
         A scoped API key needs write access to messages. It also needs read access to sessions, and its workflow and approved-only session limits apply: a conversation outside them, or one whose session was deleted, answers 404 as another application's would.
 
-        The stored answer is replayed only while the conversation is inside your key's access: once the session was erased the key is refused with `409` `idempotency_key_forgotten`, and a repeat the access no longer reaches answers `404`. Send it again with a new key.
+        The stored answer is replayed only while the conversation is inside your key's access: once the session was erased the key is refused with `409` `idempotency_key_forgotten`, and a repeat the access no longer reaches answers `404`. The first write already ran: if you only need its result, do not resend; to write again, send it again with a new key.
 
         ``PATCH /v3/messages/conversations/{conversation_id}/``
 

@@ -35,7 +35,7 @@ class SessionsUpdatePoaDataResponsePoaParsedAddress(BaseModel):
 
 class SessionsUpdatePoaDataResponse(BaseModel):
     issuing_state: str | None = None
-    """Country that issued the POA document, ISO 3166-1 alpha-3. Case-insensitive (normalized to uppercase); invalid codes return `400`."""
+    """Country that issued the POA document, ISO 3166-1 alpha-3. Case-insensitive (normalized to uppercase); invalid codes return `400`. Correcting only the issuing state keeps the holder's address country (`poa_parsed_address.country`) unchanged."""
 
     document_type: (
         Literal[

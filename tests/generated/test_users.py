@@ -34,7 +34,12 @@ def test_users_batch_delete() -> None:
             auth="api_key",
             json_body={"vendor_data_list": ["user-123", "user-456"]},
             status=200,
-            response_json={"deleted": 2},
+            response_json={
+                "deleted": 2,
+                "deleted_verifications": 3,
+                "deleted_transactions": 5,
+                "retained_face_templates": [],
+            },
         ),
         lambda c: c.users.batch_delete(vendor_data_list=["user-123", "user-456"]),
         lambda c: c.users.batch_delete(vendor_data_list=["user-123", "user-456"]),

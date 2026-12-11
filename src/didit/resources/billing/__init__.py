@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from functools import cached_property
-from typing import Literal, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 import httpx
 
@@ -20,6 +20,16 @@ from didit.types.billing.retrieve_balance_response import BillingRetrieveBalance
 from didit.types.billing.top_up_response import BillingTopUpResponse
 from didit.types.components.billing_top_up_charge import BillingTopUpCharge
 
+if TYPE_CHECKING:
+    from didit.resources.billing.top_up_invoices import (
+        AsyncBillingTopUpInvoices,
+        AsyncBillingTopUpInvoicesWithRawResponse,
+        AsyncBillingTopUpInvoicesWithStreamingResponse,
+        BillingTopUpInvoices,
+        BillingTopUpInvoicesWithRawResponse,
+        BillingTopUpInvoicesWithStreamingResponse,
+    )
+
 __all__ = [
     "Billing",
     "AsyncBilling",
@@ -34,7 +44,15 @@ class Billing(SyncAPIResource):
     """The ``billing`` resource of the Didit API.
 
     Methods: ``retrieve_balance``, ``top_up``.
+
+    Nested resources: ``top_up_invoices``.
     """
+
+    @cached_property
+    def top_up_invoices(self) -> BillingTopUpInvoices:
+        from didit.resources.billing.top_up_invoices import BillingTopUpInvoices
+
+        return BillingTopUpInvoices(self._client)
 
     @cached_property
     def with_raw_response(self) -> BillingWithRawResponse:
@@ -95,14 +113,16 @@ class Billing(SyncAPIResource):
     ) -> BillingTopUpResponse | BillingTopUpCharge:
         """Top up credits.
 
-        Add credits to the organization's balance (**\\$50 to \\$20,000** per top-up). Top-ups are available on the Free, Growth and Scale plans, added at face value with no discount or bonus, and last 12 months; Enterprise annual contracts cannot top up.
+        Add credits to the organization's balance (**\\$50 to \\$20,000** per top-up). Top-ups are available on the Free, Growth and Scale plans, added at face value with no discount or bonus, and last 12 months; Enterprise annual contracts cannot top up unless the contract includes top-ups.
+
+        To pay by bank transfer instead, create a top-up invoice with `POST /v3/billing/top-up-invoices/`.
 
         Two payment methods, chosen with `payment_method`:
 
         - `checkout` (default): creates a hosted Stripe Checkout session. Redirect the customer to the returned `checkout_session_url` (`200`).
         - `saved_card`: charges the organization's saved primary card off-session, now, at the normal self-serve amounts. Send an `Idempotency-Key` header (required for this method). It answers `201` when the card was charged, and `202` when a request with the same key is still being processed.
 
-        **Agent top-ups (`saved_card`).** One switch controls them: "Connected AI agents can top up with your saved card". It is off by default and only a person signed in to the console can turn it on (Billing > Payment methods), never an API key or an agent. While it is on, agents and API keys can top up with the primary saved card. When it is off, the request returns `403` `agent_top_up_not_enabled` with a link a person can use to top up in the console.
+        **Agent top-ups (`saved_card`).** One switch controls them: "Connected AI agents can top up with your saved card". It is off by default and only a person signed in to the console can turn it on (Billing > Payment methods), never an API key or an agent. While it is on, agents and API keys can top up with the primary saved card. When it is off, the request returns `403` `agent_top_up_not_enabled` with a link a person can use to top up in the console. On an Enterprise contract that includes top-ups the console has no Top up dialog, so create a `checkout` top-up instead and send the person to its `checkout_session_url`.
 
         The balance is credited once the payment is confirmed, usually within seconds, and tax is added to the amount charged when it applies, so `total` can be higher than `credit_amount`. Read `GET /v3/billing/balance/` to confirm.
 
@@ -153,7 +173,15 @@ class AsyncBilling(AsyncAPIResource):
     """The ``billing`` resource of the Didit API.
 
     Methods: ``retrieve_balance``, ``top_up``.
+
+    Nested resources: ``top_up_invoices``.
     """
+
+    @cached_property
+    def top_up_invoices(self) -> AsyncBillingTopUpInvoices:
+        from didit.resources.billing.top_up_invoices import AsyncBillingTopUpInvoices
+
+        return AsyncBillingTopUpInvoices(self._client)
 
     @cached_property
     def with_raw_response(self) -> AsyncBillingWithRawResponse:
@@ -214,14 +242,16 @@ class AsyncBilling(AsyncAPIResource):
     ) -> BillingTopUpResponse | BillingTopUpCharge:
         """Top up credits.
 
-        Add credits to the organization's balance (**\\$50 to \\$20,000** per top-up). Top-ups are available on the Free, Growth and Scale plans, added at face value with no discount or bonus, and last 12 months; Enterprise annual contracts cannot top up.
+        Add credits to the organization's balance (**\\$50 to \\$20,000** per top-up). Top-ups are available on the Free, Growth and Scale plans, added at face value with no discount or bonus, and last 12 months; Enterprise annual contracts cannot top up unless the contract includes top-ups.
+
+        To pay by bank transfer instead, create a top-up invoice with `POST /v3/billing/top-up-invoices/`.
 
         Two payment methods, chosen with `payment_method`:
 
         - `checkout` (default): creates a hosted Stripe Checkout session. Redirect the customer to the returned `checkout_session_url` (`200`).
         - `saved_card`: charges the organization's saved primary card off-session, now, at the normal self-serve amounts. Send an `Idempotency-Key` header (required for this method). It answers `201` when the card was charged, and `202` when a request with the same key is still being processed.
 
-        **Agent top-ups (`saved_card`).** One switch controls them: "Connected AI agents can top up with your saved card". It is off by default and only a person signed in to the console can turn it on (Billing > Payment methods), never an API key or an agent. While it is on, agents and API keys can top up with the primary saved card. When it is off, the request returns `403` `agent_top_up_not_enabled` with a link a person can use to top up in the console.
+        **Agent top-ups (`saved_card`).** One switch controls them: "Connected AI agents can top up with your saved card". It is off by default and only a person signed in to the console can turn it on (Billing > Payment methods), never an API key or an agent. While it is on, agents and API keys can top up with the primary saved card. When it is off, the request returns `403` `agent_top_up_not_enabled` with a link a person can use to top up in the console. On an Enterprise contract that includes top-ups the console has no Top up dialog, so create a `checkout` top-up instead and send the person to its `checkout_session_url`.
 
         The balance is credited once the payment is confirmed, usually within seconds, and tax is added to the amount charged when it applies, so `total` can be higher than `credit_amount`. Read `GET /v3/billing/balance/` to confirm.
 
@@ -274,12 +304,24 @@ class BillingWithRawResponse:
         self.retrieve_balance = to_raw_response_wrapper(resource.retrieve_balance)
         self.top_up = to_raw_response_wrapper(resource.top_up)
 
+    @cached_property
+    def top_up_invoices(self) -> BillingTopUpInvoicesWithRawResponse:
+        from didit.resources.billing.top_up_invoices import BillingTopUpInvoicesWithRawResponse
+
+        return BillingTopUpInvoicesWithRawResponse(self._resource.top_up_invoices)
+
 
 class AsyncBillingWithRawResponse:
     def __init__(self, resource: AsyncBilling) -> None:
         self._resource = resource
         self.retrieve_balance = async_to_raw_response_wrapper(resource.retrieve_balance)
         self.top_up = async_to_raw_response_wrapper(resource.top_up)
+
+    @cached_property
+    def top_up_invoices(self) -> AsyncBillingTopUpInvoicesWithRawResponse:
+        from didit.resources.billing.top_up_invoices import AsyncBillingTopUpInvoicesWithRawResponse
+
+        return AsyncBillingTopUpInvoicesWithRawResponse(self._resource.top_up_invoices)
 
 
 class BillingWithStreamingResponse:
@@ -288,9 +330,25 @@ class BillingWithStreamingResponse:
         self.retrieve_balance = to_streamed_response_wrapper(resource.retrieve_balance)
         self.top_up = to_streamed_response_wrapper(resource.top_up)
 
+    @cached_property
+    def top_up_invoices(self) -> BillingTopUpInvoicesWithStreamingResponse:
+        from didit.resources.billing.top_up_invoices import (
+            BillingTopUpInvoicesWithStreamingResponse,
+        )
+
+        return BillingTopUpInvoicesWithStreamingResponse(self._resource.top_up_invoices)
+
 
 class AsyncBillingWithStreamingResponse:
     def __init__(self, resource: AsyncBilling) -> None:
         self._resource = resource
         self.retrieve_balance = async_to_streamed_response_wrapper(resource.retrieve_balance)
         self.top_up = async_to_streamed_response_wrapper(resource.top_up)
+
+    @cached_property
+    def top_up_invoices(self) -> AsyncBillingTopUpInvoicesWithStreamingResponse:
+        from didit.resources.billing.top_up_invoices import (
+            AsyncBillingTopUpInvoicesWithStreamingResponse,
+        )
+
+        return AsyncBillingTopUpInvoicesWithStreamingResponse(self._resource.top_up_invoices)

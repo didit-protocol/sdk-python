@@ -165,7 +165,7 @@ class PhoneLists(SyncAPIResource):
 
         Add an entry to one of the application's phone lists. `list_id` is `allow` or `block`, and `value` is a number, a prefix, a country code or a network, which `type` names (`number`, `prefix`, `country` or `network`).
 
-        An `expires_at` makes a temporary entry that ends on its own; `note` records why it was listed. `POST /v3/phone/lists/check/` answers with the entries that match a number, and the fraud rules read both lists.
+        An `expires_at` makes a temporary entry that ends on its own; `note` records why it was listed. `POST /v3/phone/lists/check/` answers with the entries that match a number, and the fraud rules read both lists. A phone verification send to a number on the block list (by its number, prefix, network or country) is refused: it answers `Blocked` with the reason `blocked_by_list` and costs nothing.
 
         **Authentication.** Send your application's API key in `x-api-key`.
 
@@ -378,7 +378,7 @@ class AsyncPhoneLists(AsyncAPIResource):
 
         Add an entry to one of the application's phone lists. `list_id` is `allow` or `block`, and `value` is a number, a prefix, a country code or a network, which `type` names (`number`, `prefix`, `country` or `network`).
 
-        An `expires_at` makes a temporary entry that ends on its own; `note` records why it was listed. `POST /v3/phone/lists/check/` answers with the entries that match a number, and the fraud rules read both lists.
+        An `expires_at` makes a temporary entry that ends on its own; `note` records why it was listed. `POST /v3/phone/lists/check/` answers with the entries that match a number, and the fraud rules read both lists. A phone verification send to a number on the block list (by its number, prefix, network or country) is refused: it answers `Blocked` with the reason `blocked_by_list` and costs nothing.
 
         **Authentication.** Send your application's API key in `x-api-key`.
 

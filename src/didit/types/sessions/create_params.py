@@ -134,6 +134,9 @@ class SessionsCreateParamsExpectedDetails(TypedDict, total=False):
     identification_number: str
     """The user's document number, personal number, or tax number. For example, `123456789`."""
 
+    identification_number_type: Literal["NIN", "BVN"] | str | None
+    """Which kind of number `identification_number` is, for countries whose ID-number lookup accepts more than one (Nigeria: `NIN` or `BVN`). It names the kind of number only: it is not compared with what the person submits, so it never raises a mismatch warning. Send `null` or omit it for none. Unknown values are rejected with `400`."""
+
     ip_address: str
     """Expected IP address for the session, in IPv4 or IPv6 format. If the actual IP address differs from this value, a warning will be logged. For example, `192.168.1.100` or `2001:db8::1`."""
 

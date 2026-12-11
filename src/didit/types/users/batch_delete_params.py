@@ -21,7 +21,7 @@ class UsersBatchDeleteParams(TypedDict, total=False):
     """If `true`, deletes every user in the application."""
 
     retain_face_embeddings: bool
-    """Your explicit choice to keep one image-free biometric template of each deleted person for duplicate detection, for `face_retention_days`. Everything else about the person is deleted. Omit it, or send `false`, to delete the templates with the users. When `true`, `face_retention_days` is required."""
+    """Default `false`: deleting a user also deletes their face templates. Set `true` to keep the person's image-free face template (no photo) for `face_retention_days` days, then delete it. Everything else about the person is deleted. Requires `face_retention_days`."""
 
     face_retention_days: int
-    """Number of days the image-free biometric template is kept when `retain_face_embeddings` is `true`. Required with it, and rejected without it with a `400` on `face_retention_days`."""
+    """How many days (1 to 3650) a kept face template is held before it is deleted. Required with `retain_face_embeddings: true`, rejected without it with a `400` on `face_retention_days`."""

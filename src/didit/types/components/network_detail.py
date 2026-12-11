@@ -9,6 +9,9 @@ __all__ = ["NetworkDetail"]
 
 
 class NetworkDetail(NetworkListItem):
+    first_account_at: _dt.datetime | None = None
+    """When the earliest of the network's accounts first shows in its timeline: the oldest verification attempt, transaction, sign-in or rule hit of any member. first_activity_at is when the first link between members was seen, which can be later (for accounts linked by a payout wallet, the first payout)."""
+
     stats: dict[str, object] | None = None
     """Aggregate stats for the network (e.g. member totals)."""
 

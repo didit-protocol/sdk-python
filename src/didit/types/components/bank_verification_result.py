@@ -108,7 +108,7 @@ class BankVerificationResultConnection(BaseModel):
     """The attempts the person spent on this step, every method together."""
 
     reason_code: str | None = None
-    """Why the connection is not simply `connected`, for example `USER_CANCELLED`, `INSTITUTION_DOWN`, `ACCOUNT_NOT_FOUND`, `REFERENCE_IDENTITY_MISSING` or `VERIFICATION_COMPLETED`."""
+    """Why the connection is not simply `connected`, for example `USER_CANCELLED`, `INSTITUTION_DOWN`, `ACCOUNT_NOT_FOUND`, `REFERENCE_IDENTITY_MISSING` or `VERIFICATION_COMPLETED` (`revoked` with `VERIFICATION_COMPLETED` is also set when a connected attempt finishes a bank step that has no reference identity to compare against)."""
 
 
 class BankVerificationResultContinuation(BaseModel):
