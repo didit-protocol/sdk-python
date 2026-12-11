@@ -96932,7 +96932,7 @@
     "/v3/session/imports/{importId}/retry/": {
       "post": {
         "summary": "Retry a migration",
-        "description": "Supply read-only provider credentials again when retrying an API migration. Didit erases credentials when a job ends. Retrying a failed Sumsub migration keeps the same job ID and continues its preview or import from the saved position. Other eligible retries create a new job with the original migration settings and skip previously imported records.",
+        "description": "Supply read-only provider credentials again when retrying an API migration. Didit erases credentials when a job ends. Retrying a failed Sumsub migration with the original app token keeps the same job ID and continues its preview or import from the saved position (a legacy Sumsub dry run that hit Didit's legacy importer pagination limit resets and restarts in windowed mode on the same job ID). A mismatched or missing token identity returns HTTP 400 (`source_identity`), and a legacy Sumsub write that hit Didit's legacy importer pagination limit returns HTTP 400 (`status`) requiring a fresh import (records already in Didit are skipped). Other eligible retries create a new job with the original migration settings and skip previously imported records.",
         "operationId": "post_v3_session_imports_retry",
         "x-didit-sdk": {
           "resource": "sessions.imports",
@@ -96999,7 +96999,7 @@
             }
           },
           "400": {
-            "description": "Not a migration, not ended, or the provider refused the key."
+            "description": "Not a migration, not ended, the provider refused the key, the Sumsub app token does not match the failed job (`source_identity`), or a legacy Sumsub write reached Didit's legacy importer pagination limit and requires a fresh import (`status`)."
           },
           "403": {
             "description": "Missing API key, a sandbox application (`code: imports_not_available_in_sandbox`), or an organization whose imports are turned off (`code: imports_turned_off`). A wrong, revoked or expired key gets `401`.",
