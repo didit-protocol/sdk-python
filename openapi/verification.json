@@ -1218,7 +1218,7 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded - more than 600 session-create requests in a 60-second window from the same API key / IP. Inspect `Retry-After` and back off before retrying.\n\n**Note:** The source code also defines a `FREE_SESSION_RATE_LIMIT` of 10 calls/minute alongside `PAID_SESSION_RATE_LIMIT=600` (`sessions/serializers/session.py`), but that free-tier ceiling is **not applied to this V3 endpoint** - the rate-limit middleware enforces the 600/min `SESSION_CREATE_RATE_LIMIT` regardless of plan. The reference, limit, remaining, reset and window_seconds fields apply only to middleware budget refusals, not to the sandbox session quota.",
+            "description": "Rate limit exceeded - more than 600 session-create requests in a 60-second window from the same API key / IP. Inspect `Retry-After` and back off before retrying.\n\n**Note:** The source code also defines a `FREE_SESSION_RATE_LIMIT` of 10 calls/minute alongside `PAID_SESSION_RATE_LIMIT=600` (`sessions/serializers/session.py`), but that free-tier ceiling is **not applied to this V3 endpoint** - the rate-limit middleware enforces the 600/min `SESSION_CREATE_RATE_LIMIT` regardless of plan. The reference, limit, remaining, reset and window_seconds fields apply only to middleware budget refusals, not to the sandbox session quota. `POST /v2/session/` and `POST /v3/session/` draw on their dedicated `session-v2-create` budget (`X-RateLimit-Scope: session-v2-create`, 600/min) instead of `generic-write` (300/min), so exhausting `generic-write` does not throttle session creation.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds the caller must wait before retrying the request.",
