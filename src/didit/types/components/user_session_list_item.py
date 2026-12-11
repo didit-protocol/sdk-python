@@ -246,7 +246,7 @@ class UserSessionListItem(BaseModel):
     """Best available full name for the session, resolved in order: ID document OCR, AML screened data, database-validation screened data, proof-of-address document, then the expected details provided at session creation. `null` when none is available yet."""
 
     country: str | None
-    """ISO 3166-1 alpha-3 country associated with the session, resolved in order: ID document issuing state, database-validation issuing state, proof-of-address issuing state, expected details, then the verified phone's country. May differ from nationality."""
+    """ISO 3166-1 alpha-3 country associated with the session, resolved in order: ID document issuing state, database-validation issuing state, the proof-of-address holder's address country (`poa_parsed_address.country`, not the proof of address `issuing_state`), expected details, then the verified phone's country. Each source except expected details is used only when the workflow's response attributes expose it; the proof-of-address source needs `poa_parsed_address` exposed. `null` when no source applies, for example a proof-of-address-only session whose workflow exposes `issuing_state` but hides `poa_parsed_address`. May differ from nationality."""
 
     status: (
         Literal[

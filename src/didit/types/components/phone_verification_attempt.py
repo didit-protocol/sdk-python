@@ -43,7 +43,7 @@ class PhoneVerificationAttempt(BaseModel):
     """The route Didit picked."""
 
     error: str | None = None
-    """The reason for a failed attempt, when available. Possible reasons include `undelivered`, `unreachable`, `unsupported_network`, `channel_closed`, `silent_mismatch` and `silent_retryable`. Other reasons can occur."""
+    """The reason for a failed attempt, when available. Possible reasons include `undelivered`, `unreachable`, `unsupported_network`, `channel_closed`, `silent_mismatch`, `silent_retryable` and `blocked_by_list` (the number was on your block list: the send was refused, or the message that would have followed an undelivered one was not sent; nothing is charged for a message that was not sent). Other reasons can occur."""
 
     silent_result: Literal["match", "mismatch", "failed"] | str | None = None
     """match, mismatch or failed, for a silent attempt."""

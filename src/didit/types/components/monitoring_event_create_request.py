@@ -54,10 +54,10 @@ class MonitoringEventCreateRequestSession(TypedDict, total=False):
     """Position of the event within the session. Returned as `session_sequence`."""
 
     page_url: str | None
-    """Validated; not stored on the event."""
+    """The page the visitor was on when the event happened. Stored and returned as `session_page_url` on the event detail."""
 
     referrer: str | None
-    """Validated; not stored on the event."""
+    """Where the visitor came to that page from. Stored and returned as `session_referrer` on the event detail."""
 
 
 class MonitoringEventCreateRequestSubject(TypedDict, total=False):

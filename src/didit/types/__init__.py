@@ -141,6 +141,9 @@ if TYPE_CHECKING:
     from didit.types.billing.retrieve_balance_response import (
         BillingRetrieveBalanceResponse as BillingRetrieveBalanceResponse,
     )
+    from didit.types.billing.top_up_invoices.create_params import (
+        BillingTopUpInvoicesCreateParams as BillingTopUpInvoicesCreateParams,
+    )
     from didit.types.billing.top_up_params import BillingTopUpParams as BillingTopUpParams
     from didit.types.billing.top_up_response import BillingTopUpResponse as BillingTopUpResponse
     from didit.types.biometric_templates.batch_delete_params import (
@@ -657,6 +660,7 @@ if TYPE_CHECKING:
     )
     from didit.types.components.bank_link_quote import BankLinkQuote as BankLinkQuote
     from didit.types.components.bank_link_quote_line import BankLinkQuoteLine as BankLinkQuoteLine
+    from didit.types.components.bank_manage_link import BankManageLink as BankManageLink
     from didit.types.components.bank_refresh_accepted import (
         BankRefreshAccepted as BankRefreshAccepted,
     )
@@ -764,6 +768,18 @@ if TYPE_CHECKING:
     )
     from didit.types.components.billing_top_up_charge import (
         BillingTopUpCharge as BillingTopUpCharge,
+    )
+    from didit.types.components.billing_top_up_invoice import (
+        BillingTopUpInvoice as BillingTopUpInvoice,
+    )
+    from didit.types.components.billing_top_up_invoice import (
+        BillingTopUpInvoiceBankDetails as BillingTopUpInvoiceBankDetails,
+    )
+    from didit.types.components.billing_top_up_invoice import (
+        BillingTopUpInvoiceMethod as BillingTopUpInvoiceMethod,
+    )
+    from didit.types.components.billing_top_up_invoice import (
+        BillingTopUpInvoicePresented as BillingTopUpInvoicePresented,
     )
     from didit.types.components.biometric_retention import BiometricRetention as BiometricRetention
     from didit.types.components.blocklisted_item import BlocklistedItem as BlocklistedItem
@@ -4251,6 +4267,9 @@ if TYPE_CHECKING:
     from didit.types.users.batch_delete_response import (
         UsersBatchDeleteResponse as UsersBatchDeleteResponse,
     )
+    from didit.types.users.batch_delete_response import (
+        UsersBatchDeleteResponseRetainedFaceTemplates as UsersBatchDeleteResponseRetainedFaceTemplates,
+    )
     from didit.types.users.create_params import UsersCreateParams as UsersCreateParams
     from didit.types.users.create_response import UsersCreateResponse as UsersCreateResponse
     from didit.types.users.create_response import (
@@ -4516,6 +4535,7 @@ _MODULES: dict[str, str] = {
     "BankLinkOwnershipRequestReferenceIdentity": "components.bank_link_ownership_request",
     "BankLinkQuote": "components.bank_link_quote",
     "BankLinkQuoteLine": "components.bank_link_quote_line",
+    "BankManageLink": "components.bank_manage_link",
     "BankRefreshAccepted": "components.bank_refresh_accepted",
     "BankRefreshConnectionParams": "bank.refresh_connection_params",
     "BankRemovedTransaction": "components.bank_removed_transaction",
@@ -4563,6 +4583,11 @@ _MODULES: dict[str, str] = {
     "BankVerificationWorkflowsAvailability": "components.bank_verification_workflows_availability",
     "BillingRetrieveBalanceResponse": "billing.retrieve_balance_response",
     "BillingTopUpCharge": "components.billing_top_up_charge",
+    "BillingTopUpInvoice": "components.billing_top_up_invoice",
+    "BillingTopUpInvoiceBankDetails": "components.billing_top_up_invoice",
+    "BillingTopUpInvoiceMethod": "components.billing_top_up_invoice",
+    "BillingTopUpInvoicePresented": "components.billing_top_up_invoice",
+    "BillingTopUpInvoicesCreateParams": "billing.top_up_invoices.create_params",
     "BillingTopUpParams": "billing.top_up_params",
     "BillingTopUpResponse": "billing.top_up_response",
     "BiometricRetention": "components.biometric_retention",
@@ -5899,6 +5924,7 @@ _MODULES: dict[str, str] = {
     "UserSessionListItemTopWarnings": "components.user_session_list_item",
     "UsersBatchDeleteParams": "users.batch_delete_params",
     "UsersBatchDeleteResponse": "users.batch_delete_response",
+    "UsersBatchDeleteResponseRetainedFaceTemplates": "users.batch_delete_response",
     "UsersCreateParams": "users.create_params",
     "UsersCreateResponse": "users.create_response",
     "UsersCreateResponseComments": "users.create_response",
@@ -6147,6 +6173,7 @@ __all__ = [
     "BankLinkOwnershipRequestReferenceIdentity",
     "BankLinkQuote",
     "BankLinkQuoteLine",
+    "BankManageLink",
     "BankRefreshAccepted",
     "BankRefreshConnectionParams",
     "BankRemovedTransaction",
@@ -6194,6 +6221,11 @@ __all__ = [
     "BankVerificationWorkflowsAvailability",
     "BillingRetrieveBalanceResponse",
     "BillingTopUpCharge",
+    "BillingTopUpInvoice",
+    "BillingTopUpInvoiceBankDetails",
+    "BillingTopUpInvoiceMethod",
+    "BillingTopUpInvoicePresented",
+    "BillingTopUpInvoicesCreateParams",
     "BillingTopUpParams",
     "BillingTopUpResponse",
     "BiometricRetention",
@@ -7530,6 +7562,7 @@ __all__ = [
     "UserSessionListItemTopWarnings",
     "UsersBatchDeleteParams",
     "UsersBatchDeleteResponse",
+    "UsersBatchDeleteResponseRetainedFaceTemplates",
     "UsersCreateParams",
     "UsersCreateResponse",
     "UsersCreateResponseComments",

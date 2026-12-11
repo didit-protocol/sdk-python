@@ -144,7 +144,7 @@ class Pricing(SyncAPIResource):
 
         Public: send no auth header. The response contains no organization data and is the same for every caller. It carries an `ETag`, so send `If-None-Match` to get a `304 Not Modified` when nothing changed.
 
-        **Messages fees.** An SMS costs the carrier's price per segment plus Didit's fee per segment (`message_fee_usd_by_channel.sms`, also `messages_fee_usd`). A WhatsApp message sent from Didit's number costs WhatsApp's rate plus Didit's own WhatsApp fee (`message_fee_usd_by_channel.whatsapp`); sent from your own WhatsApp Business account, WhatsApp bills you directly and Didit charges only its fee. The carrier's and WhatsApp's parts are passed on at cost.
+        **Messages fees.** An SMS costs the carrier's price per segment plus Didit's fee per segment (`message_fee_usd_by_channel.sms`, also `messages_fee_usd`). That is the standard fee: SMS to a few countries carries a lower one (0.006 per segment to the United States). A WhatsApp message sent from Didit's number costs WhatsApp's rate plus Didit's own WhatsApp fee (`message_fee_usd_by_channel.whatsapp`); sent from your own WhatsApp Business account, WhatsApp bills you directly and Didit charges only its fee. The carrier's and WhatsApp's parts are passed on at cost.
 
         These are list prices before your plan discount, which applies to Didit's fee only on carrier-priced items and to the whole price everywhere else. A negotiated or contract price replaces the list price for your organization. Per-item prices are on their own feeds, such as [phone verification prices](/getting-started/phone-verification-pricing) and [bank verification prices](/getting-started/bank-verification-pricing).
 
@@ -352,7 +352,7 @@ class AsyncPricing(AsyncAPIResource):
 
         Public: send no auth header. The response contains no organization data and is the same for every caller. It carries an `ETag`, so send `If-None-Match` to get a `304 Not Modified` when nothing changed.
 
-        **Messages fees.** An SMS costs the carrier's price per segment plus Didit's fee per segment (`message_fee_usd_by_channel.sms`, also `messages_fee_usd`). A WhatsApp message sent from Didit's number costs WhatsApp's rate plus Didit's own WhatsApp fee (`message_fee_usd_by_channel.whatsapp`); sent from your own WhatsApp Business account, WhatsApp bills you directly and Didit charges only its fee. The carrier's and WhatsApp's parts are passed on at cost.
+        **Messages fees.** An SMS costs the carrier's price per segment plus Didit's fee per segment (`message_fee_usd_by_channel.sms`, also `messages_fee_usd`). That is the standard fee: SMS to a few countries carries a lower one (0.006 per segment to the United States). A WhatsApp message sent from Didit's number costs WhatsApp's rate plus Didit's own WhatsApp fee (`message_fee_usd_by_channel.whatsapp`); sent from your own WhatsApp Business account, WhatsApp bills you directly and Didit charges only its fee. The carrier's and WhatsApp's parts are passed on at cost.
 
         These are list prices before your plan discount, which applies to Didit's fee only on carrier-priced items and to the whole price everywhere else. A negotiated or contract price replaces the list price for your organization. Per-item prices are on their own feeds, such as [phone verification prices](/getting-started/phone-verification-pricing) and [bank verification prices](/getting-started/bank-verification-pricing).
 

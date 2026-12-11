@@ -6,6 +6,7 @@ from __future__ import annotations
 from didit.types.billing.retrieve_balance_response import BillingRetrieveBalanceResponse
 from didit.types.billing.top_up_response import BillingTopUpResponse
 from didit.types.components.billing_top_up_charge import BillingTopUpCharge
+from didit.types.components.billing_top_up_invoice import BillingTopUpInvoice
 from tests.harness import Expect, check_operation
 
 
@@ -52,4 +53,105 @@ def test_billing_top_up() -> None:
         lambda c: c.billing.top_up(amount_in_dollars=50),
         lambda r: (isinstance(r, BillingTopUpResponse)) or (isinstance(r, BillingTopUpCharge)),
         lambda r: (isinstance(r, BillingTopUpResponse)) or (isinstance(r, BillingTopUpCharge)),
+    )
+
+
+def test_billing_top_up_invoices_create() -> None:
+    """``POST /v3/billing/top-up-invoices/``"""
+    check_operation(
+        Expect(
+            method="POST",
+            path="/v3/billing/top-up-invoices/",
+            api="verification",
+            auth="api_key",
+            json_body={"amount_in_dollars": 5000, "po_number": "PO-88213"},
+            status=201,
+            response_json={
+                "id": "9a4f2c1e-7b3d-4e8a-a1c5-6f0d2b9e8c47",
+                "lane": "bank_transfer",
+                "status": "open",
+                "credit_amount": "5000.00",
+                "total": "5000.00",
+                "tax": "0.00",
+                "currency": "usd",
+                "amount_received": "0.00",
+                "amount_credited": "0.00",
+                "amount_open": "5000.00",
+                "presented": None,
+                "method": {"type": "customer_balance", "name": "Bank transfer"},
+                "invoice_number": "7F3A2C1B-0012",
+                "hosted_invoice_url": "https://invoice.example.com/i/7F3A2C1B-0012",
+                "invoice_pdf": "https://invoice.example.com/i/7F3A2C1B-0012/pdf",
+                "po_number": "PO-88213",
+                "due_at": "2027-01-14T10:00:00Z",
+                "confirmed_at": None,
+                "closed_at": None,
+                "failure_reason": None,
+                "created_at": "2026-11-30T10:00:00Z",
+                "bank_details": {
+                    "currency": "USD",
+                    "amount_due": "5000.00",
+                    "account_holder_name": "Didit",
+                    "bank_name": "Example Bank, N.A.",
+                    "account_number": "000123456789",
+                    "routing_number": "000000000",
+                    "swift_code": "EXAMUS33XXX",
+                    "reference": "7F3A2C1B-0012",
+                },
+            },
+        ),
+        lambda c: c.billing.top_up_invoices.create(amount_in_dollars=5000, po_number="PO-88213"),
+        lambda c: c.billing.top_up_invoices.create(amount_in_dollars=5000, po_number="PO-88213"),
+        lambda r: isinstance(r, BillingTopUpInvoice),
+        lambda r: isinstance(r, BillingTopUpInvoice),
+    )
+
+
+def test_billing_top_up_invoices_retrieve() -> None:
+    """``GET /v3/billing/top-up-invoices/{top_up_id}/``"""
+    check_operation(
+        Expect(
+            method="GET",
+            path="/v3/billing/top-up-invoices/00000000-0000-4000-8000-000000000001/",
+            api="verification",
+            auth="api_key",
+            status=200,
+            response_json={
+                "id": "9a4f2c1e-7b3d-4e8a-a1c5-6f0d2b9e8c47",
+                "lane": "bank_transfer",
+                "status": "open",
+                "credit_amount": "5000.00",
+                "total": "5000.00",
+                "tax": "0.00",
+                "currency": "usd",
+                "amount_received": "0.00",
+                "amount_credited": "0.00",
+                "amount_open": "5000.00",
+                "presented": None,
+                "method": {"type": "customer_balance", "name": "Bank transfer"},
+                "invoice_number": "7F3A2C1B-0012",
+                "hosted_invoice_url": "https://invoice.example.com/i/7F3A2C1B-0012",
+                "invoice_pdf": "https://invoice.example.com/i/7F3A2C1B-0012/pdf",
+                "po_number": "PO-88213",
+                "due_at": "2027-01-14T10:00:00Z",
+                "confirmed_at": None,
+                "closed_at": None,
+                "failure_reason": None,
+                "created_at": "2026-11-30T10:00:00Z",
+                "bank_details": {
+                    "currency": "USD",
+                    "amount_due": "5000.00",
+                    "account_holder_name": "Didit",
+                    "bank_name": "Example Bank, N.A.",
+                    "account_number": "000123456789",
+                    "routing_number": "000000000",
+                    "swift_code": "EXAMUS33XXX",
+                    "reference": "7F3A2C1B-0012",
+                },
+            },
+        ),
+        lambda c: c.billing.top_up_invoices.retrieve("00000000-0000-4000-8000-000000000001"),
+        lambda c: c.billing.top_up_invoices.retrieve("00000000-0000-4000-8000-000000000001"),
+        lambda r: isinstance(r, BillingTopUpInvoice),
+        lambda r: isinstance(r, BillingTopUpInvoice),
     )

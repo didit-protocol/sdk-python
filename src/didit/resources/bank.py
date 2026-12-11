@@ -33,6 +33,7 @@ from didit.types.components.bank_institution_list import BankInstitutionList
 from didit.types.components.bank_link import BankLink
 from didit.types.components.bank_link_end_user import BankLinkEndUser
 from didit.types.components.bank_link_ownership_request import BankLinkOwnershipRequest
+from didit.types.components.bank_manage_link import BankManageLink
 from didit.types.components.bank_refresh_accepted import BankRefreshAccepted
 from didit.types.components.bank_sync_completed import BankSyncCompleted
 from didit.types.components.bank_sync_run import BankSyncRun
@@ -53,7 +54,7 @@ __all__ = [
 class Bank(SyncAPIResource):
     """The ``bank`` resource of the Didit API.
 
-    Methods: ``account_check``, ``cancel_link``, ``create_link``, ``delete_connection``, ``get_account``, ``get_balances``, ``get_connection``, ``get_coverage``, ``get_institution``, ``get_link``, ``get_sync_run``, ``list_accounts``, ``list_connections``, ``list_institutions``, ``list_sync_runs``, ``list_transactions``, ``refresh_connection``, ``renew_connection``, ``revoke_connection``, ``simulate_connection``, ``simulate_link``, ``sync_transactions``.
+    Methods: ``account_check``, ``cancel_link``, ``create_link``, ``create_manage_link``, ``delete_connection``, ``get_account``, ``get_balances``, ``get_connection``, ``get_coverage``, ``get_institution``, ``get_link``, ``get_sync_run``, ``list_accounts``, ``list_connections``, ``list_institutions``, ``list_sync_runs``, ``list_transactions``, ``refresh_connection``, ``renew_connection``, ``revoke_connection``, ``simulate_connection``, ``simulate_link``, ``sync_transactions``.
     """
 
     @cached_property
@@ -181,7 +182,7 @@ class Bank(SyncAPIResource):
         Args:
           mode: `connect` (default) creates a new connection. `renew` needs `connection_id` and reuses that connection's settings.
           connection_id: The connection to renew. Only with `mode: renew`.
-          access: `one_time` (default) reads the data once: when the read completes the connection ends itself and reads `status: revoked` with `status_reason: collection_complete`, and its data stays readable until `consent.retain_until`. `ongoing` keeps access open until the consent ends or someone stops it. With `institution_id` set, a bank that cannot keep access open answers `400 ongoing_access_not_available` before any screen. Without it, the bank picker lists only banks that can.
+          access: `one_time` (default) reads the data once: when the read completes the connection ends itself and reads `status: revoked` with `status_reason: collection_complete`, and its data stays readable until `consent.retain_until`. `ongoing` keeps access open until the consent ends or someone stops it. With a preselected bank that cannot keep access open for the requested segment, you get `400 ongoing_access_not_available` with `field: institution_id`. Choose a bank that supports that segment, or request `access: one_time` without `consent_days` and with `allow_one_time_fallback` omitted or `false`. Both are ongoing-only: a `consent_days` value or `allow_one_time_fallback: true` with `one_time` answers another `400`. Without a preselected bank, a live link returns the same code with `field: access` if ongoing access is closed in the requested country, or in every country when you omit `country`. Choose an enabled country, or request `access: one_time` without `consent_days` and with `allow_one_time_fallback` omitted or `false`. A renewal link keeps the access mode of its connection, so you cannot change it to one-time. To extend existing access, send `renew` again once ongoing access is open for that bank. If a one-time read is acceptable instead, create a `connect` link without `connection_id`: it is a separate read and leaves the original expiry unchanged. In an enabled country, the picker lists banks that support ongoing access for the requested segment, and a bank that offers only a one-time read can appear disabled. If none qualify, the live request also fails with `field: access`. `allow_one_time_fallback: true` lets the person choose a one-time-only bank after confirming the reduced access on its own screen. It also helps when a preselected bank passed the creation-time checks but refuses ongoing access during sign-in. With no preselected bank, it also lets a link through in an enabled country where no bank is ready to keep access open for the requested segment: the same request answers `400` with `field: access` without the flag and `201` with it, because the picker then lists every bank and the person chooses a one-time read. It does not help when the country is not enabled for ongoing access or when a preselected bank cannot keep access open for the requested segment: those still answer `400`. If the country is unserved or offers no banks, you get `400 country_not_available` with `field: country`. Choose a country with coverage.
           country: Optional. Without it the person picks among the countries your application enabled. It has to be a country Bank Link serves; a malformed value answers `400 invalid_request`, and a country the product does not serve, or where no bank is offered, answers `400 country_not_available`, both with `field: country`. An empty request body stays valid.
           institution_id: Optional. The bank the person starts with, from `list_institutions`. The picker is skipped; the person can still choose another bank the link allows, for example when this one is unavailable. The connection's `institution` reports the bank that was actually connected.
           segment: Filters the picker and tells the bank which login to open where the bank separates them. Default `any`.
@@ -198,8 +199,8 @@ class Bank(SyncAPIResource):
           vendor_data: Your own reference, returned on the link and the connection.
           expires_in: Lifetime of the link in seconds, 300 to 86400. Default 3600.
           duplicates: `reuse` (default) completes a link that resolves to accounts you already share as a renewal of that connection. `allow` creates an independent second connection.
-          allow_one_time_fallback: With `ongoing`, lets the person continue with a one-time read at a bank that cannot keep access open, after confirming the reduced access on its own screen. The quote shows what that costs. Only with `access: ongoing`: with one-time access it answers `400 invalid_request` with `field: allow_one_time_fallback`.
-          accept_reduced_grant: When the bank or the person grants less data than the link required (a data scope or an account), complete the link and charge only what was granted. Otherwise the link ends `failed` with `reduced_grant` and nothing is charged. A shorter history than asked for is never a reduced grant: the link completes and `history_coverage` reports what was obtained.
+          allow_one_time_fallback: Lets the person choose a one-time read at a bank that cannot keep access open, after confirming the reduced access on its own screen: a bank the picker would otherwise show disabled in an enabled country, or a preselected bank that passed the creation-time checks but refuses ongoing access during sign-in. With no preselected bank it also lets a link through in an enabled country where no bank is ready to keep access open for the requested segment. It does not help in a country that is not enabled for ongoing access, or with a preselected bank that cannot keep access open for the requested segment: those still answer `400 ongoing_access_not_available`. The quote shows what that costs. Only with `access: ongoing`: with one-time access, `true` answers `400 invalid_request` with `field: allow_one_time_fallback`, and `false` (the default) is accepted.
+          accept_reduced_grant: When the bank or the person grants less data than the link required (a data scope or an account), complete the link and charge only what was granted. Otherwise the link ends `failed` with `reduced_grant` and nothing is charged. A shorter history than asked for is never a reduced grant: the link completes and `history_coverage` reports what was obtained. A bank that does not finish making accounts available in time after sign-in is also not a reduced grant: the link stays `opened` with a retryable `bank_unavailable` error so the person can try again (and ends `failed` with `bank_unavailable` if retries are exhausted).
           sandbox: Sandbox applications only: picks the Didit Test Bank customer. A live application that sends it, with any key, answers `400 invalid_request` with `field: sandbox` and no link is created.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
@@ -823,6 +824,50 @@ class Bank(SyncAPIResource):
             ),
         )
 
+    def create_manage_link(
+        self,
+        id: str,
+        *,
+        idempotency_key: str | NotGiven = NOT_GIVEN,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
+    ) -> BankManageLink:
+        """Create a manage link.
+
+        On your server, verify that the connection belongs to the signed-in user before you request a manage link. Open the single-use URL immediately. It bypasses identity proof and expires in 15 minutes. Never email or log it. Retrying the same operation with the same `Idempotency-Key` and the same credential within 24 hours returns the original URL. The replay does not survive deleting the connection: that retry answers `409 idempotency_key_forgotten`. Use a new key to issue a fresh link after use or expiry.
+
+        The person can review or stop sharing. After bank confirmation, the revocation event reports `ended_by: end_user`. You can mint a link for a one-time connection even when its persistent `manage_url` is null. After collection, its page shows that access ended.
+
+        Use an application client-credentials bearer token or an API key. A scoped key needs `bank-data` write access. A full-access key also works.
+
+        ``POST /v3/bank/connections/{id}/manage-link/``
+
+        Args:
+          id: The connection id.
+          idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
+          extra_headers: Headers to add to (or, with ``None``, remove from) this request.
+          extra_query: Query parameters to add to this request.
+          extra_body: Top-level JSON fields to add to this request's body.
+          timeout: Overrides the client's timeout for this request, in seconds.
+        """
+        return cast(
+            "BankManageLink",
+            self._client.request(
+                "post",
+                "/v3/bank/connections/{id}/manage-link/",
+                cast_to=BankManageLink,
+                path_params={"id": id},
+                auth="api_key",
+                headers={"Idempotency-Key": idempotency_key},
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+            ),
+        )
+
     def simulate_connection(
         self,
         id: str,
@@ -1275,7 +1320,7 @@ class Bank(SyncAPIResource):
 class AsyncBank(AsyncAPIResource):
     """The ``bank`` resource of the Didit API.
 
-    Methods: ``account_check``, ``cancel_link``, ``create_link``, ``delete_connection``, ``get_account``, ``get_balances``, ``get_connection``, ``get_coverage``, ``get_institution``, ``get_link``, ``get_sync_run``, ``list_accounts``, ``list_connections``, ``list_institutions``, ``list_sync_runs``, ``list_transactions``, ``refresh_connection``, ``renew_connection``, ``revoke_connection``, ``simulate_connection``, ``simulate_link``, ``sync_transactions``.
+    Methods: ``account_check``, ``cancel_link``, ``create_link``, ``create_manage_link``, ``delete_connection``, ``get_account``, ``get_balances``, ``get_connection``, ``get_coverage``, ``get_institution``, ``get_link``, ``get_sync_run``, ``list_accounts``, ``list_connections``, ``list_institutions``, ``list_sync_runs``, ``list_transactions``, ``refresh_connection``, ``renew_connection``, ``revoke_connection``, ``simulate_connection``, ``simulate_link``, ``sync_transactions``.
     """
 
     @cached_property
@@ -1403,7 +1448,7 @@ class AsyncBank(AsyncAPIResource):
         Args:
           mode: `connect` (default) creates a new connection. `renew` needs `connection_id` and reuses that connection's settings.
           connection_id: The connection to renew. Only with `mode: renew`.
-          access: `one_time` (default) reads the data once: when the read completes the connection ends itself and reads `status: revoked` with `status_reason: collection_complete`, and its data stays readable until `consent.retain_until`. `ongoing` keeps access open until the consent ends or someone stops it. With `institution_id` set, a bank that cannot keep access open answers `400 ongoing_access_not_available` before any screen. Without it, the bank picker lists only banks that can.
+          access: `one_time` (default) reads the data once: when the read completes the connection ends itself and reads `status: revoked` with `status_reason: collection_complete`, and its data stays readable until `consent.retain_until`. `ongoing` keeps access open until the consent ends or someone stops it. With a preselected bank that cannot keep access open for the requested segment, you get `400 ongoing_access_not_available` with `field: institution_id`. Choose a bank that supports that segment, or request `access: one_time` without `consent_days` and with `allow_one_time_fallback` omitted or `false`. Both are ongoing-only: a `consent_days` value or `allow_one_time_fallback: true` with `one_time` answers another `400`. Without a preselected bank, a live link returns the same code with `field: access` if ongoing access is closed in the requested country, or in every country when you omit `country`. Choose an enabled country, or request `access: one_time` without `consent_days` and with `allow_one_time_fallback` omitted or `false`. A renewal link keeps the access mode of its connection, so you cannot change it to one-time. To extend existing access, send `renew` again once ongoing access is open for that bank. If a one-time read is acceptable instead, create a `connect` link without `connection_id`: it is a separate read and leaves the original expiry unchanged. In an enabled country, the picker lists banks that support ongoing access for the requested segment, and a bank that offers only a one-time read can appear disabled. If none qualify, the live request also fails with `field: access`. `allow_one_time_fallback: true` lets the person choose a one-time-only bank after confirming the reduced access on its own screen. It also helps when a preselected bank passed the creation-time checks but refuses ongoing access during sign-in. With no preselected bank, it also lets a link through in an enabled country where no bank is ready to keep access open for the requested segment: the same request answers `400` with `field: access` without the flag and `201` with it, because the picker then lists every bank and the person chooses a one-time read. It does not help when the country is not enabled for ongoing access or when a preselected bank cannot keep access open for the requested segment: those still answer `400`. If the country is unserved or offers no banks, you get `400 country_not_available` with `field: country`. Choose a country with coverage.
           country: Optional. Without it the person picks among the countries your application enabled. It has to be a country Bank Link serves; a malformed value answers `400 invalid_request`, and a country the product does not serve, or where no bank is offered, answers `400 country_not_available`, both with `field: country`. An empty request body stays valid.
           institution_id: Optional. The bank the person starts with, from `list_institutions`. The picker is skipped; the person can still choose another bank the link allows, for example when this one is unavailable. The connection's `institution` reports the bank that was actually connected.
           segment: Filters the picker and tells the bank which login to open where the bank separates them. Default `any`.
@@ -1420,8 +1465,8 @@ class AsyncBank(AsyncAPIResource):
           vendor_data: Your own reference, returned on the link and the connection.
           expires_in: Lifetime of the link in seconds, 300 to 86400. Default 3600.
           duplicates: `reuse` (default) completes a link that resolves to accounts you already share as a renewal of that connection. `allow` creates an independent second connection.
-          allow_one_time_fallback: With `ongoing`, lets the person continue with a one-time read at a bank that cannot keep access open, after confirming the reduced access on its own screen. The quote shows what that costs. Only with `access: ongoing`: with one-time access it answers `400 invalid_request` with `field: allow_one_time_fallback`.
-          accept_reduced_grant: When the bank or the person grants less data than the link required (a data scope or an account), complete the link and charge only what was granted. Otherwise the link ends `failed` with `reduced_grant` and nothing is charged. A shorter history than asked for is never a reduced grant: the link completes and `history_coverage` reports what was obtained.
+          allow_one_time_fallback: Lets the person choose a one-time read at a bank that cannot keep access open, after confirming the reduced access on its own screen: a bank the picker would otherwise show disabled in an enabled country, or a preselected bank that passed the creation-time checks but refuses ongoing access during sign-in. With no preselected bank it also lets a link through in an enabled country where no bank is ready to keep access open for the requested segment. It does not help in a country that is not enabled for ongoing access, or with a preselected bank that cannot keep access open for the requested segment: those still answer `400 ongoing_access_not_available`. The quote shows what that costs. Only with `access: ongoing`: with one-time access, `true` answers `400 invalid_request` with `field: allow_one_time_fallback`, and `false` (the default) is accepted.
+          accept_reduced_grant: When the bank or the person grants less data than the link required (a data scope or an account), complete the link and charge only what was granted. Otherwise the link ends `failed` with `reduced_grant` and nothing is charged. A shorter history than asked for is never a reduced grant: the link completes and `history_coverage` reports what was obtained. A bank that does not finish making accounts available in time after sign-in is also not a reduced grant: the link stays `opened` with a retryable `bank_unavailable` error so the person can try again (and ends `failed` with `bank_unavailable` if retries are exhausted).
           sandbox: Sandbox applications only: picks the Didit Test Bank customer. A live application that sends it, with any key, answers `400 invalid_request` with `field: sandbox` and no link is created.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
@@ -2045,6 +2090,50 @@ class AsyncBank(AsyncAPIResource):
             ),
         )
 
+    async def create_manage_link(
+        self,
+        id: str,
+        *,
+        idempotency_key: str | NotGiven = NOT_GIVEN,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
+    ) -> BankManageLink:
+        """Create a manage link.
+
+        On your server, verify that the connection belongs to the signed-in user before you request a manage link. Open the single-use URL immediately. It bypasses identity proof and expires in 15 minutes. Never email or log it. Retrying the same operation with the same `Idempotency-Key` and the same credential within 24 hours returns the original URL. The replay does not survive deleting the connection: that retry answers `409 idempotency_key_forgotten`. Use a new key to issue a fresh link after use or expiry.
+
+        The person can review or stop sharing. After bank confirmation, the revocation event reports `ended_by: end_user`. You can mint a link for a one-time connection even when its persistent `manage_url` is null. After collection, its page shows that access ended.
+
+        Use an application client-credentials bearer token or an API key. A scoped key needs `bank-data` write access. A full-access key also works.
+
+        ``POST /v3/bank/connections/{id}/manage-link/``
+
+        Args:
+          id: The connection id.
+          idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
+          extra_headers: Headers to add to (or, with ``None``, remove from) this request.
+          extra_query: Query parameters to add to this request.
+          extra_body: Top-level JSON fields to add to this request's body.
+          timeout: Overrides the client's timeout for this request, in seconds.
+        """
+        return cast(
+            "BankManageLink",
+            await self._client.request(
+                "post",
+                "/v3/bank/connections/{id}/manage-link/",
+                cast_to=BankManageLink,
+                path_params={"id": id},
+                auth="api_key",
+                headers={"Idempotency-Key": idempotency_key},
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+            ),
+        )
+
     async def simulate_connection(
         self,
         id: str,
@@ -2510,6 +2599,7 @@ class BankWithRawResponse:
         self.get_sync_run = to_raw_response_wrapper(resource.get_sync_run)
         self.renew_connection = to_raw_response_wrapper(resource.renew_connection)
         self.revoke_connection = to_raw_response_wrapper(resource.revoke_connection)
+        self.create_manage_link = to_raw_response_wrapper(resource.create_manage_link)
         self.simulate_connection = to_raw_response_wrapper(resource.simulate_connection)
         self.list_accounts = to_raw_response_wrapper(resource.list_accounts)
         self.get_account = to_raw_response_wrapper(resource.get_account)
@@ -2537,6 +2627,7 @@ class AsyncBankWithRawResponse:
         self.get_sync_run = async_to_raw_response_wrapper(resource.get_sync_run)
         self.renew_connection = async_to_raw_response_wrapper(resource.renew_connection)
         self.revoke_connection = async_to_raw_response_wrapper(resource.revoke_connection)
+        self.create_manage_link = async_to_raw_response_wrapper(resource.create_manage_link)
         self.simulate_connection = async_to_raw_response_wrapper(resource.simulate_connection)
         self.list_accounts = async_to_raw_response_wrapper(resource.list_accounts)
         self.get_account = async_to_raw_response_wrapper(resource.get_account)
@@ -2564,6 +2655,7 @@ class BankWithStreamingResponse:
         self.get_sync_run = to_streamed_response_wrapper(resource.get_sync_run)
         self.renew_connection = to_streamed_response_wrapper(resource.renew_connection)
         self.revoke_connection = to_streamed_response_wrapper(resource.revoke_connection)
+        self.create_manage_link = to_streamed_response_wrapper(resource.create_manage_link)
         self.simulate_connection = to_streamed_response_wrapper(resource.simulate_connection)
         self.list_accounts = to_streamed_response_wrapper(resource.list_accounts)
         self.get_account = to_streamed_response_wrapper(resource.get_account)
@@ -2591,6 +2683,7 @@ class AsyncBankWithStreamingResponse:
         self.get_sync_run = async_to_streamed_response_wrapper(resource.get_sync_run)
         self.renew_connection = async_to_streamed_response_wrapper(resource.renew_connection)
         self.revoke_connection = async_to_streamed_response_wrapper(resource.revoke_connection)
+        self.create_manage_link = async_to_streamed_response_wrapper(resource.create_manage_link)
         self.simulate_connection = async_to_streamed_response_wrapper(resource.simulate_connection)
         self.list_accounts = async_to_streamed_response_wrapper(resource.list_accounts)
         self.get_account = async_to_streamed_response_wrapper(resource.get_account)

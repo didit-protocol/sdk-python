@@ -1596,7 +1596,7 @@ class IdWallets(SyncAPIResource):
     ) -> DigitalIdWalletApiWalletVerificationResponse:
         """Start ConnectID verification.
 
-        Start a ConnectID sign-in (Australian Payments Plus; AUS) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
+        Start a ConnectID sign-in (Australian Payments Plus; AUS) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider. The sign-in requests the details of the ConnectID use case set for your application: given, middle and family names and date of birth (essential), residential address, phone number and email address (the user may decline these), and for existing customer verification a verified bank account. The shared claims are returned in wallet_verification.attributes as ConnectID signs them: the address as an object, the bank account in verified_claims.claims.beneficiary_account_au (account_bsb, account_number, beneficiary_name).
 
         ``POST /v3/id-verification/wallets/connectid/``
 
@@ -3292,7 +3292,7 @@ class AsyncIdWallets(AsyncAPIResource):
     ) -> DigitalIdWalletApiWalletVerificationResponse:
         """Start ConnectID verification.
 
-        Start a ConnectID sign-in (Australian Payments Plus; AUS) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
+        Start a ConnectID sign-in (Australian Payments Plus; AUS) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider. The sign-in requests the details of the ConnectID use case set for your application: given, middle and family names and date of birth (essential), residential address, phone number and email address (the user may decline these), and for existing customer verification a verified bank account. The shared claims are returned in wallet_verification.attributes as ConnectID signs them: the address as an object, the bank account in verified_claims.claims.beneficiary_account_au (account_bsb, account_number, beneficiary_name).
 
         ``POST /v3/id-verification/wallets/connectid/``
 

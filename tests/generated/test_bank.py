@@ -14,6 +14,7 @@ from didit.types.components.bank_coverage import BankCoverage
 from didit.types.components.bank_institution import BankInstitution
 from didit.types.components.bank_institution_list import BankInstitutionList
 from didit.types.components.bank_link import BankLink
+from didit.types.components.bank_manage_link import BankManageLink
 from didit.types.components.bank_refresh_accepted import BankRefreshAccepted
 from didit.types.components.bank_sync_completed import BankSyncCompleted
 from didit.types.components.bank_sync_run import BankSyncRun
@@ -197,6 +198,27 @@ def test_bank_create_link() -> None:
         ),
         lambda r: isinstance(r, BankLink),
         lambda r: isinstance(r, BankLink),
+    )
+
+
+def test_bank_create_manage_link() -> None:
+    """``POST /v3/bank/connections/{id}/manage-link/``"""
+    check_operation(
+        Expect(
+            method="POST",
+            path="/v3/bank/connections/00000000-0000-4000-8000-000000000001/manage-link/",
+            api="verification",
+            auth="api_key",
+            status=201,
+            response_json={
+                "url": "https://verify.didit.me/bank/access/bam_9Wc3Rk7Tn2Xv5Lq1Hd8Zs4Py6Ma0",
+                "expires_at": "2026-11-21T12:25:00Z",
+            },
+        ),
+        lambda c: c.bank.create_manage_link("00000000-0000-4000-8000-000000000001"),
+        lambda c: c.bank.create_manage_link("00000000-0000-4000-8000-000000000001"),
+        lambda r: isinstance(r, BankManageLink),
+        lambda r: isinstance(r, BankManageLink),
     )
 
 
@@ -406,7 +428,7 @@ def test_bank_get_connection() -> None:
                 ],
                 "ownership": {"compare": "none", "match": None, "check_id": None, "result": None},
                 "end_user": {"reference": "client-7731"},
-                "manage_url": None,
+                "manage_url": "https://verify.didit.me/bank/access/mgu_5e1d2a703b944c1f8a6ed2f07b9c1e35-1-0123456789abcdef0123456789abcdef",
                 "billing": {
                     "unit": "connection_month",
                     "price_usd": "0.9000",
@@ -783,7 +805,7 @@ def test_bank_list_connections() -> None:
                             "result": None,
                         },
                         "end_user": {"reference": "client-7731"},
-                        "manage_url": None,
+                        "manage_url": "https://verify.didit.me/bank/access/mgu_5e1d2a703b944c1f8a6ed2f07b9c1e35-1-0123456789abcdef0123456789abcdef",
                         "billing": {
                             "unit": "connection_month",
                             "price_usd": "0.9000",
@@ -1298,7 +1320,7 @@ def test_bank_revoke_connection() -> None:
                 ],
                 "ownership": {"compare": "none", "match": None, "check_id": None, "result": None},
                 "end_user": {"reference": "client-7731"},
-                "manage_url": None,
+                "manage_url": "https://verify.didit.me/bank/access/mgu_5e1d2a703b944c1f8a6ed2f07b9c1e35-1-0123456789abcdef0123456789abcdef",
                 "billing": {
                     "unit": "connection_month",
                     "price_usd": "0.9000",
@@ -1406,7 +1428,7 @@ def test_bank_simulate_connection() -> None:
                 ],
                 "ownership": {"compare": "none", "match": None, "check_id": None, "result": None},
                 "end_user": {"reference": "client-7731"},
-                "manage_url": None,
+                "manage_url": "https://verify.didit.me/bank/access/mgu_5e1d2a703b944c1f8a6ed2f07b9c1e35-1-0123456789abcdef0123456789abcdef",
                 "billing": {
                     "unit": "connection_month",
                     "price_usd": "0.9000",

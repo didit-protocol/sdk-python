@@ -94,7 +94,7 @@ class ProofOfAddressVerifyResponsePoa(BaseModel):
     """`Approved` when no warning resolves to a decline; `Declined` otherwise - the `warnings` list explains why."""
 
     issuing_state: str | None = None
-    """Country the document was issued in, as extracted from the document - usually ISO 3166-1 alpha-3 (e.g. `ARG`)."""
+    """Country that issued the document, ISO 3166-1 alpha-3 (e.g. `ARG`). For a government-issued document whose issuer names a single country's government, this is that country, even when the holder's address is abroad (a Turkish residence certificate for a holder living in Georgia returns `TUR`). Otherwise, including when the issuer names no single country or its country cannot be determined, it is the country of the address on the document, or the country of a known issuer when the address country cannot be read. The holder's country of residence is `poa_parsed_address.country`."""
 
     document_type: (
         Literal[

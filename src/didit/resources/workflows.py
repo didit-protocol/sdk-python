@@ -215,7 +215,7 @@ class Workflows(SyncAPIResource):
     ) -> None:
         """Delete workflow.
 
-        Permanently delete one workflow version (no undo). Existing sessions keep their verification results but their workflow reference is cleared; other versions in the same `workflow_id` group are not deleted.
+        Permanently delete one unused workflow version (no undo). A version that an import job, a bulk session creation job or a verification session uses cannot be deleted: the request returns `409` with code `workflow_in_use`, nothing changes, and you archive the workflow in the Business Console instead. Other versions in the same `workflow_id` group are not deleted.
 
         ``DELETE /v3/workflows/{settings_uuid}/``
 
@@ -508,7 +508,7 @@ class AsyncWorkflows(AsyncAPIResource):
     ) -> None:
         """Delete workflow.
 
-        Permanently delete one workflow version (no undo). Existing sessions keep their verification results but their workflow reference is cleared; other versions in the same `workflow_id` group are not deleted.
+        Permanently delete one unused workflow version (no undo). A version that an import job, a bulk session creation job or a verification session uses cannot be deleted: the request returns `409` with code `workflow_in_use`, nothing changes, and you archive the workflow in the Business Console instead. Other versions in the same `workflow_id` group are not deleted.
 
         ``DELETE /v3/workflows/{settings_uuid}/``
 

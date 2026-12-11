@@ -11,13 +11,13 @@ __all__ = ["SessionsDeleteParams"]
 
 class SessionsDeleteParams(TypedDict, total=False):
     retain_face_embeddings: bool | None
-    """Override the application's `face_retention_policy` for this deletion. `true` keeps one image-free face biometric template anchored to the session's User after the session is deleted; `false` deletes the face embedding with the session; omit or `null` to follow the application policy. Ignored for KYB sessions and for sessions without a face embedding."""
+    """Override the application's `face_retention_policy` for this deletion. `true` keeps one image-free face biometric template anchored to the session's User after the session is deleted; `false` deletes the face embedding with the session; omit or `null` to follow the application policy. Ignored for KYB sessions. Retention is requested when this is `true`, or when it is omitted or `null` and the application policy is `retain_until_user_deleted`. A KYC session that US state biometric rules cover and whose `biometric_retention.deletes_at` has already passed never keeps a template: it reports `deleted` if it had a face record and `none` if it had none, even without a linked User. Otherwise, when retention is requested for a KYC session with no linked User the outcome is `ineligible_no_vendor_user`, even if no face was indexed; when retention is not requested a KYC session reports `deleted` if it had a face record and `none` if it had none. With a linked User and no indexed face the outcome is `none` and nothing is retained."""
 
     face_retention_days: int
-    """Finite retention duration, in days, for a retained template. Required when a template is retained unless the application already sets `face_retention_days`. The template's `expires_at` is the earliest of this duration, the application's general data-retention window, and `face_retention_deadline`."""
+    """Finite retention duration, in days, for a retained template. Required when a template is retained unless the application already sets `face_retention_days`. The template's `expires_at` is the earliest of this duration, the application's general data-retention window, `face_retention_deadline`, and the session's `biometric_retention.deletes_at` when US state biometric rules cover the session."""
 
     face_retention_deadline: str | _dt.datetime
-    """Optional hard expiry for a retained template. Must be in the future."""
+    """Optional hard expiry for a retained template. Must be in the future. The template expires at the earliest of `face_retention_days`, the application's data-retention window, this deadline, and the session's `biometric_retention.deletes_at` when US state biometric rules cover the session."""
 
     deletion_instruction: Literal["operational_session_delete", "privacy_erasure"] | str
     """The class of instruction you are giving. `operational_session_delete` deletes the session and retains a template only when the policy or `retain_face_embeddings` says so. `privacy_erasure` purges every retained biometric template anchored to the session's User before deleting the session, cannot be overridden by the application policy, and cannot be combined with `retain_face_embeddings: true` (`400`)."""

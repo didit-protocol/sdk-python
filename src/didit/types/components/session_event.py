@@ -84,7 +84,7 @@ class SessionEvent(BaseModel):
     """User agent of the device. `null` for server-recorded events."""
 
     device_info: dict[str, object] | None
-    """Device details the SDK or browser reported."""
+    """Device details the SDK or browser reported. A device fingerprint inside it (`fingerprint_v2` or `fingerprintV2`, or an object that is itself a fingerprint) is returned without its `evidence` member, as in a decision's `raw_device_data`."""
 
     file_url: str | None
     """Short-lived presigned link to a file attached to the event (for example a captured image). `null` when there is none, and always `null` for a scoped API key without `media: read`."""
