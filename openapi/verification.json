@@ -118122,6 +118122,154 @@
           }
         }
       }
+    },
+    "/v3/organization/phone-verification-pricing/": {
+      "get": {
+        "summary": "Get phone verification and message prices by country (public, unauthenticated)",
+        "description": "Returns, for each destination in Didit's phone catalog, a list quote for one phone verification code on each channel and for one transactional message: an SMS segment and a WhatsApp message. Use it to quote phone verification or Messages before you build a workflow, or to show phone prices in your own product.\n\nThe response is keyed by the catalog's two-letter destination code: ISO 3166-1 alpha-2 country codes, plus `XK` for Kosovo. A country the catalog does not list (for example `AX`) has no entry, so check that a key exists before you read it.\n\nPublic: send no auth header. The response contains no organization data and is the same for every caller. It is cached publicly for five minutes, may be served stale for five more while it refreshes, and carries an `ETag`. A server-side client can send it back in `If-None-Match` to get a `304 Not Modified` when nothing changed. From a browser, make a normal `GET` and let the browser's HTTP cache revalidate it: a page's JavaScript cannot read `ETag` or send `If-None-Match` to this endpoint across origins. The same response is served at `/v1/organization/phone-verification-pricing/`.\n\nEach price is a total in USD and EUR: the carrier's part, passed through at cost, plus Didit's fee. `channels` is a list quote per channel, not the settled charge of a code: the carrier part of a quote can be a recent average for the route in use, and a code that falls back from one channel to another (WhatsApp to SMS, for example) can be charged for both attempts. To reconcile what a code cost, read `attempts[].price` on `GET /v3/phone/verifications/{verification_id}/` and rely on `price.amount` only once `price.final` is `true`: until billing has recorded the attempt's charge, the amount is provisional. The `fee` of a send event in the phone verification report is the same amount without that flag, so it can still be the estimate. Under a contract, your invoice prices each code at the contract's rate, which the attempt amount does not show. A channel with `available: false` cannot send a code to that destination, and its prices are `null`.\n\n`messages` quotes one message at list: `sms_per_segment` is a list quote for one SMS segment, and `whatsapp_per_message` is one WhatsApp message from Didit's number in the utility category, at the applicable WhatsApp utility rate plus Didit's fee. These quotes are not the settled charge. At standard pricing, a sent SMS is billed its carrier cost plus Didit's fee for each of its segments, and the total is rounded after that. The carrier cost is the delivery cost the carrier reports for the whole message when there is one; otherwise it is the list carrier rate multiplied by the segment count. Didit's fee applies per segment in both cases, so a longer text can differ from this quote times its segments. A negotiated or contract SMS price is a rate per segment instead: the charge is that rate multiplied by the segment count, with no separate fee, whatever the carrier reports. Where Didit does not know the carrier's or WhatsApp's price for a destination, for example before a WhatsApp rate card is in effect, that entry is still present and both of its fields are `null` (`{\"price_usd\": null, \"price_eur\": null}`); no estimate is published.\n\nThese are list prices before your plan discount, which applies to Didit's fee only. A negotiated or contract price replaces the list price for your organization.",
+        "operationId": "get_v3_phone_verification_pricing",
+        "tags": [
+          "Pricing"
+        ],
+        "security": [
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "The `ETag` of a phone price list you already hold: the response is `304 Not Modified`, with no body, when nothing changed. For server-side clients: a browser page cannot send this header to this endpoint across origins.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl -fsS https://verification.didit.me/v3/organization/phone-verification-pricing/"
+          }
+        ],
+        "x-didit-sdk": {
+          "resource": "pricing",
+          "method": "phone_verification",
+          "auth": "none",
+          "server": true
+        },
+        "responses": {
+          "200": {
+            "description": "Phone verification and message list prices by country.",
+            "headers": {
+              "ETag": {
+                "description": "A weak validator of the response body, to send back in `If-None-Match`.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "Public, cached for five minutes, then served stale for up to five more while it refreshes.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhoneVerificationPricing"
+                },
+                "examples": {
+                  "Two countries": {
+                    "summary": "Spain and Liechtenstein (no SMS carrier price)",
+                    "value": {
+                      "ES": {
+                        "name": "Spain",
+                        "channels": {
+                          "sms": {
+                            "available": true,
+                            "price_usd": "0.0482",
+                            "price_eur": "0.0445"
+                          },
+                          "whatsapp": {
+                            "available": true,
+                            "price_usd": "0.0380",
+                            "price_eur": "0.0351"
+                          },
+                          "telegram": {
+                            "available": true,
+                            "price_usd": "0.0300",
+                            "price_eur": "0.0277"
+                          },
+                          "viber": {
+                            "available": true,
+                            "price_usd": "0.0276",
+                            "price_eur": "0.0255"
+                          },
+                          "voice": {
+                            "available": true,
+                            "price_usd": "0.1175",
+                            "price_eur": "0.1085"
+                          }
+                        },
+                        "messages": {
+                          "sms_per_segment": {
+                            "price_usd": "0.0407",
+                            "price_eur": "0.0376"
+                          },
+                          "whatsapp_per_message": {
+                            "price_usd": "0.0240",
+                            "price_eur": "0.0222"
+                          }
+                        }
+                      },
+                      "LI": {
+                        "name": "Liechtenstein",
+                        "channels": {
+                          "sms": {
+                            "available": false,
+                            "price_usd": null,
+                            "price_eur": null
+                          },
+                          "whatsapp": {
+                            "available": false,
+                            "price_usd": null,
+                            "price_eur": null
+                          },
+                          "telegram": {
+                            "available": true,
+                            "price_usd": "0.0300",
+                            "price_eur": "0.0277"
+                          },
+                          "viber": {
+                            "available": true,
+                            "price_usd": "0.0276",
+                            "price_eur": "0.0255"
+                          }
+                        },
+                        "messages": {
+                          "sms_per_segment": {
+                            "price_usd": null,
+                            "price_eur": null
+                          },
+                          "whatsapp_per_message": {
+                            "price_usd": "0.0117",
+                            "price_eur": "0.0108"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified: the `ETag` you sent in `If-None-Match` still matches. No body."
+          }
+        }
+      }
     }
   },
   "components": {
@@ -170002,6 +170150,118 @@
           "detail": {
             "type": "string",
             "description": "Human-readable explanation."
+          }
+        }
+      },
+      "PhoneVerificationPricing": {
+        "type": "object",
+        "description": "Phone list prices, keyed by the two-letter code of each destination in Didit's phone catalog: ISO 3166-1 alpha-2 country codes, plus `XK` for Kosovo. A country the catalog does not list has no entry.",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/PhoneVerificationCountryPricing"
+        }
+      },
+      "PhoneVerificationCountryPricing": {
+        "type": "object",
+        "description": "Phone verification and message list prices in one country.",
+        "required": [
+          "name",
+          "channels",
+          "messages"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "English name of the country.",
+            "example": "Spain"
+          },
+          "channels": {
+            "type": "object",
+            "description": "A list quote for one verification code on each channel Didit lists for this destination, keyed by channel: `sms`, `whatsapp`, `telegram`, `viber` and, where voice codes are offered, `voice`. Each quote stands for its channel alone and is not the settled charge of a code: a code that falls back to another channel can be charged for both attempts. The settled amount is `attempts[].price.amount` on `GET /v3/phone/verifications/{verification_id}/` once `price.final` is `true`; the `fee` of a send event in the phone verification report has no such flag and can still be the estimate. Under a contract, the charge is the contract's rate on your invoice, which the attempt amount does not show.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PhoneVerificationChannelPrice"
+            }
+          },
+          "messages": {
+            "$ref": "#/components/schemas/PhoneCountryMessagePrices"
+          }
+        }
+      },
+      "PhoneVerificationChannelPrice": {
+        "type": "object",
+        "description": "A list quote for one verification code on one channel, not the settled charge of a code.",
+        "required": [
+          "available",
+          "price_usd",
+          "price_eur"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "Whether a code can be sent on this channel to this country today."
+          },
+          "price_usd": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d+\\.\\d{4}$",
+            "description": "List price in USD, as a decimal string with four decimals. `null` when the channel is not available.",
+            "example": "0.0485"
+          },
+          "price_eur": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d+\\.\\d{4}$",
+            "description": "The same price in EUR. `null` when the channel is not available.",
+            "example": "0.0443"
+          }
+        }
+      },
+      "PhoneCountryMessagePrices": {
+        "type": "object",
+        "description": "What one transactional message costs in this country at list.",
+        "required": [
+          "sms_per_segment",
+          "whatsapp_per_message"
+        ],
+        "properties": {
+          "sms_per_segment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PhoneMessageListPrice"
+              }
+            ],
+            "description": "A list quote for one SMS segment: the carrier's price plus Didit's fee for the destination. It is not the settled charge. At standard pricing, a sent SMS is billed its carrier cost plus Didit's fee for each of its segments, rounded after the sum; the carrier cost is the delivery cost the carrier reports for the whole message when there is one, otherwise the list carrier rate multiplied by the segment count. A negotiated or contract SMS price is a rate per segment instead: the charge is that rate multiplied by the segment count, with no separate fee, whatever the carrier reports."
+          },
+          "whatsapp_per_message": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PhoneMessageListPrice"
+              }
+            ],
+            "description": "One WhatsApp message from Didit's number in the utility category: the applicable WhatsApp utility rate for the country plus Didit's fee."
+          }
+        }
+      },
+      "PhoneMessageListPrice": {
+        "type": "object",
+        "description": "A message's list price as totals. Where Didit does not know the carrier's or WhatsApp's price for the destination, the object is still present and both fields are `null`: `{\"price_usd\": null, \"price_eur\": null}`.",
+        "required": [
+          "price_usd",
+          "price_eur"
+        ],
+        "properties": {
+          "price_usd": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d+\\.\\d{4}$",
+            "description": "List price in USD, as a decimal string with four decimals, or `null`.",
+            "example": "0.0240"
+          },
+          "price_eur": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d+\\.\\d{4}$",
+            "description": "The same price in EUR, or `null`.",
+            "example": "0.0219"
           }
         }
       }
