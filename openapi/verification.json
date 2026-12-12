@@ -90037,23 +90037,84 @@
                             "open_banking": {
                               "available": true,
                               "market": "UK and EEA",
-                              "price_usd": "0.7900",
+                              "price_usd": "0.5000",
                               "add_ons": {
-                                "balance": "0.3500",
-                                "transactions": "1.3000"
+                                "balance": "0.2200",
+                                "transactions": "0.7400"
                               },
                               "ongoing": {
                                 "available": true,
-                                "price_usd_per_month": "0.9000"
+                                "price_usd_per_month": "0.5000"
                               },
                               "one_time_data": {
-                                "balances_usd": "0.3500",
-                                "transactions_usd": "1.3000"
+                                "balances_usd": "0.2200",
+                                "transactions_usd": "0.7400"
                               }
                             },
                             "account_lookup": {
                               "available": true,
-                              "price_usd": "0.4000"
+                              "price_usd": "0.6000"
+                            }
+                          }
+                        },
+                        "CAN": {
+                          "name": "Canada",
+                          "methods": {
+                            "open_banking": {
+                              "available": false,
+                              "market": null,
+                              "price_usd": null,
+                              "add_ons": {},
+                              "ongoing": {
+                                "available": false,
+                                "price_usd_per_month": null
+                              },
+                              "one_time_data": null
+                            },
+                            "account_lookup": {
+                              "available": false,
+                              "price_usd": null
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "Two countries (one-time bundle)": {
+                    "summary": "GBR with one-time bundle enabled (balances included at $0.5000) and CAN unavailable",
+                    "value": {
+                      "currency": "USD",
+                      "statement_upload": {
+                        "price_usd": "0.2000",
+                        "included_after_charged_bank_attempt": true,
+                        "standalone_available": true
+                      },
+                      "own_provider_fee_usd": "0.0200",
+                      "countries": {
+                        "GBR": {
+                          "name": "United Kingdom",
+                          "methods": {
+                            "open_banking": {
+                              "available": true,
+                              "market": "UK and EEA",
+                              "price_usd": "0.5000",
+                              "add_ons": {
+                                "balance": "0.2200",
+                                "transactions": "0.7400"
+                              },
+                              "ongoing": {
+                                "available": true,
+                                "price_usd_per_month": "0.5000"
+                              },
+                              "one_time_data": {
+                                "balances_usd": "0.2200",
+                                "transactions_usd": "0.5000",
+                                "bundle_included": true
+                              }
+                            },
+                            "account_lookup": {
+                              "available": true,
+                              "price_usd": "0.6000"
                             }
                           }
                         },
@@ -106235,11 +106296,54 @@
                           {
                             "meter": "bank_data_connection_month",
                             "unit": "connection_month",
-                            "price_usd": "0.9000"
+                            "price_usd": "0.5000"
                           }
                         ],
                         "fallback_lines": null,
-                        "total_usd": "0.9000",
+                        "total_usd": "0.5000",
+                        "valid_until": "2026-11-21T13:00:00Z",
+                        "scopes": [
+                          "accounts",
+                          "balances",
+                          "transactions"
+                        ]
+                      },
+                      "vendor_data": "client-7731"
+                    }
+                  },
+                  "One-time bundle connection": {
+                    "summary": "One-time connection with balances and transactions billed on the $0.5000 bundle",
+                    "value": {
+                      "id": "0b9c4f1e-6a2d-4e8b-9f31-7c5d2e1a8b40",
+                      "mode": "connect",
+                      "access": "one_time",
+                      "status": "created",
+                      "url": "https://verify.didit.me/bank/link/example-link-token",
+                      "client_token": "example-client-token",
+                      "expires_at": "2026-11-21T13:00:00Z",
+                      "connection_id": null,
+                      "connection_ids": [],
+                      "allow_multiple_institutions": false,
+                      "renews_connection_id": null,
+                      "check_id": null,
+                      "reused": false,
+                      "error": null,
+                      "quote": {
+                        "id": "7a3e9c52-1d84-4b06-8f2a-c5e0b9d17a43",
+                        "lines": [
+                          {
+                            "meter": "bank_verification",
+                            "unit": "completed_sign_in",
+                            "price_usd": "0.5000"
+                          },
+                          {
+                            "meter": "bank_data_bundle",
+                            "unit": "transactions_read",
+                            "price_usd": "0.5000"
+                          }
+                        ],
+                        "fallback_lines": null,
+                        "total_usd": "1.0000",
                         "valid_until": "2026-11-21T13:00:00Z",
                         "scopes": [
                           "accounts",
@@ -106560,11 +106664,11 @@
                           {
                             "meter": "bank_data_connection_month",
                             "unit": "connection_month",
-                            "price_usd": "0.9000"
+                            "price_usd": "0.5000"
                           }
                         ],
                         "fallback_lines": null,
-                        "total_usd": "0.9000",
+                        "total_usd": "0.5000",
                         "valid_until": "2026-11-21T13:00:00Z",
                         "scopes": [
                           "accounts",
@@ -106602,11 +106706,11 @@
                           {
                             "meter": "bank_data_connection_month",
                             "unit": "connection_month",
-                            "price_usd": "0.9000"
+                            "price_usd": "0.5000"
                           }
                         ],
                         "fallback_lines": null,
-                        "total_usd": "0.9000",
+                        "total_usd": "0.5000",
                         "valid_until": "2026-11-21T13:00:00Z",
                         "scopes": [
                           "accounts",
@@ -106765,11 +106869,11 @@
                           {
                             "meter": "bank_data_connection_month",
                             "unit": "connection_month",
-                            "price_usd": "0.9000"
+                            "price_usd": "0.5000"
                           }
                         ],
                         "fallback_lines": null,
-                        "total_usd": "0.9000",
+                        "total_usd": "0.5000",
                         "valid_until": "2026-11-21T13:00:00Z",
                         "scopes": [
                           "accounts",
@@ -106955,11 +107059,11 @@
                           {
                             "meter": "bank_data_connection_month",
                             "unit": "connection_month",
-                            "price_usd": "0.9000"
+                            "price_usd": "0.5000"
                           }
                         ],
                         "fallback_lines": null,
-                        "total_usd": "0.9000",
+                        "total_usd": "0.5000",
                         "valid_until": "2026-11-21T13:00:00Z",
                         "scopes": [
                           "accounts",
@@ -106994,11 +107098,11 @@
                           {
                             "meter": "bank_data_connection_month",
                             "unit": "connection_month",
-                            "price_usd": "0.9000"
+                            "price_usd": "0.5000"
                           }
                         ],
                         "fallback_lines": null,
-                        "total_usd": "0.9000",
+                        "total_usd": "0.5000",
                         "valid_until": "2026-11-21T13:00:00Z",
                         "scopes": [
                           "accounts",
@@ -107385,7 +107489,7 @@
                           "manage_url": "https://verify.didit.me/bank/access/mgu_5e1d2a703b944c1f8a6ed2f07b9c1e35-1-0123456789abcdef0123456789abcdef",
                           "billing": {
                             "unit": "connection_month",
-                            "price_usd": "0.9000",
+                            "price_usd": "0.5000",
                             "billed_through": "2026-11-30",
                             "ends_at": null
                           },
@@ -107635,7 +107739,7 @@
                       "manage_url": "https://verify.didit.me/bank/access/mgu_5e1d2a703b944c1f8a6ed2f07b9c1e35-1-0123456789abcdef0123456789abcdef",
                       "billing": {
                         "unit": "connection_month",
-                        "price_usd": "0.9000",
+                        "price_usd": "0.5000",
                         "billed_through": "2026-11-30",
                         "ends_at": null
                       },
@@ -107747,7 +107851,7 @@
                       "manage_url": "https://verify.didit.me/bank/access/mgu_5e1d2a703b944c1f8a6ed2f07b9c1e35-1-0123456789abcdef0123456789abcdef",
                       "billing": {
                         "unit": "connection_month",
-                        "price_usd": "0.9000",
+                        "price_usd": "0.5000",
                         "billed_through": "2026-11-30",
                         "ends_at": null
                       },
@@ -108833,11 +108937,11 @@
                           {
                             "meter": "bank_data_connection_month",
                             "unit": "connection_month",
-                            "price_usd": "0.9000"
+                            "price_usd": "0.5000"
                           }
                         ],
                         "fallback_lines": null,
-                        "total_usd": "0.9000",
+                        "total_usd": "0.5000",
                         "valid_until": "2026-11-21T13:00:00Z",
                         "scopes": [
                           "accounts",
@@ -109231,7 +109335,7 @@
                       "manage_url": "https://verify.didit.me/bank/access/mgu_5e1d2a703b944c1f8a6ed2f07b9c1e35-1-0123456789abcdef0123456789abcdef",
                       "billing": {
                         "unit": "connection_month",
-                        "price_usd": "0.9000",
+                        "price_usd": "0.5000",
                         "billed_through": "2026-11-30",
                         "ends_at": null
                       },
@@ -109641,7 +109745,7 @@
                       "manage_url": "https://verify.didit.me/bank/access/mgu_5e1d2a703b944c1f8a6ed2f07b9c1e35-1-0123456789abcdef0123456789abcdef",
                       "billing": {
                         "unit": "connection_month",
-                        "price_usd": "0.9000",
+                        "price_usd": "0.5000",
                         "billed_through": "2026-11-30",
                         "ends_at": null
                       },
@@ -153981,7 +154085,7 @@
             "type": "string",
             "nullable": true,
             "description": "List price of one bank sign-in. `null` when not available. Decimal string with 4 decimals, in USD.",
-            "example": "0.7900"
+            "example": "0.5000"
           },
           "add_ons": {
             "type": "object",
@@ -153990,12 +154094,12 @@
               "balance": {
                 "type": "string",
                 "description": "Account balance add-on.",
-                "example": "0.3500"
+                "example": "0.2200"
               },
               "transactions": {
                 "type": "string",
                 "description": "Transactions add-on.",
-                "example": "1.3000"
+                "example": "0.7400"
               }
             }
           },
@@ -154070,7 +154174,7 @@
             "type": "string",
             "nullable": true,
             "description": "List price of one account check the bank answers. `null` when not available. Decimal string with 4 decimals, in USD.",
-            "example": "0.4000"
+            "example": "0.4600"
           }
         }
       },
@@ -159966,7 +160070,7 @@
             "type": "string",
             "description": "Price of one unit in USD, a decimal string with 4 decimals. Amounts in examples are illustrative; the price for a country is shown on the pricing page.",
             "pattern": "^-?\\d+(\\.\\d+)?$",
-            "example": "0.9000"
+            "example": "0.5000"
           }
         },
         "required": [

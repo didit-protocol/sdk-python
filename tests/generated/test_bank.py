@@ -94,11 +94,11 @@ def test_bank_cancel_link() -> None:
                         {
                             "meter": "bank_data_connection_month",
                             "unit": "connection_month",
-                            "price_usd": "0.9000",
+                            "price_usd": "0.5000",
                         }
                     ],
                     "fallback_lines": None,
-                    "total_usd": "0.9000",
+                    "total_usd": "0.5000",
                     "valid_until": "2026-11-21T13:00:00Z",
                     "scopes": ["accounts", "balances", "transactions"],
                 },
@@ -155,11 +155,11 @@ def test_bank_create_link() -> None:
                         {
                             "meter": "bank_data_connection_month",
                             "unit": "connection_month",
-                            "price_usd": "0.9000",
+                            "price_usd": "0.5000",
                         }
                     ],
                     "fallback_lines": None,
-                    "total_usd": "0.9000",
+                    "total_usd": "0.5000",
                     "valid_until": "2026-11-21T13:00:00Z",
                     "scopes": ["accounts", "balances", "transactions"],
                 },
@@ -431,7 +431,7 @@ def test_bank_get_connection() -> None:
                 "manage_url": "https://verify.didit.me/bank/access/mgu_5e1d2a703b944c1f8a6ed2f07b9c1e35-1-0123456789abcdef0123456789abcdef",
                 "billing": {
                     "unit": "connection_month",
-                    "price_usd": "0.9000",
+                    "price_usd": "0.5000",
                     "billed_through": "2026-11-30",
                     "ends_at": None,
                 },
@@ -559,11 +559,11 @@ def test_bank_get_link() -> None:
                         {
                             "meter": "bank_data_connection_month",
                             "unit": "connection_month",
-                            "price_usd": "0.9000",
+                            "price_usd": "0.5000",
                         }
                     ],
                     "fallback_lines": None,
-                    "total_usd": "0.9000",
+                    "total_usd": "0.5000",
                     "valid_until": "2026-11-21T13:00:00Z",
                     "scopes": ["accounts", "balances", "transactions"],
                 },
@@ -808,7 +808,7 @@ def test_bank_list_connections() -> None:
                         "manage_url": "https://verify.didit.me/bank/access/mgu_5e1d2a703b944c1f8a6ed2f07b9c1e35-1-0123456789abcdef0123456789abcdef",
                         "billing": {
                             "unit": "connection_month",
-                            "price_usd": "0.9000",
+                            "price_usd": "0.5000",
                             "billed_through": "2026-11-30",
                             "ends_at": None,
                         },
@@ -1208,11 +1208,11 @@ def test_bank_renew_connection() -> None:
                         {
                             "meter": "bank_data_connection_month",
                             "unit": "connection_month",
-                            "price_usd": "0.9000",
+                            "price_usd": "0.5000",
                         }
                     ],
                     "fallback_lines": None,
-                    "total_usd": "0.9000",
+                    "total_usd": "0.5000",
                     "valid_until": "2026-11-21T13:00:00Z",
                     "scopes": ["accounts", "balances", "transactions"],
                 },
@@ -1323,7 +1323,7 @@ def test_bank_revoke_connection() -> None:
                 "manage_url": "https://verify.didit.me/bank/access/mgu_5e1d2a703b944c1f8a6ed2f07b9c1e35-1-0123456789abcdef0123456789abcdef",
                 "billing": {
                     "unit": "connection_month",
-                    "price_usd": "0.9000",
+                    "price_usd": "0.5000",
                     "billed_through": "2026-11-30",
                     "ends_at": None,
                 },
@@ -1431,7 +1431,7 @@ def test_bank_simulate_connection() -> None:
                 "manage_url": "https://verify.didit.me/bank/access/mgu_5e1d2a703b944c1f8a6ed2f07b9c1e35-1-0123456789abcdef0123456789abcdef",
                 "billing": {
                     "unit": "connection_month",
-                    "price_usd": "0.9000",
+                    "price_usd": "0.5000",
                     "billed_through": "2026-11-30",
                     "ends_at": None,
                 },
@@ -1482,11 +1482,11 @@ def test_bank_simulate_link() -> None:
                         {
                             "meter": "bank_data_connection_month",
                             "unit": "connection_month",
-                            "price_usd": "0.9000",
+                            "price_usd": "0.5000",
                         }
                     ],
                     "fallback_lines": None,
-                    "total_usd": "0.9000",
+                    "total_usd": "0.5000",
                     "valid_until": "2026-11-21T13:00:00Z",
                     "scopes": ["accounts", "balances", "transactions"],
                 },
