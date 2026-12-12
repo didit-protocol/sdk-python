@@ -10,7 +10,7 @@ class BankInstitutionSummary(BaseModel):
     """The bank a connection or link is for."""
 
     id: str
-    """Didit's identifier of the bank, a stable slug. Use it as `institution_id`."""
+    """Didit's identifier of the bank, a stable slug. Use it as `institution_id`. A bank published earlier under a slug that carried a supplier's name is returned as a neutral alias; the earlier id is still accepted as input."""
 
     name: str
     """The bank's name."""

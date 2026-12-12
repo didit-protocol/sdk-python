@@ -3389,7 +3389,7 @@ class SessionDecisionPoaVerifications(BaseModel):
     """Name of the document issuer"""
 
     issue_date: _dt.date | None = None
-    """Date when the document was issued"""
+    """Document issue date (`YYYY-MM-DD`). When a utility bill, bank statement, or other POA document omits an explicit issuance date, falls back in order to the billing/service/statement period end date (or the commencement/effective date on a lease, rental, or insurance agreement), the first day of the billing/reference month (`YYYY-MM-01`), or (for utility bills only) a conservative estimate 30 days before the payment due date."""
 
     expiration_date: _dt.date | None = None
     """Expiration date of the document, if available"""

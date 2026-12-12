@@ -12,7 +12,7 @@ class BankInstitution(BaseModel):
     """A bank and what it supports. Values come from observed capability data, refreshed daily; a value never observed is `null`, not a guess."""
 
     id: str
-    """Didit's identifier of the bank, a stable slug."""
+    """Didit's identifier of the bank, a stable slug. A bank published earlier under a slug that carried a supplier's name is returned as a neutral alias (the same bank, a slug ending in a short hex digest); the earlier id is still accepted wherever `institution_id` is sent, and the alias is the id to store."""
 
     name: str
 

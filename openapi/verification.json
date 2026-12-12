@@ -8679,7 +8679,7 @@
     "/v3/poa/": {
       "post": {
         "summary": "Proof of Address (document OCR + address checks)",
-        "description": "Extract and validate a Proof of Address document — utility bills, bank statements, and government-issued documents — in one call. Returns the issuer, issue/expiry dates, the holder name, the raw and parsed/geocoded address, an `Approved`/`Declined` `status`, and a `warnings` list explaining every issue found.\n\n**Latency.** Extraction is LLM-based: typical calls take **5–15 seconds**, multi-page PDFs up to **~30 seconds**. Configure a client timeout of **at least 45 seconds** and do not retry before the call completes.\n\n**How it works.** The document (image or PDF, up to 15 MB; encrypted PDFs require `document_password`) is classified into a document type and subtype (e.g. `UTILITY_BILL` / `WATER_BILL`), and the issuer, dates, holder name, and address are extracted with LLM-based extraction. The address is parsed and geocoded into `poa_parsed_address`. PDF/EXIF forensics screen for tampering — modification after digital signing, known PDF editors, overlay-text manipulation, suspicious re-exports — surfacing `SUSPECTED_DOCUMENT_MANIPULATION` or `DOCUMENT_METADATA_MISMATCH`. A text field that was blanked and re-typed in another font, where the file itself holds no proof of whether its content changed, surfaces `POA_DOCUMENT_UNPROVEN_TEXT_REPLACEMENT`. Document age is validated against `poa_document_age_months`, and the language against `poa_languages_allowed`. If you pass `expected_address`, `expected_country`, or `expected_first_name`/`expected_last_name`, the extracted values are cross-checked and mismatches are flagged.\n\n**Decision logic.** `status` is `Approved` unless at least one warning resolves to a decline. Hard failures always decline: `MISSING_ADDRESS_INFORMATION`, `POA_DOCUMENT_EXPIRED`, `INVALID_DOCUMENT_TYPE`, `UNABLE_TO_VALIDATE_DOCUMENT_AGE`, plus `UNABLE_TO_EXTRACT_ISSUE_DATE` and `POA_NAME_NOT_DETECTED` (not configurable on this endpoint). Five risk groups are configurable per request via the `poa_*_action` options (`DECLINE` or `NO_ACTION`, all defaulting to `DECLINE`). `POA_DOCUMENT_NOT_SUPPORTED_FOR_APPLICATION` and `UNPARSABLE_OR_INVALID_ADDRESS` are informational on this endpoint and never decline. A document that cannot be processed at all returns `400`; a readable but problematic document returns `200` with `status: \"Declined\"` — always inspect `poa.status` and `poa.warnings`, not just the HTTP code.\n\n**Billing.** Each `200` response consumes one Proof of Address API credit (paid from your plan credit or top-up balance). When the organization's balance cannot cover the call, the endpoint returns `403` with the not-enough-credits error before any document processing.\n\n**Session persistence (`save_api_request`, default `true`).** When `true`, the call is persisted as an API-type session: it appears in the Business Console, the uploaded document is stored, the returned `request_id` is a real session id you can pass to `GET /v3/session/{sessionId}/decision/` (the decision additionally exposes `document_file` and the `document_metadata` forensics, which this response omits), and a `status.updated` webhook is emitted. When `false`, nothing is stored and `request_id` is a one-off correlation UUID that cannot be looked up later.\n\n**Sandbox.** Sandbox API keys skip all processing and billing: after request validation (malformed input still returns `400`), the endpoint returns a static `Approved` mock payload (a fictional \"Sandbox Power Co.\" electricity bill), no session is persisted, and no credits are consumed.\n\n**Authentication.** Send your application's API key in the `x-api-key` header. Missing or invalid credentials return `403` (`{\"detail\": \"You do not have permission to perform this action.\"}`) — this API never returns `401`.\n\n**Rate limit.** Shared write budget of 300 requests/min per API key across all POST/PATCH/DELETE endpoints; exceeding it returns `429`.\n\nNote: `FUTURE_ISSUE_DATE` and `POOR_DOCUMENT_QUALITY` exist in workflow sessions but are never produced by this standalone endpoint — a future-dated document is not auto-declined here.",
+        "description": "Extract and validate a Proof of Address document — utility bills, bank statements, and government-issued documents — in one call. Returns the issuer, issue/expiry dates, the holder name, the raw and parsed/geocoded address, an `Approved`/`Declined` `status`, and a `warnings` list explaining every issue found.\n\n**Latency.** Extraction is LLM-based: typical calls take **5–15 seconds**, multi-page PDFs up to **~30 seconds**. Configure a client timeout of **at least 45 seconds** and do not retry before the call completes.\n\n**How it works.** The document (image or PDF, up to 15 MB; encrypted PDFs require `document_password`) is classified into a document type and subtype (e.g. `UTILITY_BILL` / `WATER_BILL`), and the issuer, dates, holder name, and address are extracted with LLM-based extraction. The address is parsed and geocoded into `poa_parsed_address`. PDF/EXIF forensics screen for tampering — modification after digital signing, known PDF editors, overlay-text manipulation, suspicious re-exports — surfacing `SUSPECTED_DOCUMENT_MANIPULATION` or `DOCUMENT_METADATA_MISMATCH`. A text field that was blanked and re-typed in another font, where the file itself holds no proof of whether its content changed, surfaces `POA_DOCUMENT_UNPROVEN_TEXT_REPLACEMENT`. Document age is validated against `poa_document_age_months`, and the language against `poa_languages_allowed`. If you pass `expected_address`, `expected_country`, or `expected_first_name`/`expected_last_name`, the extracted values are cross-checked and mismatches are flagged.\n\n**Decision logic.** `status` is `Approved` unless at least one warning resolves to a decline. Hard failures always decline: `MISSING_ADDRESS_INFORMATION`, `POA_DOCUMENT_EXPIRED`, `INVALID_DOCUMENT_TYPE`, `UNABLE_TO_VALIDATE_DOCUMENT_AGE`, `FUTURE_ISSUE_DATE`, plus `UNABLE_TO_EXTRACT_ISSUE_DATE` and `POA_NAME_NOT_DETECTED` (not configurable on this endpoint). Five risk groups are configurable per request via the `poa_*_action` options (`DECLINE` or `NO_ACTION`, all defaulting to `DECLINE`). `POA_DOCUMENT_NOT_SUPPORTED_FOR_APPLICATION` and `UNPARSABLE_OR_INVALID_ADDRESS` are informational on this endpoint and never decline. A document that cannot be processed at all returns `400`; a readable but problematic document returns `200` with `status: \"Declined\"` — always inspect `poa.status` and `poa.warnings`, not just the HTTP code.\n\n**Billing.** Each `200` response consumes one Proof of Address API credit (paid from your plan credit or top-up balance). When the organization's balance cannot cover the call, the endpoint returns `403` with the not-enough-credits error before any document processing.\n\n**Session persistence (`save_api_request`, default `true`).** When `true`, the call is persisted as an API-type session: it appears in the Business Console, the uploaded document is stored, the returned `request_id` is a real session id you can pass to `GET /v3/session/{sessionId}/decision/` (the decision additionally exposes `document_file` and the `document_metadata` forensics, which this response omits), and a `status.updated` webhook is emitted. When `false`, nothing is stored and `request_id` is a one-off correlation UUID that cannot be looked up later.\n\n**Sandbox.** Sandbox API keys skip all processing and billing: after request validation (malformed input still returns `400`), the endpoint returns a static `Approved` mock payload (a fictional \"Sandbox Power Co.\" electricity bill), no session is persisted, and no credits are consumed.\n\n**Authentication.** Send your application's API key in the `x-api-key` header. Missing or invalid credentials return `403` (`{\"detail\": \"You do not have permission to perform this action.\"}`) — this API never returns `401`.\n\n**Rate limit.** Shared write budget of 300 requests/min per API key across all POST/PATCH/DELETE endpoints; exceeding it returns `429`.\n\nNote: `POOR_DOCUMENT_QUALITY` is never produced by this standalone endpoint. A document whose extracted or fallback issue date is more than 7 days in the future is auto-declined with `FUTURE_ISSUE_DATE`.",
         "operationId": "post_v3poa",
         "x-didit-sdk": {
           "resource": "proof_of_address",
@@ -9136,7 +9136,7 @@
                           "type": "string",
                           "format": "date",
                           "nullable": true,
-                          "description": "Document issue date (`YYYY-MM-DD`). `null` when it could not be extracted — that declines with `UNABLE_TO_EXTRACT_ISSUE_DATE` on this endpoint.",
+                          "description": "Document issue date (`YYYY-MM-DD`). When a utility bill, bank statement, or other POA document omits an explicit issuance date, falls back in order to the billing/service/statement period end date (or the commencement/effective date on a lease, rental, or insurance agreement), the first day of the billing/reference month (`YYYY-MM-01`), or (for utility bills only) a conservative estimate 30 days before the payment due date. `null` when no usable date could be extracted (declines with `UNABLE_TO_EXTRACT_ISSUE_DATE`, or `FUTURE_ISSUE_DATE` when a fallback date is more than 7 days in the future; an explicit issue date more than 7 days in the future also declines with `FUTURE_ISSUE_DATE`).",
                           "example": "2021-02-10"
                         },
                         "expiration_date": {
@@ -9282,7 +9282,7 @@
                             "properties": {
                               "risk": {
                                 "type": "string",
-                                "description": "Machine-readable risk code. Always-decline: `MISSING_ADDRESS_INFORMATION`, `POA_DOCUMENT_EXPIRED`, `INVALID_DOCUMENT_TYPE`, `UNABLE_TO_VALIDATE_DOCUMENT_AGE`, plus `UNABLE_TO_EXTRACT_ISSUE_DATE` and `POA_NAME_NOT_DETECTED` (fixed to decline on this endpoint). Governed by request options: `NAME_MISMATCH_WITH_PROVIDED` / `ADDRESS_MISMATCH_WITH_PROVIDED` / `POA_COUNTRY_MISMATCH_WITH_PROVIDED` (`poa_address_mismatch_action`), `POOR_DOCUMENT_QUALITY` (never produced by this endpoint) / `DOCUMENT_METADATA_MISMATCH` (`poa_document_issues_action`), `SUSPECTED_DOCUMENT_MANIPULATION` and `POA_DOCUMENT_UNPROVEN_TEXT_REPLACEMENT` (`poa_document_authenticity_action`), `UNSUPPORTED_DOCUMENT_LANGUAGE` (`poa_unsupported_language_action`), `ISSUER_NOT_IDENTIFIED` (`poa_issuer_not_identified_action`). Informational on this endpoint: `POA_DOCUMENT_NOT_SUPPORTED_FOR_APPLICATION`, `UNPARSABLE_OR_INVALID_ADDRESS`.",
+                                "description": "Machine-readable risk code. Always-decline: `MISSING_ADDRESS_INFORMATION`, `POA_DOCUMENT_EXPIRED`, `INVALID_DOCUMENT_TYPE`, `UNABLE_TO_VALIDATE_DOCUMENT_AGE`, `FUTURE_ISSUE_DATE`, plus `UNABLE_TO_EXTRACT_ISSUE_DATE` and `POA_NAME_NOT_DETECTED` (fixed to decline on this endpoint). Governed by request options: `NAME_MISMATCH_WITH_PROVIDED` / `ADDRESS_MISMATCH_WITH_PROVIDED` / `POA_COUNTRY_MISMATCH_WITH_PROVIDED` (`poa_address_mismatch_action`), `POOR_DOCUMENT_QUALITY` (never produced by this endpoint) / `DOCUMENT_METADATA_MISMATCH` (`poa_document_issues_action`), `SUSPECTED_DOCUMENT_MANIPULATION` and `POA_DOCUMENT_UNPROVEN_TEXT_REPLACEMENT` (`poa_document_authenticity_action`), `UNSUPPORTED_DOCUMENT_LANGUAGE` (`poa_unsupported_language_action`), `ISSUER_NOT_IDENTIFIED` (`poa_issuer_not_identified_action`). Informational on this endpoint: `POA_DOCUMENT_NOT_SUPPORTED_FOR_APPLICATION`, `UNPARSABLE_OR_INVALID_ADDRESS`.",
                                 "example": "POA_DOCUMENT_EXPIRED"
                               },
                               "feature": {
@@ -106704,7 +106704,7 @@
     "/v3/bank/links/{id}/cancel/": {
       "post": {
         "summary": "Cancel a bank link",
-        "description": "Cancels a link that is not completed yet; its url and token stop working. Cancelling a link that is already cancelled, expired, failed or completed answers `200` and returns it unchanged, so it is safe to repeat. A completed link keeps its connection.",
+        "description": "Cancels a link that is not completed yet; its url and token stop working. Cancelling a link that is already cancelled, expired, failed or completed answers `200` and returns it unchanged, so it is safe to repeat. A completed link keeps its connection. On a link created with `allow_multiple_institutions` that already connected at least one bank, cancelling, expiring or failing it completes it instead (`status` `completed`, `bank.link.completed`, `connection_ids` of the banks already connected): what the person shared is never undone.",
         "operationId": "cancelBankLink",
         "tags": [
           "Bank Data"
@@ -106737,7 +106737,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The link, now `cancelled`, or unchanged if it was already final.",
+            "description": "The link, now `cancelled` (or `completed` when a multi-bank link had already connected at least one bank), or unchanged if it was already final.",
             "content": {
               "application/json": {
                 "schema": {
@@ -106867,7 +106867,7 @@
     "/v3/bank/links/{id}/simulate/": {
       "post": {
         "summary": "Simulate a bank link (sandbox)",
-        "description": "Finishes a link of your sandbox application in one call, as if the person had gone through the Didit Test Bank: you choose the Test Bank customer (`persona`) and how the link ends (`outcome`). The link goes through the same completion code as a real bank sign-in, so the connection, its accounts, the first sync and the `bank.*` webhooks happen exactly as they would for a real person. Answers the link, so read `status` and `connection_id`.\n\n`outcome` is `completed` (the default: the person agrees and the connection is created), `cancelled` (the person leaves, the link ends `cancelled`), `failed` (the link ends `failed`; `error_code` picks the reason, `bank_unavailable` by default), `duplicate_conflict` (the person already has a connection with the same bank), `reduced_grant` (the person shares less than you asked for) or `renewal_login_mismatch` (a renewal with another bank login; on a connect link it ends as the failure it is). `error_code` is only accepted with `outcome: failed`.\n\nA link that allows the one-time fallback and meets a bank that cannot keep access open accepts the reduced access and finishes in the same call. A link that is no longer open (completed, cancelled, expired or failed) is returned unchanged, so the call is safe to repeat.\n\nNeeds an API key with write access to Bank data, because this operation changes something: a full-access key has it, and a scoped key needs `bank-data` write in its scopes. Otherwise the call answers `403 bank_data_access_denied`. Sandbox only: a live application, or a link or connection that belongs to the live environment, answers `404 not_found`, exactly as an unknown route does.",
+        "description": "Finishes a link of your sandbox application in one call, as if the person had gone through the Didit Test Bank: you choose the Test Bank customer (`persona`) and how the link ends (`outcome`). The link goes through the same completion code as a real bank sign-in, so the connection, its accounts, the first sync and the `bank.*` webhooks happen exactly as they would for a real person. Answers the link, so read `status`, `connection_id` and `connection_ids`.\n\n`outcome` is `completed` (the default: the person agrees and the connection is created), `cancelled` (the person leaves; the link ends `cancelled`, or `completed` if a multi-bank link has already connected at least one bank), `failed` (the link ends `failed`, or `completed` if a multi-bank link has already connected at least one bank; `error_code` picks the reason, `bank_unavailable` by default), `duplicate_conflict` (the person already has a connection with the same bank), `reduced_grant` (the person shares less than you asked for) or `renewal_login_mismatch` (a renewal with another bank login; on a connect link it ends as the failure it is). `error_code` is only accepted with `outcome: failed`.\n\nA link that allows the one-time fallback and meets a bank that cannot keep access open accepts the reduced access and finishes in the same call. A link that is no longer open (completed, cancelled, expired or failed) is returned unchanged, so the call is safe to repeat.\n\nNeeds an API key with write access to Bank data, because this operation changes something: a full-access key has it, and a scoped key needs `bank-data` write in its scopes. Otherwise the call answers `403 bank_data_access_denied`. Sandbox only: a live application, or a link or connection that belongs to the live environment, answers `404 not_found`, exactly as an unknown route does.",
         "operationId": "simulateBankLink",
         "tags": [
           "Bank Data"
@@ -107066,11 +107066,18 @@
             }
           },
           "409": {
-            "description": "The `Idempotency-Key` was used with another request (`idempotency_key_reused`), or the first request with it is still running (`idempotency_key_in_progress`, with `Retry-After`). If a deletion erased a resource named in the first request or its successful response, the key is refused (`idempotency_key_forgotten`). The first write already ran: if you only need its result, do not resend; to write again, send the request again with a new key.",
+            "description": "The `Idempotency-Key` was used with another request (`idempotency_key_reused`), or the first request with it is still running (`idempotency_key_in_progress`, with `Retry-After`). If a deletion erased a resource named in the first request or its successful response, the key is refused (`idempotency_key_forgotten`). The first write already ran: if you only need its result, do not resend; to write again, send the request again with a new key. `wrong_step` (`next_action` `resume_session`) is the other refusal: the link was closed while the call ran (any link, single- or multi-bank), or, on a link created with `allow_multiple_institutions`, it already shared the most banks it may (10) and the outcome could record one more.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BankIdempotencyConflictError"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BankIdempotencyConflictError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BankDataError"
+                    }
+                  ]
                 },
                 "examples": {
                   "Key reused": {
@@ -107092,6 +107099,17 @@
                     "value": {
                       "detail": "The request first sent with this Idempotency-Key named something deleted since. Send it again with a new Idempotency-Key.",
                       "code": "idempotency_key_forgotten"
+                    }
+                  },
+                  "Bank limit reached": {
+                    "summary": "The link holds the most banks it may",
+                    "value": {
+                      "code": "wrong_step",
+                      "message": "This step is not available now.",
+                      "request_id": "req_4f1c",
+                      "field": null,
+                      "next_action": "resume_session",
+                      "retry_after": null
                     }
                   }
                 }
@@ -139919,7 +139937,7 @@
                 "issue_date": {
                   "type": "string",
                   "format": "date",
-                  "description": "Date when the document was issued"
+                  "description": "Document issue date (`YYYY-MM-DD`). When a utility bill, bank statement, or other POA document omits an explicit issuance date, falls back in order to the billing/service/statement period end date (or the commencement/effective date on a lease, rental, or insurance agreement), the first day of the billing/reference month (`YYYY-MM-01`), or (for utility bills only) a conservative estimate 30 days before the payment due date."
                 },
                 "expiration_date": {
                   "type": "string",
@@ -159821,7 +159839,8 @@
               "insufficient_credits",
               "invalid_request",
               "not_found",
-              "internal_error"
+              "internal_error",
+              "wrong_step"
             ],
             "description": "Machine-readable error code. Branch on this, never on `message`."
           },
@@ -159849,6 +159868,7 @@
               "top_up_balance",
               "enable_bank_data_access",
               "contact_support",
+              "resume_session",
               null
             ],
             "description": "What to do next, so a client can act without guessing. `null` when there is no standard next step. `enable_bank_data_access` means the key has no access to Bank data: use a key that has it (a full-access key, or a scoped key that names `bank-data`).",
@@ -159900,7 +159920,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Didit's identifier of the bank, a stable slug. Use it as `institution_id`.",
+            "description": "Didit's identifier of the bank, a stable slug. Use it as `institution_id`. A bank published earlier under a slug that carried a supplier's name is returned as a neutral alias; the earlier id is still accepted as input.",
             "example": "es-banco-norte"
           },
           "name": {
@@ -160296,6 +160316,11 @@
             "description": "When the bank or the person grants less data than the link required (a data scope or an account), complete the link and charge only what was granted. Otherwise the link ends `failed` with `reduced_grant` and nothing is charged. A shorter history than asked for is never a reduced grant: the link completes and `history_coverage` reports what was obtained. A bank that does not finish making accounts available in time after sign-in is also not a reduced grant: the link stays `opened` with a retryable `bank_unavailable` error so the person can try again (and ends `failed` with `bank_unavailable` if retries are exhausted).",
             "default": false
           },
+          "allow_multiple_institutions": {
+            "type": "boolean",
+            "default": false,
+            "description": "Let the person share more than one bank through this link (at most 10, each billed on its own: the link's quote applies to each bank). Each connected bank keeps the link open until the person chooses Done sharing, and the link then completes with every connection (`connection_ids`). `connection_id` stays the first bank. Not for `mode: renew`. Default `false`: the link completes after one bank. If the last surviving bank of a link that is still open is erased, the link ends `cancelled` (`bank.link.cancelled`, `connection_ids` empty); a link that already completed stays `completed`."
+          },
           "sandbox": {
             "type": "object",
             "description": "Sandbox applications only: picks the Didit Test Bank customer. A live application that sends it, with any key, answers `400 invalid_request` with `field: sandbox` and no link is created.",
@@ -160368,7 +160393,7 @@
               "expired",
               "failed"
             ],
-            "description": "State of the link. `completed`, `cancelled`, `expired` and `failed` are final. A person who cancels or declines at the bank, whose bank cannot be reached or does not accept the sign-in, or who meets an unexpected error while the connection is completed, does not end the link: it stays `opened` and the person can try again. A first connection returns to the list of banks. A renewal returns to its own step, where the person can try the same bank again or choose Not now, which ends the link as `cancelled`. The link ends `failed` when the tries are used up (the fifth attempt at the bank) or when the failure cannot be fixed by trying again."
+            "description": "State of the link. `completed`, `cancelled`, `expired` and `failed` are final. If the last surviving bank of a link that is still open is erased, the link ends `cancelled` (`bank.link.cancelled`, `connection_ids` empty). A link that already completed stays `completed` after the erasure of its last bank, and its `connection_ids` falls back to `[connection_id]`. A person who cancels or declines at the bank, whose bank cannot be reached or does not accept the sign-in, or who meets an unexpected error while the connection is completed, does not end the link: it stays `opened` and the person can try again. A first connection returns to the list of banks. A renewal returns to its own step, where the person can try the same bank again or choose Not now, which ends the link as `cancelled`. The link ends `failed` when the tries are used up (the fifth attempt at the bank) or when the failure cannot be fixed by trying again - except on a multi-bank link (`allow_multiple_institutions: true`) that already connected at least one bank, where cancelling, expiring, exhausting tries or hitting an unrecoverable error on a later bank completes the link instead (`completed`, keeping every already-connected bank in `connection_ids`)."
           },
           "url": {
             "type": "string",
@@ -160391,6 +160416,18 @@
             "description": "The connection this link produced or renewed. `null` until the link completes, on every kind of link.",
             "format": "uuid",
             "nullable": true
+          },
+          "connection_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Every connection the link produced, first one first. `[connection_id]` for a link that shares one bank; one per bank for a link created with `allow_multiple_institutions`. Empty until the link completes, and for an open link whose last surviving bank was erased (it ends `cancelled`). A completed link whose banks were all erased lists only `[connection_id]`, the first connection (a deleted one)."
+          },
+          "allow_multiple_institutions": {
+            "type": "boolean",
+            "description": "Whether the person may share several banks through this link. A link that already connected a bank completes with what was shared when it is cancelled, expires or fails; erasing the last surviving bank of a link that is still open ends it `cancelled` (`bank.link.cancelled`, `connection_ids` empty), and a link that already completed stays `completed` with `connection_ids` `[connection_id]`."
           },
           "renews_connection_id": {
             "type": "string",
@@ -162080,7 +162117,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Didit's identifier of the bank, a stable slug.",
+            "description": "Didit's identifier of the bank, a stable slug. A bank published earlier under a slug that carried a supplier's name is returned as a neutral alias (the same bank, a slug ending in a short hex digest); the earlier id is still accepted wherever `institution_id` is sent, and the alias is the id to store.",
             "example": "es-banco-norte"
           },
           "name": {
@@ -162355,6 +162392,14 @@
             "description": "The connection the link produced or renewed. `null` until the link completes.",
             "format": "uuid",
             "nullable": true
+          },
+          "connection_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Every connection the link produced, first one first. `[connection_id]` for a link that shares one bank; one per bank for a link created with `allow_multiple_institutions`. Empty until the link completes. Optional: an event stored before this field existed does not have the key."
           },
           "renews_connection_id": {
             "type": "string",

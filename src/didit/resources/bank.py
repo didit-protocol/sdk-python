@@ -158,6 +158,7 @@ class Bank(SyncAPIResource):
         duplicates: Literal["reuse", "allow"] | str | NotGiven = NOT_GIVEN,
         allow_one_time_fallback: bool | NotGiven = NOT_GIVEN,
         accept_reduced_grant: bool | NotGiven = NOT_GIVEN,
+        allow_multiple_institutions: bool | NotGiven = NOT_GIVEN,
         sandbox: BankCreateLinkParamsSandbox | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
@@ -201,6 +202,7 @@ class Bank(SyncAPIResource):
           duplicates: `reuse` (default) completes a link that resolves to accounts you already share as a renewal of that connection. `allow` creates an independent second connection.
           allow_one_time_fallback: Lets the person choose a one-time read at a bank that cannot keep access open, after confirming the reduced access on its own screen: a bank the picker would otherwise show disabled in an enabled country, or a preselected bank that passed the creation-time checks but refuses ongoing access during sign-in. With no preselected bank it also lets a link through in an enabled country where no bank is ready to keep access open for the requested segment. It does not help in a country that is not enabled for ongoing access, or with a preselected bank that cannot keep access open for the requested segment: those still answer `400 ongoing_access_not_available`. The quote shows what that costs. Only with `access: ongoing`: with one-time access, `true` answers `400 invalid_request` with `field: allow_one_time_fallback`, and `false` (the default) is accepted.
           accept_reduced_grant: When the bank or the person grants less data than the link required (a data scope or an account), complete the link and charge only what was granted. Otherwise the link ends `failed` with `reduced_grant` and nothing is charged. A shorter history than asked for is never a reduced grant: the link completes and `history_coverage` reports what was obtained. A bank that does not finish making accounts available in time after sign-in is also not a reduced grant: the link stays `opened` with a retryable `bank_unavailable` error so the person can try again (and ends `failed` with `bank_unavailable` if retries are exhausted).
+          allow_multiple_institutions: Let the person share more than one bank through this link (at most 10, each billed on its own: the link's quote applies to each bank). Each connected bank keeps the link open until the person chooses Done sharing, and the link then completes with every connection (`connection_ids`). `connection_id` stays the first bank. Not for `mode: renew`. Default `false`: the link completes after one bank. If the last surviving bank of a link that is still open is erased, the link ends `cancelled` (`bank.link.cancelled`, `connection_ids` empty); a link that already completed stays `completed`.
           sandbox: Sandbox applications only: picks the Didit Test Bank customer. A live application that sends it, with any key, answers `400 invalid_request` with `field: sandbox` and no link is created.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
@@ -237,6 +239,7 @@ class Bank(SyncAPIResource):
                     "duplicates": duplicates,
                     "allow_one_time_fallback": allow_one_time_fallback,
                     "accept_reduced_grant": accept_reduced_grant,
+                    "allow_multiple_institutions": allow_multiple_institutions,
                     "sandbox": sandbox,
                 },
                 headers={"Idempotency-Key": idempotency_key},
@@ -300,7 +303,7 @@ class Bank(SyncAPIResource):
     ) -> BankLink:
         """Cancel a bank link.
 
-        Cancels a link that is not completed yet; its url and token stop working. Cancelling a link that is already cancelled, expired, failed or completed answers `200` and returns it unchanged, so it is safe to repeat. A completed link keeps its connection.
+        Cancels a link that is not completed yet; its url and token stop working. Cancelling a link that is already cancelled, expired, failed or completed answers `200` and returns it unchanged, so it is safe to repeat. A completed link keeps its connection. On a link created with `allow_multiple_institutions` that already connected at least one bank, cancelling, expiring or failing it completes it instead (`status` `completed`, `bank.link.completed`, `connection_ids` of the banks already connected): what the person shared is never undone.
 
         ``POST /v3/bank/links/{id}/cancel/``
 
@@ -374,9 +377,9 @@ class Bank(SyncAPIResource):
     ) -> BankLink:
         """Simulate a bank link (sandbox).
 
-        Finishes a link of your sandbox application in one call, as if the person had gone through the Didit Test Bank: you choose the Test Bank customer (`persona`) and how the link ends (`outcome`). The link goes through the same completion code as a real bank sign-in, so the connection, its accounts, the first sync and the `bank.*` webhooks happen exactly as they would for a real person. Answers the link, so read `status` and `connection_id`.
+        Finishes a link of your sandbox application in one call, as if the person had gone through the Didit Test Bank: you choose the Test Bank customer (`persona`) and how the link ends (`outcome`). The link goes through the same completion code as a real bank sign-in, so the connection, its accounts, the first sync and the `bank.*` webhooks happen exactly as they would for a real person. Answers the link, so read `status`, `connection_id` and `connection_ids`.
 
-        `outcome` is `completed` (the default: the person agrees and the connection is created), `cancelled` (the person leaves, the link ends `cancelled`), `failed` (the link ends `failed`; `error_code` picks the reason, `bank_unavailable` by default), `duplicate_conflict` (the person already has a connection with the same bank), `reduced_grant` (the person shares less than you asked for) or `renewal_login_mismatch` (a renewal with another bank login; on a connect link it ends as the failure it is). `error_code` is only accepted with `outcome: failed`.
+        `outcome` is `completed` (the default: the person agrees and the connection is created), `cancelled` (the person leaves; the link ends `cancelled`, or `completed` if a multi-bank link has already connected at least one bank), `failed` (the link ends `failed`, or `completed` if a multi-bank link has already connected at least one bank; `error_code` picks the reason, `bank_unavailable` by default), `duplicate_conflict` (the person already has a connection with the same bank), `reduced_grant` (the person shares less than you asked for) or `renewal_login_mismatch` (a renewal with another bank login; on a connect link it ends as the failure it is). `error_code` is only accepted with `outcome: failed`.
 
         A link that allows the one-time fallback and meets a bank that cannot keep access open accepts the reduced access and finishes in the same call. A link that is no longer open (completed, cancelled, expired or failed) is returned unchanged, so the call is safe to repeat.
 
@@ -1424,6 +1427,7 @@ class AsyncBank(AsyncAPIResource):
         duplicates: Literal["reuse", "allow"] | str | NotGiven = NOT_GIVEN,
         allow_one_time_fallback: bool | NotGiven = NOT_GIVEN,
         accept_reduced_grant: bool | NotGiven = NOT_GIVEN,
+        allow_multiple_institutions: bool | NotGiven = NOT_GIVEN,
         sandbox: BankCreateLinkParamsSandbox | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
@@ -1467,6 +1471,7 @@ class AsyncBank(AsyncAPIResource):
           duplicates: `reuse` (default) completes a link that resolves to accounts you already share as a renewal of that connection. `allow` creates an independent second connection.
           allow_one_time_fallback: Lets the person choose a one-time read at a bank that cannot keep access open, after confirming the reduced access on its own screen: a bank the picker would otherwise show disabled in an enabled country, or a preselected bank that passed the creation-time checks but refuses ongoing access during sign-in. With no preselected bank it also lets a link through in an enabled country where no bank is ready to keep access open for the requested segment. It does not help in a country that is not enabled for ongoing access, or with a preselected bank that cannot keep access open for the requested segment: those still answer `400 ongoing_access_not_available`. The quote shows what that costs. Only with `access: ongoing`: with one-time access, `true` answers `400 invalid_request` with `field: allow_one_time_fallback`, and `false` (the default) is accepted.
           accept_reduced_grant: When the bank or the person grants less data than the link required (a data scope or an account), complete the link and charge only what was granted. Otherwise the link ends `failed` with `reduced_grant` and nothing is charged. A shorter history than asked for is never a reduced grant: the link completes and `history_coverage` reports what was obtained. A bank that does not finish making accounts available in time after sign-in is also not a reduced grant: the link stays `opened` with a retryable `bank_unavailable` error so the person can try again (and ends `failed` with `bank_unavailable` if retries are exhausted).
+          allow_multiple_institutions: Let the person share more than one bank through this link (at most 10, each billed on its own: the link's quote applies to each bank). Each connected bank keeps the link open until the person chooses Done sharing, and the link then completes with every connection (`connection_ids`). `connection_id` stays the first bank. Not for `mode: renew`. Default `false`: the link completes after one bank. If the last surviving bank of a link that is still open is erased, the link ends `cancelled` (`bank.link.cancelled`, `connection_ids` empty); a link that already completed stays `completed`.
           sandbox: Sandbox applications only: picks the Didit Test Bank customer. A live application that sends it, with any key, answers `400 invalid_request` with `field: sandbox` and no link is created.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
@@ -1503,6 +1508,7 @@ class AsyncBank(AsyncAPIResource):
                     "duplicates": duplicates,
                     "allow_one_time_fallback": allow_one_time_fallback,
                     "accept_reduced_grant": accept_reduced_grant,
+                    "allow_multiple_institutions": allow_multiple_institutions,
                     "sandbox": sandbox,
                 },
                 headers={"Idempotency-Key": idempotency_key},
@@ -1566,7 +1572,7 @@ class AsyncBank(AsyncAPIResource):
     ) -> BankLink:
         """Cancel a bank link.
 
-        Cancels a link that is not completed yet; its url and token stop working. Cancelling a link that is already cancelled, expired, failed or completed answers `200` and returns it unchanged, so it is safe to repeat. A completed link keeps its connection.
+        Cancels a link that is not completed yet; its url and token stop working. Cancelling a link that is already cancelled, expired, failed or completed answers `200` and returns it unchanged, so it is safe to repeat. A completed link keeps its connection. On a link created with `allow_multiple_institutions` that already connected at least one bank, cancelling, expiring or failing it completes it instead (`status` `completed`, `bank.link.completed`, `connection_ids` of the banks already connected): what the person shared is never undone.
 
         ``POST /v3/bank/links/{id}/cancel/``
 
@@ -1640,9 +1646,9 @@ class AsyncBank(AsyncAPIResource):
     ) -> BankLink:
         """Simulate a bank link (sandbox).
 
-        Finishes a link of your sandbox application in one call, as if the person had gone through the Didit Test Bank: you choose the Test Bank customer (`persona`) and how the link ends (`outcome`). The link goes through the same completion code as a real bank sign-in, so the connection, its accounts, the first sync and the `bank.*` webhooks happen exactly as they would for a real person. Answers the link, so read `status` and `connection_id`.
+        Finishes a link of your sandbox application in one call, as if the person had gone through the Didit Test Bank: you choose the Test Bank customer (`persona`) and how the link ends (`outcome`). The link goes through the same completion code as a real bank sign-in, so the connection, its accounts, the first sync and the `bank.*` webhooks happen exactly as they would for a real person. Answers the link, so read `status`, `connection_id` and `connection_ids`.
 
-        `outcome` is `completed` (the default: the person agrees and the connection is created), `cancelled` (the person leaves, the link ends `cancelled`), `failed` (the link ends `failed`; `error_code` picks the reason, `bank_unavailable` by default), `duplicate_conflict` (the person already has a connection with the same bank), `reduced_grant` (the person shares less than you asked for) or `renewal_login_mismatch` (a renewal with another bank login; on a connect link it ends as the failure it is). `error_code` is only accepted with `outcome: failed`.
+        `outcome` is `completed` (the default: the person agrees and the connection is created), `cancelled` (the person leaves; the link ends `cancelled`, or `completed` if a multi-bank link has already connected at least one bank), `failed` (the link ends `failed`, or `completed` if a multi-bank link has already connected at least one bank; `error_code` picks the reason, `bank_unavailable` by default), `duplicate_conflict` (the person already has a connection with the same bank), `reduced_grant` (the person shares less than you asked for) or `renewal_login_mismatch` (a renewal with another bank login; on a connect link it ends as the failure it is). `error_code` is only accepted with `outcome: failed`.
 
         A link that allows the one-time fallback and meets a bank that cannot keep access open accepts the reduced access and finishes in the same call. A link that is no longer open (completed, cancelled, expired or failed) is returned unchanged, so the call is safe to repeat.
 

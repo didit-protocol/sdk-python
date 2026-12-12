@@ -25,7 +25,7 @@ class BankLink(BaseModel):
         Literal["created", "opened", "connecting", "completed", "cancelled", "expired", "failed"]
         | str
     )
-    """State of the link. `completed`, `cancelled`, `expired` and `failed` are final. A person who cancels or declines at the bank, whose bank cannot be reached or does not accept the sign-in, or who meets an unexpected error while the connection is completed, does not end the link: it stays `opened` and the person can try again. A first connection returns to the list of banks. A renewal returns to its own step, where the person can try the same bank again or choose Not now, which ends the link as `cancelled`. The link ends `failed` when the tries are used up (the fifth attempt at the bank) or when the failure cannot be fixed by trying again."""
+    """State of the link. `completed`, `cancelled`, `expired` and `failed` are final. If the last surviving bank of a link that is still open is erased, the link ends `cancelled` (`bank.link.cancelled`, `connection_ids` empty). A link that already completed stays `completed` after the erasure of its last bank, and its `connection_ids` falls back to `[connection_id]`. A person who cancels or declines at the bank, whose bank cannot be reached or does not accept the sign-in, or who meets an unexpected error while the connection is completed, does not end the link: it stays `opened` and the person can try again. A first connection returns to the list of banks. A renewal returns to its own step, where the person can try the same bank again or choose Not now, which ends the link as `cancelled`. The link ends `failed` when the tries are used up (the fifth attempt at the bank) or when the failure cannot be fixed by trying again - except on a multi-bank link (`allow_multiple_institutions: true`) that already connected at least one bank, where cancelling, expiring, exhausting tries or hitting an unrecoverable error on a later bank completes the link instead (`completed`, keeping every already-connected bank in `connection_ids`)."""
 
     url: str | None
     """The hosted page to send the person to. Returned only when the link is created; `null` on later reads, because the token is not stored."""
@@ -38,6 +38,12 @@ class BankLink(BaseModel):
 
     connection_id: str | None
     """The connection this link produced or renewed. `null` until the link completes, on every kind of link."""
+
+    connection_ids: list[str] | None = None
+    """Every connection the link produced, first one first. `[connection_id]` for a link that shares one bank; one per bank for a link created with `allow_multiple_institutions`. Empty until the link completes, and for an open link whose last surviving bank was erased (it ends `cancelled`). A completed link whose banks were all erased lists only `[connection_id]`, the first connection (a deleted one)."""
+
+    allow_multiple_institutions: bool | None = None
+    """Whether the person may share several banks through this link. A link that already connected a bank completes with what was shared when it is cancelled, expires or fails; erasing the last surviving bank of a link that is still open ends it `cancelled` (`bank.link.cancelled`, `connection_ids` empty), and a link that already completed stays `completed` with `connection_ids` `[connection_id]`."""
 
     renews_connection_id: str | None
     """The connection a renewal link (`mode: renew`) targets, set when the link is created; `null` on a link that renews nothing. Always present. `connection_id` stays `null` until the link completes."""
