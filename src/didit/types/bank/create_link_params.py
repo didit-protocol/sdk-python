@@ -111,5 +111,8 @@ class BankCreateLinkParams(TypedDict, total=False):
     accept_reduced_grant: bool
     """When the bank or the person grants less data than the link required (a data scope or an account), complete the link and charge only what was granted. Otherwise the link ends `failed` with `reduced_grant` and nothing is charged. A shorter history than asked for is never a reduced grant: the link completes and `history_coverage` reports what was obtained. A bank that does not finish making accounts available in time after sign-in is also not a reduced grant: the link stays `opened` with a retryable `bank_unavailable` error so the person can try again (and ends `failed` with `bank_unavailable` if retries are exhausted)."""
 
+    allow_multiple_institutions: bool
+    """Let the person share more than one bank through this link (at most 10, each billed on its own: the link's quote applies to each bank). Each connected bank keeps the link open until the person chooses Done sharing, and the link then completes with every connection (`connection_ids`). `connection_id` stays the first bank. Not for `mode: renew`. Default `false`: the link completes after one bank. If the last surviving bank of a link that is still open is erased, the link ends `cancelled` (`bank.link.cancelled`, `connection_ids` empty); a link that already completed stays `completed`."""
+
     sandbox: BankCreateLinkParamsSandbox
     """Sandbox applications only: picks the Didit Test Bank customer. A live application that sends it, with any key, answers `400 invalid_request` with `field: sandbox` and no link is created."""

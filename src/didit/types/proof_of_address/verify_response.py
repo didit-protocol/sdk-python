@@ -71,7 +71,7 @@ class ProofOfAddressVerifyResponsePoaPoaParsedAddress(BaseModel):
 
 class ProofOfAddressVerifyResponsePoaWarnings(BaseModel):
     risk: str | None = None
-    """Machine-readable risk code. Always-decline: `MISSING_ADDRESS_INFORMATION`, `POA_DOCUMENT_EXPIRED`, `INVALID_DOCUMENT_TYPE`, `UNABLE_TO_VALIDATE_DOCUMENT_AGE`, plus `UNABLE_TO_EXTRACT_ISSUE_DATE` and `POA_NAME_NOT_DETECTED` (fixed to decline on this endpoint). Governed by request options: `NAME_MISMATCH_WITH_PROVIDED` / `ADDRESS_MISMATCH_WITH_PROVIDED` / `POA_COUNTRY_MISMATCH_WITH_PROVIDED` (`poa_address_mismatch_action`), `POOR_DOCUMENT_QUALITY` (never produced by this endpoint) / `DOCUMENT_METADATA_MISMATCH` (`poa_document_issues_action`), `SUSPECTED_DOCUMENT_MANIPULATION` and `POA_DOCUMENT_UNPROVEN_TEXT_REPLACEMENT` (`poa_document_authenticity_action`), `UNSUPPORTED_DOCUMENT_LANGUAGE` (`poa_unsupported_language_action`), `ISSUER_NOT_IDENTIFIED` (`poa_issuer_not_identified_action`). Informational on this endpoint: `POA_DOCUMENT_NOT_SUPPORTED_FOR_APPLICATION`, `UNPARSABLE_OR_INVALID_ADDRESS`."""
+    """Machine-readable risk code. Always-decline: `MISSING_ADDRESS_INFORMATION`, `POA_DOCUMENT_EXPIRED`, `INVALID_DOCUMENT_TYPE`, `UNABLE_TO_VALIDATE_DOCUMENT_AGE`, `FUTURE_ISSUE_DATE`, plus `UNABLE_TO_EXTRACT_ISSUE_DATE` and `POA_NAME_NOT_DETECTED` (fixed to decline on this endpoint). Governed by request options: `NAME_MISMATCH_WITH_PROVIDED` / `ADDRESS_MISMATCH_WITH_PROVIDED` / `POA_COUNTRY_MISMATCH_WITH_PROVIDED` (`poa_address_mismatch_action`), `POOR_DOCUMENT_QUALITY` (never produced by this endpoint) / `DOCUMENT_METADATA_MISMATCH` (`poa_document_issues_action`), `SUSPECTED_DOCUMENT_MANIPULATION` and `POA_DOCUMENT_UNPROVEN_TEXT_REPLACEMENT` (`poa_document_authenticity_action`), `UNSUPPORTED_DOCUMENT_LANGUAGE` (`poa_unsupported_language_action`), `ISSUER_NOT_IDENTIFIED` (`poa_issuer_not_identified_action`). Informational on this endpoint: `POA_DOCUMENT_NOT_SUPPORTED_FOR_APPLICATION`, `UNPARSABLE_OR_INVALID_ADDRESS`."""
 
     feature: Literal["PROOF_OF_ADDRESS"] | str | None = None
     """Feature that raised the warning. Always `PROOF_OF_ADDRESS` on this endpoint."""
@@ -119,7 +119,7 @@ class ProofOfAddressVerifyResponsePoa(BaseModel):
     """Company or organization that issued the document. `null` adds `ISSUER_NOT_IDENTIFIED`."""
 
     issue_date: _dt.date | None = None
-    """Document issue date (`YYYY-MM-DD`). `null` when it could not be extracted - that declines with `UNABLE_TO_EXTRACT_ISSUE_DATE` on this endpoint."""
+    """Document issue date (`YYYY-MM-DD`). When a utility bill, bank statement, or other POA document omits an explicit issuance date, falls back in order to the billing/service/statement period end date (or the commencement/effective date on a lease, rental, or insurance agreement), the first day of the billing/reference month (`YYYY-MM-01`), or (for utility bills only) a conservative estimate 30 days before the payment due date. `null` when no usable date could be extracted (declines with `UNABLE_TO_EXTRACT_ISSUE_DATE`, or `FUTURE_ISSUE_DATE` when a fallback date is more than 7 days in the future; an explicit issue date more than 7 days in the future also declines with `FUTURE_ISSUE_DATE`)."""
 
     expiration_date: _dt.date | None = None
     """Explicit expiry/validity date printed on the document, when present. Independent of the `poa_document_age_months` age check."""
