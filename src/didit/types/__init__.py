@@ -1657,6 +1657,9 @@ if TYPE_CHECKING:
     from didit.types.components.phone_country_closed_channel import (
         PhoneCountryClosedChannel as PhoneCountryClosedChannel,
     )
+    from didit.types.components.phone_country_message_prices import (
+        PhoneCountryMessagePrices as PhoneCountryMessagePrices,
+    )
     from didit.types.components.phone_country_update import PhoneCountryUpdate as PhoneCountryUpdate
     from didit.types.components.phone_delivery_seconds import (
         PhoneDeliverySeconds as PhoneDeliverySeconds,
@@ -1701,6 +1704,9 @@ if TYPE_CHECKING:
     from didit.types.components.phone_lookup_list import PhoneLookupList as PhoneLookupList
     from didit.types.components.phone_lookup_summary import PhoneLookupSummary as PhoneLookupSummary
     from didit.types.components.phone_match_item import PhoneMatchItem as PhoneMatchItem
+    from didit.types.components.phone_message_list_price import (
+        PhoneMessageListPrice as PhoneMessageListPrice,
+    )
     from didit.types.components.phone_network_decision import (
         PhoneNetworkDecision as PhoneNetworkDecision,
     )
@@ -1789,6 +1795,9 @@ if TYPE_CHECKING:
     from didit.types.components.phone_verification_cancel_response import (
         PhoneVerificationCancelResponse as PhoneVerificationCancelResponse,
     )
+    from didit.types.components.phone_verification_channel_price import (
+        PhoneVerificationChannelPrice as PhoneVerificationChannelPrice,
+    )
     from didit.types.components.phone_verification_check_response import (
         PhoneVerificationCheckResponse as PhoneVerificationCheckResponse,
     )
@@ -1807,6 +1816,9 @@ if TYPE_CHECKING:
     from didit.types.components.phone_verification_check_response import (
         PhoneVerificationCheckResponsePhoneWarnings as PhoneVerificationCheckResponsePhoneWarnings,
     )
+    from didit.types.components.phone_verification_country_pricing import (
+        PhoneVerificationCountryPricing as PhoneVerificationCountryPricing,
+    )
     from didit.types.components.phone_verification_detail import (
         PhoneVerificationDetail as PhoneVerificationDetail,
     )
@@ -1818,6 +1830,9 @@ if TYPE_CHECKING:
     )
     from didit.types.components.phone_verification_price import (
         PhoneVerificationPrice as PhoneVerificationPrice,
+    )
+    from didit.types.components.phone_verification_pricing import (
+        PhoneVerificationPricing as PhoneVerificationPricing,
     )
     from didit.types.components.phone_verification_retry_response import (
         PhoneVerificationRetryResponse as PhoneVerificationRetryResponse,
@@ -5199,6 +5214,7 @@ _MODULES: dict[str, str] = {
     "PhoneCountriesUpdateParams": "phone.countries.update_params",
     "PhoneCountriesUpdateResponse": "components.phone_countries_update_response",
     "PhoneCountryClosedChannel": "components.phone_country_closed_channel",
+    "PhoneCountryMessagePrices": "components.phone_country_message_prices",
     "PhoneCountryUpdate": "components.phone_country_update",
     "PhoneDeliverySeconds": "components.phone_delivery_seconds",
     "PhoneFactor": "components.phone_factor",
@@ -5247,6 +5263,7 @@ _MODULES: dict[str, str] = {
     "PhoneLookupList": "components.phone_lookup_list",
     "PhoneLookupSummary": "components.phone_lookup_summary",
     "PhoneMatchItem": "components.phone_match_item",
+    "PhoneMessageListPrice": "components.phone_message_list_price",
     "PhoneNetworkDecision": "components.phone_network_decision",
     "PhoneNetworkRegistration": "components.phone_network_registration",
     "PhoneNetworkRegistrationSummary": "components.phone_network_registration_summary",
@@ -5304,16 +5321,19 @@ _MODULES: dict[str, str] = {
     "PhoneVerificationApproveResponse": "components.phone_verification_approve_response",
     "PhoneVerificationAttempt": "components.phone_verification_attempt",
     "PhoneVerificationCancelResponse": "components.phone_verification_cancel_response",
+    "PhoneVerificationChannelPrice": "components.phone_verification_channel_price",
     "PhoneVerificationCheckResponse": "components.phone_verification_check_response",
     "PhoneVerificationCheckResponsePhone": "components.phone_verification_check_response",
     "PhoneVerificationCheckResponsePhoneCarrier": "components.phone_verification_check_response",
     "PhoneVerificationCheckResponsePhoneLifecycle": "components.phone_verification_check_response",
     "PhoneVerificationCheckResponsePhoneMatches": "components.phone_verification_check_response",
     "PhoneVerificationCheckResponsePhoneWarnings": "components.phone_verification_check_response",
+    "PhoneVerificationCountryPricing": "components.phone_verification_country_pricing",
     "PhoneVerificationDetail": "components.phone_verification_detail",
     "PhoneVerificationList": "components.phone_verification_list",
     "PhoneVerificationNextResponse": "components.phone_verification_next_response",
     "PhoneVerificationPrice": "components.phone_verification_price",
+    "PhoneVerificationPricing": "components.phone_verification_pricing",
     "PhoneVerificationRetryResponse": "components.phone_verification_retry_response",
     "PhoneVerificationSendResponse": "components.phone_verification_send_response",
     "PhoneVerificationSendResponseFraud": "components.phone_verification_send_response",
@@ -6837,6 +6857,7 @@ __all__ = [
     "PhoneCountriesUpdateParams",
     "PhoneCountriesUpdateResponse",
     "PhoneCountryClosedChannel",
+    "PhoneCountryMessagePrices",
     "PhoneCountryUpdate",
     "PhoneDeliverySeconds",
     "PhoneFactor",
@@ -6885,6 +6906,7 @@ __all__ = [
     "PhoneLookupList",
     "PhoneLookupSummary",
     "PhoneMatchItem",
+    "PhoneMessageListPrice",
     "PhoneNetworkDecision",
     "PhoneNetworkRegistration",
     "PhoneNetworkRegistrationSummary",
@@ -6942,16 +6964,19 @@ __all__ = [
     "PhoneVerificationApproveResponse",
     "PhoneVerificationAttempt",
     "PhoneVerificationCancelResponse",
+    "PhoneVerificationChannelPrice",
     "PhoneVerificationCheckResponse",
     "PhoneVerificationCheckResponsePhone",
     "PhoneVerificationCheckResponsePhoneCarrier",
     "PhoneVerificationCheckResponsePhoneLifecycle",
     "PhoneVerificationCheckResponsePhoneMatches",
     "PhoneVerificationCheckResponsePhoneWarnings",
+    "PhoneVerificationCountryPricing",
     "PhoneVerificationDetail",
     "PhoneVerificationList",
     "PhoneVerificationNextResponse",
     "PhoneVerificationPrice",
+    "PhoneVerificationPricing",
     "PhoneVerificationRetryResponse",
     "PhoneVerificationSendResponse",
     "PhoneVerificationSendResponseFraud",

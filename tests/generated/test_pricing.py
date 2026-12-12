@@ -227,6 +227,64 @@ def test_pricing_kyb_registry() -> None:
     )
 
 
+def test_pricing_phone_verification() -> None:
+    """``GET /v3/organization/phone-verification-pricing/``"""
+    check_operation(
+        Expect(
+            method="GET",
+            path="/v3/organization/phone-verification-pricing/",
+            api="verification",
+            auth="none",
+            status=200,
+            response_json={
+                "ES": {
+                    "name": "Spain",
+                    "channels": {
+                        "sms": {"available": True, "price_usd": "0.0482", "price_eur": "0.0445"},
+                        "whatsapp": {
+                            "available": True,
+                            "price_usd": "0.0380",
+                            "price_eur": "0.0351",
+                        },
+                        "telegram": {
+                            "available": True,
+                            "price_usd": "0.0300",
+                            "price_eur": "0.0277",
+                        },
+                        "viber": {"available": True, "price_usd": "0.0276", "price_eur": "0.0255"},
+                        "voice": {"available": True, "price_usd": "0.1175", "price_eur": "0.1085"},
+                    },
+                    "messages": {
+                        "sms_per_segment": {"price_usd": "0.0407", "price_eur": "0.0376"},
+                        "whatsapp_per_message": {"price_usd": "0.0240", "price_eur": "0.0222"},
+                    },
+                },
+                "LI": {
+                    "name": "Liechtenstein",
+                    "channels": {
+                        "sms": {"available": False, "price_usd": None, "price_eur": None},
+                        "whatsapp": {"available": False, "price_usd": None, "price_eur": None},
+                        "telegram": {
+                            "available": True,
+                            "price_usd": "0.0300",
+                            "price_eur": "0.0277",
+                        },
+                        "viber": {"available": True, "price_usd": "0.0276", "price_eur": "0.0255"},
+                    },
+                    "messages": {
+                        "sms_per_segment": {"price_usd": None, "price_eur": None},
+                        "whatsapp_per_message": {"price_usd": "0.0117", "price_eur": "0.0108"},
+                    },
+                },
+            },
+        ),
+        lambda c: c.pricing.phone_verification(),
+        lambda c: c.pricing.phone_verification(),
+        lambda r: isinstance(r, dict),
+        lambda r: isinstance(r, dict),
+    )
+
+
 def test_pricing_price_book() -> None:
     """``GET /v3/organization/price-book/``"""
     check_operation(
