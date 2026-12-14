@@ -86,7 +86,7 @@ class Aml(SyncAPIResource):
 
         **Idempotency.** Send an `Idempotency-Key` header when retrying after a timeout or transient error. The key is scoped to your application and the exact request body. The first completed request stores its response; later identical retries return that same response and do not run or bill another AML screening. If the original request is still running, retry later with the same key. If the same key is reused with a different body, the API returns `409`.
 
-        **Billing.** One AML API credit is charged after the first successful screening. Replayed idempotent responses are not charged again; an insufficient balance returns `403` before any new screening happens.
+        **Billing.** One AML API credit is charged after the first successful screening. Replayed idempotent responses are not charged again; the API returns `403` if neither eligible credit nor available [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace) covers the call before any new screening happens.
 
         **Sandbox.** Keys from sandbox applications skip screening and billing entirely and return a mocked result - `Approved` with zero hits unless you pass `sandbox_scenario`. `save_api_request` works the same as on live keys, so a saved sandbox screening is retrievable through `GET /v3/session/{sessionId}/decision/` and `GET /v3/session/{sessionId}/generate-pdf/`.
 
@@ -245,7 +245,7 @@ class AsyncAml(AsyncAPIResource):
 
         **Idempotency.** Send an `Idempotency-Key` header when retrying after a timeout or transient error. The key is scoped to your application and the exact request body. The first completed request stores its response; later identical retries return that same response and do not run or bill another AML screening. If the original request is still running, retry later with the same key. If the same key is reused with a different body, the API returns `409`.
 
-        **Billing.** One AML API credit is charged after the first successful screening. Replayed idempotent responses are not charged again; an insufficient balance returns `403` before any new screening happens.
+        **Billing.** One AML API credit is charged after the first successful screening. Replayed idempotent responses are not charged again; the API returns `403` if neither eligible credit nor available [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace) covers the call before any new screening happens.
 
         **Sandbox.** Keys from sandbox applications skip screening and billing entirely and return a mocked result - `Approved` with zero hits unless you pass `sandbox_scenario`. `save_api_request` works the same as on live keys, so a saved sandbox screening is retrievable through `GET /v3/session/{sessionId}/decision/` and `GET /v3/session/{sessionId}/generate-pdf/`.
 
