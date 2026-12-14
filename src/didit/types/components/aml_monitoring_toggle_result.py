@@ -46,7 +46,7 @@ class AMLMonitoringToggleResultVariant1(BaseModel):
     """Yearly monitoring cost of the profiles that will become monitored."""
 
     balance_sufficient: bool
-    """Whether the organization balance covers the screening plus the first year of monitoring."""
+    """Whether available funding covers the screening plus the first year of monitoring (see [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace))."""
 
     unmatched: list[str]
     """Identifiers of the request that matched no profile in this application, exactly as sent."""
@@ -80,7 +80,7 @@ class AMLMonitoringToggleResultVariant2Estimate(BaseModel):
     """Yearly monitoring cost of the profiles that will become monitored."""
 
     balance_sufficient: bool | None = None
-    """Whether the organization balance covers the screening plus the first year of monitoring."""
+    """Whether available funding covers the screening plus the first year of monitoring (see [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace))."""
 
 
 class AMLMonitoringToggleResultVariant2Outcomes(BaseModel):

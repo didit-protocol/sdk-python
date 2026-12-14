@@ -25,7 +25,7 @@ class EmailCheckCodeParams(TypedDict, total=False):
     """What to do when the domain belongs to a disposable/temporary-mail provider (`email.is_disposable`). `DECLINE` flips the final `status` to `Declined`; `NO_ACTION` records the risk in `email.warnings`."""
 
     enable_enrichment: bool
-    """When `true`, also run email intelligence on the address: a risk score and its breach history. Billed as one `email_intelligence_api` unit per request ($0.05 at list price) in addition to this endpoint's own price. The request returns `403` when your balance cannot cover it."""
+    """When `true`, also run email intelligence on the address: a risk score and its breach history. Billed as one `email_intelligence_api` unit per request ($0.05 at list price) in addition to this endpoint's own price. The request returns `403` when neither eligible credit nor available [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace) covers it."""
 
     email_intelligence_score_action: Literal["NO_ACTION", "DECLINE"] | str
     """Action when the email intelligence risk score is above the threshold. `DECLINE` flips the final `status` to `Declined`; `NO_ACTION` records the signal without declining. Only takes effect when `enable_enrichment` is `true`."""

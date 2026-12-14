@@ -68,7 +68,7 @@ class BillingTopUpInvoices(SyncAPIResource):
 
         **Idempotency.** The `Idempotency-Key` header is required: a missing, blank or longer-than-255-character key returns `400` `idempotency_key_required`. Use one key per invoice you intend to create, store it, and reuse it only to retry that same request: the same key and amount from the same credential returns that invoice (`201`) in whatever state it is now, even paid, cancelled or expired, so give payment instructions only while `status` is `open` or `part_paid` and `amount_open` is above zero. The same key with another amount, or from another credential, returns `409` `idempotency_key_conflict`.
 
-        **If a request fails.** A `502` `payment_provider_error` means the invoice's state could not be confirmed. Retry with the same key: the retry returns the invoice if it was issued, or `409` `top_up_not_completed` if nothing was issued. Only after `top_up_not_completed` create a new invoice with a new key; a new key after a `502` alone can find the first invoice still open (`409` `top_up_invoice_open`).
+        **If a request fails.** A `502` `payment_provider_error` means the invoice's state could not be confirmed. Retry with the same key: the retry returns the invoice if it was issued, or `409` `top_up_not_completed` if nothing was issued. An organization billed through AWS Marketplace gets `409` `billed_through_marketplace` on that retry instead, which does not say whether the invoice was issued: a person checks the invoices the billing contacts received. Only after `top_up_not_completed` create a new invoice with a new key; a new key after a `502` alone can find the first invoice still open (`409` `top_up_invoice_open`).
 
         ``POST /v3/billing/top-up-invoices/``
 
@@ -175,7 +175,7 @@ class AsyncBillingTopUpInvoices(AsyncAPIResource):
 
         **Idempotency.** The `Idempotency-Key` header is required: a missing, blank or longer-than-255-character key returns `400` `idempotency_key_required`. Use one key per invoice you intend to create, store it, and reuse it only to retry that same request: the same key and amount from the same credential returns that invoice (`201`) in whatever state it is now, even paid, cancelled or expired, so give payment instructions only while `status` is `open` or `part_paid` and `amount_open` is above zero. The same key with another amount, or from another credential, returns `409` `idempotency_key_conflict`.
 
-        **If a request fails.** A `502` `payment_provider_error` means the invoice's state could not be confirmed. Retry with the same key: the retry returns the invoice if it was issued, or `409` `top_up_not_completed` if nothing was issued. Only after `top_up_not_completed` create a new invoice with a new key; a new key after a `502` alone can find the first invoice still open (`409` `top_up_invoice_open`).
+        **If a request fails.** A `502` `payment_provider_error` means the invoice's state could not be confirmed. Retry with the same key: the retry returns the invoice if it was issued, or `409` `top_up_not_completed` if nothing was issued. An organization billed through AWS Marketplace gets `409` `billed_through_marketplace` on that retry instead, which does not say whether the invoice was issued: a person checks the invoices the billing contacts received. Only after `top_up_not_completed` create a new invoice with a new key; a new key after a `502` alone can find the first invoice still open (`409` `top_up_invoice_open`).
 
         ``POST /v3/billing/top-up-invoices/``
 
