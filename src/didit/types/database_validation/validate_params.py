@@ -63,10 +63,10 @@ class DatabaseValidationValidateParams(TypedDict, total=False):
     """Government-issued unique personal identifier. Used by: CHL (RUT), COL (Cédula), CRI (after surrounding spaces are trimmed: a 9-digit cédula written `123456789`, `1-2345-6789` or `1 2345 6789`, or an 11-12 digit DIMEX; any other spelling is refused with `400` before a lookup), DOM, ECU, ESP (DNI/NIE), MEX (CURP), PAN (Cédula), PER (DNI), URY. Consider `identification_number` instead."""
 
     tax_number: str
-    """Tax identification number. Used by: BRA (CPF, 11 digits). Consider `identification_number` instead."""
+    """Tax identification number. Used by: BRA (CPF, 11 digits), MEX (RFC, 12 characters for a company or 13 for an individual: required by `mex_tax_status_certificate`, and the RFC `mex_sat_taxpayer_lists` screens). Outside Mexico, consider `identification_number` instead; for Mexico send the RFC here, because `identification_number` maps to `personal_number` (the CURP)."""
 
     document_number: str
-    """Document number. Used by: ARG (DNI), BOL (CI), GTM (DPI), HND (DNI), PRY (CI), SLV (DUI), VEN (Cédula). Consider `identification_number` instead."""
+    """Document number. Used by: ARG (DNI), BOL (CI), GTM (DPI), HND (DNI), PRY (CI), SLV (DUI), VEN (Cédula), MEX (`mex_tax_status_certificate`: the tax status certificate's idCIF, the 11 digits printed next to its QR code, or the content of that QR code, which must be SAT's validator link; send it with `tax_number`). Outside Mexico, consider `identification_number` instead; for Mexico send the idCIF or the QR content here, because `identification_number` maps to `personal_number` (the CURP)."""
 
     document_type: (
         Literal["P", "DL", "ID", "RP", "SSC", "HIC", "WP", "TC", "VISA", "PSC", "BC", "OTHER"] | str
@@ -267,7 +267,7 @@ class DatabaseValidationValidateParams(TypedDict, total=False):
     """What a `no_match` does to `database_validation.status`. Defaults to `DECLINE`."""
 
     save_api_request: bool
-    """Persist the validation as a session (console visibility, decision endpoint, `status.updated` webhook). Also changes the `validations` response shape: per-service objects when `true` (default), a merged field map when `false`."""
+    """Persist the validation as a session (console visibility, decision endpoint, `status.updated` webhook). Also changes the `validations` response shape: per-service objects when `true` (default), a merged field map when `false` (a request that names `mex_sat_taxpayer_lists` gets the per-service objects either way)."""
 
     vendor_data: str
     """Your identifier for the validated user; echoed back and stored with the session."""
