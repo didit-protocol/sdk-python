@@ -1271,6 +1271,15 @@ if TYPE_CHECKING:
     from didit.types.components.geolocation_parsed_address import (
         GeolocationParsedAddressDocumentLocation as GeolocationParsedAddressDocumentLocation,
     )
+    from didit.types.components.id_verification_methods_pricing import (
+        IdVerificationMethodsPricing as IdVerificationMethodsPricing,
+    )
+    from didit.types.components.id_verification_methods_pricing import (
+        IdVerificationMethodsPricingDocument as IdVerificationMethodsPricingDocument,
+    )
+    from didit.types.components.id_verification_methods_pricing_wallet import (
+        IdVerificationMethodsPricingWallet as IdVerificationMethodsPricingWallet,
+    )
     from didit.types.components.import_check import ImportCheck as ImportCheck
     from didit.types.components.import_job_summary import ImportJobSummary as ImportJobSummary
     from didit.types.components.import_job_summary import (
@@ -4909,6 +4918,9 @@ _MODULES: dict[str, str] = {
     "GeolocationParsedAddressDocumentLocation": "components.geolocation_parsed_address",
     "IPRiskResponse": "components.ip_risk_response",
     "IPRiskResponseIp": "components.ip_risk_response",
+    "IdVerificationMethodsPricing": "components.id_verification_methods_pricing",
+    "IdVerificationMethodsPricingDocument": "components.id_verification_methods_pricing",
+    "IdVerificationMethodsPricingWallet": "components.id_verification_methods_pricing_wallet",
     "IdVerificationVerifyParams": "id_verification.verify_params",
     "IdVerificationVerifyResponse": "id_verification.verify_response",
     "IdVerificationVerifyResponseIdVerification": "id_verification.verify_response",
@@ -6552,6 +6564,9 @@ __all__ = [
     "GeolocationParsedAddressDocumentLocation",
     "IPRiskResponse",
     "IPRiskResponseIp",
+    "IdVerificationMethodsPricing",
+    "IdVerificationMethodsPricingDocument",
+    "IdVerificationMethodsPricingWallet",
     "IdVerificationVerifyParams",
     "IdVerificationVerifyResponse",
     "IdVerificationVerifyResponseIdVerification",
