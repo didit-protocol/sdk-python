@@ -122832,10 +122832,12 @@
                 },
                 "severity": {
                   "type": "string",
-                  "nullable": true
+                  "nullable": true,
+                  "description": "The provider result's severity. On `WALLET_SCREENING` and `TRANSACTION_SCREENING` results, a low band with `payload.sanctions_hit` true is a sanctions hit, not a clear."
                 },
                 "score": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The provider result's 0-100 score. On `WALLET_SCREENING` and `TRANSACTION_SCREENING` results it is the screening provider's own risk grade; a sanctions hit, including exposure through the address's funds, is reported separately in `payload.sanctions_hit`."
                 },
                 "summary": {
                   "type": "string",
@@ -127322,7 +127324,7 @@
           },
           "risk_score": {
             "type": "integer",
-            "description": "Normalised 0-100 risk score. Higher means greater exposure to risky entities. Merkle Science grades an address 0-5, which maps to 0, 15, 35, 55, 75 or 95."
+            "description": "Normalised 0-100 risk score: the screening provider's own risk grade for the screened address (a 0-5 grade maps to 0, 15, 35, 55, 75 or 95). Higher means higher risk. Exposure to sanctioned or other risky entities through the address's funds is reported separately, in `sanctions_hit`, `source_of_funds` and `destination_of_funds`, and a small indirect exposure may not raise the grade: an address can score 0 and still have `sanctions_hit` true."
           },
           "severity": {
             "type": "string",
@@ -127333,7 +127335,7 @@
               "HIGH",
               "CRITICAL"
             ],
-            "description": "Risk bucket derived from `risk_score`: `0-9` UNKNOWN, `10-39` LOW, `40-69` MEDIUM, `70-89` HIGH, `90-100` CRITICAL. `UNKNOWN` is the lowest band, not a separate no-data state: `risk_score` 0 (the common clean-address case) means no adverse assessment, while a non-zero score in the 1-9 range is a real but sub-LOW signal - read the `risk_score`, not just the band. Never treat `UNKNOWN` as an affirmative low-risk or clear rating; do not display it as a pass."
+            "description": "Risk bucket derived from `risk_score`: `0-9` UNKNOWN, `10-39` LOW, `40-69` MEDIUM, `70-89` HIGH, `90-100` CRITICAL. `UNKNOWN` is the lowest band, not a separate no-data state: `risk_score` 0 (the common clean-address case) means no adverse assessment, while a non-zero score in the 1-9 range is a real but sub-LOW signal - read the `risk_score`, not just the band. Never treat `UNKNOWN` as an affirmative low-risk or clear rating; do not display it as a pass. A low band with `sanctions_hit` true is a sanctions hit, not a clear. On this result `sanctions_hit` alone does not tell a wallet that is itself sanctioned from one exposed to a sanctioned entity through its funds. This endpoint creates no transaction, so no rule runs on its result. When an address is screened on a recorded transaction, the preset rules make that distinction with the transaction's `custom_values.wallet_sanctioned`: Sanctions counterparty declines the transaction when it is true, and Sanctions exposure sends it to review when `sanctions_hit` is true and `custom_values.wallet_sanctioned` is not true."
           },
           "status": {
             "type": "string",

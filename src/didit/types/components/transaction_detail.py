@@ -285,8 +285,10 @@ class TransactionDetailProviderResults(BaseModel):
     status: str | None = None
 
     severity: str | None = None
+    """The provider result's severity. On `WALLET_SCREENING` and `TRANSACTION_SCREENING` results, a low band with `payload.sanctions_hit` true is a sanctions hit, not a clear."""
 
     score: int | None = None
+    """The provider result's 0-100 score. On `WALLET_SCREENING` and `TRANSACTION_SCREENING` results it is the screening provider's own risk grade; a sanctions hit, including exposure through the address's funds, is reported separately in `payload.sanctions_hit`."""
 
     summary: str | None = None
 
