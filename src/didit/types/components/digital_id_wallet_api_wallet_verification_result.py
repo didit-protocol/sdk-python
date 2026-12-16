@@ -51,7 +51,7 @@ class DigitalIdWalletApiWalletVerificationResult(BaseModel):
     identity: DigitalIdWalletApiWalletIdentity | None
 
     attributes: dict[str, object] | None
-    """The attributes the wallet shared, keyed as the wallet's catalog entry lists them. A UAE PASS sign-in returns the verified identity attributes `name_ar`, `emirates_id_number` (absent for visitors), `nationality`, `gender`, `document_type`, `document_issue_date`, `document_expiry_date` and `user_type` (`SOP2` or `SOP3`), alongside the normalized `full_name` and `date_of_birth`, and never the UAE PASS UUID."""
+    """The attributes the wallet shared, keyed as the wallet sent them (MitID sends `name`, `birthdate`, `uuid` and `sub`, among others; the normalized `full_name` and `date_of_birth` are on the ID verification result). A UAE PASS sign-in returns the verified identity attributes `name_ar`, `emirates_id_number` (absent for visitors), `nationality`, `gender`, `document_type`, `document_issue_date`, `document_expiry_date` and `user_type` (`SOP2` or `SOP3`), alongside the normalized `full_name` and `date_of_birth`, and never the UAE PASS UUID."""
 
     level_of_assurance: str | None
 
