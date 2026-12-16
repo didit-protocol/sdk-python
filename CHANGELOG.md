@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.67.0](https://github.com/didit-protocol/sdk-python/compare/v1.66.0...v1.67.0) (2026-12-16)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-16 ([574cf6a](https://github.com/didit-protocol/sdk-python/commit/574cf6a42e74723f3dca72d9381885a2aeabbdf1))
+
 ## [1.66.0](https://github.com/didit-protocol/sdk-python/compare/v1.65.0...v1.66.0) (2026-12-16)
 
 
