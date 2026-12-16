@@ -8,6 +8,7 @@ from didit.types.components.bank_verification_country_coverage import (
 )
 from didit.types.components.bank_verification_coverage import BankVerificationCoverage
 from didit.types.components.bank_verification_pricing import BankVerificationPricing
+from didit.types.components.id_verification_methods_pricing import IdVerificationMethodsPricing
 from didit.types.components.public_price_book import PublicPriceBook
 from tests.harness import Expect, check_operation
 
@@ -175,6 +176,78 @@ def test_pricing_bank_verification_coverage() -> None:
         lambda c: c.pricing.bank_verification_coverage(),
         lambda r: isinstance(r, BankVerificationCoverage),
         lambda r: isinstance(r, BankVerificationCoverage),
+    )
+
+
+def test_pricing_id_verification_methods() -> None:
+    """``GET /v3/organization/id-verification-methods-pricing/``"""
+    check_operation(
+        Expect(
+            method="GET",
+            path="/v3/organization/id-verification-methods-pricing/",
+            api="verification",
+            auth="none",
+            status=200,
+            response_json={
+                "currency": "USD",
+                "document": {"price_usd": 0.15, "free_tier_monthly": 0},
+                "wallets": [
+                    {
+                        "id": "mitid",
+                        "name": "MitID",
+                        "countries": ["DNK"],
+                        "availability": "available",
+                        "level_of_assurance": "substantial",
+                        "price_usd": 0.25,
+                        "price_is_placeholder": False,
+                    },
+                    {
+                        "id": "eudi",
+                        "name": "EUDI Wallet",
+                        "countries": [
+                            "AUT",
+                            "BEL",
+                            "BGR",
+                            "HRV",
+                            "CYP",
+                            "CZE",
+                            "DNK",
+                            "EST",
+                            "FIN",
+                            "FRA",
+                            "DEU",
+                            "GRC",
+                            "HUN",
+                            "IRL",
+                            "ITA",
+                            "LVA",
+                            "LTU",
+                            "LUX",
+                            "MLT",
+                            "NLD",
+                            "POL",
+                            "PRT",
+                            "ROU",
+                            "SVK",
+                            "SVN",
+                            "ESP",
+                            "SWE",
+                            "ISL",
+                            "LIE",
+                            "NOR",
+                        ],
+                        "availability": "coming_soon",
+                        "level_of_assurance": "high",
+                        "price_usd": 0.15,
+                        "price_is_placeholder": False,
+                    },
+                ],
+            },
+        ),
+        lambda c: c.pricing.id_verification_methods(),
+        lambda c: c.pricing.id_verification_methods(),
+        lambda r: isinstance(r, IdVerificationMethodsPricing),
+        lambda r: isinstance(r, IdVerificationMethodsPricing),
     )
 
 

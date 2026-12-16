@@ -21,6 +21,7 @@ from didit.types.components.bank_verification_country_coverage import (
 )
 from didit.types.components.bank_verification_coverage import BankVerificationCoverage
 from didit.types.components.bank_verification_pricing import BankVerificationPricing
+from didit.types.components.id_verification_methods_pricing import IdVerificationMethodsPricing
 from didit.types.components.kyb_registry_pricing import KYBRegistryPricing
 from didit.types.components.phone_verification_pricing import PhoneVerificationPricing
 from didit.types.components.public_price_book import PublicPriceBook
@@ -38,7 +39,7 @@ __all__ = [
 class Pricing(SyncAPIResource):
     """The ``pricing`` resource of the Didit API.
 
-    Methods: ``bank_verification``, ``bank_verification_country_coverage``, ``bank_verification_coverage``, ``kyb_registry``, ``phone_verification``, ``price_book``.
+    Methods: ``bank_verification``, ``bank_verification_country_coverage``, ``bank_verification_coverage``, ``id_verification_methods``, ``kyb_registry``, ``phone_verification``, ``price_book``.
     """
 
     @cached_property
@@ -286,11 +287,51 @@ class Pricing(SyncAPIResource):
             ),
         )
 
+    def id_verification_methods(
+        self,
+        *,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
+    ) -> IdVerificationMethodsPricing:
+        """Get ID verification and digital ID wallet prices (public, unauthenticated).
+
+        Returns the customer list price of a document verification and of every digital ID wallet (national eIDs, bank IDs and government wallets), with the countries each wallet covers, its level of assurance and whether it is available in production today. Use it to quote ID verification before you build a workflow, or to show wallet prices in your own product.
+
+        `wallets` lists every wallet, the announced ones included. `availability` is the wallet's global production status, not your application's eligibility: a wallet marked `available` can still answer `403 wallet_unavailable` for your application until Didit has onboarded it (UAE PASS is one). For per-application eligibility, call the authenticated `GET /v3/id-verification/wallets/`, whose `available` field applies your application's rules. A wallet with `availability: "coming_soon"` cannot be enabled yet: its `price_usd` is its list price once it launches, and `price_is_placeholder` is `true` while that price is not final (then `price_usd` is only indicative, or `null` when none is set). `price_is_placeholder: false` means the price is final, even while the wallet is still coming soon.
+
+        Public: send no auth header. The response contains no organization data and is the same for every caller. It is cached publicly for one hour, may be served stale for up to a day while it refreshes, and carries an `ETag`, so send `If-None-Match` to get a `304 Not Modified` when nothing changed.
+
+        These are list prices before your plan discount, charged once per completed verification. A negotiated or contract price replaces the list price for your organization.
+
+        ``GET /v3/organization/id-verification-methods-pricing/``
+
+        Args:
+          extra_headers: Headers to add to (or, with ``None``, remove from) this request.
+          extra_query: Query parameters to add to this request.
+          extra_body: Top-level JSON fields to add to this request's body.
+          timeout: Overrides the client's timeout for this request, in seconds.
+        """
+        return cast(
+            "IdVerificationMethodsPricing",
+            self._client.request(
+                "get",
+                "/v3/organization/id-verification-methods-pricing/",
+                cast_to=IdVerificationMethodsPricing,
+                auth="none",
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+            ),
+        )
+
 
 class AsyncPricing(AsyncAPIResource):
     """The ``pricing`` resource of the Didit API.
 
-    Methods: ``bank_verification``, ``bank_verification_country_coverage``, ``bank_verification_coverage``, ``kyb_registry``, ``phone_verification``, ``price_book``.
+    Methods: ``bank_verification``, ``bank_verification_country_coverage``, ``bank_verification_coverage``, ``id_verification_methods``, ``kyb_registry``, ``phone_verification``, ``price_book``.
     """
 
     @cached_property
@@ -538,6 +579,46 @@ class AsyncPricing(AsyncAPIResource):
             ),
         )
 
+    async def id_verification_methods(
+        self,
+        *,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
+    ) -> IdVerificationMethodsPricing:
+        """Get ID verification and digital ID wallet prices (public, unauthenticated).
+
+        Returns the customer list price of a document verification and of every digital ID wallet (national eIDs, bank IDs and government wallets), with the countries each wallet covers, its level of assurance and whether it is available in production today. Use it to quote ID verification before you build a workflow, or to show wallet prices in your own product.
+
+        `wallets` lists every wallet, the announced ones included. `availability` is the wallet's global production status, not your application's eligibility: a wallet marked `available` can still answer `403 wallet_unavailable` for your application until Didit has onboarded it (UAE PASS is one). For per-application eligibility, call the authenticated `GET /v3/id-verification/wallets/`, whose `available` field applies your application's rules. A wallet with `availability: "coming_soon"` cannot be enabled yet: its `price_usd` is its list price once it launches, and `price_is_placeholder` is `true` while that price is not final (then `price_usd` is only indicative, or `null` when none is set). `price_is_placeholder: false` means the price is final, even while the wallet is still coming soon.
+
+        Public: send no auth header. The response contains no organization data and is the same for every caller. It is cached publicly for one hour, may be served stale for up to a day while it refreshes, and carries an `ETag`, so send `If-None-Match` to get a `304 Not Modified` when nothing changed.
+
+        These are list prices before your plan discount, charged once per completed verification. A negotiated or contract price replaces the list price for your organization.
+
+        ``GET /v3/organization/id-verification-methods-pricing/``
+
+        Args:
+          extra_headers: Headers to add to (or, with ``None``, remove from) this request.
+          extra_query: Query parameters to add to this request.
+          extra_body: Top-level JSON fields to add to this request's body.
+          timeout: Overrides the client's timeout for this request, in seconds.
+        """
+        return cast(
+            "IdVerificationMethodsPricing",
+            await self._client.request(
+                "get",
+                "/v3/organization/id-verification-methods-pricing/",
+                cast_to=IdVerificationMethodsPricing,
+                auth="none",
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+            ),
+        )
+
 
 class PricingWithRawResponse:
     def __init__(self, resource: Pricing) -> None:
@@ -552,6 +633,7 @@ class PricingWithRawResponse:
             resource.bank_verification_country_coverage
         )
         self.phone_verification = to_raw_response_wrapper(resource.phone_verification)
+        self.id_verification_methods = to_raw_response_wrapper(resource.id_verification_methods)
 
 
 class AsyncPricingWithRawResponse:
@@ -567,6 +649,9 @@ class AsyncPricingWithRawResponse:
             resource.bank_verification_country_coverage
         )
         self.phone_verification = async_to_raw_response_wrapper(resource.phone_verification)
+        self.id_verification_methods = async_to_raw_response_wrapper(
+            resource.id_verification_methods
+        )
 
 
 class PricingWithStreamingResponse:
@@ -582,6 +667,9 @@ class PricingWithStreamingResponse:
             resource.bank_verification_country_coverage
         )
         self.phone_verification = to_streamed_response_wrapper(resource.phone_verification)
+        self.id_verification_methods = to_streamed_response_wrapper(
+            resource.id_verification_methods
+        )
 
 
 class AsyncPricingWithStreamingResponse:
@@ -597,3 +685,6 @@ class AsyncPricingWithStreamingResponse:
             resource.bank_verification_country_coverage
         )
         self.phone_verification = async_to_streamed_response_wrapper(resource.phone_verification)
+        self.id_verification_methods = async_to_streamed_response_wrapper(
+            resource.id_verification_methods
+        )
