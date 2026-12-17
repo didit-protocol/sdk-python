@@ -242,6 +242,15 @@ class AMLScreeningHitsSanctionMatches(BaseModel):
 class AMLScreeningHitsScoreBreakdown(BaseModel):
     """Detailed breakdown of how the match_score was calculated."""
 
+    compared_fields: list[str] | None = None
+    """Fields compared for a person hit. Possible values are name, date_of_birth, country and document_number."""
+
+    source_missing_fields: list[str] | None = None
+    """Fields unavailable for comparison because the source listing lacks them."""
+
+    match_basis: str | None = None
+    """Explanation for a person hit when neither date of birth nor document number was compared. Otherwise null. Company hits have no label. This note does not affect scoring or review routing."""
+
     name_score: int | None = None
     """Raw name similarity percentage (0-100)."""
 
