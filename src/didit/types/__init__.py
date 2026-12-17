@@ -2562,6 +2562,9 @@ if TYPE_CHECKING:
         TransactionDetailPaymentMethods as TransactionDetailPaymentMethods,
     )
     from didit.types.components.transaction_detail import (
+        TransactionDetailProps as TransactionDetailProps,
+    )
+    from didit.types.components.transaction_detail import (
         TransactionDetailProviderResults as TransactionDetailProviderResults,
     )
     from didit.types.components.transaction_detail import (
@@ -5730,6 +5733,7 @@ _MODULES: dict[str, str] = {
     "TransactionDetailPartiesDeviceMetadata": "components.transaction_detail",
     "TransactionDetailPartiesDeviceNetworkContext": "components.transaction_detail",
     "TransactionDetailPaymentMethods": "components.transaction_detail",
+    "TransactionDetailProps": "components.transaction_detail",
     "TransactionDetailProviderResults": "components.transaction_detail",
     "TransactionDetailRemediation": "components.transaction_detail",
     "TransactionDetailRuleRuns": "components.transaction_detail",
@@ -7376,6 +7380,7 @@ __all__ = [
     "TransactionDetailPartiesDeviceMetadata",
     "TransactionDetailPartiesDeviceNetworkContext",
     "TransactionDetailPaymentMethods",
+    "TransactionDetailProps",
     "TransactionDetailProviderResults",
     "TransactionDetailRemediation",
     "TransactionDetailRuleRuns",

@@ -25,6 +25,7 @@ __all__ = [
     "TransactionDetailPartiesDeviceMetadata",
     "TransactionDetailPartiesDeviceNetworkContext",
     "TransactionDetailPaymentMethods",
+    "TransactionDetailProps",
     "TransactionDetailProviderResults",
     "TransactionDetailRemediation",
     "TransactionDetailRuleRuns",
@@ -264,6 +265,16 @@ class TransactionDetailPaymentMethods(BaseModel):
     """How this method was used in the transaction. The create endpoint assigns `SOURCE`/`DESTINATION` from the direction (outbound: subject = SOURCE; inbound: subject = DESTINATION)."""
 
 
+class TransactionDetailProps(BaseModel):
+    """Your `custom_properties` plus screening results. Use `custom_values.<key>` in rule conditions. Exchange fields appear after wallet screening and reflect only the screened wallet's own attribution, never its counterparties."""
+
+    wallet_licensed_exchange: bool | None = None
+    """True for attribution to a licensed exchange or licensed P2P exchange. False does not establish self-custody."""
+
+    wallet_vasp_category: str | None = None
+    """Category of the wallet's own virtual asset service provider, or null without a VASP attribution."""
+
+
 class TransactionDetailProviderResults(BaseModel):
     uuid: str | None = None
 
@@ -439,8 +450,8 @@ class TransactionDetail(BaseModel):
     metadata: dict[str, object] | None = None
     """Snapshot of the `subject` and `counterparty` payloads as submitted at create time."""
 
-    props: dict[str, object] | None = None
-    """The `custom_properties` you supplied at create time. Each key is addressable in rule conditions as `custom_values.<key>`."""
+    props: TransactionDetailProps | None = None
+    """Your `custom_properties` plus screening results. Use `custom_values.<key>` in rule conditions. Exchange fields appear after wallet screening and reflect only the screened wallet's own attribution, never its counterparties."""
 
     tags: list[TransactionDetailTags] | None = None
     """Tags attached to the transaction (manually or by rules)."""

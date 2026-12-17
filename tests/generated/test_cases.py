@@ -1174,6 +1174,9 @@ def test_cases_list_aml_hits() -> None:
                             "risk_score": 1.5,
                             "review_status": "Unreviewed",
                             "score_breakdown": {
+                                "compared_fields": ["name", "country"],
+                                "source_missing_fields": ["date_of_birth", "document_number"],
+                                "match_basis": "Matched on name and country only. The source provided no date of birth or document number.",
                                 "name_score": 1,
                                 "name_weight": 1,
                                 "name_weight_normalized": 1.5,
