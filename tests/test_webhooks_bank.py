@@ -203,3 +203,46 @@ def test_a_tampered_bank_delivery_is_still_refused(monkeypatch: pytest.MonkeyPat
     with pytest.raises(webhooks.WebhookVerificationError) as info:
         webhooks.verify(tampered, delivery["headers"], secret=delivery["secret"])
     assert info.value.reason == "invalid_signature"
+
+
+_LINK_BODY: dict[str, Any] = {
+    "event_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "timestamp": 1760702400,
+    "created_at": 1760702400,
+    "application_id": "0b5e8d2c-1f4a-4c3b-9d6e-2a7f8c1b3e5d",
+    "environment": "live",
+    "webhook_type": "bank.link.completed",
+}
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (
+            {
+                "link_id": "l1",
+                "status": "completed",
+                "connection_id": CONNECTION_ID,
+                "connection_ids": [CONNECTION_ID, "cccccccc-0000-4000-8000-000000000002"],
+            },
+            [CONNECTION_ID, "cccccccc-0000-4000-8000-000000000002"],
+        ),
+        (
+            {
+                "link_id": "l2",
+                "status": "completed",
+                "connection_id": CONNECTION_ID,
+                "connection_ids": [CONNECTION_ID],
+            },
+            [CONNECTION_ID],
+        ),
+        ({"link_id": "l3", "status": "cancelled", "connection_id": None, "connection_ids": []}, []),
+        # Stored before connection_ids existed.
+        ({"link_id": "l4", "status": "completed", "connection_id": CONNECTION_ID}, None),
+    ],
+)
+def test_bank_link_connection_ids(data: dict[str, Any], expected: list[str] | None) -> None:
+    event = BankLinkCompletedEvent.model_validate({**_LINK_BODY, "data": data})
+    assert event.data is not None
+    assert event.data.connection_ids == expected
+    assert ("connection_ids" in event.data.model_fields_set) == ("connection_ids" in data)
