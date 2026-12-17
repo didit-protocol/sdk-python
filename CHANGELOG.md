@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.70.0](https://github.com/didit-protocol/sdk-python/compare/v1.69.0...v1.70.0) (2026-12-17)
+
+
+### Features
+
+* **webhooks:** read connection_ids from bank.link events ([ca8824e](https://github.com/didit-protocol/sdk-python/commit/ca8824eb473f1f5a5da3780be7d1adea8501dcab))
+
+
+### Documentation
+
+* **design:** list connection_ids in 16.3; test every bank.link type ([47e7e24](https://github.com/didit-protocol/sdk-python/commit/47e7e2495d47ffc5f2302c9bbd2502d421dfba4d))
+
 ## [1.69.0](https://github.com/didit-protocol/sdk-python/compare/v1.68.0...v1.69.0) (2026-12-17)
 
 
