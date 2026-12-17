@@ -224,6 +224,8 @@ class BankLinkEventData(BaseModel):
     status: Literal["completed", "cancelled", "expired", "failed"] | str | None = None
     connection_id: str | None = None
     """The connection the link created or renewed."""
+    connection_ids: list[str] | None = None
+    """Every connection the link produced, first one first: one per bank on a link created with ``allow_multiple_institutions``, and only ``connection_id`` on a link that shares one bank. Empty until the link completes. ``None`` on an event stored before the field existed; use ``connection_id`` then."""
     renews_connection_id: str | None = None
     """The connection a renewal link targets, set when the link was created; ``None`` on a link that renews nothing. Absent on an event stored before the field existed: an older failed, cancelled or expired renewal event carries that connection in ``connection_id``."""
     check_id: str | None = None

@@ -203,3 +203,103 @@ def test_a_tampered_bank_delivery_is_still_refused(monkeypatch: pytest.MonkeyPat
     with pytest.raises(webhooks.WebhookVerificationError) as info:
         webhooks.verify(tampered, delivery["headers"], secret=delivery["secret"])
     assert info.value.reason == "invalid_signature"
+
+
+_LINK_ENVELOPE: dict[str, Any] = {
+    "event_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "timestamp": 1760702400,
+    "created_at": 1760702400,
+    "application_id": "0b5e8d2c-1f4a-4c3b-9d6e-2a7f8c1b3e5d",
+    "environment": "live",
+}
+
+_SECOND_CONNECTION_ID = "cccccccc-0000-4000-8000-000000000002"
+
+_BANK_LINK_CLASSES = (
+    BankLinkCompletedEvent,
+    BankLinkCancelledEvent,
+    BankLinkExpiredEvent,
+    BankLinkFailedEvent,
+)
+
+# (webhook_type, event class, data, expected connection_ids): each event type with its own status.
+_LINK_CASES: list[tuple[str, type[Any], dict[str, Any], list[str] | None]] = [
+    (
+        "bank.link.completed",
+        BankLinkCompletedEvent,
+        {
+            "link_id": "l1",
+            "status": "completed",
+            "connection_id": CONNECTION_ID,
+            "connection_ids": [CONNECTION_ID, _SECOND_CONNECTION_ID],
+        },
+        [CONNECTION_ID, _SECOND_CONNECTION_ID],
+    ),
+    (
+        "bank.link.completed",
+        BankLinkCompletedEvent,
+        {
+            "link_id": "l2",
+            "status": "completed",
+            "connection_id": CONNECTION_ID,
+            "connection_ids": [CONNECTION_ID],
+        },
+        [CONNECTION_ID],
+    ),
+    # Stored before connection_ids existed.
+    (
+        "bank.link.completed",
+        BankLinkCompletedEvent,
+        {"link_id": "l3", "status": "completed", "connection_id": CONNECTION_ID},
+        None,
+    ),
+    # Empty until the link completes.
+    (
+        "bank.link.cancelled",
+        BankLinkCancelledEvent,
+        {"link_id": "l4", "status": "cancelled", "connection_id": None, "connection_ids": []},
+        [],
+    ),
+    (
+        "bank.link.expired",
+        BankLinkExpiredEvent,
+        {"link_id": "l5", "status": "expired", "connection_id": None, "connection_ids": []},
+        [],
+    ),
+    (
+        "bank.link.failed",
+        BankLinkFailedEvent,
+        {
+            "link_id": "l6",
+            "status": "failed",
+            "connection_id": None,
+            "connection_ids": [],
+            "error_code": "bank_unavailable",
+        },
+        [],
+    ),
+    (
+        "bank.link.failed",
+        BankLinkFailedEvent,
+        {
+            "link_id": "l7",
+            "status": "failed",
+            "connection_id": None,
+            "error_code": "bank_unavailable",
+        },
+        None,
+    ),
+]
+
+
+@pytest.mark.parametrize(("webhook_type", "event_class", "data", "expected"), _LINK_CASES)
+def test_bank_link_connection_ids(
+    webhook_type: str, event_class: type[Any], data: dict[str, Any], expected: list[str] | None
+) -> None:
+    """Every bank.link.* type reads connection_ids, through the same factory a delivery takes."""
+    event = webhooks.parse_event({**_LINK_ENVELOPE, "webhook_type": webhook_type, "data": data})
+    assert type(event) is event_class
+    assert isinstance(event, _BANK_LINK_CLASSES)
+    assert event.data is not None
+    assert event.data.connection_ids == expected
+    assert ("connection_ids" in event.data.model_fields_set) == ("connection_ids" in data)
