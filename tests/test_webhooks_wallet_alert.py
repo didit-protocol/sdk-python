@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import datetime as dt
 import json
 from typing import Any
 
@@ -70,9 +71,15 @@ def _receive(**changes: Any) -> WalletAlertTriggeredEvent:
     return event
 
 
+TRIGGERED_AT = dt.datetime(2026, 12, 3, 9, 0, 0, 123456, tzinfo=dt.timezone.utc)
+
+
 def test_parses_every_field_of_a_signed_delivery() -> None:
     event = _receive()
-    assert event.model_dump() == BODY
+    assert event.triggered_at == TRIGGERED_AT
+    assert event.risk_score == 92
+    assert event.model_dump() == {**BODY, "triggered_at": TRIGGERED_AT}
+    assert event.model_fields_set == set(BODY)
     assert event.model_extra == {}
     assert event.verified_by == "signature"
     assert event.body_authenticated is True
@@ -90,6 +97,7 @@ def test_keeps_null_fields_and_values_this_version_does_not_know() -> None:
         "transaction_id": None,
     }
     event = _receive(**changed, new_field={"a": 1})
+    assert event.triggered_at is None
     assert event.model_dump() == {**BODY, **changed, "new_field": {"a": 1}}
     assert event.model_extra == {"new_field": {"a": 1}}
 
@@ -113,6 +121,26 @@ def test_a_malformed_body_never_raises_and_keeps_values_as_sent() -> None:
     assert loose.sanctions_hit == {"x": 1}
     assert loose.alert_id == ["x"]
     assert event.wallet_address == BODY["wallet_address"]
+
+
+def test_verifies_with_only_the_v2_signature() -> None:
+    body, headers = _delivery(BODY)
+    del headers["X-Signature"]
+    event = webhooks.verify(body, headers, SECRET)
+    assert isinstance(event, WalletAlertTriggeredEvent)
+    assert event.verified_by == "signature_v2"
+    assert event.triggered_at == TRIGGERED_AT
+
+
+def test_a_body_missing_fields_reads_none_for_them() -> None:
+    sent = {k: v for k, v in BODY.items() if k not in ("alert_id", "triggered_at")}
+    event = webhooks.parse_event(sent)
+    assert isinstance(event, WalletAlertTriggeredEvent)
+    loose: Any = event
+    assert loose.alert_id is None
+    assert loose.triggered_at is None
+    assert "alert_id" not in event.model_fields_set
+    assert event.risk_score == 92
 
 
 def test_a_similar_unknown_type_stays_unknown() -> None:
