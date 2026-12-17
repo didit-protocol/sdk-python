@@ -59,7 +59,7 @@ class SessionsSignatures(SyncAPIResource):
 
         Download the signed PDF of one document of an E-signature step. Use the `signed_file` path of `signatures[].documents[]` in the decision. The PDF holds the document the signer was shown with their field values stamped and the evidence page (unless `signature_evidence_page` is off). An Advanced (AES) PDF also carries the PAdES signature with its timestamp; a Simple PDF has no digital signature, seal or timestamp. Didit checks the file against `sha256_signed` before returning it.
 
-        Works for User Verification (KYC) and Business Verification (KYB) sessions. Needs `read:sessions`; your API key works. See the [E-signature report](/core-technology/electronic-signature/report-electronic-signature#download-the-signed-documents).
+        Works for User Verification (KYC) and Business Verification (KYB) sessions. Your custom-access API key needs **Sessions** read, **Media** read and **Decisions** read. See the [E-signature report](/core-technology/electronic-signature/report-electronic-signature#download-the-signed-documents).
 
         ``GET /v3/session/{sessionId}/signatures/{nodeId}/documents/{documentId}/file/``
 
@@ -103,7 +103,7 @@ class SessionsSignatures(SyncAPIResource):
 
         Download a signer's evidence PDF: the level and format, the signer, the IP address, each document with its original SHA-256 and field values and the SHA-256 of every signed file, plus, for an Advanced (AES) signature, the verified identity session, the code confirmation, the certificate and the timestamp. Use the `evidence_file` path of the signer's item in `signatures[]`.
 
-        Always pass `signature_id` when a Business Verification step has several signers: without it, the route picks one of the step's signers. Needs `read:sessions`; your API key works.
+        Always pass `signature_id` when a Business Verification step has several signers: without it, the route picks one of the step's signers. Your custom-access API key needs **Sessions** read, **Media** read and **Decisions** read.
 
         ``GET /v3/session/{sessionId}/signatures/{nodeId}/evidence/``
 
@@ -146,7 +146,7 @@ class SessionsSignatures(SyncAPIResource):
     ) -> bytes:
         """Download a signature image.
 
-        Download the signature or initials a signer applied to a field, as PNG. Use the `image_url` of the field in `signatures[].documents[].fields[]`. Needs `read:sessions`; your API key works.
+        Download the signature or initials a signer applied to a field, as PNG. Use the `image_url` of the field in `signatures[].documents[].fields[]`. Your custom-access API key needs **Sessions** read, **Media** read and **Decisions** read.
 
         ``GET /v3/session/{sessionId}/signatures/{nodeId}/fields/{fieldId}/image/``
 
@@ -191,7 +191,7 @@ class SessionsSignatures(SyncAPIResource):
 
         Re-check the signed documents of an E-signature step. Didit re-reads every signed PDF, checks its SHA-256 and, for an Advanced (AES) signature, validates the PAdES signature, the certificate, the revocation data and the timestamp (a Simple signature has no digital signature, so only the file integrity is checked), then saves the result in each signer's `validation` and returns the updated items. Nothing is signed again. Send `signature_id` to check one signer; without it, every signer of the step is checked, and the call fails if any of them hasn't signed.
 
-        Needs `write:sessions`; your API key works. In the console it's the **Validate again** button.
+        Your custom-access API key needs **Sessions** write and **Decisions** write to save the updated result. You can revalidate without **Media** access. In the console it's the **Validate again** button.
 
         ``POST /v3/session/{sessionId}/signatures/{nodeId}/validate/``
 
@@ -254,7 +254,7 @@ class AsyncSessionsSignatures(AsyncAPIResource):
 
         Download the signed PDF of one document of an E-signature step. Use the `signed_file` path of `signatures[].documents[]` in the decision. The PDF holds the document the signer was shown with their field values stamped and the evidence page (unless `signature_evidence_page` is off). An Advanced (AES) PDF also carries the PAdES signature with its timestamp; a Simple PDF has no digital signature, seal or timestamp. Didit checks the file against `sha256_signed` before returning it.
 
-        Works for User Verification (KYC) and Business Verification (KYB) sessions. Needs `read:sessions`; your API key works. See the [E-signature report](/core-technology/electronic-signature/report-electronic-signature#download-the-signed-documents).
+        Works for User Verification (KYC) and Business Verification (KYB) sessions. Your custom-access API key needs **Sessions** read, **Media** read and **Decisions** read. See the [E-signature report](/core-technology/electronic-signature/report-electronic-signature#download-the-signed-documents).
 
         ``GET /v3/session/{sessionId}/signatures/{nodeId}/documents/{documentId}/file/``
 
@@ -298,7 +298,7 @@ class AsyncSessionsSignatures(AsyncAPIResource):
 
         Download a signer's evidence PDF: the level and format, the signer, the IP address, each document with its original SHA-256 and field values and the SHA-256 of every signed file, plus, for an Advanced (AES) signature, the verified identity session, the code confirmation, the certificate and the timestamp. Use the `evidence_file` path of the signer's item in `signatures[]`.
 
-        Always pass `signature_id` when a Business Verification step has several signers: without it, the route picks one of the step's signers. Needs `read:sessions`; your API key works.
+        Always pass `signature_id` when a Business Verification step has several signers: without it, the route picks one of the step's signers. Your custom-access API key needs **Sessions** read, **Media** read and **Decisions** read.
 
         ``GET /v3/session/{sessionId}/signatures/{nodeId}/evidence/``
 
@@ -341,7 +341,7 @@ class AsyncSessionsSignatures(AsyncAPIResource):
     ) -> bytes:
         """Download a signature image.
 
-        Download the signature or initials a signer applied to a field, as PNG. Use the `image_url` of the field in `signatures[].documents[].fields[]`. Needs `read:sessions`; your API key works.
+        Download the signature or initials a signer applied to a field, as PNG. Use the `image_url` of the field in `signatures[].documents[].fields[]`. Your custom-access API key needs **Sessions** read, **Media** read and **Decisions** read.
 
         ``GET /v3/session/{sessionId}/signatures/{nodeId}/fields/{fieldId}/image/``
 
@@ -386,7 +386,7 @@ class AsyncSessionsSignatures(AsyncAPIResource):
 
         Re-check the signed documents of an E-signature step. Didit re-reads every signed PDF, checks its SHA-256 and, for an Advanced (AES) signature, validates the PAdES signature, the certificate, the revocation data and the timestamp (a Simple signature has no digital signature, so only the file integrity is checked), then saves the result in each signer's `validation` and returns the updated items. Nothing is signed again. Send `signature_id` to check one signer; without it, every signer of the step is checked, and the call fails if any of them hasn't signed.
 
-        Needs `write:sessions`; your API key works. In the console it's the **Validate again** button.
+        Your custom-access API key needs **Sessions** write and **Decisions** write to save the updated result. You can revalidate without **Media** access. In the console it's the **Validate again** button.
 
         ``POST /v3/session/{sessionId}/signatures/{nodeId}/validate/``
 

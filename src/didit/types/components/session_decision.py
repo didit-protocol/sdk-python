@@ -1787,6 +1787,9 @@ class SessionDecisionIdVerifications(BaseModel):
     barcodes: list[dict[str, object]] | None = None
     """Data read from the document's barcodes. Empty when the document has none or none was read."""
 
+    document_liveness_requested: bool | None = None
+    """Whether the capture requested the forgery check. If `false`, the caller disabled it and `document_liveness` is `null`. If `true`, check the scores for the result. A null flag means the request setting is unknown."""
+
 
 class SessionDecisionIpAnalysesIdDocumentLocation(BaseModel):
     """Coordinates, or `null` when unavailable."""

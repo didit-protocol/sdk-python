@@ -3036,7 +3036,8 @@
                               "review_threshold": 70,
                               "bucket": "approve"
                             }
-                          }
+                          },
+                          "document_liveness_requested": true
                         },
                         {
                           "node_id": "feature_ocr_2",
@@ -6476,7 +6477,7 @@
     "/v3/id-verification/": {
       "post": {
         "summary": "ID Verification (document OCR + fraud checks)",
-        "description": "OCR an identity document and run document fraud checks in one call — returns the extracted holder fields, the parsed MRZ, an `Approved`/`Declined`/`In Review` `status`, and a `warnings` list explaining every issue found. Supports 14,000+ document types from 220+ countries and territories.\n\n**How it works.** Send the document's `front_image` (required) and, for two-sided documents, the `back_image`. Upload uncropped photos with all four corners of the document visible — the service detects, aligns, and crops the document itself, so do not pre-crop. The document is classified automatically (you never declare the country or document type), the visual zone is read with OCR, and the MRZ and any barcodes are decoded. Cross-checks then validate dates, number formats, and MRZ check digits, and compare the visual zone against the MRZ. With `perform_document_liveness=true`, the images are additionally screened for screen replays, printed copies, and portrait manipulation.\n\n**Decision logic.** `status` is `Approved` unless at least one warning resolves to a decline. Fraud and hard-failure risks always decline: `DOCUMENT_EXPIRED`, `MINIMUM_AGE_NOT_MET` (only when `minimum_age` is sent), `SCREEN_CAPTURE_DETECTED`, `PRINTED_COPY_DETECTED`, `PORTRAIT_MANIPULATION_DETECTED`, `PUBLIC_DOCUMENT_IMAGE_DETECTED`, `SPECIMEN_DOCUMENT_DETECTED`, plus extraction failures (`NAME_NOT_DETECTED`, `DATE_OF_BIRTH_NOT_DETECTED`, `DOCUMENT_NUMBER_NOT_DETECTED`). (`PORTRAIT_IMAGE_NOT_DETECTED`, `INVALID_DATE`, and `MRZ_NOT_DETECTED` exist in workflow sessions but are never produced by this standalone endpoint. `COULD_NOT_DETECT_DOCUMENT_TYPE` is returned here when the front image does not match a known official document design with high confidence, and declines the request.) Three risk groups are configurable per request via `invalid_mrz_action`, `inconsistent_data_action`, and `expiration_date_not_detected_action` (`DECLINE` or `NO_ACTION`). All other warnings (e.g. `POSSIBLE_DUPLICATED_USER`) are informational and never decline on their own. When `perform_document_liveness=true` (the default) and the forgery check returns no usable score — the provider failed, answered non-200, or answered HTTP 200 with `status=\"ERR\"` - the call returns `200` with `status: \"In Review\"` and a `DOCUMENT_LIVENESS_NOT_COMPUTED` warning (`log_type: \"warning\"`) instead of `Approved`: a check that did not run is not evidence that the document is genuine. This escalation is not configurable and never overrides a `Declined`; with `perform_document_liveness=false` the check is skipped and the status follows the remaining warnings as before. A document that cannot be processed at all returns `400` with `{\"error\": \"COULD_NOT_RECOGNIZE_DOCUMENT\"}`; a readable but problematic document returns `200` with `status: \"Declined\"` — always inspect `id_verification.status` and `id_verification.warnings`, not just the HTTP code.\n\n**Billing.** Each `200` response consumes one ID Verification API credit (covered by eligible credit or available [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace)). When neither eligible credit nor available [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace) covers the call, the endpoint returns `403` with the not-enough-credits error before any image processing.\n\n**Session persistence (`save_api_request`, default `true`).** When `true`, the call is persisted as an API-type session: it appears in the Business Console, the returned `request_id` is a real session id you can pass to `GET /v3/session/{sessionId}/decision/`, the cropped document/portrait images are stored and returned as short-lived media URLs (`https://<media-host>/ocr/...`), and a `status.updated` webhook is emitted to your configured webhook endpoints. When `false`, nothing is stored, `request_id` is a one-off correlation UUID, and `portrait_image`/`front_image`/`back_image` are returned inline as base64-encoded JPEG strings.\n\n**Sandbox.** Sandbox API keys skip all processing and billing: after request validation (malformed input still returns `400`), the endpoint returns a static `Approved` mock payload (a fictional \"Sandbox User\" USA identity card), no session is persisted, and no credits are consumed. The mock ignores `minimum_age`, so the minimum-age check (`MINIMUM_AGE_NOT_MET`) runs only with live API keys.\n\n**Authentication.** Send your application's API key in the `x-api-key` header. Missing or invalid credentials return `403` (`{\"detail\": \"You do not have permission to perform this action.\"}`) — this API never returns `401`.\n\n**Rate limit.** Shared write budget of 300 requests/min per API key across all POST/PATCH/DELETE endpoints; exceeding it returns `429`.",
+        "description": "OCR an identity document and run document fraud checks in one call — returns the extracted holder fields, the parsed MRZ, an `Approved`/`Declined`/`In Review` `status`, and a `warnings` list explaining every issue found. Supports 14,000+ document types from 220+ countries and territories.\n\n**How it works.** Send the document's `front_image` (required) and, for two-sided documents, the `back_image`. Upload uncropped photos with all four corners of the document visible — the service detects, aligns, and crops the document itself, so do not pre-crop. The document is classified automatically (you never declare the country or document type), the visual zone is read with OCR, and the MRZ and any barcodes are decoded. Cross-checks then validate dates, number formats, and MRZ check digits, and compare the visual zone against the MRZ. With `perform_document_liveness=true`, the images are additionally screened for screen replays, printed copies, and portrait manipulation.\n\nRead `id_verification.document_liveness_requested` to see whether the call requested the forgery check.\n\n**Decision logic.** `status` is `Approved` unless at least one warning resolves to a decline. Fraud and hard-failure risks always decline: `DOCUMENT_EXPIRED`, `MINIMUM_AGE_NOT_MET` (only when `minimum_age` is sent), `SCREEN_CAPTURE_DETECTED`, `PRINTED_COPY_DETECTED`, `PORTRAIT_MANIPULATION_DETECTED`, `PUBLIC_DOCUMENT_IMAGE_DETECTED`, `SPECIMEN_DOCUMENT_DETECTED`, plus extraction failures (`NAME_NOT_DETECTED`, `DATE_OF_BIRTH_NOT_DETECTED`, `DOCUMENT_NUMBER_NOT_DETECTED`). (`PORTRAIT_IMAGE_NOT_DETECTED`, `INVALID_DATE`, and `MRZ_NOT_DETECTED` exist in workflow sessions but are never produced by this standalone endpoint. `COULD_NOT_DETECT_DOCUMENT_TYPE` is returned here when the front image does not match a known official document design with high confidence, and declines the request.) Three risk groups are configurable per request via `invalid_mrz_action`, `inconsistent_data_action`, and `expiration_date_not_detected_action` (`DECLINE` or `NO_ACTION`). All other warnings (e.g. `POSSIBLE_DUPLICATED_USER`) are informational and never decline on their own. When `perform_document_liveness=true` (the default) and the forgery check returns no usable score — the provider failed, answered non-200, or answered HTTP 200 with `status=\"ERR\"` - the call returns `200` with `status: \"In Review\"` and a `DOCUMENT_LIVENESS_NOT_COMPUTED` warning (`log_type: \"warning\"`) instead of `Approved`: a check that did not run is not evidence that the document is genuine. This escalation is not configurable and never overrides a `Declined`; with `perform_document_liveness=false` the check is skipped and the status follows the remaining warnings as before. A document that cannot be processed at all returns `400` with `{\"error\": \"COULD_NOT_RECOGNIZE_DOCUMENT\"}`; a readable but problematic document returns `200` with `status: \"Declined\"` — always inspect `id_verification.status` and `id_verification.warnings`, not just the HTTP code.\n\n**Billing.** Each `200` response consumes one ID Verification API credit (covered by eligible credit or available [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace)). When neither eligible credit nor available [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace) covers the call, the endpoint returns `403` with the not-enough-credits error before any image processing.\n\n**Session persistence (`save_api_request`, default `true`).** When `true`, the call is persisted as an API-type session: it appears in the Business Console, the returned `request_id` is a real session id you can pass to `GET /v3/session/{sessionId}/decision/`, the cropped document/portrait images are stored and returned as short-lived media URLs (`https://<media-host>/ocr/...`), and a `status.updated` webhook is emitted to your configured webhook endpoints. When `false`, nothing is stored, `request_id` is a one-off correlation UUID, and `portrait_image`/`front_image`/`back_image` are returned inline as base64-encoded JPEG strings.\n\n**Sandbox.** Sandbox API keys skip all processing and billing: after request validation (malformed input still returns `400`), the endpoint returns a static `Approved` mock payload (a fictional \"Sandbox User\" USA identity card), no session is persisted, and no credits are consumed. The mock ignores `minimum_age`, so the minimum-age check (`MINIMUM_AGE_NOT_MET`) runs only with live API keys.\n\n**Authentication.** Send your application's API key in the `x-api-key` header. Missing or invalid credentials return `403` (`{\"detail\": \"You do not have permission to perform this action.\"}`) — this API never returns `401`.\n\n**Rate limit.** Shared write budget of 300 requests/min per API key across all POST/PATCH/DELETE endpoints; exceeding it returns `429`.",
         "operationId": "post_v3id-verification",
         "x-didit-sdk": {
           "resource": "id_verification",
@@ -6783,7 +6784,8 @@
                           "category": "Residential"
                         },
                         "warnings": [],
-                        "barcodes": []
+                        "barcodes": [],
+                        "document_liveness_requested": true
                       },
                       "vendor_data": "user-123",
                       "metadata": {
@@ -6849,7 +6851,8 @@
                             "long_description": "The document's expiration date has passed, rendering it no longer valid for use."
                           }
                         ],
-                        "barcodes": []
+                        "barcodes": [],
+                        "document_liveness_requested": true
                       },
                       "vendor_data": "user-123",
                       "metadata": null,
@@ -7365,6 +7368,11 @@
                               }
                             }
                           }
+                        },
+                        "document_liveness_requested": {
+                          "type": "boolean",
+                          "description": "Effective value of `perform_document_liveness` (default `true`). A value of `false` means the caller disabled the forgery check.",
+                          "example": true
                         }
                       }
                     },
@@ -74254,7 +74262,7 @@
     "/v3/session/{sessionId}/signatures/{nodeId}/documents/{documentId}/file/": {
       "get": {
         "summary": "Download a signed document",
-        "description": "Download the signed PDF of one document of an E-signature step. Use the `signed_file` path of `signatures[].documents[]` in the decision. The PDF holds the document the signer was shown with their field values stamped and the evidence page (unless `signature_evidence_page` is off). An Advanced (AES) PDF also carries the PAdES signature with its timestamp; a Simple PDF has no digital signature, seal or timestamp. Didit checks the file against `sha256_signed` before returning it.\n\nWorks for User Verification (KYC) and Business Verification (KYB) sessions. Needs `read:sessions`; your API key works. See the [E-signature report](/core-technology/electronic-signature/report-electronic-signature#download-the-signed-documents).",
+        "description": "Download the signed PDF of one document of an E-signature step. Use the `signed_file` path of `signatures[].documents[]` in the decision. The PDF holds the document the signer was shown with their field values stamped and the evidence page (unless `signature_evidence_page` is off). An Advanced (AES) PDF also carries the PAdES signature with its timestamp; a Simple PDF has no digital signature, seal or timestamp. Didit checks the file against `sha256_signed` before returning it.\n\nWorks for User Verification (KYC) and Business Verification (KYB) sessions. Your custom-access API key needs **Sessions** read, **Media** read and **Decisions** read. See the [E-signature report](/core-technology/electronic-signature/report-electronic-signature#download-the-signed-documents).",
         "operationId": "get_v3_session_signature_document_file",
         "x-didit-sdk": {
           "resource": "sessions.signatures",
@@ -74325,7 +74333,7 @@
             }
           },
           "403": {
-            "description": "Missing credentials, or a credential that can't read this session. A missing key returns `403`; a wrong, revoked or expired key returns `401`.",
+            "description": "Missing credentials, insufficient session access or a missing API key permission. A missing key returns `403`; a wrong, revoked or expired key returns `401`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -74446,7 +74454,7 @@
     "/v3/session/{sessionId}/signatures/{nodeId}/evidence/": {
       "get": {
         "summary": "Download the signature evidence",
-        "description": "Download a signer's evidence PDF: the level and format, the signer, the IP address, each document with its original SHA-256 and field values and the SHA-256 of every signed file, plus, for an Advanced (AES) signature, the verified identity session, the code confirmation, the certificate and the timestamp. Use the `evidence_file` path of the signer's item in `signatures[]`.\n\nAlways pass `signature_id` when a Business Verification step has several signers: without it, the route picks one of the step's signers. Needs `read:sessions`; your API key works.",
+        "description": "Download a signer's evidence PDF: the level and format, the signer, the IP address, each document with its original SHA-256 and field values and the SHA-256 of every signed file, plus, for an Advanced (AES) signature, the verified identity session, the code confirmation, the certificate and the timestamp. Use the `evidence_file` path of the signer's item in `signatures[]`.\n\nAlways pass `signature_id` when a Business Verification step has several signers: without it, the route picks one of the step's signers. Your custom-access API key needs **Sessions** read, **Media** read and **Decisions** read.",
         "operationId": "get_v3_session_signature_evidence",
         "x-didit-sdk": {
           "resource": "sessions.signatures",
@@ -74517,7 +74525,7 @@
             }
           },
           "403": {
-            "description": "Missing credentials, or a credential that can't read this session. A missing key returns `403`; a wrong, revoked or expired key returns `401`.",
+            "description": "Missing credentials, insufficient session access or a missing API key permission. A missing key returns `403`; a wrong, revoked or expired key returns `401`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -74638,7 +74646,7 @@
     "/v3/session/{sessionId}/signatures/{nodeId}/fields/{fieldId}/image/": {
       "get": {
         "summary": "Download a signature image",
-        "description": "Download the signature or initials a signer applied to a field, as PNG. Use the `image_url` of the field in `signatures[].documents[].fields[]`. Needs `read:sessions`; your API key works.",
+        "description": "Download the signature or initials a signer applied to a field, as PNG. Use the `image_url` of the field in `signatures[].documents[].fields[]`. Your custom-access API key needs **Sessions** read, **Media** read and **Decisions** read.",
         "operationId": "get_v3_session_signature_field_image",
         "x-didit-sdk": {
           "resource": "sessions.signatures",
@@ -74722,7 +74730,7 @@
             }
           },
           "403": {
-            "description": "Missing credentials, or a credential that can't read this session. A missing key returns `403`; a wrong, revoked or expired key returns `401`.",
+            "description": "Missing credentials, insufficient session access or a missing API key permission. A missing key returns `403`; a wrong, revoked or expired key returns `401`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -74809,7 +74817,7 @@
     "/v3/session/{sessionId}/signatures/{nodeId}/validate/": {
       "post": {
         "summary": "Validate signatures again",
-        "description": "Re-check the signed documents of an E-signature step. Didit re-reads every signed PDF, checks its SHA-256 and, for an Advanced (AES) signature, validates the PAdES signature, the certificate, the revocation data and the timestamp (a Simple signature has no digital signature, so only the file integrity is checked), then saves the result in each signer's `validation` and returns the updated items. Nothing is signed again. Send `signature_id` to check one signer; without it, every signer of the step is checked, and the call fails if any of them hasn't signed.\n\nNeeds `write:sessions`; your API key works. In the console it's the **Validate again** button.",
+        "description": "Re-check the signed documents of an E-signature step. Didit re-reads every signed PDF, checks its SHA-256 and, for an Advanced (AES) signature, validates the PAdES signature, the certificate, the revocation data and the timestamp (a Simple signature has no digital signature, so only the file integrity is checked), then saves the result in each signer's `validation` and returns the updated items. Nothing is signed again. Send `signature_id` to check one signer; without it, every signer of the step is checked, and the call fails if any of them hasn't signed.\n\nYour custom-access API key needs **Sessions** write and **Decisions** write to save the updated result. You can revalidate without **Media** access. In the console it's the **Validate again** button.",
         "operationId": "post_v3_session_signature_validate",
         "x-didit-sdk": {
           "resource": "sessions.signatures",
@@ -74918,7 +74926,7 @@
             }
           },
           "403": {
-            "description": "Missing credentials, or a credential that can't read this session. A missing key returns `403`; a wrong, revoked or expired key returns `401`.",
+            "description": "Missing credentials, insufficient session access or a missing API key permission. A missing key returns `403`; a wrong, revoked or expired key returns `401`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -120172,7 +120180,8 @@
           "bank.sync.recovered",
           "message.status.updated",
           "message.received",
-          "contact.consent.updated"
+          "contact.consent.updated",
+          "wallet.alert.triggered"
         ]
       },
       "WebhookSubscribedEvents": {
@@ -121154,7 +121163,7 @@
           },
           "config": {
             "type": "object",
-            "description": "Feature-specific settings. For `QUESTIONNAIRE`, include `questionnaire_uuid` with the `questionnaire_id` returned by the questionnaire create endpoint. For `SIGNATURE`, a workflow that goes live needs a document to sign: set `signature_documents_source` to `session` or `both` so each session can bring its own, or send `status: \"draft\"` and add the documents before you publish. `signature_level: \"aes\"` is refused with `aes_not_available` while `signature_availability.aes` is `false` on the workflow. For `BANK_VERIFICATION`, `bank_countries` is a whitelist: an empty map offers no bank and runs no check; see [Bank Verification](/management-api/workflows/feature-configs#bank-verification) for every key. The node is accepted only on an account where Bank Verification is enabled. For `OCR`, `methods` selects which ID Verification methods each country may use (document capture, non-doc lookup against a government or other authoritative source, and digital identity wallets); omit it and every country is document capture only. For `SIGNATURE`, see [E-signature settings](/management-api/workflows/feature-configs#e-signature): `signature_level` accepts `simple` (the default, no ID verification, email or phone needed), `aes` and `qes` (Qualified, an add-on that is refused with `qes_not_available` while `signature_availability.qes` is `false`), and workflow documents and their fields are managed in the console, so through the API send documents and fields per session with `signature_documents_source: \"session\"`. For `OCR`, `methods.<ISO3>.wallet.providers` may list a wallet that requires onboarding (UAE PASS) before Didit activates it for your application, on create and on update: the workflow keeps it as configured and sessions are offered it only while it is active.",
+            "description": "Feature-specific settings. For `AGE_ESTIMATION`, set `face_match_score_decline_threshold` (default 30) and `face_match_score_review_threshold` (default 60) for the ID fallback match. For `AML`, set `is_aml_adverse_media_enabled` to `false` to skip adverse media in KYC or KYB sessions. It defaults to `true`. For `QUESTIONNAIRE`, include `questionnaire_uuid` with the `questionnaire_id` returned by the questionnaire create endpoint. For `SIGNATURE`, a workflow that goes live needs a document to sign: set `signature_documents_source` to `session` or `both` so each session can bring its own, or send `status: \"draft\"` and add the documents before you publish. `signature_level: \"aes\"` is refused with `aes_not_available` while `signature_availability.aes` is `false` on the workflow. For `BANK_VERIFICATION`, `bank_countries` is a whitelist: an empty map offers no bank and runs no check; see [Bank Verification](/management-api/workflows/feature-configs#bank-verification) for every key. The node is accepted only on an account where Bank Verification is enabled. For `OCR`, `methods` selects which ID Verification methods each country may use (document capture, non-doc lookup against a government or other authoritative source, and digital identity wallets); omit it and every country is document capture only. For `SIGNATURE`, see [E-signature settings](/management-api/workflows/feature-configs#e-signature): `signature_level` accepts `simple` (the default, no ID verification, email or phone needed), `aes` and `qes` (Qualified, an add-on that is refused with `qes_not_available` while `signature_availability.qes` is `false`), and workflow documents and their fields are managed in the console, so through the API send documents and fields per session with `signature_documents_source: \"session\"`. For `OCR`, `methods.<ISO3>.wallet.providers` may list a wallet that requires onboarding (UAE PASS) before Didit activates it for your application, on create and on update: the workflow keeps it as configured and sessions are offered it only while it is active.",
             "additionalProperties": true
           },
           "label": {
@@ -138850,6 +138859,12 @@
                     "additionalProperties": true
                   },
                   "description": "Data read from the document's barcodes. Empty when the document has none or none was read."
+                },
+                "document_liveness_requested": {
+                  "type": "boolean",
+                  "nullable": true,
+                  "description": "Whether the capture requested the forgery check. If `false`, the caller disabled it and `document_liveness` is `null`. If `true`, check the scores for the result. A null flag means the request setting is unknown.",
+                  "example": true
                 }
               }
             }
@@ -145557,6 +145572,9 @@
           },
           {
             "$ref": "#/components/schemas/ContactConsentUpdatedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WalletAlertTriggeredEvent"
           }
         ],
         "discriminator": {
@@ -145591,7 +145609,8 @@
             "bank.sync.recovered": "#/components/schemas/BankSyncRecoveredEvent",
             "message.status.updated": "#/components/schemas/MessageStatusUpdatedEvent",
             "message.received": "#/components/schemas/MessageReceivedEvent",
-            "contact.consent.updated": "#/components/schemas/ContactConsentUpdatedEvent"
+            "contact.consent.updated": "#/components/schemas/ContactConsentUpdatedEvent",
+            "wallet.alert.triggered": "#/components/schemas/WalletAlertTriggeredEvent"
           }
         }
       },
@@ -170837,6 +170856,148 @@
             "description": "`true` while the price is not final and only indicative. `false` means the price is final, even while the wallet is still `coming_soon`."
           }
         }
+      },
+      "WalletAlertTriggeredEvent": {
+        "description": "A wallet screening opens an alert, opens a new one after clearance, or worsens an active alert. A higher score or a new sanctions hit counts as worse. Unchanged rescreens and manual status changes send no event. See [wallet alerts](/transaction-monitoring/ongoing-wallet-monitoring#wallet-alert-webhook).",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WebhookEventEnvelope"
+          },
+          {
+            "type": "object",
+            "required": [
+              "webhook_type",
+              "alert_id",
+              "alert_event",
+              "alert_status",
+              "alert_code",
+              "alert_title",
+              "risk_score",
+              "severity",
+              "sanctions_hit",
+              "triggered_at",
+              "screened_address_id",
+              "wallet_address",
+              "blockchain",
+              "dominant_risk_category",
+              "ongoing_monitoring",
+              "screening_source",
+              "transaction_id"
+            ],
+            "properties": {
+              "webhook_type": {
+                "type": "string",
+                "enum": [
+                  "wallet.alert.triggered"
+                ],
+                "description": "Always `wallet.alert.triggered`."
+              },
+              "alert_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The wallet alert."
+              },
+              "alert_event": {
+                "type": "string",
+                "enum": [
+                  "opened",
+                  "reopened",
+                  "worsened"
+                ],
+                "description": "What this screening did to the alert."
+              },
+              "alert_status": {
+                "type": "string",
+                "enum": [
+                  "OPEN",
+                  "UNDER_REVIEW",
+                  "ESCALATED",
+                  "CLEARED"
+                ],
+                "description": "Current review status of the alert."
+              },
+              "alert_code": {
+                "type": "string",
+                "enum": [
+                  "HIGH_WALLET_RISK_SCORE",
+                  "SANCTIONS_EXPOSURE"
+                ],
+                "description": "What raised the alert: a risk score of 70 or more, or a sanctions hit with a lower score."
+              },
+              "alert_title": {
+                "type": "string",
+                "description": "The English label of `alert_code`.",
+                "example": "High wallet risk score"
+              },
+              "risk_score": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Risk score (0-100) of the screening that triggered the alert."
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "UNKNOWN",
+                  "LOW",
+                  "MEDIUM",
+                  "HIGH",
+                  "CRITICAL"
+                ],
+                "description": "Severity of that screening."
+              },
+              "sanctions_hit": {
+                "type": "boolean",
+                "description": "Whether that screening found sanctions exposure."
+              },
+              "triggered_at": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true,
+                "description": "When the alert was last triggered."
+              },
+              "screened_address_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Identifier of the screened wallet."
+              },
+              "wallet_address": {
+                "type": "string",
+                "description": "The wallet address."
+              },
+              "blockchain": {
+                "type": "string",
+                "description": "The network the wallet was screened on.",
+                "example": "ETH"
+              },
+              "dominant_risk_category": {
+                "type": "string",
+                "nullable": true,
+                "description": "The wallet's main risk category from its latest screening, such as `sanctioned`, or `null`."
+              },
+              "ongoing_monitoring": {
+                "type": "boolean",
+                "description": "Whether the wallet is enrolled in ongoing monitoring."
+              },
+              "screening_source": {
+                "type": "string",
+                "enum": [
+                  "API",
+                  "MONITORING",
+                  "TRANSACTION",
+                  "MANUAL"
+                ],
+                "description": "What ran the screening: `API` (`POST /v3/wallet-screening/`), `MONITORING` (a rescreen of ongoing monitoring), `TRANSACTION` (the wallet screening of a crypto transaction) or `MANUAL` (the Business Console)."
+              },
+              "transaction_id": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true,
+                "description": "Transaction associated with this alert, if any. Use `screening_source` to identify the current trigger."
+              }
+            }
+          }
+        ]
       }
     },
     "securitySchemes": {
@@ -173242,6 +173403,68 @@
         "responses": {
           "2XX": {
             "description": "Any 2xx response acknowledges the delivery. Other responses and timeouts are retried; see https://docs.didit.me/integration/webhooks."
+          }
+        }
+      }
+    },
+    "wallet.alert.triggered": {
+      "post": {
+        "summary": "Wallet alert triggered",
+        "description": "A wallet screening opens an alert, opens a new one after clearance, or worsens an active alert. A higher score or a new sanctions hit counts as worse. Unchanged rescreens and manual status changes send no event. See [wallet alerts](/transaction-monitoring/ongoing-wallet-monitoring#wallet-alert-webhook).",
+        "tags": [
+          "Webhook"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignatureV2"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignatureSimple"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WalletAlertTriggeredEvent"
+              },
+              "example": {
+                "event_id": "8d0b2f4a-6c1e-4b7a-9f3d-2e5c7a9b1d4f",
+                "webhook_type": "wallet.alert.triggered",
+                "timestamp": 1796117400,
+                "created_at": 1796117400,
+                "application_id": "11111111-2222-3333-4444-555555555555",
+                "environment": "live",
+                "alert_id": "6b1d3e5f-7a9c-4e2b-8d0f-1c3e5a7b9d2f",
+                "alert_event": "opened",
+                "alert_status": "OPEN",
+                "alert_code": "HIGH_WALLET_RISK_SCORE",
+                "alert_title": "High wallet risk score",
+                "risk_score": 95,
+                "severity": "CRITICAL",
+                "sanctions_hit": true,
+                "triggered_at": "2026-12-01T09:30:00+00:00",
+                "screened_address_id": "3f0c6f5e-8a1b-4c2d-9e7f-1a2b3c4d5e6f",
+                "wallet_address": "0x0000000000000000000000000000000000000001",
+                "blockchain": "ETH",
+                "dominant_risk_category": "sanctioned",
+                "ongoing_monitoring": true,
+                "screening_source": "MONITORING",
+                "transaction_id": null
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Any 2xx response acknowledges the delivery. Timeouts, connection failures, `5xx` and `404` responses are retried; other `3xx` and `4xx` responses are not; see https://docs.didit.me/integration/webhooks."
           }
         }
       }

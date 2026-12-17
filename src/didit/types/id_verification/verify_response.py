@@ -305,6 +305,9 @@ class IdVerificationVerifyResponseIdVerification(BaseModel):
     barcodes: list[IdVerificationVerifyResponseIdVerificationBarcodes] | None = None
     """Barcodes decoded from the document (PDF417, QR, …). Empty when the document has none or none could be read."""
 
+    document_liveness_requested: bool | None = None
+    """Effective value of `perform_document_liveness` (default `true`). A value of `false` means the caller disabled the forgery check."""
+
 
 class IdVerificationVerifyResponse(BaseModel):
     request_id: str | None = None

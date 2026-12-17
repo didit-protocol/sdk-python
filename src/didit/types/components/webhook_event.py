@@ -61,6 +61,7 @@ WebhookEvent: TypeAlias = (
         "message.status.updated",
         "message.received",
         "contact.consent.updated",
+        "wallet.alert.triggered",
     ]
     | str
 )
