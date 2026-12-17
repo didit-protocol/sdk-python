@@ -302,6 +302,7 @@ class TransactionDetailProviderResults(BaseModel):
     """The provider result's 0-100 score. On `WALLET_SCREENING` and `TRANSACTION_SCREENING` results it is the screening provider's own risk grade; a sanctions hit, including exposure through the address's funds, is reported separately in `payload.sanctions_hit`."""
 
     summary: str | None = None
+    """A short human-readable summary of the result. On a completed `TRANSACTION_SCREENING` result with no sanctions hit it can end with a note quoting a sanctions designation that the public block explorer tags on the transaction's own sender or receiver, for example `Explorer tag: sender "OFAC Blocked". This is a current public label, not this screening's verdict; check current sanctions status with wallet screening`. The note never changes `score`, `severity` or `payload.sanctions_hit`, which always come from the screening provider; the same text is in `payload.summary`."""
 
     payload: dict[str, object] | None = None
     """Raw provider response payload."""
