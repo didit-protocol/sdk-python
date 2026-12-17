@@ -213,12 +213,7 @@ _LINK_ENVELOPE: dict[str, Any] = {
     "environment": "live",
 }
 
-_LINK_TYPES = [
-    ("bank.link.completed", BankLinkCompletedEvent),
-    ("bank.link.cancelled", BankLinkCancelledEvent),
-    ("bank.link.expired", BankLinkExpiredEvent),
-    ("bank.link.failed", BankLinkFailedEvent),
-]
+_SECOND_CONNECTION_ID = "cccccccc-0000-4000-8000-000000000002"
 
 _BANK_LINK_CLASSES = (
     BankLinkCompletedEvent,
@@ -227,10 +222,11 @@ _BANK_LINK_CLASSES = (
     BankLinkFailedEvent,
 )
 
-_SECOND_CONNECTION_ID = "cccccccc-0000-4000-8000-000000000002"
-
-_LINK_DATA: list[tuple[dict[str, Any], list[str] | None]] = [
+# (webhook_type, event class, data, expected connection_ids): each event type with its own status.
+_LINK_CASES: list[tuple[str, type[Any], dict[str, Any], list[str] | None]] = [
     (
+        "bank.link.completed",
+        BankLinkCompletedEvent,
         {
             "link_id": "l1",
             "status": "completed",
@@ -240,6 +236,8 @@ _LINK_DATA: list[tuple[dict[str, Any], list[str] | None]] = [
         [CONNECTION_ID, _SECOND_CONNECTION_ID],
     ),
     (
+        "bank.link.completed",
+        BankLinkCompletedEvent,
         {
             "link_id": "l2",
             "status": "completed",
@@ -248,15 +246,53 @@ _LINK_DATA: list[tuple[dict[str, Any], list[str] | None]] = [
         },
         [CONNECTION_ID],
     ),
-    # Empty until the link completes.
-    ({"link_id": "l3", "status": "cancelled", "connection_id": None, "connection_ids": []}, []),
     # Stored before connection_ids existed.
-    ({"link_id": "l4", "status": "completed", "connection_id": CONNECTION_ID}, None),
+    (
+        "bank.link.completed",
+        BankLinkCompletedEvent,
+        {"link_id": "l3", "status": "completed", "connection_id": CONNECTION_ID},
+        None,
+    ),
+    # Empty until the link completes.
+    (
+        "bank.link.cancelled",
+        BankLinkCancelledEvent,
+        {"link_id": "l4", "status": "cancelled", "connection_id": None, "connection_ids": []},
+        [],
+    ),
+    (
+        "bank.link.expired",
+        BankLinkExpiredEvent,
+        {"link_id": "l5", "status": "expired", "connection_id": None, "connection_ids": []},
+        [],
+    ),
+    (
+        "bank.link.failed",
+        BankLinkFailedEvent,
+        {
+            "link_id": "l6",
+            "status": "failed",
+            "connection_id": None,
+            "connection_ids": [],
+            "error_code": "bank_unavailable",
+        },
+        [],
+    ),
+    (
+        "bank.link.failed",
+        BankLinkFailedEvent,
+        {
+            "link_id": "l7",
+            "status": "failed",
+            "connection_id": None,
+            "error_code": "bank_unavailable",
+        },
+        None,
+    ),
 ]
 
 
-@pytest.mark.parametrize(("webhook_type", "event_class"), _LINK_TYPES)
-@pytest.mark.parametrize(("data", "expected"), _LINK_DATA)
+@pytest.mark.parametrize(("webhook_type", "event_class", "data", "expected"), _LINK_CASES)
 def test_bank_link_connection_ids(
     webhook_type: str, event_class: type[Any], data: dict[str, Any], expected: list[str] | None
 ) -> None:
