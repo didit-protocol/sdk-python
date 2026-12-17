@@ -220,6 +220,13 @@ _LINK_TYPES = [
     ("bank.link.failed", BankLinkFailedEvent),
 ]
 
+_BANK_LINK_CLASSES = (
+    BankLinkCompletedEvent,
+    BankLinkCancelledEvent,
+    BankLinkExpiredEvent,
+    BankLinkFailedEvent,
+)
+
 _SECOND_CONNECTION_ID = "cccccccc-0000-4000-8000-000000000002"
 
 _LINK_DATA: list[tuple[dict[str, Any], list[str] | None]] = [
@@ -256,6 +263,7 @@ def test_bank_link_connection_ids(
     """Every bank.link.* type reads connection_ids, through the same factory a delivery takes."""
     event = webhooks.parse_event({**_LINK_ENVELOPE, "webhook_type": webhook_type, "data": data})
     assert type(event) is event_class
+    assert isinstance(event, _BANK_LINK_CLASSES)
     assert event.data is not None
     assert event.data.connection_ids == expected
     assert ("connection_ids" in event.data.model_fields_set) == ("connection_ids" in data)
