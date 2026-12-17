@@ -695,8 +695,8 @@
                         "phone_intelligence": {
                           "score": 3.0,
                           "phone_type_risk": "Low",
-                          "phone_trust_index": 97,
-                          "network_stability_index": 95,
+                          "phone_trust_index": 100,
+                          "network_stability_index": 7,
                           "reachability": "reachable",
                           "is_disposable": false,
                           "is_ported": false,
@@ -707,8 +707,8 @@
                         "enrichment": {
                           "score": 3.0,
                           "phone_type_risk": "Low",
-                          "phone_trust_index": 97,
-                          "network_stability_index": 95,
+                          "phone_trust_index": 100,
+                          "network_stability_index": 7,
                           "reachability": "reachable",
                           "is_disposable": false,
                           "is_ported": false,
@@ -825,8 +825,8 @@
                         "phone_intelligence": {
                           "score": 72.0,
                           "phone_type_risk": "High",
-                          "phone_trust_index": 28,
-                          "network_stability_index": 40,
+                          "phone_trust_index": 0,
+                          "network_stability_index": 1,
                           "reachability": "unknown",
                           "is_disposable": true,
                           "is_ported": true,
@@ -844,8 +844,8 @@
                         "enrichment": {
                           "score": 72.0,
                           "phone_type_risk": "High",
-                          "phone_trust_index": 28,
-                          "network_stability_index": 40,
+                          "phone_trust_index": 0,
+                          "network_stability_index": 1,
                           "reachability": "unknown",
                           "is_disposable": true,
                           "is_ported": true,
@@ -128842,17 +128842,17 @@
           "phone_type_risk": {
             "type": "string",
             "nullable": true,
-            "description": "`Low`, `Medium` or `High`, derived from the score."
+            "description": "Risk of the line type (for example mobile versus VoIP): `Low`, `Medium` or `High`. Reported on its own, not derived from `score`."
           },
           "phone_trust_index": {
             "type": "number",
             "nullable": true,
-            "description": "Inverse of the score, for dashboards that prefer higher is better."
+            "description": "Line trust on a 0-100 scale where higher is more trusted. It is not derived from `score`: it counts the line risk flags found (short tenure, porting, unstable network) and can only be `100` (no flags), `67`, `33` or `0` (highest-risk band); each step down means more flags. A low `score` with a trust index of `100` is consistent. `null` when the signal is unavailable."
           },
           "network_stability_index": {
             "type": "number",
             "nullable": true,
-            "description": "Stability of the line's network."
+            "description": "Stability of the line on its network, from `0` to `8`, where higher means a longer-held, more stable line and lower means a newer or less stable one. Returned as received from the network data. `null` when unavailable."
           },
           "reachability": {
             "type": "string",

@@ -91,8 +91,8 @@ def test_phone_assess_risk() -> None:
                     "phone_intelligence": {
                         "score": 3.0,
                         "phone_type_risk": "Low",
-                        "phone_trust_index": 97,
-                        "network_stability_index": 95,
+                        "phone_trust_index": 100,
+                        "network_stability_index": 7,
                         "reachability": "reachable",
                         "is_disposable": False,
                         "is_ported": False,
@@ -103,8 +103,8 @@ def test_phone_assess_risk() -> None:
                     "enrichment": {
                         "score": 3.0,
                         "phone_type_risk": "Low",
-                        "phone_trust_index": 97,
-                        "network_stability_index": 95,
+                        "phone_trust_index": 100,
+                        "network_stability_index": 7,
                         "reachability": "reachable",
                         "is_disposable": False,
                         "is_ported": False,
