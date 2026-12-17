@@ -1576,6 +1576,7 @@ def test_sessions_retrieve_decision() -> None:
                                 "bucket": "approve",
                             },
                         },
+                        "document_liveness_requested": True,
                     },
                     {
                         "node_id": "feature_ocr_2",

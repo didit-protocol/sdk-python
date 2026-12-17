@@ -141,6 +141,7 @@ def test_id_verification_verify() -> None:
                     },
                     "warnings": [],
                     "barcodes": [],
+                    "document_liveness_requested": True,
                 },
                 "vendor_data": "user-123",
                 "metadata": {"flow": "onboarding"},
