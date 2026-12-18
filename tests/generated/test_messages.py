@@ -924,6 +924,129 @@ def test_messages_telegram_links_create() -> None:
     )
 
 
+def test_messages_templates_create() -> None:
+    """``POST /v3/messages/templates/``"""
+    check_operation(
+        Expect(
+            method="POST",
+            path="/v3/messages/templates/",
+            api="verification",
+            auth="api_key",
+            json_body={
+                "name": "Order shipped",
+                "contents": [
+                    {
+                        "channel": "email",
+                        "language": "en",
+                        "subject": "Order {{order_number}} ships today",
+                        "body": "Hi {{customer}},\n\nyour order {{order_number}} ships today.",
+                    },
+                    {
+                        "channel": "sms",
+                        "language": "en",
+                        "body": "Hi {{customer}}, order {{order_number}} ships today.",
+                    },
+                    {
+                        "channel": "whatsapp",
+                        "language": "en",
+                        "body": "Hi {{customer}}, order {{order_number}} ships today.",
+                    },
+                ],
+                "description": "Sent when an order leaves the warehouse.",
+                "variable_examples": {"customer": "Ana", "order_number": "1042"},
+            },
+            status=201,
+            response_json={
+                "id": "3b7f2c1e-9d4a-4e6b-8a15-6c0d2f9e7a42",
+                "name": "Order shipped",
+                "description": "Sent when an order leaves the warehouse.",
+                "channels": ["email", "sms", "whatsapp"],
+                "languages": ["en"],
+                "variables": ["order_number", "customer"],
+                "variable_examples": {"customer": "Ana", "order_number": "1042"},
+                "whatsapp": {"status": "pending", "reason": ""},
+                "version": 1,
+                "contents": [
+                    {
+                        "channel": "email",
+                        "language": "en",
+                        "subject": "Order {{order_number}} ships today",
+                        "body": "Hi {{customer}},\n\nyour order {{order_number}} ships today.",
+                        "whatsapp": None,
+                        "updated_at": "2026-11-21T10:00:00Z",
+                    },
+                    {
+                        "channel": "sms",
+                        "language": "en",
+                        "subject": None,
+                        "body": "Hi {{customer}}, order {{order_number}} ships today.",
+                        "whatsapp": None,
+                        "updated_at": "2026-11-21T10:00:00Z",
+                    },
+                    {
+                        "channel": "whatsapp",
+                        "language": "en",
+                        "subject": None,
+                        "body": "Hi {{customer}}, order {{order_number}} ships today.",
+                        "whatsapp": {"status": "pending", "reason": ""},
+                        "updated_at": "2026-11-21T10:00:00Z",
+                    },
+                ],
+                "created_at": "2026-11-21T10:00:00Z",
+                "updated_at": "2026-11-21T10:00:00Z",
+            },
+        ),
+        lambda c: c.messages.templates.create(
+            name="Order shipped",
+            contents=[
+                {
+                    "channel": "email",
+                    "language": "en",
+                    "subject": "Order {{order_number}} ships today",
+                    "body": "Hi {{customer}},\n\nyour order {{order_number}} ships today.",
+                },
+                {
+                    "channel": "sms",
+                    "language": "en",
+                    "body": "Hi {{customer}}, order {{order_number}} ships today.",
+                },
+                {
+                    "channel": "whatsapp",
+                    "language": "en",
+                    "body": "Hi {{customer}}, order {{order_number}} ships today.",
+                },
+            ],
+            description="Sent when an order leaves the warehouse.",
+            variable_examples={"customer": "Ana", "order_number": "1042"},
+        ),
+        lambda c: c.messages.templates.create(
+            name="Order shipped",
+            contents=[
+                {
+                    "channel": "email",
+                    "language": "en",
+                    "subject": "Order {{order_number}} ships today",
+                    "body": "Hi {{customer}},\n\nyour order {{order_number}} ships today.",
+                },
+                {
+                    "channel": "sms",
+                    "language": "en",
+                    "body": "Hi {{customer}}, order {{order_number}} ships today.",
+                },
+                {
+                    "channel": "whatsapp",
+                    "language": "en",
+                    "body": "Hi {{customer}}, order {{order_number}} ships today.",
+                },
+            ],
+            description="Sent when an order leaves the warehouse.",
+            variable_examples={"customer": "Ana", "order_number": "1042"},
+        ),
+        lambda r: isinstance(r, MessageTemplate),
+        lambda r: isinstance(r, MessageTemplate),
+    )
+
+
 def test_messages_templates_delete() -> None:
     """``DELETE /v3/messages/templates/{template_id}/``"""
     check_operation(

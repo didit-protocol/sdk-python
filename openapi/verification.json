@@ -946,7 +946,7 @@
     "/v3/session/": {
       "post": {
         "summary": "Create a verification session",
-        "description": "Create a User Verification (KYC) or Business Verification (KYB) session and receive a hosted verification `url` plus a `session_token` to redirect or embed for your end user. The `workflow_id` selects which verification steps run and whether the session is KYC or KYB.\n\nCall this from your backend (never the browser — the API key is a secret) whenever a user or business needs to be verified: at signup, before a sensitive action, or when re-verification is required. Prerequisites: a published workflow (created in the Console [Workflows](https://docs.didit.me/console/workflows) page) and an application API key and coverage for paid work through eligible credit, [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace) or a contract. Sandbox applications bypass the credit check.\n\n**Idempotency:** for a User Verification workflow, when `vendor_data` is provided and an unfinished session (`Not Started`, `In Progress`, `Resubmitted`, or `Awaiting User`) with the same `vendor_data` already exists on the workflow's **current latest published version** (and that session already has a hosted verification URL), the existing session is returned (still `201`) instead of creating a duplicate — with its `callback` and `metadata` updated to the newly provided values. An unfinished session created on an older version of the workflow (one that has since been republished) is **not** reused; a new session pinned to the latest published version is created instead. Sessions in `Approved`, `Declined`, `In Review`, `Expired`, `Abandoned`, or `Kyc Expired` are never reused. A Business Verification workflow creates a new session on every call.\n\n**Side effects:** the hosted verification URL is generated and stored; if `contact_details.send_notification_emails` is `true` and an email is provided, a verification invite email is sent. The session expires after `session_expiration_time` seconds when the request sets it, otherwise after the workflow's configured session expiration time. For KYB workflows, `contact_details.phone` and `expected_details` are ignored.",
+        "description": "Create a User Verification (KYC) or Business Verification (KYB) session and receive a hosted verification `url` plus a `session_token` to redirect or embed for your end user. The `workflow_id` selects which verification steps run and whether the session is KYC or KYB.\n\nCall this from your backend (never the browser — the API key is a secret) whenever a user or business needs to be verified: at signup, before a sensitive action, or when re-verification is required. Prerequisites: a published workflow (created in the Console [Workflows](https://docs.didit.me/console/workflows) page) and an application API key and coverage for paid work through eligible credit, [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace) or a contract. Sandbox applications bypass the credit check.\n\n**Idempotency:** for a User Verification workflow, when `vendor_data` is provided and an unfinished session (`Not Started`, `In Progress`, `Resubmitted`, or `Awaiting User`) with the same `vendor_data` already exists on the workflow's **current latest published version** (and that session already has a hosted verification URL), the existing session is returned (still `201`) instead of creating a duplicate — with its `callback` and `metadata` updated to the newly provided values. An unfinished session created on an older version of the workflow (one that has since been republished) is **not** reused; a new session pinned to the latest published version is created instead. Sessions in `Approved`, `Declined`, `In Review`, `Expired`, `Abandoned`, or `Kyc Expired` are never reused. A Business Verification workflow creates a new session on every call.\n\n**Side effects:** the hosted verification URL is generated and stored; if `contact_details.send_notification_emails` is `true` and an email is provided, a verification invite email is sent. The session expires after `session_expiration_time` seconds when the request sets it, otherwise after the workflow's configured session expiration time. For KYB workflows, `contact_details.phone` and the person-level `expected_details` fields are ignored.\n\n**KYB registry country check:** on a KYB workflow, the company's country must be offered by the first company registry step the applicant can reach: Didit follows each path from the start of the workflow to its first company registry step, and later registry steps on the same path do not count. When the workflow starts with a branch, the check runs again from the path the branch selects. The country checked is `expected_details.registry_country` when you send it (a state-level code such as `US-DE` is checked as `US`); otherwise it is the country of the business saved in your application under `vendor_data`. When the check fails, the request returns `400` before any session or link is created, with the message under `expected_details.registry_country` or `vendor_data` respectively. A KYB workflow without a company registry step skips the check.",
         "operationId": "post_v3_session_create",
         "x-didit-sdk": {
           "resource": "sessions",
@@ -1107,7 +1107,7 @@
             }
           },
           "400": {
-            "description": "Bad request — the payload failed validation (missing or unknown `workflow_id`, invalid `language`, blocklisted `vendor_data`, malformed `portrait_image`, `address` without `country`/`poa_country`, invalid `sandbox_scenario`, `sign` documents, fields or values the workflow's E-signature step refuses, such as `signature_document_not_supported`, `signature_document_conversion_failed`, `field_anchor_not_found` or `field_value_missing`, etc.) or your organization lacks the funding to start a live session (see [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace)) (sandbox applications skip the balance check). The balance check covers the workflow's maximum price: from 1 January 2027 a Database Validation step counts every check selected for one country (the dearest country's total on the most expensive workflow path), not only the dearest check. When the last ID Verification step before it accepts only a scanned document for that country, a check runs only when it accepts the scanned document's type, so the step counts the most one document can bill: for each document type, the selected checks that accept it are added up, and the largest of those totals counts. From 1 January 2027 each of those checks counts at the most expensive eligible source for it, so available funding must cover that maximum. An ID Verification step that offers an ID lookup or a wallet counts what this session can be charged to finish it, read for the session: a document counts only for a country where the step accepts one of the session's `expected_details.expected_document_types` (any accepted type when none are given), a wallet only when your application can use it, and an ID lookup only once its source is available. Where that leaves applicants from a country only an ID lookup, the step counts one lookup attempt at its most expensive identifier and source; otherwise it counts the most expensive of the document and the wallets, each at its own price, and each lookup attempt is checked against the remaining balance when it runs. A live session is also refused with `400` when such a step leaves the session no way to verify (no document of its expected types to scan, no wallet your application can use and no available ID lookup). Enable a document or a wallet for them, or ask your account manager to add an ID lookup rate.\n\nThe body is an object keyed by the offending field name (or `detail` for non-field errors). Values are an **array of strings** for input-validation failures (e.g. missing required field, invalid language, oversized portrait image) and a **plain string** for failures detected while creating the session (unknown `workflow_id`, blocklisted `vendor_data`, no reference face available for a Face Match workflow). Handle both shapes.",
+            "description": "Bad request — the payload failed validation (missing or unknown `workflow_id`, invalid `language`, blocklisted `vendor_data`, malformed `portrait_image`, `address` without `country`/`poa_country`, invalid `sandbox_scenario`, a KYB company registry country that the workflow's first company registry step does not offer, `sign` documents, fields or values the workflow's E-signature step refuses, such as `signature_document_not_supported`, `signature_document_conversion_failed`, `field_anchor_not_found` or `field_value_missing`, etc.) or your organization lacks the funding to start a live session (see [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace)) (sandbox applications skip the balance check). The balance check covers the workflow's maximum price: from 1 January 2027 a Database Validation step counts every check selected for one country (the dearest country's total on the most expensive workflow path), not only the dearest check. When the last ID Verification step before it accepts only a scanned document for that country, a check runs only when it accepts the scanned document's type, so the step counts the most one document can bill: for each document type, the selected checks that accept it are added up, and the largest of those totals counts. From 1 January 2027 each of those checks counts at the most expensive eligible source for it, so available funding must cover that maximum. An ID Verification step that offers an ID lookup or a wallet counts what this session can be charged to finish it, read for the session: a document counts only for a country where the step accepts one of the session's `expected_details.expected_document_types` (any accepted type when none are given), a wallet only when your application can use it, and an ID lookup only once its source is available. Where that leaves applicants from a country only an ID lookup, the step counts one lookup attempt at its most expensive identifier and source; otherwise it counts the most expensive of the document and the wallets, each at its own price, and each lookup attempt is checked against the remaining balance when it runs. A live session is also refused with `400` when such a step leaves the session no way to verify (no document of its expected types to scan, no wallet your application can use and no available ID lookup). Enable a document or a wallet for them, or ask your account manager to add an ID lookup rate.\n\nThe body is an object keyed by the offending field name (or `detail` for non-field errors). Values are an **array of strings** for input-validation failures (e.g. missing required field, invalid language, oversized portrait image) and a **plain string** for failures detected while creating the session (unknown `workflow_id`, blocklisted `vendor_data`, no reference face available for a Face Match workflow). A field whose value is an object nests the messages of its own fields one level deeper: a KYB registry country the workflow does not offer, sent as `expected_details.registry_country`, returns `{\"expected_details\": {\"registry_country\": [\"...\"]}}`. Handle all three shapes: a string, an array of strings, and an object of nested field errors.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1166,6 +1166,24 @@
                     "summary": "Face Match workflow without portrait_image and without vendor_data",
                     "value": {
                       "portrait_image": "A portrait image is required to perform face match for this workflow. Send a portrait_image, or provide the vendor_data of a user with a previously stored face image to reuse it."
+                    }
+                  },
+                  "KYB registry country not enabled": {
+                    "summary": "KYB workflow whose first company registry step does not offer the expected_details.registry_country you sent",
+                    "value": {
+                      "expected_details": {
+                        "registry_country": [
+                          "The company's registry country FR is not enabled in this workflow. Enable that country or choose a workflow that offers it."
+                        ]
+                      }
+                    }
+                  },
+                  "KYB saved business country not enabled": {
+                    "summary": "KYB workflow, registry_country omitted: the first company registry step does not offer the country of the business saved under vendor_data",
+                    "value": {
+                      "vendor_data": [
+                        "The company's registry country FR is not enabled in this workflow. Enable that country or choose a workflow that offers it."
+                      ]
                     }
                   }
                 }
@@ -1699,7 +1717,7 @@
                       "registry_country": {
                         "type": "string",
                         "maxLength": 10,
-                        "description": "ISO 3166-1 alpha-2 code of the country whose company registry the business is registered in. For example, `GB`. Where company registries operate at state or province level, append the ISO 3166-2 subdivision code as `XX-YY`: `US-CA` targets the California registry. Same format as `country_code` on the [KYB Registry Search API](https://docs.didit.me/standalone-apis/kyb-registry-search). Pre-selects the registry country in Business Verification (KYB) workflows; ignored for KYC workflows.",
+                        "description": "ISO 3166-1 alpha-2 code of the country whose company registry the business is registered in. For example, `GB`. Where company registries operate at state or province level, append the ISO 3166-2 subdivision code as `XX-YY`: `US-CA` targets the California registry. Same format as `country_code` on the [KYB Registry Search API](https://docs.didit.me/standalone-apis/kyb-registry-search). Pre-selects the registry country in Business Verification (KYB) workflows; ignored for KYC workflows. When the KYB workflow's first company registry step does not offer the country (without its state), session creation fails with `400`, with the message nested under `expected_details.registry_country`. A KYB workflow without a company registry step skips the check.",
                         "example": "US-CA",
                         "x-readme-id": "1.11"
                       },
@@ -24841,7 +24859,7 @@
             }
           },
           "400": {
-            "description": "Validation error. Common causes: a top-level key outside the accepted whitelist (e.g. `workflow_type`), an unknown `feature` value, a feature placed before its dependency (e.g., `FACE_MATCH` before `OCR`), a passive feature (`AML`, `IP_ANALYSIS`, `DATABASE_VALIDATION`, `KYB_KEY_PEOPLE`) used as the first step, a `QUESTIONNAIRE` feature whose `config.questionnaire_uuid` does not exist for this application, a `SIGNATURE` feature that would go live with no document to sign, a `SIGNATURE` feature at `signature_level: \"aes\"` while Advanced (AES) is not available (`aes_not_available`, see `signature_availability` on the workflow), or an out-of-range threshold. Body is a DRF validation error object — keys are field names, values are arrays of human-readable messages.",
+            "description": "Validation error. Common causes: a top-level key outside the accepted whitelist (e.g. `workflow_type`), an unknown `feature` value, a feature placed before its dependency (e.g., `FACE_MATCH` before `OCR`), a passive feature (`AML`, `IP_ANALYSIS`, `DATABASE_VALIDATION`, `KYB_KEY_PEOPLE`) used as the first step, a `QUESTIONNAIRE` feature whose `config.questionnaire_uuid` does not exist for this application, a `SIGNATURE` feature that would go live with no document to sign, a `SIGNATURE` feature at `signature_level: \"aes\"` while Advanced (AES) is not available (`aes_not_available`, see `signature_availability` on the workflow), or an out-of-range threshold. Body is a DRF validation error object — keys are field names, values are arrays of human-readable messages. A `KYB_REGISTRY` feature that sends a nonempty `kyb_accepted_countries` without `kyb_registry_countries_config` is rejected when none of the listed countries has a company registry the check can search. The message is nested at `features.nodes.<node_id>.config.kyb_accepted_countries`, where `<node_id>` is `kyb_registry` for the first `KYB_REGISTRY` feature and `kyb_registry_2` for a second one.",
             "content": {
               "application/json": {
                 "examples": {
@@ -24894,6 +24912,22 @@
                   "Questionnaire not found": {
                     "value": {
                       "features": "Questionnaire '11111111-2222-3333-4444-555555555555' was not found for this application. Create the questionnaire first, then use its questionnaire_id."
+                    }
+                  },
+                  "KYB registry allowlist with no searchable country": {
+                    "summary": "A KYB_REGISTRY feature whose kyb_accepted_countries lists no country with a searchable company registry",
+                    "value": {
+                      "features": {
+                        "nodes": {
+                          "kyb_registry": {
+                            "config": {
+                              "kyb_accepted_countries": [
+                                "None of these countries has a company registry the check can search: ['AB']. At least one country must be enabled for the registry check. Please enable a country before saving."
+                              ]
+                            }
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -25316,7 +25350,29 @@
             }
           },
           "400": {
-            "description": "Validation error — a top-level key outside the accepted whitelist, an unknown feature, invalid ordering, out-of-range threshold, referencing a non-existent questionnaire, a `SIGNATURE` feature that would go live with no document to sign, a new `SIGNATURE` feature at `signature_level: \"aes\"` while Advanced (AES) is not available (`aes_not_available`, see `signature_availability` on the workflow; a step that already stores `aes` keeps it), or `status: \"draft\"` sent for a published version (`\"Cannot revert a published version to draft.\"`). The response body is a DRF validation error keyed by field name."
+            "description": "Validation error — a top-level key outside the accepted whitelist, an unknown feature, invalid ordering, out-of-range threshold, referencing a non-existent questionnaire, a `SIGNATURE` feature that would go live with no document to sign, a new `SIGNATURE` feature at `signature_level: \"aes\"` while Advanced (AES) is not available (`aes_not_available`, see `signature_availability` on the workflow; a step that already stores `aes` keeps it), or `status: \"draft\"` sent for a published version (`\"Cannot revert a published version to draft.\"`). The response body is a DRF validation error keyed by field name. A `KYB_REGISTRY` feature that sends a nonempty `kyb_accepted_countries` without `kyb_registry_countries_config` is rejected when none of the listed countries has a company registry the check can search. The message is nested at `features.nodes.<node_id>.config.kyb_accepted_countries`, where `<node_id>` is `kyb_registry` for the first `KYB_REGISTRY` feature and `kyb_registry_2` for a second one.",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "KYB registry allowlist with no searchable country": {
+                    "summary": "A KYB_REGISTRY feature whose kyb_accepted_countries lists no country with a searchable company registry",
+                    "value": {
+                      "features": {
+                        "nodes": {
+                          "kyb_registry": {
+                            "config": {
+                              "kyb_accepted_countries": [
+                                "None of these countries has a company registry the check can search: ['AB']. At least one country must be enabled for the registry check. Please enable a country before saving."
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "403": {
             "description": "API key missing or invalid.",
@@ -113799,6 +113855,158 @@
             "$ref": "#/components/responses/RateLimitedRead"
           }
         }
+      },
+      "post": {
+        "summary": "Create a message template",
+        "operationId": "createMessageTemplate",
+        "x-didit-sdk": {
+          "resource": "messages.templates",
+          "method": "create",
+          "auth": "api_key",
+          "server": true
+        },
+        "tags": [
+          "Messages"
+        ],
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "description": "One message, written once, with a text per channel (SMS, WhatsApp, email) and language. Name your own `{{variables}}` (letters, digits and `_`) and give an example of each in `variable_examples`: WhatsApp reviews each WhatsApp text with them, so a WhatsApp text cannot be sent until it is approved (see `whatsapp.status`). Send a message from the template with `template_id` and `variables` on `POST /v3/messages/`.\n\nNames do not have to be unique: each call creates a new template with its own `id`. To retry safely, send an `Idempotency-Key`.\n\nA scoped API key needs write access to messages.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMessageTemplateRequest"
+              },
+              "example": {
+                "name": "Order shipped",
+                "description": "Sent when an order leaves the warehouse.",
+                "variable_examples": {
+                  "customer": "Ana",
+                  "order_number": "1042"
+                },
+                "contents": [
+                  {
+                    "channel": "email",
+                    "language": "en",
+                    "subject": "Order {{order_number}} ships today",
+                    "body": "Hi {{customer}},\n\nyour order {{order_number}} ships today."
+                  },
+                  {
+                    "channel": "sms",
+                    "language": "en",
+                    "body": "Hi {{customer}}, order {{order_number}} ships today."
+                  },
+                  {
+                    "channel": "whatsapp",
+                    "language": "en",
+                    "body": "Hi {{customer}}, order {{order_number}} ships today."
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The template, created at version 1.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageTemplate"
+                },
+                "example": {
+                  "id": "3b7f2c1e-9d4a-4e6b-8a15-6c0d2f9e7a42",
+                  "name": "Order shipped",
+                  "description": "Sent when an order leaves the warehouse.",
+                  "channels": [
+                    "email",
+                    "sms",
+                    "whatsapp"
+                  ],
+                  "languages": [
+                    "en"
+                  ],
+                  "variables": [
+                    "order_number",
+                    "customer"
+                  ],
+                  "variable_examples": {
+                    "customer": "Ana",
+                    "order_number": "1042"
+                  },
+                  "whatsapp": {
+                    "status": "pending",
+                    "reason": ""
+                  },
+                  "version": 1,
+                  "contents": [
+                    {
+                      "channel": "email",
+                      "language": "en",
+                      "subject": "Order {{order_number}} ships today",
+                      "body": "Hi {{customer}},\n\nyour order {{order_number}} ships today.",
+                      "whatsapp": null,
+                      "updated_at": "2026-11-21T10:00:00Z"
+                    },
+                    {
+                      "channel": "sms",
+                      "language": "en",
+                      "subject": null,
+                      "body": "Hi {{customer}}, order {{order_number}} ships today.",
+                      "whatsapp": null,
+                      "updated_at": "2026-11-21T10:00:00Z"
+                    },
+                    {
+                      "channel": "whatsapp",
+                      "language": "en",
+                      "subject": null,
+                      "body": "Hi {{customer}}, order {{order_number}} ships today.",
+                      "whatsapp": {
+                        "status": "pending",
+                        "reason": ""
+                      },
+                      "updated_at": "2026-11-21T10:00:00Z"
+                    }
+                  ],
+                  "created_at": "2026-11-21T10:00:00Z",
+                  "updated_at": "2026-11-21T10:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The response names the invalid field. Check for a missing `name`, a missing or empty `contents` list (`Add the text for at least one channel.`), two texts for the same channel and language, a text over its channel limit, an invalid variable name, a missing WhatsApp example (except `app_name`), or an example for a variable no text uses."
+          },
+          "403": {
+            "description": "A scoped API key without write access to messages (`This API key has no write access to messages.`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageAccessDenied"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitedWrite"
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl -X POST 'https://verification.didit.me/v3/messages/templates/' \\\n  -H 'x-api-key: YOUR_API_KEY' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"name\": \"Order shipped\",\n  \"description\": \"Sent when an order leaves the warehouse.\",\n  \"variable_examples\": {\n    \"customer\": \"Ana\",\n    \"order_number\": \"1042\"\n  },\n  \"contents\": [\n    {\n      \"channel\": \"email\",\n      \"language\": \"en\",\n      \"subject\": \"Order {{order_number}} ships today\",\n      \"body\": \"Hi {{customer}},\\n\\nyour order {{order_number}} ships today.\"\n    },\n    {\n      \"channel\": \"sms\",\n      \"language\": \"en\",\n      \"body\": \"Hi {{customer}}, order {{order_number}} ships today.\"\n    },\n    {\n      \"channel\": \"whatsapp\",\n      \"language\": \"en\",\n      \"body\": \"Hi {{customer}}, order {{order_number}} ships today.\"\n    }\n  ]\n}'"
+          }
+        ]
       }
     },
     "/v3/messages/conversations/": {
@@ -167402,6 +167610,46 @@
               "$ref": "#/components/schemas/MessageTemplateContentInput"
             },
             "description": "Every text the template should have: one per channel and language. Texts you leave out are removed."
+          }
+        }
+      },
+      "CreateMessageTemplateRequest": {
+        "type": "object",
+        "description": "A new template: its name and at least one text. Add an example for each variable a WhatsApp text uses, except `app_name`.",
+        "required": [
+          "name",
+          "contents"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Your name for the template. It does not have to be unique."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "variable_examples": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "maxProperties": 500,
+            "description": "Examples are optional for variables used only in SMS or email. WhatsApp requires an example for each variable in a WhatsApp text except `app_name`. Each example must name a variable used by at least one text. A template can hold up to 500 examples. Each text can use up to 50 distinct variables plus `app_name`. Didit fills `app_name` with your application's name by default. If you supply it when sending, it counts toward the limit of 50 values per send.",
+            "example": {
+              "customer": "Ana",
+              "order_number": "1042"
+            }
+          },
+          "contents": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/MessageTemplateContentInput"
+            },
+            "description": "Every text the template has: one per channel and language."
           }
         }
       },
