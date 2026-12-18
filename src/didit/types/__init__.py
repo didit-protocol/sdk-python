@@ -3503,6 +3503,9 @@ if TYPE_CHECKING:
     from didit.types.messages.telegram_links.create_params import (
         MessagesTelegramLinksCreateParams as MessagesTelegramLinksCreateParams,
     )
+    from didit.types.messages.templates.create_params import (
+        MessagesTemplatesCreateParams as MessagesTemplatesCreateParams,
+    )
     from didit.types.messages.templates.update_params import (
         MessagesTemplatesUpdateParams as MessagesTemplatesUpdateParams,
     )
@@ -5105,6 +5108,7 @@ _MODULES: dict[str, str] = {
     "MessagesSendParamsVariant2Options": "messages.send_params",
     "MessagesSettings": "components.messages_settings",
     "MessagesTelegramLinksCreateParams": "messages.telegram_links.create_params",
+    "MessagesTemplatesCreateParams": "messages.templates.create_params",
     "MessagesTemplatesUpdateParams": "messages.templates.update_params",
     "MessagesUpdateSettingsParams": "messages.update_settings_params",
     "MessagingConfiguration": "components.messaging_configuration",
@@ -6752,6 +6756,7 @@ __all__ = [
     "MessagesSendParamsVariant2Options",
     "MessagesSettings",
     "MessagesTelegramLinksCreateParams",
+    "MessagesTemplatesCreateParams",
     "MessagesTemplatesUpdateParams",
     "MessagesUpdateSettingsParams",
     "MessagingConfiguration",

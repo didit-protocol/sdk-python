@@ -34,7 +34,7 @@ __all__ = [
 class MessagesTemplates(SyncAPIResource):
     """The ``messages.templates`` resource of the Didit API.
 
-    Methods: ``delete``, ``list``, ``retrieve``, ``update``.
+    Methods: ``create``, ``delete``, ``list``, ``retrieve``, ``update``.
     """
 
     @cached_property
@@ -98,6 +98,61 @@ class MessagesTemplates(SyncAPIResource):
                     "limit": limit,
                     "offset": offset,
                 },
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+            ),
+        )
+
+    def create(
+        self,
+        *,
+        name: str,
+        contents: Sequence[MessageTemplateContentInput],
+        description: str | NotGiven = NOT_GIVEN,
+        variable_examples: Mapping[str, str] | NotGiven = NOT_GIVEN,
+        idempotency_key: str | NotGiven = NOT_GIVEN,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
+    ) -> MessageTemplate:
+        """Create a message template.
+
+        One message, written once, with a text per channel (SMS, WhatsApp, email) and language. Name your own `{{variables}}` (letters, digits and `_`) and give an example of each in `variable_examples`: WhatsApp reviews each WhatsApp text with them, so a WhatsApp text cannot be sent until it is approved (see `whatsapp.status`). Send a message from the template with `template_id` and `variables` on `POST /v3/messages/`.
+
+        Names do not have to be unique: each call creates a new template with its own `id`. To retry safely, send an `Idempotency-Key`.
+
+        A scoped API key needs write access to messages.
+
+        ``POST /v3/messages/templates/``
+
+        Args:
+          name: Your name for the template. It does not have to be unique.
+          contents: Every text the template has: one per channel and language.
+          description
+          variable_examples: Examples are optional for variables used only in SMS or email. WhatsApp requires an example for each variable in a WhatsApp text except `app_name`. Each example must name a variable used by at least one text. A template can hold up to 500 examples. Each text can use up to 50 distinct variables plus `app_name`. Didit fills `app_name` with your application's name by default. If you supply it when sending, it counts toward the limit of 50 values per send.
+          idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
+          extra_headers: Headers to add to (or, with ``None``, remove from) this request.
+          extra_query: Query parameters to add to this request.
+          extra_body: Top-level JSON fields to add to this request's body.
+          timeout: Overrides the client's timeout for this request, in seconds.
+        """
+        return cast(
+            "MessageTemplate",
+            self._client.request(
+                "post",
+                "/v3/messages/templates/",
+                cast_to=MessageTemplate,
+                auth="api_key",
+                body={
+                    "name": name,
+                    "contents": contents,
+                    "description": description,
+                    "variable_examples": variable_examples,
+                },
+                headers={"Idempotency-Key": idempotency_key},
                 extra_headers=extra_headers,
                 extra_query=extra_query,
                 extra_body=extra_body,
@@ -246,7 +301,7 @@ class MessagesTemplates(SyncAPIResource):
 class AsyncMessagesTemplates(AsyncAPIResource):
     """The ``messages.templates`` resource of the Didit API.
 
-    Methods: ``delete``, ``list``, ``retrieve``, ``update``.
+    Methods: ``create``, ``delete``, ``list``, ``retrieve``, ``update``.
     """
 
     @cached_property
@@ -310,6 +365,61 @@ class AsyncMessagesTemplates(AsyncAPIResource):
                     "limit": limit,
                     "offset": offset,
                 },
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+            ),
+        )
+
+    async def create(
+        self,
+        *,
+        name: str,
+        contents: Sequence[MessageTemplateContentInput],
+        description: str | NotGiven = NOT_GIVEN,
+        variable_examples: Mapping[str, str] | NotGiven = NOT_GIVEN,
+        idempotency_key: str | NotGiven = NOT_GIVEN,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
+    ) -> MessageTemplate:
+        """Create a message template.
+
+        One message, written once, with a text per channel (SMS, WhatsApp, email) and language. Name your own `{{variables}}` (letters, digits and `_`) and give an example of each in `variable_examples`: WhatsApp reviews each WhatsApp text with them, so a WhatsApp text cannot be sent until it is approved (see `whatsapp.status`). Send a message from the template with `template_id` and `variables` on `POST /v3/messages/`.
+
+        Names do not have to be unique: each call creates a new template with its own `id`. To retry safely, send an `Idempotency-Key`.
+
+        A scoped API key needs write access to messages.
+
+        ``POST /v3/messages/templates/``
+
+        Args:
+          name: Your name for the template. It does not have to be unique.
+          contents: Every text the template has: one per channel and language.
+          description
+          variable_examples: Examples are optional for variables used only in SMS or email. WhatsApp requires an example for each variable in a WhatsApp text except `app_name`. Each example must name a variable used by at least one text. A template can hold up to 500 examples. Each text can use up to 50 distinct variables plus `app_name`. Didit fills `app_name` with your application's name by default. If you supply it when sending, it counts toward the limit of 50 values per send.
+          idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
+          extra_headers: Headers to add to (or, with ``None``, remove from) this request.
+          extra_query: Query parameters to add to this request.
+          extra_body: Top-level JSON fields to add to this request's body.
+          timeout: Overrides the client's timeout for this request, in seconds.
+        """
+        return cast(
+            "MessageTemplate",
+            await self._client.request(
+                "post",
+                "/v3/messages/templates/",
+                cast_to=MessageTemplate,
+                auth="api_key",
+                body={
+                    "name": name,
+                    "contents": contents,
+                    "description": description,
+                    "variable_examples": variable_examples,
+                },
+                headers={"Idempotency-Key": idempotency_key},
                 extra_headers=extra_headers,
                 extra_query=extra_query,
                 extra_body=extra_body,
@@ -459,6 +569,7 @@ class MessagesTemplatesWithRawResponse:
     def __init__(self, resource: MessagesTemplates) -> None:
         self._resource = resource
         self.list = to_raw_response_wrapper(resource.list)
+        self.create = to_raw_response_wrapper(resource.create)
         self.retrieve = to_raw_response_wrapper(resource.retrieve)
         self.delete = to_raw_response_wrapper(resource.delete)
         self.update = to_raw_response_wrapper(resource.update)
@@ -468,6 +579,7 @@ class AsyncMessagesTemplatesWithRawResponse:
     def __init__(self, resource: AsyncMessagesTemplates) -> None:
         self._resource = resource
         self.list = async_to_raw_response_wrapper(resource.list)
+        self.create = async_to_raw_response_wrapper(resource.create)
         self.retrieve = async_to_raw_response_wrapper(resource.retrieve)
         self.delete = async_to_raw_response_wrapper(resource.delete)
         self.update = async_to_raw_response_wrapper(resource.update)
@@ -477,6 +589,7 @@ class MessagesTemplatesWithStreamingResponse:
     def __init__(self, resource: MessagesTemplates) -> None:
         self._resource = resource
         self.list = to_streamed_response_wrapper(resource.list)
+        self.create = to_streamed_response_wrapper(resource.create)
         self.retrieve = to_streamed_response_wrapper(resource.retrieve)
         self.delete = to_streamed_response_wrapper(resource.delete)
         self.update = to_streamed_response_wrapper(resource.update)
@@ -486,6 +599,7 @@ class AsyncMessagesTemplatesWithStreamingResponse:
     def __init__(self, resource: AsyncMessagesTemplates) -> None:
         self._resource = resource
         self.list = async_to_streamed_response_wrapper(resource.list)
+        self.create = async_to_streamed_response_wrapper(resource.create)
         self.retrieve = async_to_streamed_response_wrapper(resource.retrieve)
         self.delete = async_to_streamed_response_wrapper(resource.delete)
         self.update = async_to_streamed_response_wrapper(resource.update)
