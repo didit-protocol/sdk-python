@@ -5258,7 +5258,7 @@
                     }
                   },
                   "Ineligible: no User": {
-                    "summary": "Retention requested on a session created without vendor_data",
+                    "summary": "Retention requested on a KYC session with no linked User",
                     "value": {
                       "session_id": "7a1e9c2d-5f4b-4c3a-8e2d-1b0a9f8e7d6c",
                       "session_number": 1031,
