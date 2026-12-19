@@ -25,6 +25,9 @@ class DatabaseValidationValidateResponseDatabaseValidationErrors(BaseModel):
     retryable: bool | None = None
     """`true` when the service produced no answer and retrying it later can succeed; `false` when the source refused the data it was sent and the input must be corrected first."""
 
+    missing_required_fields: list[str] | None = None
+    """Present on a `secondary_check_requires_input` entry: the fields the secondary check needs before it can run (for example `address_element_1` and `address_element_5`). Send them and try again."""
+
 
 class DatabaseValidationValidateResponseDatabaseValidationValidationsVariant1(BaseModel):
     """Per-service validation result (returned when `save_api_request=true`, the default, and for any request that names `mex_sat_taxpayer_lists`)."""

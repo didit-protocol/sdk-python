@@ -86,7 +86,7 @@ class DatabaseValidationValidateParams(TypedDict, total=False):
     """Gender: `M`, `F`, or `X` (other/unknown). Required for Argentina's RENAPER validation (`arg_renaper`)."""
 
     address: DatabaseValidationValidateParamsAddressVariant1 | str
-    """Residential address. Prefer the structured object `{"street_1":"123 Main St","street_2":"Apt 4B","city":"Springfield","region":"IL","postal_code":"62701","country":"US"}`; a complete single-line string is still accepted. Required by address-verification services; when a service defines address requirements, missing parts return `400` with `address_fields_required_by`."""
+    """Residential address. Prefer the structured object `{"street_1":"123 Main St","street_2":"Apt 4B","city":"Springfield","region":"IL","postal_code":"62701","country":"US"}`; a complete single-line string is still accepted. Required by address-verification services, except where a service says otherwise (for example `idn_residential_identity_card` needs no address up front); when a service defines address requirements, missing parts return `400` with `address_fields_required_by`. A service whose address is conditional reports it differently: Indonesia's secondary check returns the error `secondary_check_requires_input` with `missing_required_fields` (see the Failures section), and a request it refuses before any lookup returns `invalid_screened_data`, not `address_fields_required_by`."""
 
     address_element_1: str
     """Street address including street number and type. If omitted, derived from `address`."""
