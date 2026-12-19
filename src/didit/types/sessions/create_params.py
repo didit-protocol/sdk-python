@@ -132,7 +132,7 @@ class SessionsCreateParamsExpectedDetails(TypedDict, total=False):
     """The address in a human readable format, including as much information as possible. For example, `123 Main St, San Francisco, CA 94105, USA`. When provided, you must also pass `country` or `poa_country`, otherwise the request fails with `400`."""
 
     identification_number: str
-    """The user's document number, personal number, or tax number. For example, `123456789`."""
+    """The user's document number, personal number, or tax number. For example, `123456789`. On a 2024 Vietnamese identity card that reports twelve digits, a nine-digit value does not match."""
 
     identification_number_type: Literal["NIN", "BVN"] | str | None
     """Which kind of number `identification_number` is, for countries whose ID-number lookup accepts more than one (Nigeria: `NIN` or `BVN`). It names the kind of number only: it is not compared with what the person submits, so it never raises a mismatch warning. Send `null` or omit it for none. Unknown values are rejected with `400`."""

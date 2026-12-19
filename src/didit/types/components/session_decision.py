@@ -935,7 +935,7 @@ class SessionDecisionExpectedDetails(BaseModel):
     """The address in a human readable format, including as much information as possible. For example, `123 Main St, San Francisco, CA 94105, USA`."""
 
     identification_number: str | None = None
-    """The user's document number, personal number, or tax number. For example, `123456789`."""
+    """The user's document number, personal number, or tax number. For example, `123456789`. On a 2024 Vietnamese identity card that reports twelve digits, a nine-digit value does not match."""
 
     identification_number_type: Literal["NIN", "BVN"] | str | None = None
     """Which kind of number `identification_number` is (Nigeria: `NIN` or `BVN`), or `null` when none was sent."""
@@ -1660,10 +1660,10 @@ class SessionDecisionIdVerifications(BaseModel):
     """Accepted document subtype code from the workflow document settings, including the document region when applicable. Examples: `ID_CARD_GENERIC`, `QUEENSLAND_DRIVER_LICENSE_GENERIC`."""
 
     document_number: str | None = None
-    """Document identification number"""
+    """Document identification number. A Vietnamese identity card (2021 and 2024 designs) prints one twelve-digit number. It is returned here when it is read from the card's front print, or from the QR code on the back of a 2024 card, and both conditions hold: its last nine digits equal the MRZ's document-number field (not the MRZ's optional data), and, when the MRZ's verified optional data holds a whole number, it equals it. For the QR code, the MRZ's document-number field must also pass its own check digit. Otherwise, when the MRZ document number was extracted, its nine digits are returned, for example when the QR code on the front of a 2021 card is read, or when the QR code on the back of a 2024 card is read and the MRZ's document-number check digit fails. After an NFC chip read the twelve digits are kept only when they end with the chip's DG1 document number and equal the whole number DG1 holds, when it holds one."""
 
     personal_number: str | None = None
-    """Personal identification number"""
+    """Personal identification number. On a Vietnamese identity card (2021 and 2024 designs) after an NFC chip read, the twelve-digit number DG1's optional data starts with, for example `046200007664` for `046200007664<<1`."""
 
     portrait_image: str | None = None
     """URL of the portrait image"""

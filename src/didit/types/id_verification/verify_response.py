@@ -218,6 +218,7 @@ class IdVerificationVerifyResponseIdVerification(BaseModel):
     """Finer-grained subtype when available (e.g. `ID_CARD_GENERIC`, `EPASSPORT`)."""
 
     document_number: str | None = None
+    """Document number. A Vietnamese identity card (2021 and 2024 designs) prints one twelve-digit number. This endpoint returns those twelve digits when they are read from the card's front print, their last nine digits equal the MRZ's document-number field and, when the MRZ's verified optional data holds a whole number, they equal it. Otherwise, when the MRZ document number was extracted, it returns the MRZ's nine digits."""
 
     personal_number: str | None = None
     """Secondary personal/national number printed on some documents."""
