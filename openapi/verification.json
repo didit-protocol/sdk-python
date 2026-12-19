@@ -15050,7 +15050,7 @@
             "$ref": "#/components/parameters/IdempotencyKey"
           }
         ],
-        "description": "Validate a person's identity data against official government and registry sources — CPF in Brazil, RENAPER in Argentina, DNI registries in Spain and Peru, INE in Mexico, and 100+ more live services across 41 countries plus a Global group of multi-country sources (more countries are activated on demand).\n\n**Service selection.** Each country exposes one or more catalog services identified by a `service_id` (e.g. `bra_cpf`, `arg_renaper`, `pan_cedula_sib`). Pin the services you want with the `services` array — if you omit it, exactly **one** default service runs (the longest-established live service for the country). Sending `services` also switches the response to the extended shape with `services_used` and `match_score`. Discover services, their required fields, and prices via `GET /v1/organization/database-validation-countries/` (a catalog endpoint not documented in this spec) or the Business Console workflow editor. Some services are flagged `requires_consent=true` in the catalog and demand `consent=true`; others require onboarding for your organization before they can be called.\n\n**Input fields.** `identification_number` is a universal field that maps to the right country-specific field automatically (see its description). Country format rules are enforced before any provider is called (e.g. BRA CPF must be exactly 11 digits) and format failures are never billed. Biometric services need a `selfie` upload (multipart only); Argentina RENAPER additionally requires `gender`.\n\n**Results.** Each service returns a field-by-field `validation` map plus a vendor-neutral `outcome_code` (`MATCH`, `PARTIAL_MATCH`, `NO_MATCH`, `DOCUMENT_NOT_FOUND`, `INVALID_DOCUMENT_FORMAT`, `INVALID_INPUT`, `MINOR_BLOCKED`, `DECEASED`, `BIOMETRIC_NO_MATCH`, `BIOMETRIC_IMAGE_UNUSABLE`, `INCONCLUSIVE`, `DOCUMENT_SUPERSEDED`, `REGISTRY_UNAVAILABLE`, `REGISTRY_ERROR`). Note the distinctions: `NO_MATCH` is a definitive mismatch, `INCONCLUSIVE` means the registry could not confirm either way (review, not decline), and `BIOMETRIC_IMAGE_UNUSABLE` is a technical selfie problem (retake), unlike the definitive `BIOMETRIC_NO_MATCH`. The overall `match_type` aggregates the services that compared fields (any full → `full_match`, else any partial → `partial_match`, else `no_match`), except that a rejected fingerprint, a fraud-list hit and a deceased flag without compared fields override it whatever another service returned; a rejected selfie makes only its own service `no_match`. `status` is the decision: the results raise warnings, and `no_match_action`/`partial_match_action` decide what each warning does (see `match_type` and `status` in the response). `validation_type` is derived: `two_by_two` when two or more distinct services produced a full match (on the identification number, on full name + date of birth together, or on the address without contradictions), else `one_by_one`. A screening is not identity evidence: `match_type`, `validation_type` (which can also be `not_enabled`) and `match_score` count `mex_sat_taxpayer_lists` only when it is the only service named, as those response fields describe.\n\n**Persistence.** `save_api_request` defaults to **true**: the result is stored as a session (`request_id` works with `GET /v3/session/{sessionId}/decision/`), appears in the console, and fires a `status.updated` webhook. It also controls the `validations` shape — per-service objects when saved, a merged `{field: match}` map when not (a request that names `mex_sat_taxpayer_lists` gets the per-service objects either way).\n\n**Billing.** Per-service: each service that returns a billable result is charged its own catalog price. Failed or skipped services are not billed, and requests rejected with `400` cost nothing. That includes a service whose first source does not hold everyone, finds no match and hands the check to a second source that then does not answer: the service ends `REGISTRY_UNAVAILABLE` and the first source's no-match is not billed. Before a live call, Didit checks whether eligible credit or available [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace) covers the total admission price for the selected services (see `403`).\n\n**Failures.** When no selected service returned a result, `validation_errors` lists every error, and the response is HTTP `400` when every one of them is `provider_rejected_input` or `invalid_screened_data` and HTTP `502` when any other error is among them. After a `400`, correct the input before trying again. When every attempt was refused and at least one source answered but rejected the values it was sent (`provider_invalid_input`, `provider_validation_error`), correct the input: retrying the same values cannot succeed. When a source did not answer (`empty_provider_response`, `retryable: true`), try again later. Nothing is billed (a session is still recorded with status `In Review` when `save_api_request=true`). When only some services fail, the `200` response leaves them out of `services_used`, and `database_validation.errors` carries reasons for some of them (a source that returned nothing, refused to run the query, or rejected the values it was sent) but is not a complete list: compare the services you requested with `services_used` to find every one that returned no result.\n\n**Sandbox.** Keys from sandbox applications skip the registry calls and billing and return a static `full_match` response — the sandbox payload always includes `services_used` and `match_score: 100` regardless of how `services` was sent, so don't validate the live extended-shape gating or the 0.0–1.0 `match_score` fraction against sandbox responses.\n\nSend the request as `application/json`, or as `multipart/form-data` when uploading a `selfie`.",
+        "description": "Validate a person's identity data against official government and registry sources — CPF in Brazil, RENAPER in Argentina, DNI registries in Spain and Peru, INE in Mexico, and 100+ more live services across 41 countries plus a Global group of multi-country sources (more countries are activated on demand).\n\n**Service selection.** Each country exposes one or more catalog services identified by a `service_id` (e.g. `bra_cpf`, `arg_renaper`, `pan_cedula_sib`). Pin the services you want with the `services` array — if you omit it, exactly **one** default service runs (the longest-established live service for the country). Sending `services` also switches the response to the extended shape with `services_used` and `match_score`. Discover services, their required fields, and prices via `GET /v1/organization/database-validation-countries/` (a catalog endpoint not documented in this spec) or the Business Console workflow editor. Some services are flagged `requires_consent=true` in the catalog and demand `consent=true`; others require onboarding for your organization before they can be called.\n\n**Input fields.** `identification_number` is a universal field that maps to the right country-specific field automatically (see its description). Country format rules are enforced before any provider is called (e.g. BRA CPF must be exactly 11 digits) and format failures are never billed. Biometric services need a `selfie` upload (multipart only); Argentina RENAPER additionally requires `gender`.\n\n**Results.** Each service returns a field-by-field `validation` map plus a vendor-neutral `outcome_code` (`MATCH`, `PARTIAL_MATCH`, `NO_MATCH`, `DOCUMENT_NOT_FOUND`, `INVALID_DOCUMENT_FORMAT`, `INVALID_INPUT`, `MINOR_BLOCKED`, `DECEASED`, `BIOMETRIC_NO_MATCH`, `BIOMETRIC_IMAGE_UNUSABLE`, `INCONCLUSIVE`, `DOCUMENT_SUPERSEDED`, `REGISTRY_UNAVAILABLE`, `REGISTRY_ERROR`). Note the distinctions: `NO_MATCH` is a definitive mismatch, `INCONCLUSIVE` means the registry could not confirm either way (review, not decline), and `BIOMETRIC_IMAGE_UNUSABLE` is a technical selfie problem (retake), unlike the definitive `BIOMETRIC_NO_MATCH`. The overall `match_type` aggregates the services that compared fields (any full → `full_match`, else any partial → `partial_match`, else `no_match`), except that a rejected fingerprint, a fraud-list hit and a deceased flag without compared fields override it whatever another service returned; a rejected selfie makes only its own service `no_match`. `status` is the decision: the results raise warnings, and `no_match_action`/`partial_match_action` decide what each warning does (see `match_type` and `status` in the response). `validation_type` is derived: `two_by_two` when two or more distinct services produced a full match (on the identification number, on full name + date of birth together, or on the address without contradictions), else `one_by_one`. A screening is not identity evidence: `match_type`, `validation_type` (which can also be `not_enabled`) and `match_score` count `mex_sat_taxpayer_lists` only when it is the only service named, as those response fields describe.\n\n**Persistence.** `save_api_request` defaults to **true**: the result is stored as a session (`request_id` works with `GET /v3/session/{sessionId}/decision/`), appears in the console, and fires a `status.updated` webhook. It also controls the `validations` shape — per-service objects when saved, a merged `{field: match}` map when not (a request that names `mex_sat_taxpayer_lists` gets the per-service objects either way).\n\n**Billing.** Per-service: each service that returns a billable result is charged its own catalog price. Failed or skipped services are not billed, and requests rejected with `400` cost nothing. That includes a service whose first source does not hold everyone, finds no match and hands the check to a second source that then does not answer: the service ends `REGISTRY_UNAVAILABLE` and the first source's no-match is not billed. Before a live call, Didit checks whether eligible credit or available [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace) covers the total admission price for the selected services (see `403`).\n\n**Failures.** When no selected service returned a result, `validation_errors` lists every error, and the response is HTTP `400` when every one of them is `provider_rejected_input`, `invalid_screened_data` or `secondary_check_requires_input` and HTTP `502` when any other error is among them. After a `400`, correct the input before trying again. `secondary_check_requires_input` means a source searched without confirming the person and the service's secondary check needs fields the request did not include, listed in the error's `missing_required_fields`: for `idn_residential_identity_card`, which itself needs no address, the street address (`address_element_1`) and the postal code (`address_element_5`). Send them and try again; such a check is not billed. When every attempt was refused and at least one source answered but rejected the values it was sent (`provider_invalid_input`, `provider_validation_error`), correct the input: retrying the same values cannot succeed. When a source did not answer (`empty_provider_response`, `retryable: true`), try again later. Nothing is billed (a session is still recorded with status `In Review` when `save_api_request=true`). When only some services fail, the `200` response leaves them out of `services_used`, and `database_validation.errors` carries reasons for some of them (a source that returned nothing, refused to run the query, or rejected the values it was sent) but is not a complete list: compare the services you requested with `services_used` to find every one that returned no result.\n\n**Sandbox.** Keys from sandbox applications skip the registry calls and billing and return a static `full_match` response — the sandbox payload always includes `services_used` and `match_score: 100` regardless of how `services` was sent, so don't validate the live extended-shape gating or the 0.0–1.0 `match_score` fraction against sandbox responses.\n\nSend the request as `application/json`, or as `multipart/form-data` when uploading a `selfie`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -15175,7 +15175,7 @@
                     "description": "Gender: `M`, `F`, or `X` (other/unknown). Required for Argentina's RENAPER validation (`arg_renaper`)."
                   },
                   "address": {
-                    "description": "Residential address. Prefer the structured object `{\"street_1\":\"123 Main St\",\"street_2\":\"Apt 4B\",\"city\":\"Springfield\",\"region\":\"IL\",\"postal_code\":\"62701\",\"country\":\"US\"}`; a complete single-line string is still accepted. Required by address-verification services; when a service defines address requirements, missing parts return `400` with `address_fields_required_by`.",
+                    "description": "Residential address. Prefer the structured object `{\"street_1\":\"123 Main St\",\"street_2\":\"Apt 4B\",\"city\":\"Springfield\",\"region\":\"IL\",\"postal_code\":\"62701\",\"country\":\"US\"}`; a complete single-line string is still accepted. Required by address-verification services, except where a service says otherwise (for example `idn_residential_identity_card` needs no address up front); when a service defines address requirements, missing parts return `400` with `address_fields_required_by`. A service whose address is conditional reports it differently: Indonesia's secondary check returns the error `secondary_check_requires_input` with `missing_required_fields` (see the Failures section), and a request it refuses before any lookup returns `invalid_screened_data`, not `address_fields_required_by`.",
                     "oneOf": [
                       {
                         "type": "object",
@@ -15608,7 +15608,7 @@
                     "description": "Gender: `M`, `F`, or `X` (other/unknown). Required for Argentina's RENAPER validation (`arg_renaper`)."
                   },
                   "address": {
-                    "description": "Residential address. Prefer the structured object `{\"street_1\":\"123 Main St\",\"street_2\":\"Apt 4B\",\"city\":\"Springfield\",\"region\":\"IL\",\"postal_code\":\"62701\",\"country\":\"US\"}`; a complete single-line string is still accepted. Required by address-verification services; when a service defines address requirements, missing parts return `400` with `address_fields_required_by`.",
+                    "description": "Residential address. Prefer the structured object `{\"street_1\":\"123 Main St\",\"street_2\":\"Apt 4B\",\"city\":\"Springfield\",\"region\":\"IL\",\"postal_code\":\"62701\",\"country\":\"US\"}`; a complete single-line string is still accepted. Required by address-verification services, except where a service says otherwise (for example `idn_residential_identity_card` needs no address up front); when a service defines address requirements, missing parts return `400` with `address_fields_required_by`. A service whose address is conditional reports it differently: Indonesia's secondary check returns the error `secondary_check_requires_input` with `missing_required_fields` (see the Failures section), and a request it refuses before any lookup returns `invalid_screened_data`, not `address_fields_required_by`.",
                     "oneOf": [
                       {
                         "type": "object",
@@ -16144,6 +16144,13 @@
                                 "type": "boolean",
                                 "description": "`true` when the service produced no answer and retrying it later can succeed; `false` when the source refused the data it was sent and the input must be corrected first.",
                                 "example": true
+                              },
+                              "missing_required_fields": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Present on a `secondary_check_requires_input` entry: the fields the secondary check needs before it can run (for example `address_element_1` and `address_element_5`). Send them and try again."
                               }
                             }
                           }
@@ -16355,7 +16362,7 @@
             }
           },
           "400": {
-            "description": "Validation error - nothing is billed. Preflight field errors occur before any external call. When no selected service returned a result and every error is `provider_rejected_input` or `invalid_screened_data`, the response instead includes `validation_errors` (see **Failures** in the endpoint description); correct the input before retrying. Field-level problems use DRF's standard envelope; catalog problems return a `services` array (plus `requires_onboarding` or `services_requiring_consent` when relevant); missing-field errors include `fields_required_by` mapping each missing field to the services that demand it; services that need at least one extra identifier (e.g. `usa_states_credit_bureau`, which cannot verify a name alone) return `any_field_required_by` mapping each service to the fields of which at least one must be present; format problems checked per service return `invalid_fields_by_service`.",
+            "description": "Validation error - nothing is billed. Preflight field errors occur before any external call. When no selected service returned a result and every error is `provider_rejected_input`, `invalid_screened_data` or `secondary_check_requires_input`, the response instead includes `validation_errors` (see **Failures** in the endpoint description); correct the input before retrying. Field-level problems use DRF's standard envelope; catalog problems return a `services` array (plus `requires_onboarding` or `services_requiring_consent` when relevant); missing-field errors include `fields_required_by` mapping each missing field to the services that demand it; services that need at least one extra identifier (e.g. `usa_states_credit_bureau`, which cannot verify a name alone) return `any_field_required_by` mapping each service to the fields of which at least one must be present; format problems checked per service return `invalid_fields_by_service`.",
             "content": {
               "application/json": {
                 "examples": {
@@ -16441,6 +16448,23 @@
                         }
                       ]
                     }
+                  },
+                  "Secondary check needs more input": {
+                    "summary": "Searched, not confirmed, and the secondary check needs the postal code",
+                    "value": {
+                      "error": "Database validation could not be completed with the data submitted. The person was not confirmed, and the check needs more data to finish: `validation_errors` names the missing fields. Send them and try again; retrying the same values cannot succeed.",
+                      "validation_errors": [
+                        {
+                          "service_id": "idn_residential_identity_card",
+                          "code": "secondary_check_requires_input",
+                          "message": "The person was searched for and not confirmed. The secondary check needs the postal code (`address_element_5`), which the request did not include, so it did not run. Send it and try again; retrying the same values cannot succeed.",
+                          "missing_required_fields": [
+                            "address_element_5"
+                          ],
+                          "retryable": false
+                        }
+                      ]
+                    }
                   }
                 },
                 "schema": {
@@ -16463,7 +16487,7 @@
                     },
                     "validation_errors": {
                       "type": "array",
-                      "description": "Present when no selected service returned a result and every error is `provider_rejected_input` or `invalid_screened_data`.",
+                      "description": "Present when no selected service returned a result and every error is `provider_rejected_input`, `invalid_screened_data` or `secondary_check_requires_input`.",
                       "items": {
                         "type": "object",
                         "properties": {
@@ -16475,6 +16499,13 @@
                           },
                           "message": {
                             "type": "string"
+                          },
+                          "missing_required_fields": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The fields to send before retrying: on `invalid_screened_data`, the required fields the request lacked; on `secondary_check_requires_input`, the fields the secondary check needs (for example `address_element_1` and `address_element_5`)."
                           },
                           "retryable": {
                             "type": "boolean",
@@ -16556,7 +16587,7 @@
             }
           },
           "502": {
-            "description": "No selected service returned a result, and at least one error is neither `provider_rejected_input` nor `invalid_screened_data` (see **Failures** in the endpoint description). Inspect each validation_errors entry before retrying; HTTP 502 alone does not establish a transient failure. An empty_provider_response with retryable: true indicates unavailable or unexplained results, including a refused primary followed by an unavailable fallback. Legacy provider_invalid_input and provider_validation_error entries instead require corrected input and may omit retryable. Nothing is billed. When save_api_request=true, the failed attempt is recorded as a session with status In Review. Partial failures return 200 with database_validation.errors.",
+            "description": "No selected service returned a result, and at least one error is none of `provider_rejected_input`, `invalid_screened_data` and `secondary_check_requires_input` (see **Failures** in the endpoint description). Inspect each validation_errors entry before retrying; HTTP 502 alone does not establish a transient failure. An empty_provider_response with retryable: true indicates unavailable or unexplained results, including a refused primary followed by an unavailable fallback. Legacy provider_invalid_input and provider_validation_error entries instead require corrected input and may omit retryable. Nothing is billed. When save_api_request=true, the failed attempt is recorded as a session with status In Review. Partial failures return 200 with database_validation.errors.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16582,6 +16613,13 @@
                           "retryable": {
                             "type": "boolean",
                             "description": "Whether retrying later can resolve this service failure. False means correct the supplied input first."
+                          },
+                          "missing_required_fields": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Present on a `secondary_check_requires_input` entry: the fields the secondary check needs before it can run (for example `address_element_1` and `address_element_5`). Send them and try again."
                           }
                         }
                       }
