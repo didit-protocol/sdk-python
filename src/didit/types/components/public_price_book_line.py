@@ -8,7 +8,7 @@ __all__ = ["PublicPriceBookLine"]
 
 class PublicPriceBookLine(BaseModel):
     key: str
-    """The usage type the price applies to, as usage and invoices name it."""
+    """The usage type the price applies to, as usage and invoices name it (for example `message_email` or `event_ip_lookup` for uncached monitoring event IP lookups)."""
 
     product: str
     """The product the usage belongs to."""
@@ -17,7 +17,7 @@ class PublicPriceBookLine(BaseModel):
     """Together with `key`, identifies a price, including the managed and own-provider variants of one usage."""
 
     unit: str
-    """What one unit of the price is."""
+    """What one unit of the price is (for example `verification`, `message`, or `event`)."""
 
     list_price_usd: str
     """The list price of one unit in USD, before your plan discount."""
