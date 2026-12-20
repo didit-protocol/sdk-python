@@ -4,7 +4,26 @@
 from __future__ import annotations
 
 from didit.types.components.sandbox_scenario_catalog import SandboxScenarioCatalog
-from tests.harness import Expect, check_operation
+from tests.harness import BINARY_BODY, Expect, check_operation
+
+
+def test_sandbox_download_fraud_attempt() -> None:
+    """``GET /v1/sandbox/fraud-attempts/{file_name}/``"""
+    check_operation(
+        Expect(
+            method="GET",
+            path="/v1/sandbox/fraud-attempts/00000000-0000-4000-8000-000000000001/",
+            api="verification",
+            auth="api_key",
+            status=200,
+            response_bytes=BINARY_BODY,
+            response_content_type="image/jpeg",
+        ),
+        lambda c: c.sandbox.download_fraud_attempt("00000000-0000-4000-8000-000000000001"),
+        lambda c: c.sandbox.download_fraud_attempt("00000000-0000-4000-8000-000000000001"),
+        lambda r: r == BINARY_BODY,
+        lambda r: r == BINARY_BODY,
+    )
 
 
 def test_sandbox_list_scenarios() -> None:
@@ -72,6 +91,17 @@ def test_sandbox_list_scenarios() -> None:
                         }
                     ],
                 },
+                "fraud_attempt_samples": [
+                    {
+                        "file_name": "printed-copy.jpg",
+                        "shows": "Printed copy: a photo of the sample identity card printed on office paper, lying on a desk",
+                        "scenarios": [
+                            "decline_document_printed_copy",
+                            "review_document_printed_copy",
+                        ],
+                        "download_path": "/v1/sandbox/fraud-attempts/printed-copy.jpg/",
+                    }
+                ],
                 "delivery_conventions": {
                     "email_optin": {
                         "description": "By default sandbox sessions do not send emails. Use one of these patterns on the recipient address to deliver them.",

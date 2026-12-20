@@ -1925,6 +1925,9 @@ if TYPE_CHECKING:
     from didit.types.components.sandbox_delivery_conventions import (
         SandboxDeliveryConventionsEmailOptinPatterns as SandboxDeliveryConventionsEmailOptinPatterns,
     )
+    from didit.types.components.sandbox_fraud_attempt_sample import (
+        SandboxFraudAttemptSample as SandboxFraudAttemptSample,
+    )
     from didit.types.components.sandbox_magic_value import SandboxMagicValue as SandboxMagicValue
     from didit.types.components.sandbox_otp_convention import (
         SandboxOtpConvention as SandboxOtpConvention,
@@ -5413,6 +5416,7 @@ _MODULES: dict[str, str] = {
     "SandboxDeliveryConventions": "components.sandbox_delivery_conventions",
     "SandboxDeliveryConventionsEmailOptin": "components.sandbox_delivery_conventions",
     "SandboxDeliveryConventionsEmailOptinPatterns": "components.sandbox_delivery_conventions",
+    "SandboxFraudAttemptSample": "components.sandbox_fraud_attempt_sample",
     "SandboxMagicValue": "components.sandbox_magic_value",
     "SandboxOtpConvention": "components.sandbox_otp_convention",
     "SandboxRiskCase": "components.sandbox_risk_case",
@@ -7062,6 +7066,7 @@ __all__ = [
     "SandboxDeliveryConventions",
     "SandboxDeliveryConventionsEmailOptin",
     "SandboxDeliveryConventionsEmailOptinPatterns",
+    "SandboxFraudAttemptSample",
     "SandboxMagicValue",
     "SandboxOtpConvention",
     "SandboxRiskCase",
