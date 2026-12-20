@@ -39553,13 +39553,19 @@
             }
           },
           "403": {
-            "description": "The credential is valid but cannot write User profiles for this application.",
+            "description": "The credential cannot write User profiles for this application, or the User's biometric retention deadline (covered US state cap or expired application retention period) has already passed (`biometric_retention_expired`, checked before face processing).",
             "content": {
               "application/json": {
                 "examples": {
                   "Forbidden": {
                     "value": {
                       "detail": "You do not have permission to perform this action."
+                    }
+                  },
+                  "Biometric retention expired": {
+                    "value": {
+                      "detail": "Biometric retention deadline has passed for this user.",
+                      "code": "biometric_retention_expired"
                     }
                   }
                 }
