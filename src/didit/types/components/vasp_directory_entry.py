@@ -111,6 +111,14 @@ class VaspDirectoryEntryEssentialChecks(BaseModel):
     checked_at: _dt.datetime | None = None
 
     checks: list[VaspDirectoryEntryEssentialChecksChecks] | None = None
+    """For external directory entries, the `registration` check can also use the Japan FSA register.
+
+    - `japan_fsa_register` (`pass`) means the company appears on the list. `detail` gives the date of that edition.
+    - `japan_fsa_recheck` (`unknown`) means the edition is more than 120 days old. Check the latest list for the current registration status.
+    - `japan_fsa_unconfirmed` (`unknown`) means Didit cannot match the company to a record on file.
+
+    The result can change between weekly refreshes. `checked_at` still records the last full check. Members cannot inherit this registration. The `licence` check stays `unknown`. See `routes` for delivery options.
+    """
 
     passed: int | None = None
 
