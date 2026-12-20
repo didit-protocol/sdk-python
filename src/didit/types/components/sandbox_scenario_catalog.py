@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from didit._models import BaseModel
 from didit.types.components.sandbox_delivery_conventions import SandboxDeliveryConventions
+from didit.types.components.sandbox_fraud_attempt_sample import SandboxFraudAttemptSample
 from didit.types.components.sandbox_magic_value import SandboxMagicValue
 from didit.types.components.sandbox_risk_case import SandboxRiskCase
 from didit.types.components.sandbox_sample_identity import SandboxSampleIdentity
@@ -23,6 +24,9 @@ class SandboxScenarioCatalog(BaseModel):
     """Every risk a sandbox session can be stamped with, and the status it maps to."""
 
     sample_identity: SandboxSampleIdentity
+
+    fraud_attempt_samples: list[SandboxFraudAttemptSample]
+    """Synthetic fraud-attempt files for anti-fraud pilots, each rendered from the sample Spain identity card. Download a file from its `download_path` with the credential that reads this catalog."""
 
     delivery_conventions: SandboxDeliveryConventions
 
