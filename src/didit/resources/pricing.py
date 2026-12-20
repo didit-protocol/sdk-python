@@ -182,7 +182,7 @@ class Pricing(SyncAPIResource):
     ) -> BankVerificationCoverage:
         """List the countries with bank coverage (public, unauthenticated).
 
-        Lists the countries where Didit covers banks, how many, and what is open today for each product. Public: no auth header. Cached publicly and revalidated with an `ETag`. What is open is read on every request from the switches the API uses, so a product that is not open today reads `false` even when its banks are listed. It carries no prices (see the bank verification pricing feed) and never names a supplier.
+        List bank directories and check which methods are live. Use `open.account_check.countries` for account checks, including countries without a bank directory. When a country has `search_in_provider` set to `true`, the person searches for their bank during connection. No authentication is required. Use the `ETag` to revalidate cached results. See the Bank Verification pricing feed for prices.
 
         ``GET /v3/organization/bank-verification-coverage/``
 
@@ -217,7 +217,7 @@ class Pricing(SyncAPIResource):
     ) -> BankVerificationCountryCoverage:
         """List the banks of one country (public, unauthenticated).
 
-        Lists the banks Didit covers in one country: id, name, segments, access modes, history days, pending transactions and whether the bank is operational. Public: no auth header. One cached document per country.
+        List the banks in a country, their capabilities and their logo URLs. When `search_in_provider` is `true`, the person chooses a bank during connection. Use the list for discovery and let the person search during that step. No authentication is required. Use the `ETag` to revalidate the cached list.
 
         ``GET /v3/organization/bank-verification-coverage/{country}/``
 
@@ -474,7 +474,7 @@ class AsyncPricing(AsyncAPIResource):
     ) -> BankVerificationCoverage:
         """List the countries with bank coverage (public, unauthenticated).
 
-        Lists the countries where Didit covers banks, how many, and what is open today for each product. Public: no auth header. Cached publicly and revalidated with an `ETag`. What is open is read on every request from the switches the API uses, so a product that is not open today reads `false` even when its banks are listed. It carries no prices (see the bank verification pricing feed) and never names a supplier.
+        List bank directories and check which methods are live. Use `open.account_check.countries` for account checks, including countries without a bank directory. When a country has `search_in_provider` set to `true`, the person searches for their bank during connection. No authentication is required. Use the `ETag` to revalidate cached results. See the Bank Verification pricing feed for prices.
 
         ``GET /v3/organization/bank-verification-coverage/``
 
@@ -509,7 +509,7 @@ class AsyncPricing(AsyncAPIResource):
     ) -> BankVerificationCountryCoverage:
         """List the banks of one country (public, unauthenticated).
 
-        Lists the banks Didit covers in one country: id, name, segments, access modes, history days, pending transactions and whether the bank is operational. Public: no auth header. One cached document per country.
+        List the banks in a country, their capabilities and their logo URLs. When `search_in_provider` is `true`, the person chooses a bank during connection. Use the list for discovery and let the person search during that step. No authentication is required. Use the `ETag` to revalidate the cached list.
 
         ``GET /v3/organization/bank-verification-coverage/{country}/``
 

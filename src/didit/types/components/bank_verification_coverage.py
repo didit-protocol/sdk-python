@@ -35,6 +35,9 @@ class BankVerificationCoverageCountriesValue(BaseModel):
     banks_url: str
     """Path of the banks of this country, under `/v3/organization/bank-verification-coverage/`."""
 
+    search_in_provider: bool | None = None
+    """When true, the person searches for their bank during connection. Omitted for countries where you can show the bank picker directly."""
+
 
 class BankVerificationCoverage(BaseModel):
     """Where Didit covers bank data and what is open today. No prices: see the bank verification pricing feed."""
@@ -45,7 +48,7 @@ class BankVerificationCoverage(BaseModel):
     open: BankVerificationCoverageAvailability
 
     data_read: list[Literal["accounts", "balances", "transactions"] | str]
-    """What a read of any covered bank returns."""
+    """Data a bank connection can return, subject to each bank’s capabilities and the access requested."""
 
     balances_note: str
 

@@ -22,10 +22,10 @@ class BankVerificationCoverageBank(BaseModel):
     segments: list[Literal["personal", "business"] | str]
 
     access: list[Literal["one_time", "ongoing"] | str]
-    """Access modes a link can use at this bank today, as far as the bank and its readiness go: `one_time`, plus `ongoing` only once Didit has marked the bank's route ready for ongoing access. The same value the authenticated institutions endpoint publishes."""
+    """Supported access modes for this bank. Check the country’s `open` flags for availability in workflows and the Bank Data API."""
 
     history_days_max: int | None
-    """Days of transaction history a read can obtain. The same number the authenticated institutions endpoint publishes, so a cap applied there applies here."""
+    """Maximum history window in days, or null when the limit is unknown. Transaction availability varies by bank."""
 
     pending_transactions: bool | None
 
@@ -39,4 +39,4 @@ class BankVerificationCoverageBank(BaseModel):
     """Present only when the balance types were observed."""
 
     logo_url: str | None = None
-    """Present only for a logo Didit hosts."""
+    """URL of the logo hosted by Didit, or null when no verified copy is available."""

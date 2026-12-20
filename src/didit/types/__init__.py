@@ -718,6 +718,9 @@ if TYPE_CHECKING:
     from didit.types.components.bank_verification_coverage_availability import (
         BankVerificationCoverageAvailability as BankVerificationCoverageAvailability,
     )
+    from didit.types.components.bank_verification_coverage_availability import (
+        BankVerificationCoverageAvailabilityAccountCheck as BankVerificationCoverageAvailabilityAccountCheck,
+    )
     from didit.types.components.bank_verification_coverage_bank import (
         BankVerificationCoverageBank as BankVerificationCoverageBank,
     )
@@ -4599,6 +4602,7 @@ _MODULES: dict[str, str] = {
     "BankVerificationCountryCoverage": "components.bank_verification_country_coverage",
     "BankVerificationCoverage": "components.bank_verification_coverage",
     "BankVerificationCoverageAvailability": "components.bank_verification_coverage_availability",
+    "BankVerificationCoverageAvailabilityAccountCheck": "components.bank_verification_coverage_availability",
     "BankVerificationCoverageBank": "components.bank_verification_coverage_bank",
     "BankVerificationCoverageCountriesValue": "components.bank_verification_coverage",
     "BankVerificationCoverageCountriesValueBanksBySegment": "components.bank_verification_coverage",
@@ -6249,6 +6253,7 @@ __all__ = [
     "BankVerificationCountryCoverage",
     "BankVerificationCoverage",
     "BankVerificationCoverageAvailability",
+    "BankVerificationCoverageAvailabilityAccountCheck",
     "BankVerificationCoverageBank",
     "BankVerificationCoverageCountriesValue",
     "BankVerificationCoverageCountriesValueBanksBySegment",
