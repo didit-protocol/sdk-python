@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.76.0](https://github.com/didit-protocol/sdk-python/compare/v1.75.0...v1.76.0) (2026-12-20)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-20 ([696dac1](https://github.com/didit-protocol/sdk-python/commit/696dac1a654253878f39c8099a75d256a07bb195))
+
+
+### API changes that can break typed code
+
+* **spec:** `GET /v3/session/{sessionId}/decision/` response `face_matches[].source_image`: can now be null ([696dac1](https://github.com/didit-protocol/sdk-python/commit/696dac1a654253878f39c8099a75d256a07bb195))
+* **spec:** `POST /v3/session/import-shared/` response `face_matches[].source_image`: can now be null ([696dac1](https://github.com/didit-protocol/sdk-python/commit/696dac1a654253878f39c8099a75d256a07bb195))
+
 ## [1.75.0](https://github.com/didit-protocol/sdk-python/compare/v1.74.0...v1.75.0) (2026-12-20)
 
 
