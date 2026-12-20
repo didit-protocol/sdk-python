@@ -57,7 +57,7 @@ class TravelRuleWorkspaceResource(SyncAPIResource):
     ) -> TravelRuleWorkspace:
         """Get the free Travel Rule workspace.
 
-        Reads the free workspace of an application that joined free: directory claim, domain proof, billing and Didit network listing.
+        Returns the claim, domain proof, billing status, directory listing and outbound price for an application that joined free. The quote can show the organization's own rate even when billing is disabled. Check `billing_enabled` separately.
 
         ``GET /v3/travel-rule/workspace/``
 
@@ -249,7 +249,7 @@ class TravelRuleWorkspaceResource(SyncAPIResource):
     ) -> TravelRuleWorkspace:
         """Enable outbound billing.
 
-        Turns outbound Travel Rule billing on for the workspace. Receiving stays free. This cannot be turned back off through the API: contact Didit support.
+        Enable billing on a free workspace. The public exchange price stays zero. If your organization has its own outbound rate, it applies to each exchange that starts. Outbound records below the threshold or with Travel Rule off count toward Transaction Monitoring and can incur charges beyond the allowance. Receiving stays free. Wallet and counterparty screening can have separate charges. Only Didit support can turn billing off again.
 
         ``POST /v3/travel-rule/workspace/billing/``
 
@@ -304,7 +304,7 @@ class AsyncTravelRuleWorkspaceResource(AsyncAPIResource):
     ) -> TravelRuleWorkspace:
         """Get the free Travel Rule workspace.
 
-        Reads the free workspace of an application that joined free: directory claim, domain proof, billing and Didit network listing.
+        Returns the claim, domain proof, billing status, directory listing and outbound price for an application that joined free. The quote can show the organization's own rate even when billing is disabled. Check `billing_enabled` separately.
 
         ``GET /v3/travel-rule/workspace/``
 
@@ -496,7 +496,7 @@ class AsyncTravelRuleWorkspaceResource(AsyncAPIResource):
     ) -> TravelRuleWorkspace:
         """Enable outbound billing.
 
-        Turns outbound Travel Rule billing on for the workspace. Receiving stays free. This cannot be turned back off through the API: contact Didit support.
+        Enable billing on a free workspace. The public exchange price stays zero. If your organization has its own outbound rate, it applies to each exchange that starts. Outbound records below the threshold or with Travel Rule off count toward Transaction Monitoring and can incur charges beyond the allowance. Receiving stays free. Wallet and counterparty screening can have separate charges. Only Didit support can turn billing off again.
 
         ``POST /v3/travel-rule/workspace/billing/``
 
