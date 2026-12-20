@@ -9,13 +9,13 @@ __all__ = ["TravelRuleWorkspaceOutboundPrice"]
 
 
 class TravelRuleWorkspaceOutboundPrice(BaseModel):
-    """Own-account outbound quote, or null when a flat Travel Rule quote is unavailable. Does not enable billing."""
+    """Organization quote for one outbound exchange, or null if unavailable. Read the billing status separately. Requesting a quote leaves billing unchanged."""
 
     list_price: str
-    """List unit price as a decimal string."""
+    """Public outbound price as a decimal string, currently `0.00`."""
 
     effective_price: str | None
-    """Account unit price as a decimal string; null when the account contract does not price this usage."""
+    """Your organization's outbound price as a decimal string. This can be an agreed rate or zero at the public price. The price can be null if unavailable. Billing must be enabled for a workspace to pay the rate."""
 
     currency: str
     """Quote currency for this account."""

@@ -64,7 +64,7 @@ class TravelRuleWorkspace(BaseModel):
     domain: TravelRuleWorkspaceDomain | None = None
 
     billing_enabled: bool | None = None
-    """Receiving Travel Rule data is free. Sending is billed only after billing is enabled."""
+    """When true, an organization's own outbound rate can apply to an exchange and passive or below-threshold outbound records count toward Transaction Monitoring. While false, the workspace pays neither base fee. Separate screening charges can apply."""
 
     billing_enabled_at: _dt.datetime | None = None
 
@@ -74,7 +74,7 @@ class TravelRuleWorkspace(BaseModel):
     settings: TravelRuleSettingsDetail | None = None
 
     outbound_price: TravelRuleWorkspaceOutboundPrice | None = None
-    """Own-account outbound quote, or null when a flat Travel Rule quote is unavailable. Does not enable billing."""
+    """Organization quote for one outbound exchange, or null if unavailable. Read the billing status separately. Requesting a quote leaves billing unchanged."""
 
     licence: str | None = None
     """Current profile licence for a granted claim, otherwise the submitted claim licence. Empty when not supplied."""

@@ -33854,7 +33854,7 @@
       },
       "post": {
         "summary": "Create transaction",
-        "description": "Submit a transaction for synchronous AML/risk monitoring. The transaction is created `APPROVED`, then your rules (and crypto screening, when applicable) run inline and may flip the returned `status` to `IN_REVIEW` or `DECLINED`. **`transaction_id` is your idempotency key** (max 128 chars, unique per app); reusing it returns 400. A `transaction.created` webhook is dispatched on success for live applications. Sandbox applications are not billed and do not emit `transaction.created` or `transaction.status.updated` webhooks. Sandbox Travel Rule exchanges do emit `travel_rule.status.updated` webhooks with `environment: sandbox`. A Travel Rule transfer is stored and returned before any counterparty is contacted: `travel_rule.status` comes back `AWAITING_COUNTERPARTY` (or `NOT_APPLICABLE` below your threshold, `UNCONFIRMED_OWNERSHIP` for a declared self-hosted wallet, `COMPLETED` when the other wallet is your own verified wallet) and `travel_rule.protocol` is null. Didit then chooses the rail and sends the exchange, and every later status change of the transfer, including `COUNTERPARTY_VASP_NOT_FOUND` when no rail reaches the counterparty, arrives as a `travel_rule.status.updated` webhook. Your rules run again when the rail or the status changes.",
+        "description": "Submit a transaction for synchronous AML/risk monitoring. The transaction is created `APPROVED`, then your rules (and crypto screening, when applicable) run inline and may flip the returned `status` to `IN_REVIEW` or `DECLINED`. **`transaction_id` is your idempotency key** (max 128 chars, unique per app); reusing it returns 400. A `transaction.created` webhook is dispatched on success for live applications. Sandbox applications are not billed and do not emit `transaction.created` or `transaction.status.updated` webhooks. Sandbox Travel Rule exchanges do emit `travel_rule.status.updated` webhooks with `environment: sandbox`. A Travel Rule transfer is stored and returned before any counterparty is contacted: `travel_rule.status` comes back `AWAITING_COUNTERPARTY` (or `NOT_APPLICABLE` below your threshold, `UNCONFIRMED_OWNERSHIP` for a declared self-hosted wallet, `COMPLETED` when the other wallet is your own verified wallet) and `travel_rule.protocol` is null. Didit then chooses the rail and sends the exchange, and every later status change of the transfer, including `COUNTERPARTY_VASP_NOT_FOUND` when no rail reaches the counterparty, arrives as a `travel_rule.status.updated` webhook. Your rules run again when the rail or the status changes.\n\nAt the public price, Travel Rule exchanges are free. An organization's own outbound rate applies once per exchange started while billing is enabled. Outbound transfers below the threshold or with Travel Rule off use the Transaction Monitoring allowance and can incur charges beyond it. A free workspace pays neither base fee until billing is enabled. Inbound transfers have no base price.\n\nFor prepaid outbound requests with Travel Rule and billing enabled, the credit check covers the higher of the exchange and monitoring prices plus wallet screening required at submission. A later lookup for attribution can be skipped for insufficient credit without rejecting the transaction. [Wallet and counterparty screening](/transaction-monitoring/travel-rule#pricing) can incur separate charges.",
         "operationId": "createTransaction",
         "tags": [
           "Transactions"
@@ -34516,7 +34516,7 @@
         },
         "responses": {
           "201": {
-            "description": "Transaction submitted and monitored. The body is the full transaction detail (same shape as `GET /v3/transactions/{transaction_id}/`), reflecting any rule outcomes already applied.",
+            "description": "Transaction submitted and monitored. The body contains the full transaction detail, including any rule outcomes already applied. A free exchange can have a zero-priced `travel_rule` item. When there are no usage items, `cost_breakdown` is `null`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34758,13 +34758,19 @@
             }
           },
           "403": {
-            "description": "Missing, invalid, or revoked API key, or the key cannot submit transactions for this application. A missing key returns `403`; a wrong, revoked or expired key returns `401`.",
+            "description": "Missing API key or insufficient permission to submit transactions. A wrong or revoked key returns `401`. If a prepaid balance cannot cover the upfront credit check, the response includes `code: insufficient_credits` and `detail`. Didit creates no transaction. Organizations using [marketplace billing](/console/billing#pay-through-aws-marketplace) cannot top up.",
             "content": {
               "application/json": {
                 "examples": {
                   "Forbidden": {
                     "value": {
                       "detail": "You do not have permission to perform this action."
+                    }
+                  },
+                  "Insufficient credits": {
+                    "value": {
+                      "code": "insufficient_credits",
+                      "detail": "You don't have enough credits to perform this request. Please top up at https://business.didit.me"
                     }
                   }
                 }
@@ -93291,7 +93297,7 @@
     "/v3/travel-rule/workspace/": {
       "get": {
         "summary": "Get the free Travel Rule workspace",
-        "description": "Reads the free workspace of an application that joined free: directory claim, domain proof, billing and Didit network listing.",
+        "description": "Returns the claim, domain proof, billing status, directory listing and outbound price for an application that joined free. The quote can show the organization's own rate even when billing is disabled. Check `billing_enabled` separately.",
         "operationId": "getTravelRuleWorkspace",
         "x-didit-sdk": {
           "resource": "travel_rule.workspace",
@@ -93736,7 +93742,7 @@
     "/v3/travel-rule/workspace/billing/": {
       "post": {
         "summary": "Enable outbound billing",
-        "description": "Turns outbound Travel Rule billing on for the workspace. Receiving stays free. This cannot be turned back off through the API: contact Didit support.",
+        "description": "Enable billing on a free workspace. The public exchange price stays zero. If your organization has its own outbound rate, it applies to each exchange that starts. Outbound records below the threshold or with Travel Rule off count toward Transaction Monitoring and can incur charges beyond the allowance. Receiving stays free. Wallet and counterparty screening can have separate charges. Only Didit support can turn billing off again.",
         "operationId": "enableTravelRuleWorkspaceBilling",
         "x-didit-sdk": {
           "resource": "travel_rule.workspace",
@@ -123521,7 +123527,7 @@
           "cost_breakdown": {
             "type": "object",
             "nullable": true,
-            "description": "Cost of this transaction: `total_price` and `items`, one per charge, each with `usage_type`, `price`, `details` and `created_at`. A re-screen of the same transaction is a new item."
+            "description": "Usage for this transaction, with `total_price` and one item per usage event. Each item contains `usage_type`, `price`, `details` and `created_at`. A free exchange can have a zero-priced `travel_rule` item. Each new screening adds a separate item. The value is `null` if there are no usage items."
           }
         }
       },
@@ -152797,7 +152803,7 @@
           },
           "billing_enabled": {
             "type": "boolean",
-            "description": "Receiving Travel Rule data is free. Sending is billed only after billing is enabled."
+            "description": "When true, an organization's own outbound rate can apply to an exchange and passive or below-threshold outbound records count toward Transaction Monitoring. While false, the workspace pays neither base fee. Separate screening charges can apply."
           },
           "billing_enabled_at": {
             "type": "string",
@@ -158852,11 +158858,11 @@
         "properties": {
           "list_price": {
             "type": "string",
-            "description": "List unit price as a decimal string."
+            "description": "Public outbound price as a decimal string, currently `0.00`."
           },
           "effective_price": {
             "type": "string",
-            "description": "Account unit price as a decimal string; null when the account contract does not price this usage.",
+            "description": "Your organization's outbound price as a decimal string. This can be an agreed rate or zero at the public price. The price can be null if unavailable. Billing must be enabled for a workspace to pay the rate.",
             "nullable": true
           },
           "currency": {
@@ -158889,7 +158895,7 @@
           "product",
           "source"
         ],
-        "description": "Own-account outbound quote, or null when a flat Travel Rule quote is unavailable. Does not enable billing."
+        "description": "Organization quote for one outbound exchange, or null if unavailable. Read the billing status separately. Requesting a quote leaves billing unchanged."
       },
       "TravelRuleJoinClosed": {
         "type": "object",
