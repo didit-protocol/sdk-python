@@ -121981,7 +121981,7 @@
           "portrait_image_url": {
             "type": "string",
             "nullable": true,
-            "description": "Presigned URL of the user's portrait photo (expires after a few hours)"
+            "description": "Presigned URL of the user's portrait photo (expires after a few hours). When the portrait comes from an ID document with a stored blurred portrait variant (`Portrait` in `document_blur_fields_by_country` at capture) and its workflow, or the application's default workflow for a standalone ID verification, still blurs `Portrait` when the portrait is recorded, this is the blurred portrait; otherwise the original image is returned. A portrait recorded before blurred portraits were returned here can still be the original."
           },
           "session_count": {
             "type": "integer",
@@ -138946,7 +138946,7 @@
                         "type": "string",
                         "format": "uri",
                         "nullable": true,
-                        "description": "URL of the front document image from the matching document"
+                        "description": "URL of the front document image from the matching document. When a blurred front-image variant was generated and stored for the matching document (at least one configured field in `document_blur_fields_by_country` for its issuing country was blurred on the front side at capture) and its workflow, or the application's default workflow for a standalone ID verification, still blurs document fields for that country when the match is recorded, this is the blurred image; otherwise the original front image is returned (for example, when only a back-side field such as MRZ was blurred). A match keeps the image it recorded, so matches recorded before blurred images were returned here can still return the original image. A scoped API key without `media: read` receives `null` instead of either image."
                       }
                     }
                   }
@@ -145189,7 +145189,7 @@
                     }
                   }
                 },
-                "description": "Previous and current value of each changed field, keyed by field name. Values can be personal data (names, dates of birth, portrait links, emails, phone numbers); handle them accordingly."
+                "description": "Previous and current value of each changed field, keyed by field name. Values can be personal data (names, dates of birth, portrait links, emails, phone numbers); handle them accordingly. For `portrait_image`, `previous` and `current` carry the stored image paths: when the portrait comes from an ID document with a stored blurred portrait variant (`Portrait` in `document_blur_fields_by_country` at capture) and its workflow, or the application's default workflow for a standalone ID verification, still blurs `Portrait` when the portrait is recorded, `current` is the blurred portrait path; otherwise it is the original portrait path. The value is the portrait as recorded when the event was created: a resend of a `user.data.updated` event recorded before blurred portraits were stored keeps its original payload, so it can still carry the original portrait path, and the [Users API](https://docs.didit.me/management-api/users/list) returns the current portrait, which differs if the portrait has changed since."
               }
             },
             "required": [
@@ -148008,7 +148008,7 @@
               },
               "front_image_url": {
                 "type": "string",
-                "description": "Document entries that carry a document front image: short-lived signed URL, issued again on every call; `null` for a scoped API key without `media: read`."
+                "description": "Document entries that carry a document front image: short-lived signed URL, issued again on every call; `null` for a scoped API key without `media: read`. When a blurred front-image variant was generated and stored for the document (at least one configured field in `document_blur_fields_by_country` for its issuing country was blurred on the front side at capture) and its workflow, or the application's default workflow for a standalone ID verification, still blurs document fields for that country, this is the blurred image, the same one the session decision returns; otherwise the original front image is returned (for example, when only a back-side field such as MRZ was blurred)."
               },
               "full_name": {
                 "type": "string",
@@ -148141,7 +148141,7 @@
           "front_image": {
             "type": "string",
             "nullable": true,
-            "description": "Document items: front image of the document, short-lived signed URL, issued again on every call; `null` for a scoped API key without `media: read`."
+            "description": "Document items: front image of the document, short-lived signed URL, issued again on every call; `null` for a scoped API key without `media: read`. When a blurred front-image variant was generated and stored for the document (at least one configured field in `document_blur_fields_by_country` for its issuing country was blurred on the front side at capture) and its workflow, or the application's default workflow for a standalone ID verification, still blurs document fields for that country, this is the blurred image, the same one the session decision returns; otherwise the original front image is returned (for example, when only a back-side field such as MRZ was blurred)."
           },
           "phone_number": {
             "type": "string",
