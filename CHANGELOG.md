@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.74.0](https://github.com/didit-protocol/sdk-python/compare/v1.73.0...v1.74.0) (2026-12-20)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-20 ([9fedd50](https://github.com/didit-protocol/sdk-python/commit/9fedd50ade833c10d2fd248080ebe9858085de5b))
+* **spec:** sync API spec 2026-12-20 ([838171a](https://github.com/didit-protocol/sdk-python/commit/838171a00c96981d88b254b2b8b6a886b7d81efe))
+
+
+### API changes that can break typed code
+
+* **spec:** `GET /v3/session/{sessionId}/decision/` response `liveness_checks[].video_url`: can now be null ([9fedd50](https://github.com/didit-protocol/sdk-python/commit/9fedd50ade833c10d2fd248080ebe9858085de5b))
+* **spec:** `POST /v3/session/import-shared/` response `liveness_checks[].video_url`: can now be null ([9fedd50](https://github.com/didit-protocol/sdk-python/commit/9fedd50ade833c10d2fd248080ebe9858085de5b))
+
 ## [1.73.0](https://github.com/didit-protocol/sdk-python/compare/v1.72.0...v1.73.0) (2026-12-19)
 
 
