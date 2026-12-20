@@ -115109,7 +115109,7 @@
                           "channel": "whatsapp",
                           "status": "delivered",
                           "network": "Mobile network A",
-                          "route": "Route A",
+                          "route": null,
                           "error": null,
                           "silent_result": null,
                           "sent_at": "2026-11-21T10:00:01Z",
@@ -115176,7 +115176,7 @@
             "ApiKeyAuth": []
           }
         ],
-        "description": "Retrieve one verification and its delivery attempts in order. Each attempt includes the channel, status, network, route, delivery timestamps and price.",
+        "description": "Retrieve one verification and its delivery attempts in order. Each attempt includes the channel, status, network, route, delivery timestamps and price. An attempt's `route` is the route of the first message confirmed delivered, or of the latest message sent until a delivery is confirmed: `Route A` or `Route B` when that message went out on one of the country's first two SMS routes, and `null` when it did not (WhatsApp, Telegram, voice or another SMS) or no route is known.",
         "x-codeSamples": [
           {
             "lang": "curl",
@@ -115215,7 +115215,7 @@
                       "channel": "whatsapp",
                       "status": "delivered",
                       "network": "Mobile network A",
-                      "route": "Route A",
+                      "route": null,
                       "error": null,
                       "silent_result": null,
                       "sent_at": "2026-11-21T10:00:01Z",
@@ -167977,7 +167977,7 @@
             "items": {
               "$ref": "#/components/schemas/PhoneVerificationDetail"
             },
-            "description": "The verifications, newest first, each one as Retrieve returns it."
+            "description": "The verifications, newest first, each one as Retrieve returns it, with each attempt's `route` (`Route A`, `Route B` or `null`) as Retrieve describes it."
           }
         }
       },
@@ -168029,7 +168029,7 @@
               "totp",
               "passkey"
             ],
-            "example": "whatsapp"
+            "example": "sms"
           },
           "status": {
             "type": "string",
@@ -168051,7 +168051,7 @@
           },
           "route": {
             "type": "string",
-            "description": "The route Didit picked.",
+            "description": "The SMS route that carried this attempt's code: `Route A` or `Route B`, the first or second SMS route Didit lists for the country. It is the route you can fix for a country with `route` on `PATCH /v3/phone/countries/` while your `verification.routing` setting (`PATCH /v3/phone/settings/`) is `fixed`; a code goes out on the other route when the fixed one cannot take it. When more than one message carried the code, the route of the first message confirmed delivered is returned, on whichever route or channel it went; until a delivery is confirmed, the route of the latest message sent. `null` when neither route carried the attempt: WhatsApp, Telegram and voice attempts, an SMS sent outside these two routes (including the SMS that takes over when they do not deliver, unless one of them then confirms delivery), and attempts recorded before routes were reported. `null` never stands for `Route A`.",
             "nullable": true,
             "example": "Route A"
           },
