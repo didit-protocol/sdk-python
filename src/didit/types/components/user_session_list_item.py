@@ -80,7 +80,7 @@ class UserSessionListItemAdditionalDetailsFaceMatch(BaseModel):
     """Face-match similarity score, rounded to 2 decimals."""
 
     source_image: str | None = None
-    """Expiring (presigned) URL of the source face image."""
+    """Expiring (presigned) URL of the reference face image. When the reference is the session's own document, a blurred portrait variant was stored for that document (`Portrait` in `document_blur_fields_by_country` at capture), and its workflow still blurs `Portrait`, this is the blurred document portrait (also when the comparison used the photo read from the NFC chip); otherwise the original reference image is returned. This applies to face matches recorded after this change; matches recorded before this change keep their stored reference image. Omitted when no reference image is available, on a shared-session import whose compared document was superseded before import, or when a recorded blurred portrait could not be copied during import and the recipient workflow blurs `Portrait` (non-blurring workflows still receive the copied original)."""
 
     target_image: str | None = None
     """Expiring (presigned) URL of the target face image."""

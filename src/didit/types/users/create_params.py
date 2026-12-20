@@ -26,7 +26,7 @@ class UsersCreateParams(TypedDict, total=False):
     """Initial lifecycle status. Defaults to `ACTIVE`."""
 
     metadata: Mapping[str, object] | None
-    """Arbitrary JSON object you attach to the user. Defaults to `{}`."""
+    """Arbitrary JSON object you attach to the user. Defaults to `{}`. If `metadata.contact` is an object and its `email` is non-empty, it must be a valid email address, otherwise the request fails with a `400` keyed by `metadata`. An absent, `null` or empty email, a `contact` that is not an object and every other key are not checked."""
 
     approved_emails: Sequence[str]
     """Pre-trusted email addresses for this user, e.g. `["john@example.com"]`."""

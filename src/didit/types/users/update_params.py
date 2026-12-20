@@ -23,7 +23,7 @@ class UsersUpdateParams(TypedDict, total=False):
     """User lifecycle status. A change is recorded as a `STATUS_CHANGED` activity, and `BLOCKED` adds the `vendor_data` to the system blocklist (moving away from `BLOCKED` removes that entry)."""
 
     metadata: Mapping[str, object] | None
-    """Arbitrary JSON object you attach to the user. **Fully replaces** the existing metadata on update - merge client-side if you only want to add keys."""
+    """Arbitrary JSON object you attach to the user. **Fully replaces** the existing metadata on update - merge client-side if you only want to add keys. If `metadata.contact` is an object and its `email` is non-empty, it must be a valid email address, otherwise the request fails with a `400` keyed by `metadata`. An absent, `null` or empty email, a `contact` that is not an object and every other key are not checked. An invalid email already stored on the user can be sent back unchanged, so the user stays editable; changing it to another invalid value is rejected."""
 
     approved_emails: Sequence[str]
     """Verified email addresses for this user, e.g. `["john@example.com"]`. Fully replaces the stored list."""
