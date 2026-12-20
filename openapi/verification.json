@@ -113647,7 +113647,7 @@
     "/v3/organization/bank-verification-coverage/": {
       "get": {
         "summary": "List the countries with bank coverage (public, unauthenticated)",
-        "description": "Lists the countries where Didit covers banks, how many, and what is open today for each product. Public: no auth header. Cached publicly and revalidated with an `ETag`. What is open is read on every request from the switches the API uses, so a product that is not open today reads `false` even when its banks are listed. It carries no prices (see the bank verification pricing feed) and never names a supplier.",
+        "description": "List bank directories and check which methods are live. Use `open.account_check.countries` for account checks, including countries without a bank directory. When a country has `search_in_provider` set to `true`, the person searches for their bank during connection. No authentication is required. Use the `ETag` to revalidate cached results. See the Bank Verification pricing feed for prices.",
         "operationId": "get_v3_bank_verification_coverage",
         "tags": [
           "Pricing"
@@ -113718,6 +113718,13 @@
                         "bank_data_api_ongoing": {
                           "live_applications": false,
                           "countries": []
+                        },
+                        "account_check": {
+                          "live": true,
+                          "countries": [
+                            "ESP",
+                            "NGA"
+                          ]
                         }
                       },
                       "data_read": [
@@ -113738,7 +113745,7 @@
                             "bank_verification_in_workflows": true,
                             "bank_data_api_one_time": false,
                             "bank_data_api_ongoing": false,
-                            "account_check": false
+                            "account_check": true
                           },
                           "banks_url": "/v3/organization/bank-verification-coverage/ESP/"
                         }
@@ -113758,7 +113765,7 @@
     "/v3/organization/bank-verification-coverage/{country}/": {
       "get": {
         "summary": "List the banks of one country (public, unauthenticated)",
-        "description": "Lists the banks Didit covers in one country: id, name, segments, access modes, history days, pending transactions and whether the bank is operational. Public: no auth header. One cached document per country.",
+        "description": "List the banks in a country, their capabilities and their logo URLs. When `search_in_provider` is `true`, the person chooses a bank during connection. Use the list for discovery and let the person search during that step. No authentication is required. Use the `ETag` to revalidate the cached list.",
         "operationId": "get_v3_bank_verification_country_coverage",
         "tags": [
           "Pricing"
@@ -113832,7 +113839,7 @@
                         "bank_verification_in_workflows": true,
                         "bank_data_api_one_time": false,
                         "bank_data_api_ongoing": false,
-                        "account_check": false
+                        "account_check": true
                       },
                       "data_read": [
                         "accounts",
@@ -113885,6 +113892,48 @@
                           "history_days_max": 60,
                           "pending_transactions": true,
                           "status": "operational"
+                        }
+                      ]
+                    }
+                  },
+                  "United States": {
+                    "summary": "One entry from a directory with search during connection",
+                    "value": {
+                      "country": "USA",
+                      "name": "United States",
+                      "updated_at": null,
+                      "open": {
+                        "bank_verification_in_workflows": true,
+                        "bank_data_api_one_time": false,
+                        "bank_data_api_ongoing": false,
+                        "account_check": true
+                      },
+                      "data_read": [
+                        "accounts",
+                        "balances",
+                        "transactions"
+                      ],
+                      "balances_note": "Balances are read for every account a bank shares. The balance types a bank states are listed per bank only when Didit has observed them.",
+                      "search_in_provider": true,
+                      "banks": [
+                        {
+                          "id": "us-chase",
+                          "name": "Chase",
+                          "country": "USA",
+                          "segments": [
+                            "personal"
+                          ],
+                          "access": [
+                            "one_time"
+                          ],
+                          "history_days_max": 180,
+                          "pending_transactions": false,
+                          "status": "operational",
+                          "balance_types": [
+                            "available",
+                            "booked"
+                          ],
+                          "logo_url": null
                         }
                       ]
                     }
@@ -165525,6 +165574,11 @@
               "$ref": "#/components/schemas/BankVerificationCoverageBank"
             },
             "description": "Alphabetical, a fixed order that says nothing about size."
+          },
+          "search_in_provider": {
+            "type": "boolean",
+            "description": "When true, the person searches for their bank during connection. Omitted for countries where you can show the bank picker directly.",
+            "example": true
           }
         }
       },
@@ -165558,7 +165612,7 @@
                 "transactions"
               ]
             },
-            "description": "What a read of any covered bank returns."
+            "description": "Data a bank connection can return, subject to each bank’s capabilities and the access requested."
           },
           "balances_note": {
             "type": "string"
@@ -165598,6 +165652,11 @@
                 "banks_url": {
                   "type": "string",
                   "description": "Path of the banks of this country, under `/v3/organization/bank-verification-coverage/`."
+                },
+                "search_in_provider": {
+                  "type": "boolean",
+                  "description": "When true, the person searches for their bank during connection. Omitted for countries where you can show the bank picker directly.",
+                  "example": true
                 }
               }
             },
@@ -165649,12 +165708,12 @@
                 "ongoing"
               ]
             },
-            "description": "Access modes a link can use at this bank today, as far as the bank and its readiness go: `one_time`, plus `ongoing` only once Didit has marked the bank's route ready for ongoing access. The same value the authenticated institutions endpoint publishes."
+            "description": "Supported access modes for this bank. Check the country’s `open` flags for availability in workflows and the Bank Data API."
           },
           "history_days_max": {
             "type": "integer",
             "nullable": true,
-            "description": "Days of transaction history a read can obtain. The same number the authenticated institutions endpoint publishes, so a cap applied there applies here."
+            "description": "Maximum history window in days, or null when the limit is unknown. Transaction availability varies by bank."
           },
           "pending_transactions": {
             "type": "boolean",
@@ -165683,7 +165742,8 @@
           "logo_url": {
             "type": "string",
             "format": "uri",
-            "description": "Present only for a logo Didit hosts."
+            "description": "URL of the logo hosted by Didit, or null when no verified copy is available.",
+            "nullable": true
           }
         }
       },
@@ -165772,7 +165832,8 @@
         "required": [
           "bank_verification_in_workflows",
           "bank_data_api_one_time",
-          "bank_data_api_ongoing"
+          "bank_data_api_ongoing",
+          "account_check"
         ],
         "properties": {
           "bank_verification_in_workflows": {
@@ -165783,6 +165844,28 @@
           },
           "bank_data_api_ongoing": {
             "$ref": "#/components/schemas/BankVerificationOngoingAvailability"
+          },
+          "account_check": {
+            "type": "object",
+            "description": "Account checks verify ownership using account details. You can offer them in the listed countries even when there is no bank directory.",
+            "required": [
+              "live",
+              "countries"
+            ],
+            "properties": {
+              "live": {
+                "type": "boolean",
+                "description": "True when at least one country supports account checks."
+              },
+              "countries": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "description": "ISO 3166-1 alpha-3 country codes in alphabetical order."
+              }
+            }
           }
         }
       },

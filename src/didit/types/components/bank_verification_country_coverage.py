@@ -25,3 +25,6 @@ class BankVerificationCountryCoverage(BaseModel):
 
     banks: list[BankVerificationCoverageBank]
     """Alphabetical, a fixed order that says nothing about size."""
+
+    search_in_provider: bool | None = None
+    """When true, the person searches for their bank during connection. Omitted for countries where you can show the bank picker directly."""

@@ -12,7 +12,20 @@ from didit.types.components.bank_verification_workflows_availability import (
     BankVerificationWorkflowsAvailability,
 )
 
-__all__ = ["BankVerificationCoverageAvailability"]
+__all__ = [
+    "BankVerificationCoverageAvailability",
+    "BankVerificationCoverageAvailabilityAccountCheck",
+]
+
+
+class BankVerificationCoverageAvailabilityAccountCheck(BaseModel):
+    """Account checks verify ownership using account details. You can offer them in the listed countries even when there is no bank directory."""
+
+    live: bool
+    """True when at least one country supports account checks."""
+
+    countries: list[str]
+    """ISO 3166-1 alpha-3 country codes in alphabetical order."""
 
 
 class BankVerificationCoverageAvailability(BaseModel):
@@ -24,3 +37,6 @@ class BankVerificationCoverageAvailability(BaseModel):
 
     bank_data_api_ongoing: BankVerificationOngoingAvailability
     """The Bank data API with ongoing access, for live applications."""
+
+    account_check: BankVerificationCoverageAvailabilityAccountCheck
+    """Account checks verify ownership using account details. You can offer them in the listed countries even when there is no bank directory."""
