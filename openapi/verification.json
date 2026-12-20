@@ -112383,6 +112383,13 @@
                           "feature": "email",
                           "unit": "message",
                           "list_price_usd": "0.02"
+                        },
+                        {
+                          "key": "event_ip_lookup",
+                          "product": "transactions",
+                          "feature": "device_ip",
+                          "unit": "event",
+                          "list_price_usd": "0.001"
                         }
                       ]
                     }
@@ -164353,7 +164360,7 @@
         "properties": {
           "key": {
             "type": "string",
-            "description": "The usage type the price applies to, as usage and invoices name it."
+            "description": "The usage type the price applies to, as usage and invoices name it (for example `message_email` or `event_ip_lookup` for uncached monitoring event IP lookups)."
           },
           "product": {
             "type": "string",
@@ -164365,7 +164372,7 @@
           },
           "unit": {
             "type": "string",
-            "description": "What one unit of the price is."
+            "description": "What one unit of the price is (for example `verification`, `message`, or `event`)."
           },
           "list_price_usd": {
             "type": "string",
