@@ -1988,6 +1988,9 @@ if TYPE_CHECKING:
         SessionDecisionDecisionTraceActor as SessionDecisionDecisionTraceActor,
     )
     from didit.types.components.session_decision import (
+        SessionDecisionDecisionTraceChecksNotPassed as SessionDecisionDecisionTraceChecksNotPassed,
+    )
+    from didit.types.components.session_decision import (
         SessionDecisionDecisionTraceStatusWarnings as SessionDecisionDecisionTraceStatusWarnings,
     )
     from didit.types.components.session_decision import (
@@ -5434,6 +5437,7 @@ _MODULES: dict[str, str] = {
     "SessionDecisionDatabaseValidationsWarnings": "components.session_decision",
     "SessionDecisionDecisionTrace": "components.session_decision",
     "SessionDecisionDecisionTraceActor": "components.session_decision",
+    "SessionDecisionDecisionTraceChecksNotPassed": "components.session_decision",
     "SessionDecisionDecisionTraceStatusWarnings": "components.session_decision",
     "SessionDecisionDocumentAiDocuments": "components.session_decision",
     "SessionDecisionDocumentAiDocumentsItems": "components.session_decision",
@@ -7082,6 +7086,7 @@ __all__ = [
     "SessionDecisionDatabaseValidationsWarnings",
     "SessionDecisionDecisionTrace",
     "SessionDecisionDecisionTraceActor",
+    "SessionDecisionDecisionTraceChecksNotPassed",
     "SessionDecisionDecisionTraceStatusWarnings",
     "SessionDecisionDocumentAiDocuments",
     "SessionDecisionDocumentAiDocumentsItems",

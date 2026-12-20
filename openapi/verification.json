@@ -137705,6 +137705,37 @@
                     }
                   }
                 }
+              },
+              "checks_not_passed": {
+                "type": "array",
+                "description": "When a fixed `Approved` node approved the session, this array lists checks whose current status is `Declined` or `In Review`. Otherwise it is empty. A step override can change the list without changing the session `status`. An empty array does not prove every step passed. It excludes signatures. Read `signatures[].verdict` for the policy outcome and check each required signer's `status` for `signed`.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "source",
+                    "node_id",
+                    "check_status"
+                  ],
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "description": "The payload list the check came from, for example `face_matches`."
+                    },
+                    "node_id": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "The workflow node that ran the check."
+                    },
+                    "check_status": {
+                      "type": "string",
+                      "enum": [
+                        "Declined",
+                        "In Review"
+                      ],
+                      "description": "The check's own status."
+                    }
+                  }
+                }
               }
             }
           },
