@@ -40,7 +40,7 @@ class PhoneVerificationAttempt(BaseModel):
     """The mobile network it went through."""
 
     route: str | None = None
-    """The route Didit picked."""
+    """The SMS route that carried this attempt's code: `Route A` or `Route B`, the first or second SMS route Didit lists for the country. It is the route you can fix for a country with `route` on `PATCH /v3/phone/countries/` while your `verification.routing` setting (`PATCH /v3/phone/settings/`) is `fixed`; a code goes out on the other route when the fixed one cannot take it. When more than one message carried the code, the route of the first message confirmed delivered is returned, on whichever route or channel it went; until a delivery is confirmed, the route of the latest message sent. `null` when neither route carried the attempt: WhatsApp, Telegram and voice attempts, an SMS sent outside these two routes (including the SMS that takes over when they do not deliver, unless one of them then confirms delivery), and attempts recorded before routes were reported. `null` never stands for `Route A`."""
 
     error: str | None = None
     """The reason for a failed attempt, when available. Possible reasons include `undelivered`, `unreachable`, `unsupported_network`, `channel_closed`, `silent_mismatch`, `silent_retryable` and `blocked_by_list` (the number was on your block list: the send was refused, or the message that would have followed an undelivered one was not sent; nothing is charged for a message that was not sent). Other reasons can occur."""

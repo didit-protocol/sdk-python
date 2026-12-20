@@ -18,4 +18,4 @@ class PhoneVerificationList(BaseModel):
     """Offset of the previous page of verifications, as a string such as `"0"`, or null on the first page. It is not a URL: send it as `offset` to read that page."""
 
     results: list[PhoneVerificationDetail] | None = None
-    """The verifications, newest first, each one as Retrieve returns it."""
+    """The verifications, newest first, each one as Retrieve returns it, with each attempt's `route` (`Route A`, `Route B` or `null`) as Retrieve describes it."""
