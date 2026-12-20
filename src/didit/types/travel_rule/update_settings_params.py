@@ -19,7 +19,7 @@ class TravelRuleUpdateSettingsParams(TypedDict, total=False):
     legal_name: str
 
     lei: str
-    """Your Legal Entity Identifier (ISO 17442): 20 letters and digits whose last two are check digits (ISO 7064 MOD 97-10). It is stored in upper case. Anything else answers 400 with 'Enter a valid LEI: 20 letters and digits whose last two are its check digits (ISO 17442).' Send an empty string to clear it. When the LEI, the legal name or the country changes, Didit checks the LEI with GLEIF; didit_network.lei_check shows the answer."""
+    """Your optional Legal Entity Identifier (ISO 17442), stored in upper case. Use 20 letters and digits including two check digits. An invalid LEI returns HTTP 400. Send an empty string to clear it. When the LEI, legal name or country changes, Didit checks the LEI with GLEIF. Read didit_network.lei_check for the result."""
 
     jurisdiction: str
 
@@ -37,7 +37,7 @@ class TravelRuleUpdateSettingsParams(TypedDict, total=False):
     """Compliance contact email for your VASP profile. The Didit network lists your profile only once this address is confirmed through an emailed link (POST /v3/travel-rule/settings/compliance-email/confirmation/); changing it needs a new confirmation."""
 
     is_discoverable: bool
-    """Whether your VASP profile can be listed in the Didit network: found in GET /v3/travel-rule/vasps/ by other Didit customers and reached on the INTERNAL rail. Listing also needs a live application, Travel Rule on, a legal name, a confirmed compliance email, an LEI that GLEIF lists as issued to an active entity and a review by Didit that you are a virtual asset service provider; didit_network says which are missing. Default true."""
+    """Allow your VASP profile to appear in the Didit network. Defaults to true. Listing requires a live eligible application, Travel Rule enabled, a legal name and a confirmed compliance email. Didit can check a public registration or review an LEI confirmed by GLEIF. An invited VASP can also prove a claim to a registered directory entry. See didit_network.missing for the remaining steps."""
 
     threshold_amount: str
     """Decimal string, zero or greater, in your application's default currency. Minimum transfer amount that triggers a managed exchange."""
@@ -78,4 +78,4 @@ class TravelRuleUpdateSettingsParams(TypedDict, total=False):
     """Networks opted out of platform membership. Does not disable your connected own memberships or provision unavailable networks."""
 
     licence: str
-    """VASP licence or registration reference. Empty when not supplied."""
+    """The licence or registration reference for your VASP. Empty when omitted from the profile. To request a public register check, enter the issuing authority and reference alongside legal_name and vasp_jurisdiction. Saving the value alone does not approve the listing."""
