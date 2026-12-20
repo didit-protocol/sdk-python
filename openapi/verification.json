@@ -27920,7 +27920,7 @@
             }
           },
           "400": {
-            "description": "Invalid body — typically an unknown `status` or a `date_of_birth` not in `YYYY-MM-DD`.",
+            "description": "Invalid body — typically an unknown `status`, a `date_of_birth` not in `YYYY-MM-DD` or an invalid `metadata.contact.email` (keyed `metadata`).",
             "content": {
               "application/json": {
                 "examples": {
@@ -28071,7 +28071,7 @@
                   "metadata": {
                     "type": "object",
                     "nullable": true,
-                    "description": "Arbitrary JSON object you attach to the user. **Fully replaces** the existing metadata on update — merge client-side if you only want to add keys."
+                    "description": "Arbitrary JSON object you attach to the user. **Fully replaces** the existing metadata on update — merge client-side if you only want to add keys. If `metadata.contact` is an object and its `email` is non-empty, it must be a valid email address, otherwise the request fails with a `400` keyed by `metadata`. An absent, `null` or empty email, a `contact` that is not an object and every other key are not checked. An invalid email already stored on the user can be sent back unchanged, so the user stays editable; changing it to another invalid value is rejected."
                   },
                   "approved_emails": {
                     "type": "array",
@@ -38842,7 +38842,7 @@
                   "metadata": {
                     "type": "object",
                     "nullable": true,
-                    "description": "Arbitrary JSON object you attach to the user. Defaults to `{}`."
+                    "description": "Arbitrary JSON object you attach to the user. Defaults to `{}`. If `metadata.contact` is an object and its `email` is non-empty, it must be a valid email address, otherwise the request fails with a `400` keyed by `metadata`. An absent, `null` or empty email, a `contact` that is not an object and every other key are not checked."
                   },
                   "approved_emails": {
                     "type": "array",
@@ -39142,7 +39142,7 @@
             }
           },
           "400": {
-            "description": "Invalid body, keyed by field: typically a duplicate `vendor_data`, a missing required field or a malformed value. With `send_verification_link: true`, also a missing `email` or `workflow_id`, an unknown or Business Verification (KYB) workflow, an unsupported `language` (keyed `contact_details.email_lang`), a blocklisted `vendor_data`, or too few credits to start the session. Nothing is written.",
+            "description": "Invalid body, keyed by field: typically a duplicate `vendor_data`, a missing required field, a malformed value or an invalid `metadata.contact.email` (keyed `metadata`). With `send_verification_link: true`, also a missing `email` or `workflow_id`, an unknown or Business Verification (KYB) workflow, an unsupported `language` (keyed `contact_details.email_lang`), a blocklisted `vendor_data`, or too few credits to start the session. Nothing is written.",
             "content": {
               "application/json": {
                 "examples": {
@@ -140001,7 +140001,8 @@
                 "source_image": {
                   "type": "string",
                   "format": "uri",
-                  "description": "URL of the source image used for comparison"
+                  "nullable": true,
+                  "description": "Signed URL of the reference image the selfie was compared with: usually the document portrait, or the portrait supplied at session creation (see `source_image_session_id`). When the reference is the session's own document, a blurred portrait variant was stored for that document (`Portrait` in `document_blur_fields_by_country` at capture), and its workflow still blurs `Portrait`, this is the blurred document portrait (also when the comparison used the photo read from the NFC chip); otherwise the original reference image is returned. This applies to face matches recorded after this change; matches recorded before this change keep their stored reference image. Returns `null` when no reference image is available, on a shared-session import whose compared document was superseded before import, or when a recorded blurred portrait could not be copied during import and the recipient workflow blurs `Portrait` (non-blurring workflows still receive the copied original)."
                 },
                 "target_image": {
                   "type": "string",
@@ -144552,7 +144553,7 @@
                   },
                   "source_image": {
                     "type": "string",
-                    "description": "Expiring (presigned) URL of the source face image.",
+                    "description": "Expiring (presigned) URL of the reference face image. When the reference is the session's own document, a blurred portrait variant was stored for that document (`Portrait` in `document_blur_fields_by_country` at capture), and its workflow still blurs `Portrait`, this is the blurred document portrait (also when the comparison used the photo read from the NFC chip); otherwise the original reference image is returned. This applies to face matches recorded after this change; matches recorded before this change keep their stored reference image. Omitted when no reference image is available, on a shared-session import whose compared document was superseded before import, or when a recorded blurred portrait could not be copied during import and the recipient workflow blurs `Portrait` (non-blurring workflows still receive the copied original).",
                     "example": "https://<media-host>/faces/source.jpg?X-Amz-Expires=3600&..."
                   },
                   "target_image": {

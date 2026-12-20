@@ -244,7 +244,7 @@ class Users(SyncAPIResource):
           display_name: Custom display name for this user
           date_of_birth: Date of birth in YYYY-MM-DD format
           status: User lifecycle status. A change is recorded as a `STATUS_CHANGED` activity, and `BLOCKED` adds the `vendor_data` to the system blocklist (moving away from `BLOCKED` removes that entry).
-          metadata: Arbitrary JSON object you attach to the user. **Fully replaces** the existing metadata on update - merge client-side if you only want to add keys.
+          metadata: Arbitrary JSON object you attach to the user. **Fully replaces** the existing metadata on update - merge client-side if you only want to add keys. If `metadata.contact` is an object and its `email` is non-empty, it must be a valid email address, otherwise the request fails with a `400` keyed by `metadata`. An absent, `null` or empty email, a `contact` that is not an object and every other key are not checked. An invalid email already stored on the user can be sent back unchanged, so the user stays editable; changing it to another invalid value is rejected.
           approved_emails: Verified email addresses for this user, e.g. `["john@example.com"]`. Fully replaces the stored list.
           approved_phones: Verified phone numbers for this user. Fully replaces the stored list.
           issuing_states: Issuing countries (ISO 3166-1 alpha-3), e.g. `["USA"]`. Fully replaces the stored list.
@@ -536,7 +536,7 @@ class Users(SyncAPIResource):
           display_name: Friendly display name shown in the console (takes precedence over `full_name` for UI display).
           date_of_birth: Date of birth in `YYYY-MM-DD` format.
           status: Initial lifecycle status. Defaults to `ACTIVE`.
-          metadata: Arbitrary JSON object you attach to the user. Defaults to `{}`.
+          metadata: Arbitrary JSON object you attach to the user. Defaults to `{}`. If `metadata.contact` is an object and its `email` is non-empty, it must be a valid email address, otherwise the request fails with a `400` keyed by `metadata`. An absent, `null` or empty email, a `contact` that is not an object and every other key are not checked.
           approved_emails: Pre-trusted email addresses for this user, e.g. `["john@example.com"]`.
           approved_phones: Pre-trusted phone numbers for this user, e.g. `["+14155551234"]`.
           issuing_states: Pre-recorded issuing countries (ISO 3166-1 alpha-3), e.g. `["USA"]`.
@@ -980,7 +980,7 @@ class AsyncUsers(AsyncAPIResource):
           display_name: Custom display name for this user
           date_of_birth: Date of birth in YYYY-MM-DD format
           status: User lifecycle status. A change is recorded as a `STATUS_CHANGED` activity, and `BLOCKED` adds the `vendor_data` to the system blocklist (moving away from `BLOCKED` removes that entry).
-          metadata: Arbitrary JSON object you attach to the user. **Fully replaces** the existing metadata on update - merge client-side if you only want to add keys.
+          metadata: Arbitrary JSON object you attach to the user. **Fully replaces** the existing metadata on update - merge client-side if you only want to add keys. If `metadata.contact` is an object and its `email` is non-empty, it must be a valid email address, otherwise the request fails with a `400` keyed by `metadata`. An absent, `null` or empty email, a `contact` that is not an object and every other key are not checked. An invalid email already stored on the user can be sent back unchanged, so the user stays editable; changing it to another invalid value is rejected.
           approved_emails: Verified email addresses for this user, e.g. `["john@example.com"]`. Fully replaces the stored list.
           approved_phones: Verified phone numbers for this user. Fully replaces the stored list.
           issuing_states: Issuing countries (ISO 3166-1 alpha-3), e.g. `["USA"]`. Fully replaces the stored list.
@@ -1272,7 +1272,7 @@ class AsyncUsers(AsyncAPIResource):
           display_name: Friendly display name shown in the console (takes precedence over `full_name` for UI display).
           date_of_birth: Date of birth in `YYYY-MM-DD` format.
           status: Initial lifecycle status. Defaults to `ACTIVE`.
-          metadata: Arbitrary JSON object you attach to the user. Defaults to `{}`.
+          metadata: Arbitrary JSON object you attach to the user. Defaults to `{}`. If `metadata.contact` is an object and its `email` is non-empty, it must be a valid email address, otherwise the request fails with a `400` keyed by `metadata`. An absent, `null` or empty email, a `contact` that is not an object and every other key are not checked.
           approved_emails: Pre-trusted email addresses for this user, e.g. `["john@example.com"]`.
           approved_phones: Pre-trusted phone numbers for this user, e.g. `["+14155551234"]`.
           issuing_states: Pre-recorded issuing countries (ISO 3166-1 alpha-3), e.g. `["USA"]`.
