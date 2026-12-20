@@ -39,6 +39,7 @@ __all__ = [
     "SessionDecisionDatabaseValidationsWarnings",
     "SessionDecisionDecisionTrace",
     "SessionDecisionDecisionTraceActor",
+    "SessionDecisionDecisionTraceChecksNotPassed",
     "SessionDecisionDecisionTraceStatusWarnings",
     "SessionDecisionDocumentAiDocuments",
     "SessionDecisionDocumentAiDocumentsItems",
@@ -442,6 +443,17 @@ class SessionDecisionDecisionTraceActor(BaseModel):
     actor_type: str | None = None
 
 
+class SessionDecisionDecisionTraceChecksNotPassed(BaseModel):
+    source: str
+    """The payload list the check came from, for example `face_matches`."""
+
+    node_id: str | None
+    """The workflow node that ran the check."""
+
+    check_status: Literal["Declined", "In Review"] | str
+    """The check's own status."""
+
+
 class SessionDecisionDecisionTraceStatusWarnings(BaseModel):
     risk: str | None = None
 
@@ -484,6 +496,9 @@ class SessionDecisionDecisionTrace(BaseModel):
 
     status_warnings: list[SessionDecisionDecisionTraceStatusWarnings] | None = None
     """The warnings that set a `Declined` or `In Review` status."""
+
+    checks_not_passed: list[SessionDecisionDecisionTraceChecksNotPassed] | None = None
+    """When a fixed `Approved` node approved the session, this array lists checks whose current status is `Declined` or `In Review`. Otherwise it is empty. A step override can change the list without changing the session `status`. An empty array does not prove every step passed. It excludes signatures. Read `signatures[].verdict` for the policy outcome and check each required signer's `status` for `signed`."""
 
 
 class SessionDecisionDocumentAiDocumentsItemsFields(BaseModel):
