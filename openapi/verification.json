@@ -63619,7 +63619,7 @@
                 }
               }
             },
-            "description": "error not_found: no wallet verification of this application has this request_id."
+            "description": "error not_found: no wallet verification of this application has this request_id (including a request deleted while a call or poll is in flight)."
           },
           "429": {
             "content": {
@@ -63805,7 +63805,7 @@
                 }
               }
             },
-            "description": "error not_found: no wallet verification of this application has this request_id."
+            "description": "error not_found: no wallet verification of this application has this request_id (including a request deleted while a call or poll is in flight)."
           },
           "503": {
             "content": {
@@ -63997,7 +63997,7 @@
                 }
               }
             },
-            "description": "error not_found: no wallet verification of this application has this request_id."
+            "description": "error not_found: no wallet verification of this application has this request_id (including a request deleted while a call or poll is in flight)."
           },
           "409": {
             "content": {
@@ -99239,7 +99239,7 @@
                 }
               }
             },
-            "description": "error not_found: no wallet verification of this application has this request_id."
+            "description": "error not_found: no wallet verification of this application has this request_id (including a request deleted while a call or poll is in flight)."
           },
           "400": {
             "content": {
