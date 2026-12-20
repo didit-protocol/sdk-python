@@ -139527,10 +139527,10 @@
           "liveness_checks": {
             "type": "array",
             "nullable": true,
-            "description": "**Array of liveness reports** produced by liveness steps in the workflow graph. Always a JSON array — never a singular `liveness` object. `null` until at least one liveness step has produced data. Each item is the full report, including `node_id`, feature-level `status`, `method`, `score`, `reference_image`, `video_url`, optional `age_estimation`, cross-session `matches[]`, and `warnings[]`.",
+            "description": "**Array of liveness reports** for the current submission, or `null` until a liveness step produces data. The array contains one result per nonempty `node_id`. A finished result takes precedence over an unfinished retake for the same node. Results without a node ID remain separate. Each item is the full report, including `node_id`, feature-level `status`, `method`, `score`, `reference_image`, `video_url`, optional `age_estimation`, cross-session `matches[]`, and `warnings[]`.",
             "items": {
               "type": "object",
-              "description": "One liveness report — the full report for a single liveness pass.",
+              "description": "Liveness result for the reported workflow node.",
               "properties": {
                 "node_id": {
                   "type": "string",
@@ -139549,7 +139549,7 @@
                 },
                 "method": {
                   "type": "string",
-                  "description": "Method used for liveness detection"
+                  "description": "For new captures, `method` reports the liveness method actually performed. A passive desktop capture returns `PASSIVE` even if the workflow specifies `ACTIVE_3D`. Older captures may still show the configured method."
                 },
                 "score": {
                   "type": "number",
@@ -139563,7 +139563,8 @@
                 "video_url": {
                   "type": "string",
                   "format": "uri",
-                  "description": "URL of the liveness check video"
+                  "nullable": true,
+                  "description": "Presigned URL for the active or passive liveness recording, or `null` if the capture has no recording."
                 },
                 "age_estimation": {
                   "type": "number",
