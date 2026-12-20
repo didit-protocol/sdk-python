@@ -5,11 +5,13 @@
 
 ### Features
 
+* **spec:** sync API spec 2026-12-20 ([bcbfceb](https://github.com/didit-protocol/sdk-python/commit/bcbfceb0ec895d8419cf7b884b7e4260daaa49d7))
 * **spec:** sync API spec 2026-12-20 ([696dac1](https://github.com/didit-protocol/sdk-python/commit/696dac1a654253878f39c8099a75d256a07bb195))
 
 
 ### API changes that can break typed code
 
+* **spec:** `GET /v3/organization/bank-verification-coverage/{country}/` response `banks[].logo_url`: can now be null ([bcbfceb](https://github.com/didit-protocol/sdk-python/commit/bcbfceb0ec895d8419cf7b884b7e4260daaa49d7))
 * **spec:** `GET /v3/session/{sessionId}/decision/` response `face_matches[].source_image`: can now be null ([696dac1](https://github.com/didit-protocol/sdk-python/commit/696dac1a654253878f39c8099a75d256a07bb195))
 * **spec:** `POST /v3/session/import-shared/` response `face_matches[].source_image`: can now be null ([696dac1](https://github.com/didit-protocol/sdk-python/commit/696dac1a654253878f39c8099a75d256a07bb195))
 
