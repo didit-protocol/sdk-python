@@ -173,7 +173,7 @@ class Account(SyncAPIResource):
     ) -> LoginResponse:
         """Programmatic Login.
 
-        Authenticate any verified email/password Didit account and receive an RS256 JWT pair (default lifetime 86400s). Console-created email/password accounts can use this endpoint; OAuth-only console accounts must set a password first.
+        Authenticate a verified email/password Didit account that belongs to at least one organization and receive an RS256 JWT pair (default lifetime 86400s). An account that belongs to no organization any more gets `400` `No organization found for this account.` even with the right credentials: retrying or changing the password does not help, the person has to join an organization first. Console-created email/password accounts can use this endpoint; OAuth-only console accounts must set a password first.
 
         ``POST /programmatic/login/``
 
@@ -370,7 +370,7 @@ class AsyncAccount(AsyncAPIResource):
     ) -> LoginResponse:
         """Programmatic Login.
 
-        Authenticate any verified email/password Didit account and receive an RS256 JWT pair (default lifetime 86400s). Console-created email/password accounts can use this endpoint; OAuth-only console accounts must set a password first.
+        Authenticate a verified email/password Didit account that belongs to at least one organization and receive an RS256 JWT pair (default lifetime 86400s). An account that belongs to no organization any more gets `400` `No organization found for this account.` even with the right credentials: retrying or changing the password does not help, the person has to join an organization first. Console-created email/password accounts can use this endpoint; OAuth-only console accounts must set a password first.
 
         ``POST /programmatic/login/``
 

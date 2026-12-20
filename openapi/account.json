@@ -515,7 +515,7 @@
     "/programmatic/login/": {
       "post": {
         "summary": "Programmatic Login",
-        "description": "Authenticate any verified email/password Didit account and receive an RS256 JWT pair (default lifetime 86400s). Console-created email/password accounts can use this endpoint; OAuth-only console accounts must set a password first.",
+        "description": "Authenticate a verified email/password Didit account that belongs to at least one organization and receive an RS256 JWT pair (default lifetime 86400s). An account that belongs to no organization any more gets `400` `No organization found for this account.` even with the right credentials: retrying or changing the password does not help, the person has to join an organization first. Console-created email/password accounts can use this endpoint; OAuth-only console accounts must set a password first.",
         "operationId": "programmatic_login",
         "x-didit-sdk": {
           "resource": "account",
@@ -567,7 +567,7 @@
             }
           },
           "400": {
-            "description": "Validation error. Field-level problems with the request body.",
+            "description": "Validation error. Field-level problems with the request body. A verified account that belongs to no organization any more (every membership removed, or its organization deleted) gets `400` with `\"No organization found for this account.\"` and no token; it cannot sign in through this endpoint until it joins an organization again, and retrying or changing the password does not help.",
             "content": {
               "application/json": {
                 "schema": {
@@ -808,7 +808,7 @@
             }
           },
           "401": {
-            "description": "Access token is missing, malformed, or expired. Re-authenticate with `POST /programmatic/login/`.",
+            "description": "Access token is missing, malformed, or expired. Re-authenticate with `POST /programmatic/login/`. A token issued for an organization that has since been deleted answers `401` too.",
             "content": {
               "application/json": {
                 "schema": {
@@ -825,7 +825,7 @@
             }
           },
           "403": {
-            "description": "No bearer token was supplied, or the token belongs to an account without the required privileges.",
+            "description": "No bearer token was supplied, or the token belongs to an account without the required privileges. A programmatic login token stops working when the person it was issued to leaves the organization it was issued for: every Account Management call then answers `403`, even if the person still belongs to another organization. A token a third-party application holds because the person signed in to it (\"Sign in with Didit\") answers `403` here too, whatever the person's role. Signing in again with `POST /programmatic/login/` gives a new `BearerAuth` token (`account_token` in the SDKs) only while the person still belongs to an organization; an account with no organization left gets `400` from login. That new token does not restore access to the organization the person left: to manage it, authenticate as an owner or admin of that organization. API keys and ordinary sign-in tokens are rejected here, so an `x-api-key` header does not restore access (an MCP management grant you authorized separately is accepted).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1075,7 +1075,7 @@
             }
           },
           "401": {
-            "description": "Access token malformed, invalid, or expired. Get a new one with `POST /programmatic/login/`.",
+            "description": "Access token malformed, invalid, or expired. Get a new one with `POST /programmatic/login/`. A token issued for an organization that has since been deleted answers `401` too.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1097,7 +1097,7 @@
             }
           },
           "403": {
-            "description": "You cannot create applications in this organization. A member of the organization who is not an owner or admin gets `Only organization owners and admins can manage applications.` An owner or admin whose access to the organization is suspended gets `Your access to this organization is suspended.` A request without an `Authorization` header gets `You do not have permission to perform this action.` For 72 hours after you recovered your account the request is refused with `code` `recovery_hold` and `until`, the time the hold ends. A token issued to an AI agent (MCP) whose consent does not include application management gets `This token's scope does not permit this action.`, and a token limited to verification cannot read or change applications or their API keys. An MCP token whose grant lacks the `applications` resource (for example one limited to `didit:verification`, or `didit:staff` alone) gets `This token's scope does not permit this action.`.",
+            "description": "You cannot create applications in this organization. A member of the organization who is not an owner or admin gets `Only organization owners and admins can manage applications.` An owner or admin whose access to the organization is suspended gets `Your access to this organization is suspended.` A request without an `Authorization` header gets `You do not have permission to perform this action.` For 72 hours after you recovered your account the request is refused with `code` `recovery_hold` and `until`, the time the hold ends. A token issued to an AI agent (MCP) whose consent does not include application management gets `This token's scope does not permit this action.`, and a token limited to verification cannot read or change applications or their API keys. An MCP token whose grant lacks the `applications` resource (for example one limited to `didit:verification`, or `didit:staff` alone) gets `This token's scope does not permit this action.`. A programmatic login token whose person has left the organization it was issued for gets `403` here as well, even if they still belong to another organization, and so does a token a third-party application holds because the person signed in to it (\"Sign in with Didit\"). To regain access, authenticate as an owner or admin of the target organization. API keys and ordinary sign-in tokens are rejected here; use the `BearerAuth` token from `POST /programmatic/login/` (`account_token` in the SDKs), or an MCP management grant you authorized separately.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1384,7 +1384,7 @@
             }
           },
           "401": {
-            "description": "Access token malformed, invalid, or expired. Get a new one with `POST /programmatic/login/`.",
+            "description": "Access token malformed, invalid, or expired. Get a new one with `POST /programmatic/login/`. A token issued for an organization that has since been deleted answers `401` too.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1406,7 +1406,7 @@
             }
           },
           "403": {
-            "description": "You cannot list this organization's applications. A member of the organization who is not an owner or admin gets `Only organization owners and admins can manage applications.` An owner or admin whose access to the organization is suspended gets `Your access to this organization is suspended.` A request without an `Authorization` header gets `You do not have permission to perform this action.` A token issued to an AI agent (MCP) whose consent does not include application management gets `This token's scope does not permit this action.`, and a token limited to verification cannot read or change applications or their API keys. An MCP token whose grant lacks the `applications` resource (for example one limited to `didit:verification`, or `didit:staff` alone) gets `This token's scope does not permit this action.`.",
+            "description": "You cannot list this organization's applications. A member of the organization who is not an owner or admin gets `Only organization owners and admins can manage applications.` An owner or admin whose access to the organization is suspended gets `Your access to this organization is suspended.` A request without an `Authorization` header gets `You do not have permission to perform this action.` A token issued to an AI agent (MCP) whose consent does not include application management gets `This token's scope does not permit this action.`, and a token limited to verification cannot read or change applications or their API keys. An MCP token whose grant lacks the `applications` resource (for example one limited to `didit:verification`, or `didit:staff` alone) gets `This token's scope does not permit this action.`. A programmatic login token stops working when the person it was issued to leaves the organization it was issued for: every Account Management call then answers `403`, even if the person still belongs to another organization. A token a third-party application holds because the person signed in to it (\"Sign in with Didit\") answers `403` here too, whatever the person's role. Signing in again with `POST /programmatic/login/` gives a new `BearerAuth` token (`account_token` in the SDKs) only while the person still belongs to an organization; an account with no organization left gets `400` from login. That new token does not restore access to the organization the person left: to manage it, authenticate as an owner or admin of that organization. API keys and ordinary sign-in tokens are rejected here, so an `x-api-key` header does not restore access (an MCP management grant you authorized separately is accepted).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1608,7 +1608,7 @@
             }
           },
           "401": {
-            "description": "Access token malformed, invalid, or expired. Get a new one with `POST /programmatic/login/`.",
+            "description": "Access token malformed, invalid, or expired. Get a new one with `POST /programmatic/login/`. A token issued for an organization that has since been deleted answers `401` too.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1630,7 +1630,7 @@
             }
           },
           "403": {
-            "description": "You cannot read this application. A member of the organization who is not an owner or admin gets `Only organization owners and admins can manage applications.` An owner or admin whose access to the organization is suspended gets `Your access to this organization is suspended.` A request without an `Authorization` header gets `You do not have permission to perform this action.` A token issued to an AI agent (MCP) whose consent does not include application management gets `This token's scope does not permit this action.`, and a token limited to verification cannot read or change applications or their API keys. An MCP token whose grant lacks the `applications` resource (for example one limited to `didit:verification`, or `didit:staff` alone) gets `This token's scope does not permit this action.`.",
+            "description": "You cannot read this application. A member of the organization who is not an owner or admin gets `Only organization owners and admins can manage applications.` An owner or admin whose access to the organization is suspended gets `Your access to this organization is suspended.` A request without an `Authorization` header gets `You do not have permission to perform this action.` A token issued to an AI agent (MCP) whose consent does not include application management gets `This token's scope does not permit this action.`, and a token limited to verification cannot read or change applications or their API keys. An MCP token whose grant lacks the `applications` resource (for example one limited to `didit:verification`, or `didit:staff` alone) gets `This token's scope does not permit this action.`. A programmatic login token stops working when the person it was issued to leaves the organization it was issued for: every Account Management call then answers `403`, even if the person still belongs to another organization. A token a third-party application holds because the person signed in to it (\"Sign in with Didit\") answers `403` here too, whatever the person's role. Signing in again with `POST /programmatic/login/` gives a new `BearerAuth` token (`account_token` in the SDKs) only while the person still belongs to an organization; an account with no organization left gets `400` from login. That new token does not restore access to the organization the person left: to manage it, authenticate as an owner or admin of that organization. API keys and ordinary sign-in tokens are rejected here, so an `x-api-key` header does not restore access (an MCP management grant you authorized separately is accepted).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1920,7 +1920,7 @@
             }
           },
           "401": {
-            "description": "Access token malformed, invalid, or expired. Get a new one with `POST /programmatic/login/`.",
+            "description": "Access token malformed, invalid, or expired. Get a new one with `POST /programmatic/login/`. A token issued for an organization that has since been deleted answers `401` too.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1942,7 +1942,7 @@
             }
           },
           "403": {
-            "description": "You cannot update this application. A member of the organization who is not an owner or admin gets `Only organization owners and admins can manage applications.` An owner or admin whose access to the organization is suspended gets `Your access to this organization is suspended.` A request without an `Authorization` header gets `You do not have permission to perform this action.` A token issued to an AI agent (MCP) whose consent does not include application management gets `This token's scope does not permit this action.`, and a token limited to verification cannot read or change applications or their API keys. An MCP token whose grant lacks the `applications` resource (for example one limited to `didit:verification`, or `didit:staff` alone) gets `This token's scope does not permit this action.`.",
+            "description": "You cannot update this application. A member of the organization who is not an owner or admin gets `Only organization owners and admins can manage applications.` An owner or admin whose access to the organization is suspended gets `Your access to this organization is suspended.` A request without an `Authorization` header gets `You do not have permission to perform this action.` A token issued to an AI agent (MCP) whose consent does not include application management gets `This token's scope does not permit this action.`, and a token limited to verification cannot read or change applications or their API keys. An MCP token whose grant lacks the `applications` resource (for example one limited to `didit:verification`, or `didit:staff` alone) gets `This token's scope does not permit this action.`. A programmatic login token whose person has left the organization it was issued for gets `403` here as well, even if they still belong to another organization, and so does a token a third-party application holds because the person signed in to it (\"Sign in with Didit\"). To regain access, authenticate as an owner or admin of the target organization. API keys and ordinary sign-in tokens are rejected here; use the `BearerAuth` token from `POST /programmatic/login/` (`account_token` in the SDKs), or an MCP management grant you authorized separately.",
             "content": {
               "application/json": {
                 "schema": {
