@@ -946,7 +946,7 @@
     "/v3/session/": {
       "post": {
         "summary": "Create a verification session",
-        "description": "Create a User Verification (KYC) or Business Verification (KYB) session and receive a hosted verification `url` plus a `session_token` to redirect or embed for your end user. The `workflow_id` selects which verification steps run and whether the session is KYC or KYB.\n\nCall this from your backend (never the browser — the API key is a secret) whenever a user or business needs to be verified: at signup, before a sensitive action, or when re-verification is required. Prerequisites: a published workflow (created in the Console [Workflows](https://docs.didit.me/console/workflows) page) and an application API key and coverage for paid work through eligible credit, [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace) or a contract. Sandbox applications bypass the credit check.\n\n**Idempotency:** for a User Verification workflow, when `vendor_data` is provided and an unfinished session (`Not Started`, `In Progress`, `Resubmitted`, or `Awaiting User`) with the same `vendor_data` already exists on the workflow's **current latest published version** (and that session already has a hosted verification URL), the existing session is returned (still `201`) instead of creating a duplicate — with its `callback` and `metadata` updated to the newly provided values. An unfinished session created on an older version of the workflow (one that has since been republished) is **not** reused; a new session pinned to the latest published version is created instead. Sessions in `Approved`, `Declined`, `In Review`, `Expired`, `Abandoned`, or `Kyc Expired` are never reused. A Business Verification workflow creates a new session on every call.\n\n**Side effects:** the hosted verification URL is generated and stored; if `contact_details.send_notification_emails` is `true` and an email is provided, a verification invite email is sent. The session expires after `session_expiration_time` seconds when the request sets it, otherwise after the workflow's configured session expiration time. For KYB workflows, `contact_details.phone` and the person-level `expected_details` fields are ignored.\n\n**KYB registry country check:** on a KYB workflow, the company's country must be offered by the first company registry step the applicant can reach: Didit follows each path from the start of the workflow to its first company registry step, and later registry steps on the same path do not count. When the workflow starts with a branch, the check runs again from the path the branch selects. The country checked is `expected_details.registry_country` when you send it (a state-level code such as `US-DE` is checked as `US`); otherwise it is the country of the business saved in your application under `vendor_data`. When the check fails, the request returns `400` before any session or link is created, with the message under `expected_details.registry_country` or `vendor_data` respectively. A KYB workflow without a company registry step skips the check.",
+        "description": "Create a User Verification (KYC) or Business Verification (KYB) session and receive a hosted verification `url` plus a `session_token` to redirect or embed for your end user. The `workflow_id` selects which verification steps run and whether the session is KYC or KYB.\n\nCall this from your backend (never the browser — the API key is a secret) whenever a user or business needs to be verified: at signup, before a sensitive action, or when re-verification is required. Prerequisites: a published workflow (created in the Console [Workflows](https://docs.didit.me/console/workflows) page) and an application API key and coverage for paid work through eligible credit, [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace) or a contract. Sandbox applications bypass the credit check.\n\n**Idempotency:** for a User Verification workflow, when `vendor_data` is provided and an unfinished session (`Not Started`, `In Progress`, `Resubmitted`, or `Awaiting User`) with the same `vendor_data` already exists on the workflow's **current latest published version** (and that session already has a hosted verification URL), the existing session is returned (still `201`) instead of creating a duplicate — with its `callback` and `metadata` updated to the newly provided values. An unfinished session created on an older version of the workflow (one that has since been republished) is **not** reused; a new session pinned to the latest published version is created instead. Sessions in `Approved`, `Declined`, `In Review`, `Expired`, `Abandoned`, or `Kyc Expired` are never reused. A session an end user started on the workflow's public link is never reused either: the call creates a new session. A session created before this rule shipped whose origin is unknown is returned only while it is pending, was never reopened by a resubmission, its window has not elapsed and it is at most 20 days old; one Didit created for a transaction's remediation or for a key person of a business verification is returned while it is pending, whatever its age. A Business Verification workflow creates a new session on every call.\n\n**Side effects:** the hosted verification URL is generated and stored; if `contact_details.send_notification_emails` is `true` and an email is provided, a verification invite email is sent. The session expires after `session_expiration_time` seconds when the request sets it, otherwise after the workflow's configured session expiration time. For KYB workflows, `contact_details.phone` and the person-level `expected_details` fields are ignored.\n\n**KYB registry country check:** on a KYB workflow, the company's country must be offered by the first company registry step the applicant can reach: Didit follows each path from the start of the workflow to its first company registry step, and later registry steps on the same path do not count. When the workflow starts with a branch, the check runs again from the path the branch selects. The country checked is `expected_details.registry_country` when you send it (a state-level code such as `US-DE` is checked as `US`); otherwise it is the country of the business saved in your application under `vendor_data`. When the check fails, the request returns `400` before any session or link is created, with the message under `expected_details.registry_country` or `vendor_data` respectively. A KYB workflow without a company registry step skips the check.",
         "operationId": "post_v3_session_create",
         "x-didit-sdk": {
           "resource": "sessions",
@@ -959,7 +959,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Session created (or, for a User Verification workflow, returned if an unfinished session with the same `vendor_data` already exists on the workflow's latest published version). The response is the serialized session, including the hosted verification `url` to redirect the user to.",
+            "description": "Session created (or, for a User Verification workflow, an eligible existing non-public-link session returned (API-created, legacy unknown-origin, or pending remediation or key-person): unfinished, same `vendor_data`, on the workflow's latest published version; a session an end user started on the public link is never returned; a legacy unknown-origin session is returned only under the conditions of the Idempotency paragraph, including the 20-day limit). The response is the serialized session, including the hosted verification `url` to redirect the user to.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1043,7 +1043,7 @@
                         "Resubmitted",
                         "Awaiting User"
                       ],
-                      "description": "Current status of the session. Newly created sessions return `Not Started`. For a User Verification workflow, if a non-finished session already existed for the same `vendor_data` on the workflow's latest published version, the returned status reflects that existing session.",
+                      "description": "Current status of the session. Newly created sessions return `Not Started`. For a User Verification workflow, if an eligible non-public-link session (API-created, legacy unknown-origin, or pending remediation or key-person; see the Idempotency paragraph of Create session for the complete conditions, including the 20-day limit for legacy unknown-origin sessions) already existed for the same `vendor_data` on the workflow's latest published version, the returned status reflects that existing session.",
                       "example": "Not Started"
                     },
                     "callback": {
@@ -1427,7 +1427,7 @@
                     "type": "integer",
                     "minimum": 3600,
                     "maximum": 2419200,
-                    "description": "Seconds this session's link stays valid, overriding the workflow's `session_expiration_time` for this session only. Whole number between 3600 (1 hour) and 2419200 (4 weeks), the same bounds as the workflow setting. Omit it to use the workflow's setting. A value outside the range, or one that is not a whole number, returns `400` on `session_expiration_time`. A session created by this call takes this lifetime from creation. When the call returns an existing unfinished session instead of creating one, sending this field resets that session's expiry to now plus this value, and omitting it leaves that session's expiry as it is. The response returns the resulting `expires_at`.",
+                    "description": "Seconds this session's link stays valid, overriding the workflow's `session_expiration_time` for this session only. Whole number between 3600 (1 hour) and 2419200 (4 weeks), the same bounds as the workflow setting. Omit it to use the workflow's setting. A value outside the range, or one that is not a whole number, returns `400` on `session_expiration_time`. A session created by this call takes this lifetime from creation. When the call returns an eligible existing unfinished session (never a public-link one) instead of creating one, sending this field resets that session's expiry to now plus this value, and omitting it leaves that session's expiry as it is. A session started on the workflow's public link is never returned this way, so its expiry is never reset. A session created before this rule shipped whose origin is unknown is returned only while it is pending, was never reopened by a resubmission, its window has not elapsed and it is at most 20 days old; one Didit created for a transaction's remediation or for a key person of a business verification is returned while it is pending, whatever its age. The response returns the resulting `expires_at`.",
                     "example": 86400
                   },
                   "language": {
@@ -1745,7 +1745,7 @@
                   },
                   "sign": {
                     "type": "object",
-                    "description": "E-signature input for this session. `documents` are the documents to sign, for a workflow whose E-signature step takes documents from the session (`signature_documents_source` `session` or `both`): up to 20 documents and 50 MB in total. `field_values` fills the fields whose `prefill` is `api.<key>`, on workflow and session documents alike. Creating a session again for the same `workflow_id` and `vendor_data` returns the pending session; if that call sends `sign`, its documents, fields and values must be identical to the first ones, and anything different returns `400` with `{\"sign\": \"signature_document_changed\"}`. See [E-signature documents](/sessions-api/create-session#e-signature-documents).",
+                    "description": "E-signature input for this session. `documents` are the documents to sign, for a workflow whose E-signature step takes documents from the session (`signature_documents_source` `session` or `both`): up to 20 documents and 50 MB in total. `field_values` fills the fields whose `prefill` is `api.<key>`, on workflow and session documents alike. Creating a session again for the same `workflow_id` and `vendor_data` returns the pending session when it is eligible for reuse (API-created, legacy unknown-origin, or pending remediation or key-person; never one started on the public link; a legacy unknown-origin session only under the conditions of the Idempotency paragraph of Create session, including the 20-day limit); if that call sends `sign`, its documents, fields and values must be identical to the first ones, and anything different returns `400` with `{\"sign\": \"signature_document_changed\"}`. See [E-signature documents](/sessions-api/create-session#e-signature-documents).",
                     "properties": {
                       "documents": {
                         "type": "array",
@@ -118873,6 +118873,85 @@
           }
         }
       }
+    },
+    "/v3/session/current-step/": {
+      "get": {
+        "summary": "Retrieve the current step of a verification session",
+        "operationId": "get_v3_session_current_step",
+        "x-didit-sdk": {
+          "resource": "sessions",
+          "method": "get_current_step",
+          "auth": "device_token",
+          "server": false
+        },
+        "tags": [
+          "Sessions"
+        ],
+        "security": [
+          {
+            "SessionTokenAuth": []
+          }
+        ],
+        "description": "Called by the hosted verification flow, and by custom UIs, with the session's `Session-Token` to learn which step the verifying user is on and how that step is configured. It serves user verification (KYC) and business verification (KYB) sessions.\n\n- Only the session's own `session_token` is accepted. A missing or invalid token, or a share token (from `POST /v3/session/{sessionId}/share/`), is refused with 403.\n- An elapsed session token is not refused: the answer is 200 with a reduced body. `session_token_expired` is `true`, a session that never finished shows the status `Expired`, and the contact details and step configuration are left out; a finished session keeps its outcome.\n- `phone_number` and `email` prefill the phone and email steps. Once the session is finished (for example Approved or Declined), both are `null`, for KYC and KYB sessions alike.\n\nThe response carries more fields that configure each step; only the ones below are part of this contract.",
+        "responses": {
+          "200": {
+            "description": "The session's current step, or the reduced body for an elapsed session token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "properties": {
+                    "session_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "The session."
+                    },
+                    "session_token_expired": {
+                      "type": "boolean",
+                      "description": "`true` once the session token has elapsed: the body is then the reduced one, without `phone_number`, `email` or any step configuration."
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "The session's status, for example `Not Started`, `In Progress`, `Approved` or `Declined`."
+                    },
+                    "current_step": {
+                      "type": "string",
+                      "description": "The step the verifying user is on."
+                    },
+                    "phone_number": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "The phone number the phone step prefills. `null` once the session is finished."
+                    },
+                    "email": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "The email address the email step prefills. `null` once the session is finished."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `Session-Token` header is missing or invalid, or it carries a share token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string",
+                      "example": "You do not have permission to perform this action."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -171341,7 +171420,7 @@
         "type": "apiKey",
         "in": "header",
         "name": "Session-Token",
-        "description": "Short-lived token returned in the `session_token` field of POST /v3/session/. Used by the hosted verification flow (and custom sandbox UIs) to call session-scoped endpoints on behalf of the verifying user, without your server-side API key."
+        "description": "Short-lived token returned in the `session_token` field of POST /v3/session/. Used by the hosted verification flow (and custom sandbox UIs) to call session-scoped endpoints on behalf of the verifying user, without your server-side API key. Only the session's own `session_token` is accepted: a share token (`share_token` from `POST /v3/session/{sessionId}/share/`) only imports a copy of the session into another application, and it is refused like an invalid token (`GET /v3/session/current-step/` answers 403)."
       },
       "BearerAuth": {
         "type": "http",

@@ -49,7 +49,7 @@ class SessionsCreateResponse(BaseModel):
         ]
         | str
     )
-    """Current status of the session. Newly created sessions return `Not Started`. For a User Verification workflow, if a non-finished session already existed for the same `vendor_data` on the workflow's latest published version, the returned status reflects that existing session."""
+    """Current status of the session. Newly created sessions return `Not Started`. For a User Verification workflow, if an eligible non-public-link session (API-created, legacy unknown-origin, or pending remediation or key-person; see the Idempotency paragraph of Create session for the complete conditions, including the 20-day limit for legacy unknown-origin sessions) already existed for the same `vendor_data` on the workflow's latest published version, the returned status reflects that existing session."""
 
     callback: str | None
     """Final redirect URL the user is sent to after completing the flow. Didit appends `?verificationSessionId={session_id}&status={status}` to this URL. Falls back to the workflow's configured callback URL when not provided in the request; `null` when neither is set. When the application has allowed domains and this URL is a web URL outside them (for example a workflow default set before the list changed), the hosted flow does not redirect the user to it."""
