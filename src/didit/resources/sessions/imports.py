@@ -104,6 +104,8 @@ class SessionsImports(SyncAPIResource):
         dry_run: bool | NotGiven = NOT_GIVEN,
         face_templates: bool | NotGiven = NOT_GIVEN,
         lawful_basis_confirmed: bool | NotGiven = NOT_GIVEN,
+        skip_selfies: bool | NotGiven = NOT_GIVEN,
+        biometric_attestation_version: str | NotGiven = NOT_GIVEN,
         file: FileTypes | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
@@ -129,7 +131,9 @@ class SessionsImports(SyncAPIResource):
           status_mapping: Edits to the provider's default status mapping: source status to Didit status. `Not Finished` and `Abandoned` are skipped and counted, never imported.
           dry_run: Count what the migration would import (by status, already in Didit, same person, not finished) and write nothing. The job ends `READY`; start it with `POST /v3/session/imports/{importId}/start/`.
           face_templates: Build face templates from the imported selfies and search them against the application's faces and blocklist. Matches are flagged for review only. Requires `lawful_basis_confirmed`.
-          lawful_basis_confirmed: Confirms you have a lawful basis to share these selfies with Didit as processor.
+          lawful_basis_confirmed: Attest that you have a lawful basis to share the selfies and liveness videos of this import with Didit as processor. Without it, the import keeps every KYC record and leaves the face media out, unless a record carries its own `biometric_consent_at`. A record of a person in a US state whose law covers biometrics (Illinois, Texas, Colorado) needs its own `biometric_consent_at` whatever you attest. Required for `face_templates`.
+          skip_selfies: Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`.
+          biometric_attestation_version: Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where.
           file: Canonical CSV or NDJSON file. Use NDJSON for large imports. Maximum upload size 25 MB (use `source_file_url` for bigger files). Mutually exclusive with `source_file_url`.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
@@ -157,6 +161,8 @@ class SessionsImports(SyncAPIResource):
                     "dry_run": dry_run,
                     "face_templates": face_templates,
                     "lawful_basis_confirmed": lawful_basis_confirmed,
+                    "skip_selfies": skip_selfies,
+                    "biometric_attestation_version": biometric_attestation_version,
                     "file": file,
                 },
                 multipart="auto",
@@ -405,6 +411,8 @@ class SessionsImports(SyncAPIResource):
         | NotGiven = NOT_GIVEN,
         face_templates: bool | NotGiven = NOT_GIVEN,
         lawful_basis_confirmed: bool | NotGiven = NOT_GIVEN,
+        skip_selfies: bool | NotGiven = NOT_GIVEN,
+        biometric_attestation_version: str | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -421,7 +429,9 @@ class SessionsImports(SyncAPIResource):
           import_id
           status_mapping: Edits to the provider's default status mapping: source status to Didit status. `Not Finished` and `Abandoned` are skipped and counted, never imported.
           face_templates: Build face templates from the imported selfies and search them against the application's faces and blocklist. Matches are flagged for review only. Requires `lawful_basis_confirmed`.
-          lawful_basis_confirmed: Confirms you have a lawful basis to share these selfies with Didit as processor.
+          lawful_basis_confirmed: Sent on its own, it replaces the attestation saved on the job: `true` records a new attestation, `false` withdraws it (and turns `face_templates` off). Left out, the saved attestation is kept, so a request that only changes `face_templates` never wipes it.
+          skip_selfies: Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`. Sending `false` lifts a skip chosen on the dry run. Sending `true` clears the attestation and `face_templates`.
+          biometric_attestation_version: Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
@@ -440,6 +450,8 @@ class SessionsImports(SyncAPIResource):
                     "status_mapping": status_mapping,
                     "face_templates": face_templates,
                     "lawful_basis_confirmed": lawful_basis_confirmed,
+                    "skip_selfies": skip_selfies,
+                    "biometric_attestation_version": biometric_attestation_version,
                 },
                 headers={"Idempotency-Key": idempotency_key},
                 extra_headers=extra_headers,
@@ -575,6 +587,9 @@ class SessionsImports(SyncAPIResource):
         *,
         credentials: Mapping[str, str] | NotGiven = NOT_GIVEN,
         file: FileTypes | NotGiven = NOT_GIVEN,
+        lawful_basis_confirmed: bool | NotGiven = NOT_GIVEN,
+        skip_selfies: bool | NotGiven = NOT_GIVEN,
+        biometric_attestation_version: str | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -591,6 +606,9 @@ class SessionsImports(SyncAPIResource):
           import_id
           credentials: The provider's read-only key, with the field names `credential_fields` lists. Encrypted at rest, never returned, and erased when the import ends. Send it as a JSON string in multipart.
           file: The record IDs or export file again, for `api_ids` and `export_file` providers.
+          lawful_basis_confirmed: Attest lawful basis for ingesting selfies and liveness videos on the retry. File and API retries create a new job and require re-attesting; in-place Sumsub provider resumes preserve the original job's recorded attestation unless you override it.
+          skip_selfies: Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`.
+          biometric_attestation_version: Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
@@ -605,7 +623,13 @@ class SessionsImports(SyncAPIResource):
                 cast_to=SessionImportJob,
                 path_params={"importId": import_id},
                 auth="api_key",
-                body={"credentials": credentials, "file": file},
+                body={
+                    "credentials": credentials,
+                    "file": file,
+                    "lawful_basis_confirmed": lawful_basis_confirmed,
+                    "skip_selfies": skip_selfies,
+                    "biometric_attestation_version": biometric_attestation_version,
+                },
                 multipart=True,
                 file_fields=("file",),
                 headers={"Idempotency-Key": idempotency_key},
@@ -867,6 +891,8 @@ class AsyncSessionsImports(AsyncAPIResource):
         dry_run: bool | NotGiven = NOT_GIVEN,
         face_templates: bool | NotGiven = NOT_GIVEN,
         lawful_basis_confirmed: bool | NotGiven = NOT_GIVEN,
+        skip_selfies: bool | NotGiven = NOT_GIVEN,
+        biometric_attestation_version: str | NotGiven = NOT_GIVEN,
         file: FileTypes | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
@@ -892,7 +918,9 @@ class AsyncSessionsImports(AsyncAPIResource):
           status_mapping: Edits to the provider's default status mapping: source status to Didit status. `Not Finished` and `Abandoned` are skipped and counted, never imported.
           dry_run: Count what the migration would import (by status, already in Didit, same person, not finished) and write nothing. The job ends `READY`; start it with `POST /v3/session/imports/{importId}/start/`.
           face_templates: Build face templates from the imported selfies and search them against the application's faces and blocklist. Matches are flagged for review only. Requires `lawful_basis_confirmed`.
-          lawful_basis_confirmed: Confirms you have a lawful basis to share these selfies with Didit as processor.
+          lawful_basis_confirmed: Attest that you have a lawful basis to share the selfies and liveness videos of this import with Didit as processor. Without it, the import keeps every KYC record and leaves the face media out, unless a record carries its own `biometric_consent_at`. A record of a person in a US state whose law covers biometrics (Illinois, Texas, Colorado) needs its own `biometric_consent_at` whatever you attest. Required for `face_templates`.
+          skip_selfies: Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`.
+          biometric_attestation_version: Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where.
           file: Canonical CSV or NDJSON file. Use NDJSON for large imports. Maximum upload size 25 MB (use `source_file_url` for bigger files). Mutually exclusive with `source_file_url`.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
@@ -920,6 +948,8 @@ class AsyncSessionsImports(AsyncAPIResource):
                     "dry_run": dry_run,
                     "face_templates": face_templates,
                     "lawful_basis_confirmed": lawful_basis_confirmed,
+                    "skip_selfies": skip_selfies,
+                    "biometric_attestation_version": biometric_attestation_version,
                     "file": file,
                 },
                 multipart="auto",
@@ -1168,6 +1198,8 @@ class AsyncSessionsImports(AsyncAPIResource):
         | NotGiven = NOT_GIVEN,
         face_templates: bool | NotGiven = NOT_GIVEN,
         lawful_basis_confirmed: bool | NotGiven = NOT_GIVEN,
+        skip_selfies: bool | NotGiven = NOT_GIVEN,
+        biometric_attestation_version: str | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -1184,7 +1216,9 @@ class AsyncSessionsImports(AsyncAPIResource):
           import_id
           status_mapping: Edits to the provider's default status mapping: source status to Didit status. `Not Finished` and `Abandoned` are skipped and counted, never imported.
           face_templates: Build face templates from the imported selfies and search them against the application's faces and blocklist. Matches are flagged for review only. Requires `lawful_basis_confirmed`.
-          lawful_basis_confirmed: Confirms you have a lawful basis to share these selfies with Didit as processor.
+          lawful_basis_confirmed: Sent on its own, it replaces the attestation saved on the job: `true` records a new attestation, `false` withdraws it (and turns `face_templates` off). Left out, the saved attestation is kept, so a request that only changes `face_templates` never wipes it.
+          skip_selfies: Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`. Sending `false` lifts a skip chosen on the dry run. Sending `true` clears the attestation and `face_templates`.
+          biometric_attestation_version: Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
@@ -1203,6 +1237,8 @@ class AsyncSessionsImports(AsyncAPIResource):
                     "status_mapping": status_mapping,
                     "face_templates": face_templates,
                     "lawful_basis_confirmed": lawful_basis_confirmed,
+                    "skip_selfies": skip_selfies,
+                    "biometric_attestation_version": biometric_attestation_version,
                 },
                 headers={"Idempotency-Key": idempotency_key},
                 extra_headers=extra_headers,
@@ -1338,6 +1374,9 @@ class AsyncSessionsImports(AsyncAPIResource):
         *,
         credentials: Mapping[str, str] | NotGiven = NOT_GIVEN,
         file: FileTypes | NotGiven = NOT_GIVEN,
+        lawful_basis_confirmed: bool | NotGiven = NOT_GIVEN,
+        skip_selfies: bool | NotGiven = NOT_GIVEN,
+        biometric_attestation_version: str | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -1354,6 +1393,9 @@ class AsyncSessionsImports(AsyncAPIResource):
           import_id
           credentials: The provider's read-only key, with the field names `credential_fields` lists. Encrypted at rest, never returned, and erased when the import ends. Send it as a JSON string in multipart.
           file: The record IDs or export file again, for `api_ids` and `export_file` providers.
+          lawful_basis_confirmed: Attest lawful basis for ingesting selfies and liveness videos on the retry. File and API retries create a new job and require re-attesting; in-place Sumsub provider resumes preserve the original job's recorded attestation unless you override it.
+          skip_selfies: Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`.
+          biometric_attestation_version: Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
@@ -1368,7 +1410,13 @@ class AsyncSessionsImports(AsyncAPIResource):
                 cast_to=SessionImportJob,
                 path_params={"importId": import_id},
                 auth="api_key",
-                body={"credentials": credentials, "file": file},
+                body={
+                    "credentials": credentials,
+                    "file": file,
+                    "lawful_basis_confirmed": lawful_basis_confirmed,
+                    "skip_selfies": skip_selfies,
+                    "biometric_attestation_version": biometric_attestation_version,
+                },
                 multipart=True,
                 file_fields=("file",),
                 headers={"Idempotency-Key": idempotency_key},
