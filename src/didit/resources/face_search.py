@@ -16,6 +16,10 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, FileTypes, Headers, NotGiven, Query
+from didit.types.face_search.search_params import (
+    FaceSearchSearchParamsBiometricConsent,
+    FaceSearchSearchParamsProcessing,
+)
 from didit.types.face_search.search_response import FaceSearchSearchResponse
 
 __all__ = [
@@ -55,6 +59,8 @@ class FaceSearch(SyncAPIResource):
         save_api_request: bool | NotGiven = NOT_GIVEN,
         vendor_data: str | NotGiven = NOT_GIVEN,
         metadata: Mapping[str, object] | NotGiven = NOT_GIVEN,
+        processing: FaceSearchSearchParamsProcessing | NotGiven = NOT_GIVEN,
+        biometric_consent: FaceSearchSearchParamsBiometricConsent | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -91,6 +97,8 @@ class FaceSearch(SyncAPIResource):
           save_api_request: When `true` (default), persists the call as an API-type session, emits a `status.updated` webhook, presigns `match_image_url` values, and enrolls the searched face into your face search index (Face Search enrollments are excluded from future searches). When `false`, the search is one-shot - no session is stored and the face is not enrolled.
           vendor_data: Optional opaque identifier (your user id, email, UUID…) stored on the persisted session and echoed back. It does not exclude same-user faces from the search results.
           metadata: Optional JSON object stored with the session (when `save_api_request=true`) and echoed back. In multipart requests, send it as a JSON-encoded string field - it is parsed into an object.
+          processing: Optional. The processing basis of this request, recorded on the saved session. Unknown keys return `400`. How long the biometric data is kept is set by the application's retention settings and by the statutory limit of a covered state, never by the request. Recorded only when `save_api_request=true`, because that is when the request is saved as a session. In multipart requests, send it as a JSON-encoded string field.
+          biometric_consent: Optional. Explicit biometric consent you already collected from the person, recorded on the saved session as `status: "given"` with trigger `customer_collected`. See [Biometric consent](/getting-started/biometric-consent). Recorded only when `save_api_request=true`, because that is when the request is saved as a session. In multipart requests, send it as a JSON-encoded string field.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
@@ -111,6 +119,8 @@ class FaceSearch(SyncAPIResource):
                     "save_api_request": save_api_request,
                     "vendor_data": vendor_data,
                     "metadata": metadata,
+                    "processing": processing,
+                    "biometric_consent": biometric_consent,
                 },
                 multipart=True,
                 file_fields=("user_image",),
@@ -150,6 +160,8 @@ class AsyncFaceSearch(AsyncAPIResource):
         save_api_request: bool | NotGiven = NOT_GIVEN,
         vendor_data: str | NotGiven = NOT_GIVEN,
         metadata: Mapping[str, object] | NotGiven = NOT_GIVEN,
+        processing: FaceSearchSearchParamsProcessing | NotGiven = NOT_GIVEN,
+        biometric_consent: FaceSearchSearchParamsBiometricConsent | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -186,6 +198,8 @@ class AsyncFaceSearch(AsyncAPIResource):
           save_api_request: When `true` (default), persists the call as an API-type session, emits a `status.updated` webhook, presigns `match_image_url` values, and enrolls the searched face into your face search index (Face Search enrollments are excluded from future searches). When `false`, the search is one-shot - no session is stored and the face is not enrolled.
           vendor_data: Optional opaque identifier (your user id, email, UUID…) stored on the persisted session and echoed back. It does not exclude same-user faces from the search results.
           metadata: Optional JSON object stored with the session (when `save_api_request=true`) and echoed back. In multipart requests, send it as a JSON-encoded string field - it is parsed into an object.
+          processing: Optional. The processing basis of this request, recorded on the saved session. Unknown keys return `400`. How long the biometric data is kept is set by the application's retention settings and by the statutory limit of a covered state, never by the request. Recorded only when `save_api_request=true`, because that is when the request is saved as a session. In multipart requests, send it as a JSON-encoded string field.
+          biometric_consent: Optional. Explicit biometric consent you already collected from the person, recorded on the saved session as `status: "given"` with trigger `customer_collected`. See [Biometric consent](/getting-started/biometric-consent). Recorded only when `save_api_request=true`, because that is when the request is saved as a session. In multipart requests, send it as a JSON-encoded string field.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
@@ -206,6 +220,8 @@ class AsyncFaceSearch(AsyncAPIResource):
                     "save_api_request": save_api_request,
                     "vendor_data": vendor_data,
                     "metadata": metadata,
+                    "processing": processing,
+                    "biometric_consent": biometric_consent,
                 },
                 multipart=True,
                 file_fields=("user_image",),
