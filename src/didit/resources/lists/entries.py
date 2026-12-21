@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import datetime as _dt
 from functools import cached_property
 from typing import Literal, cast
 
@@ -115,6 +116,9 @@ class ListsEntries(SyncAPIResource):
         display_label: str | NotGiven = NOT_GIVEN,
         comment: str | NotGiven = NOT_GIVEN,
         metadata: ListsEntriesCreateParamsMetadata | NotGiven = NOT_GIVEN,
+        expires_in_days: int | None | NotGiven = NOT_GIVEN,
+        expires_at: str | _dt.datetime | None | NotGiven = NOT_GIVEN,
+        jurisdiction: str | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -137,6 +141,9 @@ class ListsEntries(SyncAPIResource):
           display_label: Human-readable label. When empty, Didit derives one from the session where it can (for example the holder's name and document number).
           comment: Free-text note, such as the reason for listing.
           metadata: Free-form JSON stored with the entry and returned as stored. Use `reference_type` and `reference_id` so the console links back to the source. `reference_image_url` and `front_image_url` are set by Didit only and are dropped if you send them. For an entry read from a session, Didit's keys are merged with yours.
+          expires_in_days: Only with a document-capture `face_image_source` (`front_image_camera_front` or `back_image_camera_front`); sent with any other entry, including one taken from a session's liveness face, it is refused with a `400` (liveness-face entries stay decoupled on operational session deletion and are purged on entry removal, User deletion, or covered US state caps, rather than using these fields). How many days the face is kept before Didit removes it from the list. Defaults to 365. Send either `expires_in_days` or `expires_at`, not both. The application's biometric retention and the statutory cap of the person's state can shorten it: the entry's `expires_at` in the response is the date that applies.
+          expires_at: Only with a document-capture `face_image_source` (`front_image_camera_front` or `back_image_camera_front`); sent with any other entry, including one taken from a session's liveness face, it is refused with a `400` (liveness-face entries stay decoupled on operational session deletion and are purged on entry removal, User deletion, or covered US state caps, rather than using these fields). When Didit removes the face from the list (ISO 8601, in the future, at most 3650 days ahead), instead of `expires_in_days`. Shortened the same way.
+          jurisdiction: Only with a document-capture `face_image_source` (`front_image_camera_front` or `back_image_camera_front`); sent with any other entry, including one taken from a session's liveness face, it is refused with a `400` (liveness-face entries stay decoupled on operational session deletion and are purged on entry removal, User deletion, or covered US state caps, rather than using these fields). ISO 3166-2 subdivision of the person (for example `US-IL`; a US state may also be sent as `IL`). A US state with a statutory retention cap shortens the entry's `expires_at`. Subdivisions of other countries or non-capped US states are stored without shortening it. A value that is not a subdivision is refused with a `400`.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
@@ -160,6 +167,9 @@ class ListsEntries(SyncAPIResource):
                     "display_label": display_label,
                     "comment": comment,
                     "metadata": metadata,
+                    "expires_in_days": expires_in_days,
+                    "expires_at": expires_at,
+                    "jurisdiction": jurisdiction,
                 },
                 headers={"Idempotency-Key": idempotency_key},
                 extra_headers=extra_headers,
@@ -217,6 +227,9 @@ class ListsEntries(SyncAPIResource):
         *,
         image: str,
         comment: str | NotGiven = NOT_GIVEN,
+        expires_in_days: int | None | NotGiven = NOT_GIVEN,
+        expires_at: str | _dt.datetime | None | NotGiven = NOT_GIVEN,
+        jurisdiction: str | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -225,7 +238,7 @@ class ListsEntries(SyncAPIResource):
     ) -> ComplianceListEntry:
         """Upload a face to a list.
 
-        Adds a face to a face blocklist or face allowlist from a base64-encoded JPEG or PNG image, for when you have no verification session to reference. Didit detects the faces in the image, uses the largest one, and creates an entry whose `value` and `reference_object_uuid` are the UUID of the new face. A blocklisted face declines new sessions whose face matches; an allowlisted face skips the duplicated-face action and never overrides a blocklist match. In a sandbox application the image is not analyzed and the entry matches nothing. A scoped API key needs `workflows: write`. To list a face from an existing session, use [Create a list entry](https://docs.didit.me/management-api/lists/create-entry) with `reference_session_id` instead.
+        Adds a face to a face blocklist or face allowlist from a base64-encoded JPEG or PNG image, for when you have no verification session to reference. Didit detects the faces in the image, uses the largest one, and creates an entry whose `value` and `reference_object_uuid` are the UUID of the new face. A blocklisted face declines new sessions whose face matches; an allowlisted face skips the duplicated-face action and never overrides a blocklist match. A face entry is finite: it expires after `expires_in_days` (365 by default) or at `expires_at` (at most 3650 days from now), whichever you send, and Didit then removes the entry with its face, vectors and images. The application's biometric retention and a US state's statutory cap (`jurisdiction`) can shorten it; the response's `expires_at` is the date that applies. In a sandbox application the image is not analyzed and the entry matches nothing. A scoped API key needs `workflows: write`. To list a face from an existing session, use [Create a list entry](https://docs.didit.me/management-api/lists/create-entry) with `reference_session_id` instead.
 
         ``POST /v3/lists/{list_uuid}/entries/face-upload/``
 
@@ -233,6 +246,9 @@ class ListsEntries(SyncAPIResource):
           list_uuid: UUID of a list with `entry_type: face` and `list_type: blocklist` or `allowlist`.
           image: Base64-encoded JPEG or PNG, at most 2 MB once decoded, showing a clearly visible face. Send the bare base64 string, without a `data:image/...;base64,` prefix.
           comment: Optional free-text note, such as the reason for listing.
+          expires_in_days: How many days the face is kept before Didit removes it from the list. Defaults to 365. Send either `expires_in_days` or `expires_at`, not both. The application's biometric retention and the statutory cap of the person's state can shorten it: the entry's `expires_at` in the response is the date that applies.
+          expires_at: When Didit removes the face from the list (ISO 8601, in the future and at most 3650 days from now), instead of `expires_in_days`. Shortened the same way.
+          jurisdiction: ISO 3166-2 subdivision of the person (for example `US-IL`; a US state may also be sent as `IL`). A US state with a statutory retention cap shortens the entry's `expires_at`. Subdivisions of other countries are stored and never shorten it. A value that is not a subdivision is refused with a `400`.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
@@ -247,7 +263,13 @@ class ListsEntries(SyncAPIResource):
                 cast_to=ComplianceListEntry,
                 path_params={"list_uuid": list_uuid},
                 auth="api_key",
-                body={"image": image, "comment": comment},
+                body={
+                    "image": image,
+                    "comment": comment,
+                    "expires_in_days": expires_in_days,
+                    "expires_at": expires_at,
+                    "jurisdiction": jurisdiction,
+                },
                 headers={"Idempotency-Key": idempotency_key},
                 extra_headers=extra_headers,
                 extra_query=extra_query,
@@ -341,6 +363,9 @@ class AsyncListsEntries(AsyncAPIResource):
         display_label: str | NotGiven = NOT_GIVEN,
         comment: str | NotGiven = NOT_GIVEN,
         metadata: ListsEntriesCreateParamsMetadata | NotGiven = NOT_GIVEN,
+        expires_in_days: int | None | NotGiven = NOT_GIVEN,
+        expires_at: str | _dt.datetime | None | NotGiven = NOT_GIVEN,
+        jurisdiction: str | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -363,6 +388,9 @@ class AsyncListsEntries(AsyncAPIResource):
           display_label: Human-readable label. When empty, Didit derives one from the session where it can (for example the holder's name and document number).
           comment: Free-text note, such as the reason for listing.
           metadata: Free-form JSON stored with the entry and returned as stored. Use `reference_type` and `reference_id` so the console links back to the source. `reference_image_url` and `front_image_url` are set by Didit only and are dropped if you send them. For an entry read from a session, Didit's keys are merged with yours.
+          expires_in_days: Only with a document-capture `face_image_source` (`front_image_camera_front` or `back_image_camera_front`); sent with any other entry, including one taken from a session's liveness face, it is refused with a `400` (liveness-face entries stay decoupled on operational session deletion and are purged on entry removal, User deletion, or covered US state caps, rather than using these fields). How many days the face is kept before Didit removes it from the list. Defaults to 365. Send either `expires_in_days` or `expires_at`, not both. The application's biometric retention and the statutory cap of the person's state can shorten it: the entry's `expires_at` in the response is the date that applies.
+          expires_at: Only with a document-capture `face_image_source` (`front_image_camera_front` or `back_image_camera_front`); sent with any other entry, including one taken from a session's liveness face, it is refused with a `400` (liveness-face entries stay decoupled on operational session deletion and are purged on entry removal, User deletion, or covered US state caps, rather than using these fields). When Didit removes the face from the list (ISO 8601, in the future, at most 3650 days ahead), instead of `expires_in_days`. Shortened the same way.
+          jurisdiction: Only with a document-capture `face_image_source` (`front_image_camera_front` or `back_image_camera_front`); sent with any other entry, including one taken from a session's liveness face, it is refused with a `400` (liveness-face entries stay decoupled on operational session deletion and are purged on entry removal, User deletion, or covered US state caps, rather than using these fields). ISO 3166-2 subdivision of the person (for example `US-IL`; a US state may also be sent as `IL`). A US state with a statutory retention cap shortens the entry's `expires_at`. Subdivisions of other countries or non-capped US states are stored without shortening it. A value that is not a subdivision is refused with a `400`.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
@@ -386,6 +414,9 @@ class AsyncListsEntries(AsyncAPIResource):
                     "display_label": display_label,
                     "comment": comment,
                     "metadata": metadata,
+                    "expires_in_days": expires_in_days,
+                    "expires_at": expires_at,
+                    "jurisdiction": jurisdiction,
                 },
                 headers={"Idempotency-Key": idempotency_key},
                 extra_headers=extra_headers,
@@ -443,6 +474,9 @@ class AsyncListsEntries(AsyncAPIResource):
         *,
         image: str,
         comment: str | NotGiven = NOT_GIVEN,
+        expires_in_days: int | None | NotGiven = NOT_GIVEN,
+        expires_at: str | _dt.datetime | None | NotGiven = NOT_GIVEN,
+        jurisdiction: str | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -451,7 +485,7 @@ class AsyncListsEntries(AsyncAPIResource):
     ) -> ComplianceListEntry:
         """Upload a face to a list.
 
-        Adds a face to a face blocklist or face allowlist from a base64-encoded JPEG or PNG image, for when you have no verification session to reference. Didit detects the faces in the image, uses the largest one, and creates an entry whose `value` and `reference_object_uuid` are the UUID of the new face. A blocklisted face declines new sessions whose face matches; an allowlisted face skips the duplicated-face action and never overrides a blocklist match. In a sandbox application the image is not analyzed and the entry matches nothing. A scoped API key needs `workflows: write`. To list a face from an existing session, use [Create a list entry](https://docs.didit.me/management-api/lists/create-entry) with `reference_session_id` instead.
+        Adds a face to a face blocklist or face allowlist from a base64-encoded JPEG or PNG image, for when you have no verification session to reference. Didit detects the faces in the image, uses the largest one, and creates an entry whose `value` and `reference_object_uuid` are the UUID of the new face. A blocklisted face declines new sessions whose face matches; an allowlisted face skips the duplicated-face action and never overrides a blocklist match. A face entry is finite: it expires after `expires_in_days` (365 by default) or at `expires_at` (at most 3650 days from now), whichever you send, and Didit then removes the entry with its face, vectors and images. The application's biometric retention and a US state's statutory cap (`jurisdiction`) can shorten it; the response's `expires_at` is the date that applies. In a sandbox application the image is not analyzed and the entry matches nothing. A scoped API key needs `workflows: write`. To list a face from an existing session, use [Create a list entry](https://docs.didit.me/management-api/lists/create-entry) with `reference_session_id` instead.
 
         ``POST /v3/lists/{list_uuid}/entries/face-upload/``
 
@@ -459,6 +493,9 @@ class AsyncListsEntries(AsyncAPIResource):
           list_uuid: UUID of a list with `entry_type: face` and `list_type: blocklist` or `allowlist`.
           image: Base64-encoded JPEG or PNG, at most 2 MB once decoded, showing a clearly visible face. Send the bare base64 string, without a `data:image/...;base64,` prefix.
           comment: Optional free-text note, such as the reason for listing.
+          expires_in_days: How many days the face is kept before Didit removes it from the list. Defaults to 365. Send either `expires_in_days` or `expires_at`, not both. The application's biometric retention and the statutory cap of the person's state can shorten it: the entry's `expires_at` in the response is the date that applies.
+          expires_at: When Didit removes the face from the list (ISO 8601, in the future and at most 3650 days from now), instead of `expires_in_days`. Shortened the same way.
+          jurisdiction: ISO 3166-2 subdivision of the person (for example `US-IL`; a US state may also be sent as `IL`). A US state with a statutory retention cap shortens the entry's `expires_at`. Subdivisions of other countries are stored and never shorten it. A value that is not a subdivision is refused with a `400`.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
@@ -473,7 +510,13 @@ class AsyncListsEntries(AsyncAPIResource):
                 cast_to=ComplianceListEntry,
                 path_params={"list_uuid": list_uuid},
                 auth="api_key",
-                body={"image": image, "comment": comment},
+                body={
+                    "image": image,
+                    "comment": comment,
+                    "expires_in_days": expires_in_days,
+                    "expires_at": expires_at,
+                    "jurisdiction": jurisdiction,
+                },
                 headers={"Idempotency-Key": idempotency_key},
                 extra_headers=extra_headers,
                 extra_query=extra_query,

@@ -212,6 +212,8 @@ def test_lists_entries_create() -> None:
                 "reference_object_uuid": None,
                 "metadata": None,
                 "created_at": "2026-10-12T10:04:51.220391Z",
+                "expires_at": None,
+                "jurisdiction": "",
             },
         ),
         lambda c: c.lists.entries.create(
@@ -284,6 +286,8 @@ def test_lists_entries_list() -> None:
                             "document_number": "X1234567",
                         },
                         "created_at": "2026-10-12T10:06:12.774915Z",
+                        "expires_at": None,
+                        "jurisdiction": "",
                     },
                     {
                         "uuid": "eeeeeeee-ffff-0000-1111-222222222222",
@@ -297,6 +301,8 @@ def test_lists_entries_list() -> None:
                         "reference_object_uuid": None,
                         "metadata": None,
                         "created_at": "2026-10-03T07:48:30.552810Z",
+                        "expires_at": None,
+                        "jurisdiction": "",
                     },
                 ],
             },
@@ -349,6 +355,8 @@ def test_lists_entries_upload_face() -> None:
                     "reference_image_url": "https://media.example.com/faces/reference.jpg?expires=1760263938&signature=3f9a1c"
                 },
                 "created_at": "2026-10-12T10:12:18.904467Z",
+                "expires_at": "2027-10-12T10:12:18.904467Z",
+                "jurisdiction": "",
             },
         ),
         lambda c: c.lists.entries.upload_face(
