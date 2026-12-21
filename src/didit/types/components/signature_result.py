@@ -18,6 +18,7 @@ __all__ = [
     "SignatureResultDocumentsConversion",
     "SignatureResultIdentityUsed",
     "SignatureResultSigner",
+    "SignatureResultSigners",
     "SignatureResultTimestamp",
     "SignatureResultValidation",
     "SignatureResultValidationDocuments",
@@ -182,6 +183,37 @@ class SignatureResultSigner(BaseModel):
     identity_session_id: str | None = None
     """The KYC session that verified the signer."""
 
+    name_source: Literal["verified_id", "declared", "sender"] | str | None = None
+    """How the signer's name was supplied: `verified_id`, `declared` (typed by the signer), or `sender` (given by the sender on a co-signing request)."""
+
+
+class SignatureResultSigners(BaseModel):
+    id: str | None = None
+
+    role: str | None = None
+
+    label: str | None = None
+
+    order: int | None = None
+
+    name: str | None = None
+
+    email: str | None = None
+
+    status: (
+        Literal["intro", "review", "code", "signing", "signed", "declined", "voided"] | str | None
+    ) = None
+
+    signing_url: str | None = None
+
+    signed_at: _dt.datetime | None = None
+
+    declined_at: _dt.datetime | None = None
+
+    voided_at: _dt.datetime | None = None
+
+    invite_sent_at: _dt.datetime | None = None
+
 
 class SignatureResultTimestamp(BaseModel):
     """The RFC 3161 timestamp in the signature, issued by Didit. `null` until signed, and always `null` for a Simple signature."""
@@ -326,6 +358,7 @@ class SignatureResultWarnings(BaseModel):
             "SIGNATURE_IDENTITY_NOT_VERIFIED",
             "SIGNATURE_DOCUMENT_CHANGED",
             "SIGNATURE_FIELD_DATA_MISSING",
+            "SIGNATURE_VOIDED",
         ]
         | str
         | None
@@ -344,7 +377,9 @@ class SignatureResult(BaseModel):
     node_id: str | None = None
     """The workflow step that produced it."""
 
-    status: Literal["intro", "review", "code", "signing", "signed", "declined"] | str | None = None
+    status: (
+        Literal["intro", "review", "code", "signing", "signed", "declined", "voided"] | str | None
+    ) = None
     """Where the signer is in the step. Only `signed` means the documents are signed."""
 
     verdict: Literal["Not Finished", "Approved", "In Review", "Declined"] | str | None = None
@@ -409,3 +444,31 @@ class SignatureResult(BaseModel):
     """Not collected: always `null`."""
 
     place_unavailable_reason: Literal["not_collected"] | str | None = None
+
+    signer_role: str | None = None
+    """Co-signing: the signer's role key."""
+
+    signer_order: int | None = None
+    """Co-signing: the signer's 1-based place in the order."""
+
+    signer_mode: Literal["single", "multiple"] | str | None = None
+    """`multiple` when several people co-sign."""
+
+    signer_order_mode: Literal["sequential", "parallel"] | str | None = None
+    """Co-signing order (`sequential` or `parallel`) when `signer_mode` is `multiple`, otherwise `null`."""
+
+    signers: list[SignatureResultSigners] | None = None
+    """Every co-signer of the step in signing order. Empty for single-signer steps."""
+
+    is_final_signer: bool | None = None
+    """`true` when every other signer has signed."""
+
+    all_signers_completed: bool | None = None
+
+    final_signature_id: str | None = None
+    """The signature that completed the request."""
+
+    voided_at: _dt.datetime | None = None
+
+    voided_by: str | None = None
+    """A team member's email, or `api`."""

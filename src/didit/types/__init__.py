@@ -2385,6 +2385,7 @@ if TYPE_CHECKING:
     from didit.types.components.session_sign_document import (
         SessionSignDocument as SessionSignDocument,
     )
+    from didit.types.components.session_sign_signer import SessionSignSigner as SessionSignSigner
     from didit.types.components.session_webhook_delivery import (
         SessionWebhookDelivery as SessionWebhookDelivery,
     )
@@ -2500,6 +2501,9 @@ if TYPE_CHECKING:
         SignatureResultSigner as SignatureResultSigner,
     )
     from didit.types.components.signature_result import (
+        SignatureResultSigners as SignatureResultSigners,
+    )
+    from didit.types.components.signature_result import (
         SignatureResultTimestamp as SignatureResultTimestamp,
     )
     from didit.types.components.signature_result import (
@@ -2522,6 +2526,17 @@ if TYPE_CHECKING:
     )
     from didit.types.components.signature_result import (
         SignatureResultWarnings as SignatureResultWarnings,
+    )
+    from didit.types.components.signature_signer import SignatureSigner as SignatureSigner
+    from didit.types.components.signature_template import SignatureTemplate as SignatureTemplate
+    from didit.types.components.signature_template import (
+        SignatureTemplateSignerRoles as SignatureTemplateSignerRoles,
+    )
+    from didit.types.components.signature_template_document import (
+        SignatureTemplateDocument as SignatureTemplateDocument,
+    )
+    from didit.types.components.signature_template_field import (
+        SignatureTemplateField as SignatureTemplateField,
     )
     from didit.types.components.simple_questionnaire_element import (
         SimpleQuestionnaireElement as SimpleQuestionnaireElement,
@@ -3894,6 +3909,9 @@ if TYPE_CHECKING:
     from didit.types.sessions.create_params import (
         SessionsCreateParamsSign as SessionsCreateParamsSign,
     )
+    from didit.types.sessions.create_params import (
+        SessionsCreateParamsSignMessage as SessionsCreateParamsSignMessage,
+    )
     from didit.types.sessions.create_response import (
         SessionsCreateResponse as SessionsCreateResponse,
     )
@@ -4006,11 +4024,17 @@ if TYPE_CHECKING:
     )
     from didit.types.sessions.share_params import SessionsShareParams as SessionsShareParams
     from didit.types.sessions.share_response import SessionsShareResponse as SessionsShareResponse
+    from didit.types.sessions.signatures.resend_response import (
+        SessionsSignaturesResendResponse as SessionsSignaturesResendResponse,
+    )
     from didit.types.sessions.signatures.validate_params import (
         SessionsSignaturesValidateParams as SessionsSignaturesValidateParams,
     )
     from didit.types.sessions.signatures.validate_response import (
         SessionsSignaturesValidateResponse as SessionsSignaturesValidateResponse,
+    )
+    from didit.types.sessions.signatures.void_response import (
+        SessionsSignaturesVoidResponse as SessionsSignaturesVoidResponse,
     )
     from didit.types.sessions.simulate_params import (
         SessionsSimulateParams as SessionsSimulateParams,
@@ -4104,6 +4128,9 @@ if TYPE_CHECKING:
     )
     from didit.types.sessions.upload_kyb_documents_response import (
         SessionsUploadKybDocumentsResponse as SessionsUploadKybDocumentsResponse,
+    )
+    from didit.types.signatures.list_templates_response import (
+        SignaturesListTemplatesResponse as SignaturesListTemplatesResponse,
     )
     from didit.types.transactions.batch_delete_params import (
         TransactionsBatchDeleteParamsAllTransactions as TransactionsBatchDeleteParamsAllTransactions,
@@ -5617,6 +5644,7 @@ _MODULES: dict[str, str] = {
     "SessionImportError": "components.session_import_error",
     "SessionImportJob": "components.session_import_job",
     "SessionSignDocument": "components.session_sign_document",
+    "SessionSignSigner": "components.session_sign_signer",
     "SessionWebhookDelivery": "components.session_webhook_delivery",
     "SessionsAddImagesParams": "sessions.add_images_params",
     "SessionsAddImagesResponse": "sessions.add_images_response",
@@ -5634,6 +5662,7 @@ _MODULES: dict[str, str] = {
     "SessionsCreateParamsContactDetails": "sessions.create_params",
     "SessionsCreateParamsExpectedDetails": "sessions.create_params",
     "SessionsCreateParamsSign": "sessions.create_params",
+    "SessionsCreateParamsSignMessage": "sessions.create_params",
     "SessionsCreateResponse": "sessions.create_response",
     "SessionsDeleteParams": "sessions.delete_params",
     "SessionsDeleteResponse": "sessions.delete_response",
@@ -5674,8 +5703,10 @@ _MODULES: dict[str, str] = {
     "SessionsReviewsListResponse": "sessions.reviews.list_response",
     "SessionsShareParams": "sessions.share_params",
     "SessionsShareResponse": "sessions.share_response",
+    "SessionsSignaturesResendResponse": "sessions.signatures.resend_response",
     "SessionsSignaturesValidateParams": "sessions.signatures.validate_params",
     "SessionsSignaturesValidateResponse": "sessions.signatures.validate_response",
+    "SessionsSignaturesVoidResponse": "sessions.signatures.void_response",
     "SessionsSimulateParams": "sessions.simulate_params",
     "SessionsSubmitKybPartiesParams": "sessions.submit_kyb_parties_params",
     "SessionsSubmitKybPartiesResponse": "sessions.submit_kyb_parties_response",
@@ -5762,6 +5793,7 @@ _MODULES: dict[str, str] = {
     "SignatureResultDocumentsConversion": "components.signature_result",
     "SignatureResultIdentityUsed": "components.signature_result",
     "SignatureResultSigner": "components.signature_result",
+    "SignatureResultSigners": "components.signature_result",
     "SignatureResultTimestamp": "components.signature_result",
     "SignatureResultValidation": "components.signature_result",
     "SignatureResultValidationDocuments": "components.signature_result",
@@ -5770,6 +5802,12 @@ _MODULES: dict[str, str] = {
     "SignatureResultValidationDocumentsTimestamp": "components.signature_result",
     "SignatureResultValidationDocumentsTrustedList": "components.signature_result",
     "SignatureResultWarnings": "components.signature_result",
+    "SignatureSigner": "components.signature_signer",
+    "SignatureTemplate": "components.signature_template",
+    "SignatureTemplateDocument": "components.signature_template_document",
+    "SignatureTemplateField": "components.signature_template_field",
+    "SignatureTemplateSignerRoles": "components.signature_template",
+    "SignaturesListTemplatesResponse": "signatures.list_templates_response",
     "SimpleQuestionnaireElement": "components.simple_questionnaire_element",
     "SimpleQuestionnaireElementOptions": "components.simple_questionnaire_element",
     "SimpleQuestionnaireElementValidation": "components.simple_questionnaire_element",
@@ -7278,6 +7316,7 @@ __all__ = [
     "SessionImportError",
     "SessionImportJob",
     "SessionSignDocument",
+    "SessionSignSigner",
     "SessionWebhookDelivery",
     "SessionsAddImagesParams",
     "SessionsAddImagesResponse",
@@ -7295,6 +7334,7 @@ __all__ = [
     "SessionsCreateParamsContactDetails",
     "SessionsCreateParamsExpectedDetails",
     "SessionsCreateParamsSign",
+    "SessionsCreateParamsSignMessage",
     "SessionsCreateResponse",
     "SessionsDeleteParams",
     "SessionsDeleteResponse",
@@ -7335,8 +7375,10 @@ __all__ = [
     "SessionsReviewsListResponse",
     "SessionsShareParams",
     "SessionsShareResponse",
+    "SessionsSignaturesResendResponse",
     "SessionsSignaturesValidateParams",
     "SessionsSignaturesValidateResponse",
+    "SessionsSignaturesVoidResponse",
     "SessionsSimulateParams",
     "SessionsSubmitKybPartiesParams",
     "SessionsSubmitKybPartiesResponse",
@@ -7423,6 +7465,7 @@ __all__ = [
     "SignatureResultDocumentsConversion",
     "SignatureResultIdentityUsed",
     "SignatureResultSigner",
+    "SignatureResultSigners",
     "SignatureResultTimestamp",
     "SignatureResultValidation",
     "SignatureResultValidationDocuments",
@@ -7431,6 +7474,12 @@ __all__ = [
     "SignatureResultValidationDocumentsTimestamp",
     "SignatureResultValidationDocumentsTrustedList",
     "SignatureResultWarnings",
+    "SignatureSigner",
+    "SignatureTemplate",
+    "SignatureTemplateDocument",
+    "SignatureTemplateField",
+    "SignatureTemplateSignerRoles",
+    "SignaturesListTemplatesResponse",
     "SimpleQuestionnaireElement",
     "SimpleQuestionnaireElementOptions",
     "SimpleQuestionnaireElementValidation",

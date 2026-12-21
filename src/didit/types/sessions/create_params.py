@@ -7,6 +7,7 @@ from typing import Literal, Mapping, Sequence
 from typing_extensions import Required, TypedDict
 
 from didit.types.components.session_sign_document import SessionSignDocument
+from didit.types.components.session_sign_signer import SessionSignSigner
 
 __all__ = [
     "SessionsCreateParams",
@@ -14,6 +15,7 @@ __all__ = [
     "SessionsCreateParamsContactDetails",
     "SessionsCreateParamsExpectedDetails",
     "SessionsCreateParamsSign",
+    "SessionsCreateParamsSignMessage",
 ]
 
 
@@ -153,13 +155,33 @@ class SessionsCreateParamsExpectedDetails(TypedDict, total=False):
     """Expected registration number of the business in the company registry. For example, `00445790`. Pre-fills the registration-number field of the registry search in Business Verification (KYB) workflows; when `company_name` is also provided, the registry lookup combines both identifiers. Ignored for KYC workflows."""
 
 
+class SessionsCreateParamsSignMessage(TypedDict, total=False):
+    """The invitation text."""
+
+    subject: str
+
+    body: str
+
+
 class SessionsCreateParamsSign(TypedDict, total=False):
-    """E-signature input for this session. `documents` are the documents to sign, for a workflow whose E-signature step takes documents from the session (`signature_documents_source` `session` or `both`): up to 20 documents and 50 MB in total. `field_values` fills the fields whose `prefill` is `api.<key>`, on workflow and session documents alike. Creating a session again for the same `workflow_id` and `vendor_data` returns the pending session when it is eligible for reuse (API-created, legacy unknown-origin, or pending remediation or key-person; never one started on the public link; a legacy unknown-origin session only under the conditions of the Idempotency paragraph of Create session, including the 20-day limit); if that call sends `sign`, its documents, fields and values must be identical to the first ones, and anything different returns `400` with `{"sign": "signature_document_changed"}`. See [E-signature documents](/sessions-api/create-session#e-signature-documents)."""
+    """E-signature input for this session. `documents` are the documents to sign, for a workflow whose E-signature step takes documents from the session (`signature_documents_source` `session` or `both`): up to 20 documents and 50 MB in total. `field_values` fills the fields whose `prefill` is `api.<key>`, on workflow and session documents alike. Creating a session again for the same `workflow_id` and `vendor_data` returns the pending session when it is eligible for reuse (API-created, legacy unknown-origin, or pending remediation or key-person; never one started on the public link; a legacy unknown-origin session only under the conditions of the Idempotency paragraph of Create session, including the 20-day limit); if that call sends `sign`, its documents, fields and values must be identical to the first ones, and anything different returns `400` with `{"sign": "signature_document_changed"}`. For several signers, see [Co-signers](/sessions-api/create-session#co-signers). See [E-signature documents](/sessions-api/create-session#e-signature-documents)."""
 
     documents: Sequence[SessionSignDocument]
 
     field_values: Mapping[str, str | bool]
     """Values keyed by the `<key>` of each `api.<key>` pre-fill source: strings of 1 to 500 characters for `text` and `data` fields, booleans for a `checkbox`. `400` with `field_value_unknown` for a key no field uses, `field_value_missing` for a required field without its value, and `field_value_invalid` for a value that fails its field's validation."""
+
+    signers: Sequence[SessionSignSigner]
+    """Several people co-sign the same PDF at the Simple level, each from their own link (`signers[].signing_url` in the response). For a User Verification workflow with exactly one Simple E-signature step signed by `verified_person`, or whose step sets `signature_signer_mode` to `multiple`. Refused with `signature_signers_required`, `signature_signers_need_one_step`, `signature_multiple_signers_requires_simple`, `signature_signers_not_supported` (a business session), `signature_signer_role_unknown` or `signature_field_role_unknown`. Pricing is unchanged: $0.10 per signed session."""
+
+    send_email: bool
+    """Overrides the step's `signature_send_invite_email` for this session. With it, Didit emails the first signer (sequential) or every signer (parallel) when the session is created."""
+
+    bcc_completed: Sequence[str]
+    """Up to 5 addresses that receive the completed PDF and the evidence, added to the step's `signature_completed_bcc`."""
+
+    message: SessionsCreateParamsSignMessage
+    """The invitation text."""
 
 
 class SessionsCreateParams(TypedDict, total=False):
@@ -261,7 +283,7 @@ class SessionsCreateParams(TypedDict, total=False):
     """Sandbox-only scenario slug. Only accepted when the API key belongs to a sandbox-mode application; rejected on live applications. When set, the create flow expands the scenario's bundled magic values onto the session's input fields (contact_details, expected_details) so the mocked providers reproduce the scenario's outcome through the real workflow pipeline. See the scenario catalog at GET /v1/sandbox/scenarios/ or [Sandbox & Test Data](/integration/sandbox-testing). You can also arm (or re-arm) a scenario after create via POST /v3/session/{sessionId}/sandbox/arm/, as long as the session is still `Not Started`. For non-doc lookup, use `lookup_partial_match`, `lookup_no_match`, or `lookup_provider_error` to test the configured attempt budget and fallback. For identity wallets, use `wallet_cancelled`, `wallet_timeout`, or `wallet_provider_error`; `approve` simulates a verified wallet. All catalog wallets can be tested in sandbox, including schemes unavailable on live applications. For an anti-fraud pilot, use `decline_document_printed_copy` or `review_document_printed_copy` (the document is scored as a printed copy), or `decline_document_screen_replay` or `review_document_screen_replay` (the document is scored as shown on another screen). Each one judges the session with its own document liveness thresholds, so it ends `Declined` or `In Review` whatever thresholds the workflow sets. These four are offered only when the session's ID verification step can capture a photographed document, and they keep the document the user selected when the workflow accepts it. The catalog's `fraud_attempt_samples` lists synthetic files to capture with them. Simulated attempts are not charged."""
 
     sign: SessionsCreateParamsSign
-    """E-signature input for this session. `documents` are the documents to sign, for a workflow whose E-signature step takes documents from the session (`signature_documents_source` `session` or `both`): up to 20 documents and 50 MB in total. `field_values` fills the fields whose `prefill` is `api.<key>`, on workflow and session documents alike. Creating a session again for the same `workflow_id` and `vendor_data` returns the pending session when it is eligible for reuse (API-created, legacy unknown-origin, or pending remediation or key-person; never one started on the public link; a legacy unknown-origin session only under the conditions of the Idempotency paragraph of Create session, including the 20-day limit); if that call sends `sign`, its documents, fields and values must be identical to the first ones, and anything different returns `400` with `{"sign": "signature_document_changed"}`. See [E-signature documents](/sessions-api/create-session#e-signature-documents)."""
+    """E-signature input for this session. `documents` are the documents to sign, for a workflow whose E-signature step takes documents from the session (`signature_documents_source` `session` or `both`): up to 20 documents and 50 MB in total. `field_values` fills the fields whose `prefill` is `api.<key>`, on workflow and session documents alike. Creating a session again for the same `workflow_id` and `vendor_data` returns the pending session when it is eligible for reuse (API-created, legacy unknown-origin, or pending remediation or key-person; never one started on the public link; a legacy unknown-origin session only under the conditions of the Idempotency paragraph of Create session, including the 20-day limit); if that call sends `sign`, its documents, fields and values must be identical to the first ones, and anything different returns `400` with `{"sign": "signature_document_changed"}`. For several signers, see [Co-signers](/sessions-api/create-session#co-signers). See [E-signature documents](/sessions-api/create-session#e-signature-documents)."""
 
     user_state: str
     """Where the person lives, when you know it: an ISO 3166-2 subdivision code (`US-IL`, `ES-M`) or a US state code or name (`IL`, `Illinois`). A state whose law requires explicit biometric consent (Illinois, Texas, Colorado) makes the verification flow ask for it before capturing a face, with trigger `declared_state`. An unrecognized value returns `400`. See [Biometric consent](/getting-started/biometric-consent)."""

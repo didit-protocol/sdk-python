@@ -12,21 +12,29 @@ __all__ = ["SignatureField"]
 
 
 class SignatureField(TypedDict, total=False):
-    """A field to place on a session document: which signer fills it, how, and where. Give either a position (`page`, `x`, `y`, `width` and `height`) or an `anchor`. Positions are fractions of the page as it's displayed, from its top-left corner, rounded to 4 decimals, and the field must fit inside the page. A document takes up to 200 fields and one signer up to 500, and every role with fields on a document needs a `signature` or `initials` field there. See [Fields on the document](/core-technology/electronic-signature/overview#fields-on-the-document)."""
+    """A field to place on a session document: which signer fills it, how, and where. Give either a position (`page`, `x`, `y`, `width` and `height`) or an `anchor`. Positions are fractions of the page as it's displayed, from its top-left corner, rounded to 4 decimals, and the field must fit inside the page. A document takes up to 100 fields and one signer up to 500, and every role with fields on a document needs a `signature` or `initials` field there. See [Fields on the document](/core-technology/electronic-signature/overview#fields-on-the-document)."""
 
     key: Required[str]
     """Names the field in the results and in `sign.field_values`. Unique within the document."""
 
     type: Required[
         Literal[
-            "signature", "initials", "full_name", "date_signed", "text", "checkbox", "email", "data"
+            "signature",
+            "initials",
+            "full_name",
+            "date_signed",
+            "text",
+            "date",
+            "checkbox",
+            "email",
+            "data",
         ]
         | str
     ]
-    """What the field holds. The signer applies their adopted `signature` and `initials`, types `text`, ticks a `checkbox`, and types an `email` when the session has no verified email. Didit fills `full_name` (the verified name), `date_signed` (the date of signing, in the signer's time zone), `data` (from `prefill`) and a verified `email`, and shows them read-only. There is no date picker type: use `text`. After an Advanced (AES) signing fails and goes back to review, the `date_signed` fields are cleared (`value` and `filled_at` are `null`) and Didit fills them again when the signer confirms the new code."""
+    """What the field holds. The signer applies their adopted `signature` and `initials`, types `text`, picks a `date`, ticks a `checkbox`, and types an `email` when the session has no verified email. Didit fills `full_name` (the verified name), `date_signed` (the date of signing, in the signer's time zone), `data` (from `prefill`) and a verified `email`, and shows them read-only. After an Advanced (AES) signing fails and goes back to review, the `date_signed` fields are cleared (`value` and `filled_at` are `null`) and Didit fills them again when the signer confirms the new code."""
 
-    role: Literal["verified_person", "legal_representative", "key_people"] | str
-    """Who fills the field, with the `signature_signer` values. A step fills and stamps only the fields of its own signer. Defaults to the step's signer."""
+    role: str | None
+    """Who fills this field: a built-in role (`verified_person`, `legal_representative`, `key_people`) or a custom co-signer role key (`^[a-z][a-z0-9_]{0,31}$`). Defaults to the step's signer."""
 
     page: int
     """Page number, from 1 to the document's page count. For a Word document, a page of the converted PDF."""
@@ -38,10 +46,10 @@ class SignatureField(TypedDict, total=False):
     """Top edge, as a fraction of the page height."""
 
     width: float
-    """Width, as a fraction of the page width. A signature is at least `0.12` wide."""
+    """Width, as a fraction of the page width. At least `0.005`."""
 
     height: float
-    """Height, as a fraction of the page height. A signature is at least `0.035` high."""
+    """Height, as a fraction of the page height. At least `0.005`."""
 
     anchor: SignatureFieldAnchor
     """Places a field by a piece of text in the document instead of a position. Didit doesn't remove the text from the PDF, so write it in the same color as the page background. When the text isn't found, the call returns `400` with `field_anchor_not_found`. See [Place fields by anchor text](/sessions-api/create-session#place-fields-by-anchor-text)."""
@@ -56,16 +64,19 @@ class SignatureField(TypedDict, total=False):
     """`text` and `email` only."""
 
     validation: SignatureFieldValidation | None
-    """Rules for a `text` field's value. The console preview, the signing flow and the API apply the same rules."""
+    """Rules for a `text` field's value. The console preview, the signing flow and the API apply the same rules. For `date` fields, validates `date_format`, `min`, and `max`."""
 
     prefill: str | None
-    """Where the value comes from: `identity.full_name`, `identity.first_name`, `identity.last_name`, `identity.date_of_birth` (`DD/MM/YYYY`), `identity.nationality`, `identity.document_number`, `identity.document_type`, `identity.issuing_country`, `identity.address`, `contact.email`, `contact.phone`, `company.name`, `company.registration_number`, `company.address`, `company.country` (KYB), `session.vendor_data`, `metadata.<key>` (a key of the session's `metadata`) or `api.<key>` (a key of `sign.field_values`). Required for `data`. `full_name` always uses `identity.full_name` and `email` uses `contact.email`. The values of `data`, `full_name` and verified `email` fields are fixed when the signer starts signing."""
+    """Where the value comes from: `identity.full_name`, `identity.first_name`, `identity.last_name`, `identity.date_of_birth` (`DD/MM/YYYY`), `identity.nationality`, `identity.document_number`, `identity.document_type`, `identity.issuing_country`, `identity.address`, `contact.email`, `contact.phone`, `company.name`, `company.registration_number`, `company.address`, `company.country` (KYB), `session.vendor_data`, `metadata.<key>` (a key of the session's `metadata`) or `api.<key>` (a key of `sign.field_values`). Required for `data`. `full_name` always uses `identity.full_name` and `email` uses `contact.email`. The values of `data`, `full_name` and verified `email` fields are fixed when the signer starts signing. A `text` field takes `session.vendor_data`, `metadata.<key>` or `api.<key>`."""
 
     editable_when_prefilled: bool
-    """`text` and `email` only: the signer can change a pre-filled value."""
+    """`text` fields only: lets the signer edit a pre-filled value. Default `false`."""
 
     checked_by_default: bool
     """`checkbox` only: the box starts ticked."""
 
     date_format: Literal["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD", "D MMMM YYYY"] | str
     """`date_signed` only."""
+
+    default_value: str | None
+    """`text` only: the value the field starts with when its `prefill` source has none."""

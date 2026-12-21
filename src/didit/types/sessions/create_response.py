@@ -5,6 +5,7 @@ import datetime as _dt
 from typing import Literal
 
 from didit._models import BaseModel
+from didit.types.components.signature_signer import SignatureSigner
 
 __all__ = ["SessionsCreateResponse"]
 
@@ -59,3 +60,6 @@ class SessionsCreateResponse(BaseModel):
 
     workflow_version: int
     """Version number of the published workflow version the session was pinned to at creation. Didit resolves `workflow_id` to the workflow's latest published version when the session is created, and the session keeps running that version even if the workflow is republished later."""
+
+    signers: list[SignatureSigner] | None = None
+    """Co-signers of the session, one per signer, each with their own `signing_url`. Present when the session co-signs a PDF."""
