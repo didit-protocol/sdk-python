@@ -91,3 +91,9 @@ class ComplianceListEntry(BaseModel):
 
     created_at: _dt.datetime
     """When the entry was added."""
+
+    expires_at: _dt.datetime | None
+    """When the entry expires. A face added via Upload a face to a list or from a document-capture selfie always carries one: when it passes, Didit removes the entry together with its stored face, vectors and uploaded images, and the face stops matching. `null` for non-face entries, legacy face entries created before finite expiry existed, and entries taken from a session's liveness face (which remain on the list as decoupled entries if the session is operationally deleted, and are purged when you remove the entry, delete the User, or a covered US state's statutory cap is reached)."""
+
+    jurisdiction: str
+    """ISO 3166-2 subdivision stored for the entry (for example `US-IL`, `US-NY`, `CA-QC`, or `ES-MD`). US states with a statutory biometric retention cap shorten `expires_at`; subdivisions of other countries or non-capped US states are stored without shortening it. Empty string when not recorded."""

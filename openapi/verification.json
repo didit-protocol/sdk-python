@@ -77126,7 +77126,9 @@
                             "region": "",
                             "document_number": "X1234567"
                           },
-                          "created_at": "2026-10-12T10:06:12.774915Z"
+                          "created_at": "2026-10-12T10:06:12.774915Z",
+                          "expires_at": null,
+                          "jurisdiction": ""
                         },
                         {
                           "uuid": "eeeeeeee-ffff-0000-1111-222222222222",
@@ -77139,7 +77141,9 @@
                           "reference_session_type": null,
                           "reference_object_uuid": null,
                           "metadata": null,
-                          "created_at": "2026-10-03T07:48:30.552810Z"
+                          "created_at": "2026-10-03T07:48:30.552810Z",
+                          "expires_at": null,
+                          "jurisdiction": ""
                         }
                       ]
                     }
@@ -77357,6 +77361,24 @@
                         "description": "Identifier of the source record."
                       }
                     }
+                  },
+                  "expires_in_days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3650,
+                    "nullable": true,
+                    "description": "Only with a document-capture `face_image_source` (`front_image_camera_front` or `back_image_camera_front`); sent with any other entry, including one taken from a session's liveness face, it is refused with a `400` (liveness-face entries stay decoupled on operational session deletion and are purged on entry removal, User deletion, or covered US state caps, rather than using these fields). How many days the face is kept before Didit removes it from the list. Defaults to 365. Send either `expires_in_days` or `expires_at`, not both. The application's biometric retention and the statutory cap of the person's state can shorten it: the entry's `expires_at` in the response is the date that applies."
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true,
+                    "description": "Only with a document-capture `face_image_source` (`front_image_camera_front` or `back_image_camera_front`); sent with any other entry, including one taken from a session's liveness face, it is refused with a `400` (liveness-face entries stay decoupled on operational session deletion and are purged on entry removal, User deletion, or covered US state caps, rather than using these fields). When Didit removes the face from the list (ISO 8601, in the future, at most 3650 days ahead), instead of `expires_in_days`. Shortened the same way."
+                  },
+                  "jurisdiction": {
+                    "type": "string",
+                    "maxLength": 16,
+                    "description": "Only with a document-capture `face_image_source` (`front_image_camera_front` or `back_image_camera_front`); sent with any other entry, including one taken from a session's liveness face, it is refused with a `400` (liveness-face entries stay decoupled on operational session deletion and are purged on entry removal, User deletion, or covered US state caps, rather than using these fields). ISO 3166-2 subdivision of the person (for example `US-IL`; a US state may also be sent as `IL`). A US state with a statutory retention cap shortens the entry's `expires_at`. Subdivisions of other countries or non-capped US states are stored without shortening it. A value that is not a subdivision is refused with a `400`."
                   }
                 }
               },
@@ -77462,7 +77484,9 @@
                       "reference_session_type": null,
                       "reference_object_uuid": null,
                       "metadata": null,
-                      "created_at": "2026-10-12T10:04:51.220391Z"
+                      "created_at": "2026-10-12T10:04:51.220391Z",
+                      "expires_at": null,
+                      "jurisdiction": ""
                     }
                   },
                   "Document from a session": {
@@ -77483,7 +77507,9 @@
                         "region": "",
                         "document_number": "X1234567"
                       },
-                      "created_at": "2026-10-12T10:06:12.774915Z"
+                      "created_at": "2026-10-12T10:06:12.774915Z",
+                      "expires_at": null,
+                      "jurisdiction": ""
                     }
                   },
                   "From a transaction": {
@@ -77501,7 +77527,9 @@
                         "reference_type": "transaction",
                         "reference_id": "55555555-6666-7777-8888-999999999999"
                       },
-                      "created_at": "2026-10-12T10:20:40.117062Z"
+                      "created_at": "2026-10-12T10:20:40.117062Z",
+                      "expires_at": null,
+                      "jurisdiction": ""
                     }
                   }
                 }
@@ -77509,7 +77537,7 @@
             }
           },
           "400": {
-            "description": "The body is invalid, the value is already in the list, or the session cannot provide the value.",
+            "description": "The body is invalid, the value is already in the list, or the session cannot provide the value. A document-capture selfie that may no longer be read is refused with `blocked_reason` set to `consent_missing` (the person's state required consent that was not given), `consent_declined`, `retention_expired` (the person's biometric retention deadline passed) or `erased` (their biometric data was already erased).",
             "content": {
               "application/json": {
                 "examples": {
@@ -77587,6 +77615,16 @@
                     "value": {
                       "face_image_source": [
                         "This selfie is already in the blocklist."
+                      ]
+                    }
+                  },
+                  "Selfie not eligible": {
+                    "value": {
+                      "face_image_source": [
+                        "This selfie cannot be blocklisted: consent declined."
+                      ],
+                      "blocked_reason": [
+                        "consent_declined"
                       ]
                     }
                   }
@@ -77814,7 +77852,7 @@
     "/v3/lists/{list_uuid}/entries/face-upload/": {
       "post": {
         "summary": "Upload a face to a list",
-        "description": "Adds a face to a face blocklist or face allowlist from a base64-encoded JPEG or PNG image, for when you have no verification session to reference. Didit detects the faces in the image, uses the largest one, and creates an entry whose `value` and `reference_object_uuid` are the UUID of the new face. A blocklisted face declines new sessions whose face matches; an allowlisted face skips the duplicated-face action and never overrides a blocklist match. In a sandbox application the image is not analyzed and the entry matches nothing. A scoped API key needs `workflows: write`. To list a face from an existing session, use [Create a list entry](https://docs.didit.me/management-api/lists/create-entry) with `reference_session_id` instead.",
+        "description": "Adds a face to a face blocklist or face allowlist from a base64-encoded JPEG or PNG image, for when you have no verification session to reference. Didit detects the faces in the image, uses the largest one, and creates an entry whose `value` and `reference_object_uuid` are the UUID of the new face. A blocklisted face declines new sessions whose face matches; an allowlisted face skips the duplicated-face action and never overrides a blocklist match. A face entry is finite: it expires after `expires_in_days` (365 by default) or at `expires_at` (at most 3650 days from now), whichever you send, and Didit then removes the entry with its face, vectors and images. The application's biometric retention and a US state's statutory cap (`jurisdiction`) can shorten it; the response's `expires_at` is the date that applies. In a sandbox application the image is not analyzed and the entry matches nothing. A scoped API key needs `workflows: write`. To list a face from an existing session, use [Create a list entry](https://docs.didit.me/management-api/lists/create-entry) with `reference_session_id` instead.",
         "operationId": "upload_list_entry_face",
         "x-didit-sdk": {
           "resource": "lists.entries",
@@ -77860,6 +77898,24 @@
                     "type": "string",
                     "default": "",
                     "description": "Optional free-text note, such as the reason for listing."
+                  },
+                  "expires_in_days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3650,
+                    "nullable": true,
+                    "description": "How many days the face is kept before Didit removes it from the list. Defaults to 365. Send either `expires_in_days` or `expires_at`, not both. The application's biometric retention and the statutory cap of the person's state can shorten it: the entry's `expires_at` in the response is the date that applies."
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true,
+                    "description": "When Didit removes the face from the list (ISO 8601, in the future and at most 3650 days from now), instead of `expires_in_days`. Shortened the same way."
+                  },
+                  "jurisdiction": {
+                    "type": "string",
+                    "maxLength": 16,
+                    "description": "ISO 3166-2 subdivision of the person (for example `US-IL`; a US state may also be sent as `IL`). A US state with a statutory retention cap shortens the entry's `expires_at`. Subdivisions of other countries are stored and never shorten it. A value that is not a subdivision is refused with a `400`."
                   }
                 }
               },
@@ -77939,7 +77995,9 @@
                       "metadata": {
                         "reference_image_url": "https://media.example.com/faces/reference.jpg?expires=1760263938&signature=3f9a1c"
                       },
-                      "created_at": "2026-10-12T10:12:18.904467Z"
+                      "created_at": "2026-10-12T10:12:18.904467Z",
+                      "expires_at": "2027-10-12T10:12:18.904467Z",
+                      "jurisdiction": ""
                     }
                   },
                   "Sandbox application": {
@@ -77956,7 +78014,9 @@
                       "metadata": {
                         "sandbox": true
                       },
-                      "created_at": "2026-10-12T10:12:18.904467Z"
+                      "created_at": "2026-10-12T10:12:18.904467Z",
+                      "expires_at": "2027-10-12T10:12:18.904467Z",
+                      "jurisdiction": ""
                     }
                   }
                 }
@@ -148340,7 +148400,9 @@
           "reference_session_type",
           "reference_object_uuid",
           "metadata",
-          "created_at"
+          "created_at",
+          "expires_at",
+          "jurisdiction"
         ],
         "properties": {
           "uuid": {
@@ -148476,6 +148538,16 @@
             "type": "string",
             "format": "date-time",
             "description": "When the entry was added."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the entry expires. A face added via Upload a face to a list or from a document-capture selfie always carries one: when it passes, Didit removes the entry together with its stored face, vectors and uploaded images, and the face stops matching. `null` for non-face entries, legacy face entries created before finite expiry existed, and entries taken from a session's liveness face (which remain on the list as decoupled entries if the session is operationally deleted, and are purged when you remove the entry, delete the User, or a covered US state's statutory cap is reached)."
+          },
+          "jurisdiction": {
+            "type": "string",
+            "description": "ISO 3166-2 subdivision stored for the entry (for example `US-IL`, `US-NY`, `CA-QC`, or `ES-MD`). US states with a statutory biometric retention cap shorten `expires_at`; subdivisions of other countries or non-capped US states are stored without shortening it. Empty string when not recorded."
           }
         }
       },
