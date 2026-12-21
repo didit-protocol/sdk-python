@@ -60,6 +60,7 @@ class SignatureFieldResult(BaseModel):
     """Where the value came from: `signer` (typed, ticked or applied by the signer), `identity` (the verified ID), `contact` (the verified email or phone), `company` (the verified company), `session` (`vendor_data`), `metadata`, `api` (`sign.field_values`) or `signing_time` (the date signed)."""
 
     filled_at: _dt.datetime | None = None
+    """When the field got its value. `null` while it is empty, and again for a `date_signed` field after an Advanced (AES) signing failed and went back to review, until the signer confirms a new code."""
 
     image_url: str | None = None
     """Signature and initials only: the path of the applied image. See [Download a signature image](/sessions-api/electronic-signature/download-field-image)."""
