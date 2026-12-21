@@ -34,6 +34,12 @@ if TYPE_CHECKING:
     from didit.types.age_estimation.estimate_params import (
         AgeEstimationEstimateParams as AgeEstimationEstimateParams,
     )
+    from didit.types.age_estimation.estimate_params import (
+        AgeEstimationEstimateParamsBiometricConsent as AgeEstimationEstimateParamsBiometricConsent,
+    )
+    from didit.types.age_estimation.estimate_params import (
+        AgeEstimationEstimateParamsProcessing as AgeEstimationEstimateParamsProcessing,
+    )
     from didit.types.age_estimation.estimate_response import (
         AgeEstimationEstimateResponse as AgeEstimationEstimateResponse,
     )
@@ -3159,6 +3165,12 @@ if TYPE_CHECKING:
     from didit.types.face_match.compare_params import (
         FaceMatchCompareParams as FaceMatchCompareParams,
     )
+    from didit.types.face_match.compare_params import (
+        FaceMatchCompareParamsBiometricConsent as FaceMatchCompareParamsBiometricConsent,
+    )
+    from didit.types.face_match.compare_params import (
+        FaceMatchCompareParamsProcessing as FaceMatchCompareParamsProcessing,
+    )
     from didit.types.face_match.compare_response import (
         FaceMatchCompareResponse as FaceMatchCompareResponse,
     )
@@ -3182,6 +3194,12 @@ if TYPE_CHECKING:
     )
     from didit.types.face_search.search_params import (
         FaceSearchSearchParams as FaceSearchSearchParams,
+    )
+    from didit.types.face_search.search_params import (
+        FaceSearchSearchParamsBiometricConsent as FaceSearchSearchParamsBiometricConsent,
+    )
+    from didit.types.face_search.search_params import (
+        FaceSearchSearchParamsProcessing as FaceSearchSearchParamsProcessing,
     )
     from didit.types.face_search.search_response import (
         FaceSearchSearchResponse as FaceSearchSearchResponse,
@@ -3210,6 +3228,12 @@ if TYPE_CHECKING:
     from didit.types.fraud_checks.plan_params import FraudChecksPlanParams as FraudChecksPlanParams
     from didit.types.id_verification.verify_params import (
         IdVerificationVerifyParams as IdVerificationVerifyParams,
+    )
+    from didit.types.id_verification.verify_params import (
+        IdVerificationVerifyParamsBiometricConsent as IdVerificationVerifyParamsBiometricConsent,
+    )
+    from didit.types.id_verification.verify_params import (
+        IdVerificationVerifyParamsProcessing as IdVerificationVerifyParamsProcessing,
     )
     from didit.types.id_verification.verify_response import (
         IdVerificationVerifyResponse as IdVerificationVerifyResponse,
@@ -3588,6 +3612,12 @@ if TYPE_CHECKING:
     )
     from didit.types.passive_liveness.check_params import (
         PassiveLivenessCheckParams as PassiveLivenessCheckParams,
+    )
+    from didit.types.passive_liveness.check_params import (
+        PassiveLivenessCheckParamsBiometricConsent as PassiveLivenessCheckParamsBiometricConsent,
+    )
+    from didit.types.passive_liveness.check_params import (
+        PassiveLivenessCheckParamsProcessing as PassiveLivenessCheckParamsProcessing,
     )
     from didit.types.passive_liveness.check_response import (
         PassiveLivenessCheckResponse as PassiveLivenessCheckResponse,
@@ -4454,6 +4484,8 @@ _MODULES: dict[str, str] = {
     "AddressValidationResultAddress": "components.address_validation_result",
     "AddressValidationValidateParams": "address_validation.validate_params",
     "AgeEstimationEstimateParams": "age_estimation.estimate_params",
+    "AgeEstimationEstimateParamsBiometricConsent": "age_estimation.estimate_params",
+    "AgeEstimationEstimateParamsProcessing": "age_estimation.estimate_params",
     "AgeEstimationEstimateResponse": "age_estimation.estimate_response",
     "AgeEstimationEstimateResponseAgeEstimation": "age_estimation.estimate_response",
     "AgeEstimationEstimateResponseAgeEstimationUserImage": "age_estimation.estimate_response",
@@ -4880,6 +4912,8 @@ _MODULES: dict[str, str] = {
     "EntityNetworkMembership": "components.entity_network_membership",
     "EntityNetworkMembershipList": "components.entity_network_membership_list",
     "FaceMatchCompareParams": "face_match.compare_params",
+    "FaceMatchCompareParamsBiometricConsent": "face_match.compare_params",
+    "FaceMatchCompareParamsProcessing": "face_match.compare_params",
     "FaceMatchCompareResponse": "face_match.compare_response",
     "FaceMatchCompareResponseFaceMatch": "face_match.compare_response",
     "FaceMatchCompareResponseFaceMatchRefImage": "face_match.compare_response",
@@ -4888,6 +4922,8 @@ _MODULES: dict[str, str] = {
     "FaceMatchCompareResponseFaceMatchUserImageEntities": "face_match.compare_response",
     "FaceMatchCompareResponseFaceMatchWarnings": "face_match.compare_response",
     "FaceSearchSearchParams": "face_search.search_params",
+    "FaceSearchSearchParamsBiometricConsent": "face_search.search_params",
+    "FaceSearchSearchParamsProcessing": "face_search.search_params",
     "FaceSearchSearchResponse": "face_search.search_response",
     "FaceSearchSearchResponseFaceSearch": "face_search.search_response",
     "FaceSearchSearchResponseFaceSearchMatches": "face_search.search_response",
@@ -4938,6 +4974,8 @@ _MODULES: dict[str, str] = {
     "IdVerificationMethodsPricingDocument": "components.id_verification_methods_pricing",
     "IdVerificationMethodsPricingWallet": "components.id_verification_methods_pricing_wallet",
     "IdVerificationVerifyParams": "id_verification.verify_params",
+    "IdVerificationVerifyParamsBiometricConsent": "id_verification.verify_params",
+    "IdVerificationVerifyParamsProcessing": "id_verification.verify_params",
     "IdVerificationVerifyResponse": "id_verification.verify_response",
     "IdVerificationVerifyResponseIdVerification": "id_verification.verify_response",
     "IdVerificationVerifyResponseIdVerificationBackImageQualityScore": "id_verification.verify_response",
@@ -5229,6 +5267,8 @@ _MODULES: dict[str, str] = {
     "PaginatedApplicationList": "components.paginated_application_list",
     "PaginatedOrganizationList": "components.paginated_organization_list",
     "PassiveLivenessCheckParams": "passive_liveness.check_params",
+    "PassiveLivenessCheckParamsBiometricConsent": "passive_liveness.check_params",
+    "PassiveLivenessCheckParamsProcessing": "passive_liveness.check_params",
     "PassiveLivenessCheckResponse": "passive_liveness.check_response",
     "PassiveLivenessCheckResponseLiveness": "passive_liveness.check_response",
     "PassiveLivenessCheckResponseLivenessUserImage": "passive_liveness.check_response",
@@ -6105,6 +6145,8 @@ __all__ = [
     "AddressValidationResultAddress",
     "AddressValidationValidateParams",
     "AgeEstimationEstimateParams",
+    "AgeEstimationEstimateParamsBiometricConsent",
+    "AgeEstimationEstimateParamsProcessing",
     "AgeEstimationEstimateResponse",
     "AgeEstimationEstimateResponseAgeEstimation",
     "AgeEstimationEstimateResponseAgeEstimationUserImage",
@@ -6531,6 +6573,8 @@ __all__ = [
     "EntityNetworkMembership",
     "EntityNetworkMembershipList",
     "FaceMatchCompareParams",
+    "FaceMatchCompareParamsBiometricConsent",
+    "FaceMatchCompareParamsProcessing",
     "FaceMatchCompareResponse",
     "FaceMatchCompareResponseFaceMatch",
     "FaceMatchCompareResponseFaceMatchRefImage",
@@ -6539,6 +6583,8 @@ __all__ = [
     "FaceMatchCompareResponseFaceMatchUserImageEntities",
     "FaceMatchCompareResponseFaceMatchWarnings",
     "FaceSearchSearchParams",
+    "FaceSearchSearchParamsBiometricConsent",
+    "FaceSearchSearchParamsProcessing",
     "FaceSearchSearchResponse",
     "FaceSearchSearchResponseFaceSearch",
     "FaceSearchSearchResponseFaceSearchMatches",
@@ -6589,6 +6635,8 @@ __all__ = [
     "IdVerificationMethodsPricingDocument",
     "IdVerificationMethodsPricingWallet",
     "IdVerificationVerifyParams",
+    "IdVerificationVerifyParamsBiometricConsent",
+    "IdVerificationVerifyParamsProcessing",
     "IdVerificationVerifyResponse",
     "IdVerificationVerifyResponseIdVerification",
     "IdVerificationVerifyResponseIdVerificationBackImageQualityScore",
@@ -6880,6 +6928,8 @@ __all__ = [
     "PaginatedApplicationList",
     "PaginatedOrganizationList",
     "PassiveLivenessCheckParams",
+    "PassiveLivenessCheckParamsBiometricConsent",
+    "PassiveLivenessCheckParamsProcessing",
     "PassiveLivenessCheckResponse",
     "PassiveLivenessCheckResponseLiveness",
     "PassiveLivenessCheckResponseLivenessUserImage",

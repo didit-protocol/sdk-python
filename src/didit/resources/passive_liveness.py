@@ -16,6 +16,10 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, FileTypes, Headers, NotGiven, Query
+from didit.types.passive_liveness.check_params import (
+    PassiveLivenessCheckParamsBiometricConsent,
+    PassiveLivenessCheckParamsProcessing,
+)
 from didit.types.passive_liveness.check_response import PassiveLivenessCheckResponse
 
 __all__ = [
@@ -53,6 +57,8 @@ class PassiveLiveness(SyncAPIResource):
         save_api_request: bool | NotGiven = NOT_GIVEN,
         vendor_data: str | NotGiven = NOT_GIVEN,
         metadata: Mapping[str, object] | NotGiven = NOT_GIVEN,
+        processing: PassiveLivenessCheckParamsProcessing | NotGiven = NOT_GIVEN,
+        biometric_consent: PassiveLivenessCheckParamsBiometricConsent | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -92,6 +98,8 @@ class PassiveLiveness(SyncAPIResource):
           save_api_request: When `true` (default), persists the call as an API-type session, stores the face images, emits a `status.updated` webhook, and enrolls the detected face into your face search index. When `false`, the call is one-shot - nothing is stored and the face is not enrolled. Blocklist and duplicate screening run either way.
           vendor_data: Optional opaque identifier (your user id, email, UUID…) stored on the persisted session and echoed back. Also used to exclude prior sessions with the same `vendor_data` from the duplicate-face check, so re-verifying the same user does not raise `DUPLICATED_FACE`.
           metadata: Optional JSON object stored with the session (when `save_api_request=true`) and echoed back. In multipart requests, send it as a JSON-encoded string field - it is parsed into an object.
+          processing: Optional. The processing basis of this request, recorded on the saved session. Unknown keys return `400`. How long the biometric data is kept is set by the application's retention settings and by the statutory limit of a covered state, never by the request. Recorded only when `save_api_request=true`, because that is when the request is saved as a session. In multipart requests, send it as a JSON-encoded string field.
+          biometric_consent: Optional. Explicit biometric consent you already collected from the person, recorded on the saved session as `status: "given"` with trigger `customer_collected`. See [Biometric consent](/getting-started/biometric-consent). Recorded only when `save_api_request=true`, because that is when the request is saved as a session. In multipart requests, send it as a JSON-encoded string field.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
@@ -112,6 +120,8 @@ class PassiveLiveness(SyncAPIResource):
                     "save_api_request": save_api_request,
                     "vendor_data": vendor_data,
                     "metadata": metadata,
+                    "processing": processing,
+                    "biometric_consent": biometric_consent,
                 },
                 multipart=True,
                 file_fields=("user_image",),
@@ -149,6 +159,8 @@ class AsyncPassiveLiveness(AsyncAPIResource):
         save_api_request: bool | NotGiven = NOT_GIVEN,
         vendor_data: str | NotGiven = NOT_GIVEN,
         metadata: Mapping[str, object] | NotGiven = NOT_GIVEN,
+        processing: PassiveLivenessCheckParamsProcessing | NotGiven = NOT_GIVEN,
+        biometric_consent: PassiveLivenessCheckParamsBiometricConsent | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -188,6 +200,8 @@ class AsyncPassiveLiveness(AsyncAPIResource):
           save_api_request: When `true` (default), persists the call as an API-type session, stores the face images, emits a `status.updated` webhook, and enrolls the detected face into your face search index. When `false`, the call is one-shot - nothing is stored and the face is not enrolled. Blocklist and duplicate screening run either way.
           vendor_data: Optional opaque identifier (your user id, email, UUID…) stored on the persisted session and echoed back. Also used to exclude prior sessions with the same `vendor_data` from the duplicate-face check, so re-verifying the same user does not raise `DUPLICATED_FACE`.
           metadata: Optional JSON object stored with the session (when `save_api_request=true`) and echoed back. In multipart requests, send it as a JSON-encoded string field - it is parsed into an object.
+          processing: Optional. The processing basis of this request, recorded on the saved session. Unknown keys return `400`. How long the biometric data is kept is set by the application's retention settings and by the statutory limit of a covered state, never by the request. Recorded only when `save_api_request=true`, because that is when the request is saved as a session. In multipart requests, send it as a JSON-encoded string field.
+          biometric_consent: Optional. Explicit biometric consent you already collected from the person, recorded on the saved session as `status: "given"` with trigger `customer_collected`. See [Biometric consent](/getting-started/biometric-consent). Recorded only when `save_api_request=true`, because that is when the request is saved as a session. In multipart requests, send it as a JSON-encoded string field.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
@@ -208,6 +222,8 @@ class AsyncPassiveLiveness(AsyncAPIResource):
                     "save_api_request": save_api_request,
                     "vendor_data": vendor_data,
                     "metadata": metadata,
+                    "processing": processing,
+                    "biometric_consent": biometric_consent,
                 },
                 multipart=True,
                 file_fields=("user_image",),

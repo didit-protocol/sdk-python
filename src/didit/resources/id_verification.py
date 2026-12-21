@@ -16,6 +16,10 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, FileTypes, Headers, NotGiven, Query
+from didit.types.id_verification.verify_params import (
+    IdVerificationVerifyParamsBiometricConsent,
+    IdVerificationVerifyParamsProcessing,
+)
 from didit.types.id_verification.verify_response import IdVerificationVerifyResponse
 
 __all__ = [
@@ -68,6 +72,8 @@ class IdVerification(SyncAPIResource):
         save_api_request: bool | NotGiven = NOT_GIVEN,
         vendor_data: str | NotGiven = NOT_GIVEN,
         metadata: Mapping[str, object] | NotGiven = NOT_GIVEN,
+        processing: IdVerificationVerifyParamsProcessing | NotGiven = NOT_GIVEN,
+        biometric_consent: IdVerificationVerifyParamsBiometricConsent | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -112,6 +118,8 @@ class IdVerification(SyncAPIResource):
           save_api_request: When `true` (default), persists the call as an API-type session - visible in the Business Console, retrievable via `GET /v3/session/{sessionId}/decision/` using the returned `request_id`, announced through a `status.updated` webhook, and with document images returned as media URLs. When `false`, nothing is stored, `request_id` is a transient UUID, and images are returned inline as base64 JPEG strings.
           vendor_data: Optional opaque string (your internal user id, email, UUID…) stored on the persisted session and echoed back in the response. Use it to correlate API calls with your own records and to filter sessions later.
           metadata: Optional JSON object stored with the session (when `save_api_request=true`) and echoed back in the response. In multipart requests, send it as a JSON-encoded string field (e.g. `metadata={"flow":"onboarding"}`) - it is parsed into an object.
+          processing: Optional. The processing basis of this request, recorded on the saved session. Unknown keys return `400`. How long the biometric data is kept is set by the application's retention settings and by the statutory limit of a covered state, never by the request. Recorded only when `save_api_request=true`, because that is when the request is saved as a session. In multipart requests, send it as a JSON-encoded string field.
+          biometric_consent: Optional. Explicit biometric consent you already collected from the person, recorded on the saved session as `status: "given"` with trigger `customer_collected`. See [Biometric consent](/getting-started/biometric-consent). Recorded only when `save_api_request=true`, because that is when the request is saved as a session. In multipart requests, send it as a JSON-encoded string field.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
@@ -141,6 +149,8 @@ class IdVerification(SyncAPIResource):
                     "save_api_request": save_api_request,
                     "vendor_data": vendor_data,
                     "metadata": metadata,
+                    "processing": processing,
+                    "biometric_consent": biometric_consent,
                 },
                 multipart=True,
                 file_fields=(
@@ -196,6 +206,8 @@ class AsyncIdVerification(AsyncAPIResource):
         save_api_request: bool | NotGiven = NOT_GIVEN,
         vendor_data: str | NotGiven = NOT_GIVEN,
         metadata: Mapping[str, object] | NotGiven = NOT_GIVEN,
+        processing: IdVerificationVerifyParamsProcessing | NotGiven = NOT_GIVEN,
+        biometric_consent: IdVerificationVerifyParamsBiometricConsent | NotGiven = NOT_GIVEN,
         idempotency_key: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
@@ -240,6 +252,8 @@ class AsyncIdVerification(AsyncAPIResource):
           save_api_request: When `true` (default), persists the call as an API-type session - visible in the Business Console, retrievable via `GET /v3/session/{sessionId}/decision/` using the returned `request_id`, announced through a `status.updated` webhook, and with document images returned as media URLs. When `false`, nothing is stored, `request_id` is a transient UUID, and images are returned inline as base64 JPEG strings.
           vendor_data: Optional opaque string (your internal user id, email, UUID…) stored on the persisted session and echoed back in the response. Use it to correlate API calls with your own records and to filter sessions later.
           metadata: Optional JSON object stored with the session (when `save_api_request=true`) and echoed back in the response. In multipart requests, send it as a JSON-encoded string field (e.g. `metadata={"flow":"onboarding"}`) - it is parsed into an object.
+          processing: Optional. The processing basis of this request, recorded on the saved session. Unknown keys return `400`. How long the biometric data is kept is set by the application's retention settings and by the statutory limit of a covered state, never by the request. Recorded only when `save_api_request=true`, because that is when the request is saved as a session. In multipart requests, send it as a JSON-encoded string field.
+          biometric_consent: Optional. Explicit biometric consent you already collected from the person, recorded on the saved session as `status: "given"` with trigger `customer_collected`. See [Biometric consent](/getting-started/biometric-consent). Recorded only when `save_api_request=true`, because that is when the request is saved as a session. In multipart requests, send it as a JSON-encoded string field.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
@@ -269,6 +283,8 @@ class AsyncIdVerification(AsyncAPIResource):
                     "save_api_request": save_api_request,
                     "vendor_data": vendor_data,
                     "metadata": metadata,
+                    "processing": processing,
+                    "biometric_consent": biometric_consent,
                 },
                 multipart=True,
                 file_fields=(
