@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.80.0](https://github.com/didit-protocol/sdk-python/compare/v1.79.0...v1.80.0) (2026-12-21)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-21 ([11ec808](https://github.com/didit-protocol/sdk-python/commit/11ec808c79dd8e886f36e7906b53a7244b03f88d))
+
+
+### API changes that can break typed code
+
+* **spec:** `GET /v3/session/{sessionId}/decision/` response `signatures[].documents[].fields[].role`: can now be null ([11ec808](https://github.com/didit-protocol/sdk-python/commit/11ec808c79dd8e886f36e7906b53a7244b03f88d))
+* **spec:** `POST /v3/session/{sessionId}/signatures/{nodeId}/validate/` response `signatures[].documents[].fields[].role`: can now be null ([11ec808](https://github.com/didit-protocol/sdk-python/commit/11ec808c79dd8e886f36e7906b53a7244b03f88d))
+* **spec:** `POST /v3/session/import-shared/` response `signatures[].documents[].fields[].role`: can now be null ([11ec808](https://github.com/didit-protocol/sdk-python/commit/11ec808c79dd8e886f36e7906b53a7244b03f88d))
+
 ## [1.79.0](https://github.com/didit-protocol/sdk-python/compare/v1.78.0...v1.79.0) (2026-12-21)
 
 
