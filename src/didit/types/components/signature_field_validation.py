@@ -9,7 +9,7 @@ __all__ = ["SignatureFieldValidation"]
 
 
 class SignatureFieldValidation(TypedDict, total=False):
-    """Rules for a `text` field's value. The console preview, the signing flow and the API apply the same rules."""
+    """Rules for a `text` field's value. The console preview, the signing flow and the API apply the same rules. For `date` fields, validates `date_format`, `min`, and `max`."""
 
     kind: Literal["any", "letters", "number", "email", "pattern"] | str
     """`letters`: letters in any script, spaces, hyphens and apostrophes. `number`: digits with an optional decimal separator. `pattern`: the value must match `pattern`."""
@@ -24,3 +24,12 @@ class SignatureFieldValidation(TypedDict, total=False):
 
     message: str | None
     """Shown to the signer instead of the default error."""
+
+    date_format: Literal["YYYY-MM-DD", "DD/MM/YYYY", "MM/DD/YYYY"] | str | None
+    """For `date` fields, the display and entry format."""
+
+    min: str | None
+    """For `date` fields, the earliest allowed date (`YYYY-MM-DD`)."""
+
+    max: str | None
+    """For `date` fields, the latest allowed date (`YYYY-MM-DD`)."""

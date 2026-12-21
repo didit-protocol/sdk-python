@@ -51,7 +51,9 @@ from didit.types.sessions.preview_decision_email_response import (
 from didit.types.sessions.preview_resubmission_response import SessionsPreviewResubmissionResponse
 from didit.types.sessions.reviews.create_response import SessionsReviewsCreateResponse
 from didit.types.sessions.share_response import SessionsShareResponse
+from didit.types.sessions.signatures.resend_response import SessionsSignaturesResendResponse
 from didit.types.sessions.signatures.validate_response import SessionsSignaturesValidateResponse
+from didit.types.sessions.signatures.void_response import SessionsSignaturesVoidResponse
 from didit.types.sessions.submit_kyb_parties_response import SessionsSubmitKybPartiesResponse
 from didit.types.sessions.update_aml_hit_status_response import SessionsUpdateAmlHitStatusResponse
 from didit.types.sessions.update_aml_status_response import SessionsUpdateAmlStatusResponse
@@ -4733,15 +4735,14 @@ def test_sessions_signatures_download_field_image() -> None:
     )
 
 
-def test_sessions_signatures_validate() -> None:
-    """``POST /v3/session/{sessionId}/signatures/{nodeId}/validate/``"""
+def test_sessions_signatures_resend() -> None:
+    """``POST /v3/session/{sessionId}/signatures/{nodeId}/signers/{signerId}/resend/``"""
     check_operation(
         Expect(
             method="POST",
-            path="/v3/session/11111111-2222-3333-4444-555555555555/signatures/feature_signature/validate/",
+            path="/v3/session/11111111-2222-3333-4444-555555555555/signatures/feature_signature/signers/0e6c2a8e-6c2f-4b8e-9a51-3f2f6a7d9b10/resend/",
             api="verification",
             auth="api_key",
-            json_body={"signature_id": "0e6c2a8e-6c2f-4b8e-9a51-3f2f6a7d9b10"},
             status=200,
             response_json={
                 "signatures": [
@@ -4760,6 +4761,7 @@ def test_sessions_signatures_validate() -> None:
                             "role": "sample",
                             "roles": ["sample"],
                             "identity_session_id": "00000000-0000-4000-8000-000000000006",
+                            "name_source": "verified_id",
                         },
                         "identity_used": {
                             "session_id": "00000000-0000-4000-8000-000000000006",
@@ -4858,6 +4860,202 @@ def test_sessions_signatures_validate() -> None:
                         "ip_address": "sample",
                         "place": "sample",
                         "place_unavailable_reason": "not_collected",
+                        "signer_role": "sample",
+                        "signer_order": 1,
+                        "signer_mode": "single",
+                        "signer_order_mode": "sequential",
+                        "signers": [
+                            {
+                                "id": "00000000-0000-4000-8000-000000000007",
+                                "role": "sample",
+                                "label": "sample",
+                                "order": 1,
+                                "name": "sample",
+                                "email": "sample",
+                                "status": "intro",
+                                "signing_url": "https://example.com/resource",
+                                "signed_at": "2026-01-01T00:00:00Z",
+                                "declined_at": "2026-01-01T00:00:00Z",
+                                "voided_at": "2026-01-01T00:00:00Z",
+                                "invite_sent_at": "2026-01-01T00:00:00Z",
+                            }
+                        ],
+                        "is_final_signer": True,
+                        "all_signers_completed": True,
+                        "final_signature_id": "00000000-0000-4000-8000-000000000005",
+                        "voided_at": "2026-01-01T00:00:00Z",
+                        "voided_by": "sample",
+                    }
+                ]
+            },
+            strict_type=SessionsSignaturesResendResponse,
+        ),
+        lambda c: c.sessions.signatures.resend(
+            "11111111-2222-3333-4444-555555555555",
+            "feature_signature",
+            "0e6c2a8e-6c2f-4b8e-9a51-3f2f6a7d9b10",
+        ),
+        lambda c: c.sessions.signatures.resend(
+            "11111111-2222-3333-4444-555555555555",
+            "feature_signature",
+            "0e6c2a8e-6c2f-4b8e-9a51-3f2f6a7d9b10",
+        ),
+        lambda r: isinstance(r, SessionsSignaturesResendResponse),
+        lambda r: isinstance(r, SessionsSignaturesResendResponse),
+    )
+
+
+def test_sessions_signatures_validate() -> None:
+    """``POST /v3/session/{sessionId}/signatures/{nodeId}/validate/``"""
+    check_operation(
+        Expect(
+            method="POST",
+            path="/v3/session/11111111-2222-3333-4444-555555555555/signatures/feature_signature/validate/",
+            api="verification",
+            auth="api_key",
+            json_body={"signature_id": "0e6c2a8e-6c2f-4b8e-9a51-3f2f6a7d9b10"},
+            status=200,
+            response_json={
+                "signatures": [
+                    {
+                        "id": "00000000-0000-4000-8000-000000000005",
+                        "node_id": "sample",
+                        "status": "intro",
+                        "verdict": "Not Finished",
+                        "level": "simple",
+                        "format": "pdf",
+                        "profile": "sample",
+                        "signer": {
+                            "name": "sample",
+                            "capacity": "self",
+                            "company": "sample",
+                            "role": "sample",
+                            "roles": ["sample"],
+                            "identity_session_id": "00000000-0000-4000-8000-000000000006",
+                            "name_source": "verified_id",
+                        },
+                        "identity_used": {
+                            "session_id": "00000000-0000-4000-8000-000000000006",
+                            "kyc_id": "00000000-0000-4000-8000-000000000006",
+                            "verified": True,
+                            "expected_name": "sample",
+                        },
+                        "certificate": {
+                            "issuer": "sample",
+                            "issued_to": "sample",
+                            "serial": "sample",
+                            "valid_from": "2026-01-01T00:00:00Z",
+                            "valid_until": "2026-01-01T00:00:00Z",
+                        },
+                        "confirmation": {
+                            "sent_by": "didit",
+                            "channel": "email",
+                            "destination": "sample",
+                            "confirmed_at": "2026-01-01T00:00:00Z",
+                            "attempts": 1,
+                        },
+                        "timestamp": {
+                            "time": "2026-01-01T00:00:00Z",
+                            "qualified": True,
+                            "valid": True,
+                        },
+                        "documents": [
+                            {
+                                "id": "00000000-0000-4000-8000-000000000007",
+                                "uuid": "00000000-0000-4000-8000-000000000007",
+                                "title": "sample",
+                                "language": "en",
+                                "source_revision": "22222222-2222-4222-8222-222222222222",
+                                "translation_id": None,
+                                "file_name": "sample",
+                                "pages": 1,
+                                "size_bytes": 1,
+                                "sha256_original": "sample",
+                                "sha256_signed": "sample",
+                                "status": "signed",
+                                "opened_at": "2026-01-01T00:00:00Z",
+                                "read_at": "2026-01-01T00:00:00Z",
+                                "read_to_end": True,
+                                "consented_at": "2026-01-01T00:00:00Z",
+                                "consent": True,
+                                "signed_file": "sample",
+                                "mode": "fields",
+                                "source_format": "pdf",
+                                "conversion": {
+                                    "from": "docx",
+                                    "file_name": "sample",
+                                    "sha256": "sample",
+                                    "size_bytes": 1,
+                                    "converter": "sample",
+                                },
+                                "fields": [],
+                            }
+                        ],
+                        "adopted_signature": {
+                            "method": "typed",
+                            "font": "sample",
+                            "adopted_at": "2026-01-01T00:00:00Z",
+                        },
+                        "electronic_signature_consent_at": "2026-01-01T00:00:00Z",
+                        "evidence_file": "sample",
+                        "warnings": [{"code": "SIGNATURE_DECLINED", "node_id": "sample"}],
+                        "validation": {
+                            "valid": True,
+                            "reason": "sample",
+                            "detail": "sample",
+                            "checked_at": "2026-01-01T00:00:00Z",
+                            "documents": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000008",
+                                    "checked_at": "2026-01-01T00:00:00Z",
+                                    "valid": True,
+                                    "integrity": True,
+                                    "trusted": True,
+                                    "revoked": True,
+                                    "trusted_list": {},
+                                    "certificate": {},
+                                    "timestamp": {},
+                                    "qualified": True,
+                                    "profile": "sample",
+                                    "failed_checks": [],
+                                }
+                            ],
+                            "profile": "sample",
+                        },
+                        "declined_at": "2026-01-01T00:00:00Z",
+                        "declined_action": "DECLINE",
+                        "signed_at": "2026-01-01T00:00:00Z",
+                        "expires_at": "2026-01-01T00:00:00Z",
+                        "email_sent_at": "2026-01-01T00:00:00Z",
+                        "email_unavailable_reason": "sample",
+                        "ip_address": "sample",
+                        "place": "sample",
+                        "place_unavailable_reason": "not_collected",
+                        "signer_role": "sample",
+                        "signer_order": 1,
+                        "signer_mode": "single",
+                        "signer_order_mode": "sequential",
+                        "signers": [
+                            {
+                                "id": "00000000-0000-4000-8000-000000000007",
+                                "role": "sample",
+                                "label": "sample",
+                                "order": 1,
+                                "name": "sample",
+                                "email": "sample",
+                                "status": "intro",
+                                "signing_url": "https://example.com/resource",
+                                "signed_at": "2026-01-01T00:00:00Z",
+                                "declined_at": "2026-01-01T00:00:00Z",
+                                "voided_at": "2026-01-01T00:00:00Z",
+                                "invite_sent_at": "2026-01-01T00:00:00Z",
+                            }
+                        ],
+                        "is_final_signer": True,
+                        "all_signers_completed": True,
+                        "final_signature_id": "00000000-0000-4000-8000-000000000005",
+                        "voided_at": "2026-01-01T00:00:00Z",
+                        "voided_by": "sample",
                     }
                 ]
             },
@@ -4875,6 +5073,172 @@ def test_sessions_signatures_validate() -> None:
         ),
         lambda r: isinstance(r, SessionsSignaturesValidateResponse),
         lambda r: isinstance(r, SessionsSignaturesValidateResponse),
+    )
+
+
+def test_sessions_signatures_void() -> None:
+    """``POST /v3/session/{sessionId}/signatures/{nodeId}/void/``"""
+    check_operation(
+        Expect(
+            method="POST",
+            path="/v3/session/11111111-2222-3333-4444-555555555555/signatures/feature_signature/void/",
+            api="verification",
+            auth="api_key",
+            status=200,
+            response_json={
+                "signatures": [
+                    {
+                        "id": "00000000-0000-4000-8000-000000000005",
+                        "node_id": "sample",
+                        "status": "intro",
+                        "verdict": "Not Finished",
+                        "level": "simple",
+                        "format": "pdf",
+                        "profile": "sample",
+                        "signer": {
+                            "name": "sample",
+                            "capacity": "self",
+                            "company": "sample",
+                            "role": "sample",
+                            "roles": ["sample"],
+                            "identity_session_id": "00000000-0000-4000-8000-000000000006",
+                            "name_source": "verified_id",
+                        },
+                        "identity_used": {
+                            "session_id": "00000000-0000-4000-8000-000000000006",
+                            "kyc_id": "00000000-0000-4000-8000-000000000006",
+                            "verified": True,
+                            "expected_name": "sample",
+                        },
+                        "certificate": {
+                            "issuer": "sample",
+                            "issued_to": "sample",
+                            "serial": "sample",
+                            "valid_from": "2026-01-01T00:00:00Z",
+                            "valid_until": "2026-01-01T00:00:00Z",
+                        },
+                        "confirmation": {
+                            "sent_by": "didit",
+                            "channel": "email",
+                            "destination": "sample",
+                            "confirmed_at": "2026-01-01T00:00:00Z",
+                            "attempts": 1,
+                        },
+                        "timestamp": {
+                            "time": "2026-01-01T00:00:00Z",
+                            "qualified": True,
+                            "valid": True,
+                        },
+                        "documents": [
+                            {
+                                "id": "00000000-0000-4000-8000-000000000007",
+                                "uuid": "00000000-0000-4000-8000-000000000007",
+                                "title": "sample",
+                                "language": "en",
+                                "source_revision": "22222222-2222-4222-8222-222222222222",
+                                "translation_id": None,
+                                "file_name": "sample",
+                                "pages": 1,
+                                "size_bytes": 1,
+                                "sha256_original": "sample",
+                                "sha256_signed": "sample",
+                                "status": "signed",
+                                "opened_at": "2026-01-01T00:00:00Z",
+                                "read_at": "2026-01-01T00:00:00Z",
+                                "read_to_end": True,
+                                "consented_at": "2026-01-01T00:00:00Z",
+                                "consent": True,
+                                "signed_file": "sample",
+                                "mode": "fields",
+                                "source_format": "pdf",
+                                "conversion": {
+                                    "from": "docx",
+                                    "file_name": "sample",
+                                    "sha256": "sample",
+                                    "size_bytes": 1,
+                                    "converter": "sample",
+                                },
+                                "fields": [],
+                            }
+                        ],
+                        "adopted_signature": {
+                            "method": "typed",
+                            "font": "sample",
+                            "adopted_at": "2026-01-01T00:00:00Z",
+                        },
+                        "electronic_signature_consent_at": "2026-01-01T00:00:00Z",
+                        "evidence_file": "sample",
+                        "warnings": [{"code": "SIGNATURE_DECLINED", "node_id": "sample"}],
+                        "validation": {
+                            "valid": True,
+                            "reason": "sample",
+                            "detail": "sample",
+                            "checked_at": "2026-01-01T00:00:00Z",
+                            "documents": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000008",
+                                    "checked_at": "2026-01-01T00:00:00Z",
+                                    "valid": True,
+                                    "integrity": True,
+                                    "trusted": True,
+                                    "revoked": True,
+                                    "trusted_list": {},
+                                    "certificate": {},
+                                    "timestamp": {},
+                                    "qualified": True,
+                                    "profile": "sample",
+                                    "failed_checks": [],
+                                }
+                            ],
+                            "profile": "sample",
+                        },
+                        "declined_at": "2026-01-01T00:00:00Z",
+                        "declined_action": "DECLINE",
+                        "signed_at": "2026-01-01T00:00:00Z",
+                        "expires_at": "2026-01-01T00:00:00Z",
+                        "email_sent_at": "2026-01-01T00:00:00Z",
+                        "email_unavailable_reason": "sample",
+                        "ip_address": "sample",
+                        "place": "sample",
+                        "place_unavailable_reason": "not_collected",
+                        "signer_role": "sample",
+                        "signer_order": 1,
+                        "signer_mode": "single",
+                        "signer_order_mode": "sequential",
+                        "signers": [
+                            {
+                                "id": "00000000-0000-4000-8000-000000000007",
+                                "role": "sample",
+                                "label": "sample",
+                                "order": 1,
+                                "name": "sample",
+                                "email": "sample",
+                                "status": "intro",
+                                "signing_url": "https://example.com/resource",
+                                "signed_at": "2026-01-01T00:00:00Z",
+                                "declined_at": "2026-01-01T00:00:00Z",
+                                "voided_at": "2026-01-01T00:00:00Z",
+                                "invite_sent_at": "2026-01-01T00:00:00Z",
+                            }
+                        ],
+                        "is_final_signer": True,
+                        "all_signers_completed": True,
+                        "final_signature_id": "00000000-0000-4000-8000-000000000005",
+                        "voided_at": "2026-01-01T00:00:00Z",
+                        "voided_by": "sample",
+                    }
+                ]
+            },
+            strict_type=SessionsSignaturesVoidResponse,
+        ),
+        lambda c: c.sessions.signatures.void(
+            "11111111-2222-3333-4444-555555555555", "feature_signature"
+        ),
+        lambda c: c.sessions.signatures.void(
+            "11111111-2222-3333-4444-555555555555", "feature_signature"
+        ),
+        lambda r: isinstance(r, SessionsSignaturesVoidResponse),
+        lambda r: isinstance(r, SessionsSignaturesVoidResponse),
     )
 
 

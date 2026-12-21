@@ -16,7 +16,9 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
+from didit.types.sessions.signatures.resend_response import SessionsSignaturesResendResponse
 from didit.types.sessions.signatures.validate_response import SessionsSignaturesValidateResponse
+from didit.types.sessions.signatures.void_response import SessionsSignaturesVoidResponse
 
 __all__ = [
     "SessionsSignatures",
@@ -31,7 +33,7 @@ __all__ = [
 class SessionsSignatures(SyncAPIResource):
     """The ``sessions.signatures`` resource of the Didit API.
 
-    Methods: ``download_document``, ``download_evidence``, ``download_field_image``, ``validate``.
+    Methods: ``download_document``, ``download_evidence``, ``download_field_image``, ``resend``, ``validate``, ``void``.
     """
 
     @cached_property
@@ -222,11 +224,101 @@ class SessionsSignatures(SyncAPIResource):
             ),
         )
 
+    def void(
+        self,
+        session_id: str,
+        node_id: str,
+        *,
+        idempotency_key: str | NotGiven = NOT_GIVEN,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
+    ) -> SessionsSignaturesVoidResponse:
+        """Void a signing request.
+
+        Cancel a co-signing request before every signer has signed. Every signer of the step who has not signed becomes `voided` with the verdict `Declined`, Didit records the `SIGNATURE_VOIDED` warning, and a session that is still undecided is declined. A signer's link then answers `410` with `signature_voided`. Repeating the call returns the voided step again.
+
+        Your custom-access API key needs **Sessions** write (and **Decisions** write). Returns `409` with `signature_already_completed` once every signer has signed, and `409` with `signature_state_conflict` while a signer is signing.
+
+        ``POST /v3/session/{sessionId}/signatures/{nodeId}/void/``
+
+        Args:
+          session_id: The User Verification (KYC) or Business Verification (KYB) session.
+          node_id: The E-signature step: `node_id` of the item in `signatures[]`.
+          idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
+          extra_headers: Headers to add to (or, with ``None``, remove from) this request.
+          extra_query: Query parameters to add to this request.
+          extra_body: Top-level JSON fields to add to this request's body.
+          timeout: Overrides the client's timeout for this request, in seconds.
+        """
+        return cast(
+            "SessionsSignaturesVoidResponse",
+            self._client.request(
+                "post",
+                "/v3/session/{sessionId}/signatures/{nodeId}/void/",
+                cast_to=SessionsSignaturesVoidResponse,
+                path_params={"sessionId": session_id, "nodeId": node_id},
+                auth="api_key",
+                headers={"Idempotency-Key": idempotency_key},
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+            ),
+        )
+
+    def resend(
+        self,
+        session_id: str,
+        node_id: str,
+        signer_id: str,
+        *,
+        idempotency_key: str | NotGiven = NOT_GIVEN,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
+    ) -> SessionsSignaturesResendResponse:
+        """Resend a signer's invitation.
+
+        Email a pending co-signer their signing link again. Allowed once every 60 seconds per signer.
+
+        Your custom-access API key needs **Sessions** write. Errors: `404` `signature_signer_not_found`; `409` `signature_already_signed`, `signature_waiting_previous_signer`, `signature_declined_by_signer`, `signature_signer_email_missing` or `signature_state_conflict`; `410` `signature_voided` or `signature_link_expired`; `429` `signature_resend_too_soon` with `resend_after`; `503` `signature_email_delivery_failed`.
+
+        ``POST /v3/session/{sessionId}/signatures/{nodeId}/signers/{signerId}/resend/``
+
+        Args:
+          session_id: The User Verification (KYC) or Business Verification (KYB) session.
+          node_id: The E-signature step: `node_id` of the item in `signatures[]`.
+          signer_id: The signer: `id` of the item in `signers[]` or `signatures[]`.
+          idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
+          extra_headers: Headers to add to (or, with ``None``, remove from) this request.
+          extra_query: Query parameters to add to this request.
+          extra_body: Top-level JSON fields to add to this request's body.
+          timeout: Overrides the client's timeout for this request, in seconds.
+        """
+        return cast(
+            "SessionsSignaturesResendResponse",
+            self._client.request(
+                "post",
+                "/v3/session/{sessionId}/signatures/{nodeId}/signers/{signerId}/resend/",
+                cast_to=SessionsSignaturesResendResponse,
+                path_params={"sessionId": session_id, "nodeId": node_id, "signerId": signer_id},
+                auth="api_key",
+                headers={"Idempotency-Key": idempotency_key},
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+            ),
+        )
+
 
 class AsyncSessionsSignatures(AsyncAPIResource):
     """The ``sessions.signatures`` resource of the Didit API.
 
-    Methods: ``download_document``, ``download_evidence``, ``download_field_image``, ``validate``.
+    Methods: ``download_document``, ``download_evidence``, ``download_field_image``, ``resend``, ``validate``, ``void``.
     """
 
     @cached_property
@@ -417,6 +509,96 @@ class AsyncSessionsSignatures(AsyncAPIResource):
             ),
         )
 
+    async def void(
+        self,
+        session_id: str,
+        node_id: str,
+        *,
+        idempotency_key: str | NotGiven = NOT_GIVEN,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
+    ) -> SessionsSignaturesVoidResponse:
+        """Void a signing request.
+
+        Cancel a co-signing request before every signer has signed. Every signer of the step who has not signed becomes `voided` with the verdict `Declined`, Didit records the `SIGNATURE_VOIDED` warning, and a session that is still undecided is declined. A signer's link then answers `410` with `signature_voided`. Repeating the call returns the voided step again.
+
+        Your custom-access API key needs **Sessions** write (and **Decisions** write). Returns `409` with `signature_already_completed` once every signer has signed, and `409` with `signature_state_conflict` while a signer is signing.
+
+        ``POST /v3/session/{sessionId}/signatures/{nodeId}/void/``
+
+        Args:
+          session_id: The User Verification (KYC) or Business Verification (KYB) session.
+          node_id: The E-signature step: `node_id` of the item in `signatures[]`.
+          idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
+          extra_headers: Headers to add to (or, with ``None``, remove from) this request.
+          extra_query: Query parameters to add to this request.
+          extra_body: Top-level JSON fields to add to this request's body.
+          timeout: Overrides the client's timeout for this request, in seconds.
+        """
+        return cast(
+            "SessionsSignaturesVoidResponse",
+            await self._client.request(
+                "post",
+                "/v3/session/{sessionId}/signatures/{nodeId}/void/",
+                cast_to=SessionsSignaturesVoidResponse,
+                path_params={"sessionId": session_id, "nodeId": node_id},
+                auth="api_key",
+                headers={"Idempotency-Key": idempotency_key},
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+            ),
+        )
+
+    async def resend(
+        self,
+        session_id: str,
+        node_id: str,
+        signer_id: str,
+        *,
+        idempotency_key: str | NotGiven = NOT_GIVEN,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
+    ) -> SessionsSignaturesResendResponse:
+        """Resend a signer's invitation.
+
+        Email a pending co-signer their signing link again. Allowed once every 60 seconds per signer.
+
+        Your custom-access API key needs **Sessions** write. Errors: `404` `signature_signer_not_found`; `409` `signature_already_signed`, `signature_waiting_previous_signer`, `signature_declined_by_signer`, `signature_signer_email_missing` or `signature_state_conflict`; `410` `signature_voided` or `signature_link_expired`; `429` `signature_resend_too_soon` with `resend_after`; `503` `signature_email_delivery_failed`.
+
+        ``POST /v3/session/{sessionId}/signatures/{nodeId}/signers/{signerId}/resend/``
+
+        Args:
+          session_id: The User Verification (KYC) or Business Verification (KYB) session.
+          node_id: The E-signature step: `node_id` of the item in `signatures[]`.
+          signer_id: The signer: `id` of the item in `signers[]` or `signatures[]`.
+          idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
+          extra_headers: Headers to add to (or, with ``None``, remove from) this request.
+          extra_query: Query parameters to add to this request.
+          extra_body: Top-level JSON fields to add to this request's body.
+          timeout: Overrides the client's timeout for this request, in seconds.
+        """
+        return cast(
+            "SessionsSignaturesResendResponse",
+            await self._client.request(
+                "post",
+                "/v3/session/{sessionId}/signatures/{nodeId}/signers/{signerId}/resend/",
+                cast_to=SessionsSignaturesResendResponse,
+                path_params={"sessionId": session_id, "nodeId": node_id, "signerId": signer_id},
+                auth="api_key",
+                headers={"Idempotency-Key": idempotency_key},
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+            ),
+        )
+
 
 class SessionsSignaturesWithRawResponse:
     def __init__(self, resource: SessionsSignatures) -> None:
@@ -425,6 +607,8 @@ class SessionsSignaturesWithRawResponse:
         self.download_evidence = to_raw_response_wrapper(resource.download_evidence)
         self.download_field_image = to_raw_response_wrapper(resource.download_field_image)
         self.validate = to_raw_response_wrapper(resource.validate)
+        self.void = to_raw_response_wrapper(resource.void)
+        self.resend = to_raw_response_wrapper(resource.resend)
 
 
 class AsyncSessionsSignaturesWithRawResponse:
@@ -434,6 +618,8 @@ class AsyncSessionsSignaturesWithRawResponse:
         self.download_evidence = async_to_raw_response_wrapper(resource.download_evidence)
         self.download_field_image = async_to_raw_response_wrapper(resource.download_field_image)
         self.validate = async_to_raw_response_wrapper(resource.validate)
+        self.void = async_to_raw_response_wrapper(resource.void)
+        self.resend = async_to_raw_response_wrapper(resource.resend)
 
 
 class SessionsSignaturesWithStreamingResponse:
@@ -443,6 +629,8 @@ class SessionsSignaturesWithStreamingResponse:
         self.download_evidence = to_streamed_response_wrapper(resource.download_evidence)
         self.download_field_image = to_streamed_response_wrapper(resource.download_field_image)
         self.validate = to_streamed_response_wrapper(resource.validate)
+        self.void = to_streamed_response_wrapper(resource.void)
+        self.resend = to_streamed_response_wrapper(resource.resend)
 
 
 class AsyncSessionsSignaturesWithStreamingResponse:
@@ -454,3 +642,5 @@ class AsyncSessionsSignaturesWithStreamingResponse:
             resource.download_field_image
         )
         self.validate = async_to_streamed_response_wrapper(resource.validate)
+        self.void = async_to_streamed_response_wrapper(resource.void)
+        self.resend = async_to_streamed_response_wrapper(resource.resend)

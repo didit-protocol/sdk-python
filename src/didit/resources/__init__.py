@@ -49,6 +49,7 @@ if TYPE_CHECKING:
     from didit.resources.reports import AsyncReports, Reports
     from didit.resources.sandbox import AsyncSandbox, Sandbox
     from didit.resources.sessions import AsyncSessions, Sessions
+    from didit.resources.signatures import AsyncSignatures, Signatures
     from didit.resources.transactions import AsyncTransactions, Transactions
     from didit.resources.travel_rule import AsyncTravelRule, TravelRule
     from didit.resources.users import AsyncUsers, Users
@@ -301,6 +302,12 @@ class SyncRootResources(SyncAPIClient):
         from didit.resources.sessions import Sessions
 
         return Sessions(self)
+
+    @cached_property
+    def signatures(self) -> Signatures:
+        from didit.resources.signatures import Signatures
+
+        return Signatures(self)
 
     @cached_property
     def transactions(self) -> Transactions:
@@ -581,6 +588,12 @@ class AsyncRootResources(AsyncAPIClient):
         from didit.resources.sessions import AsyncSessions
 
         return AsyncSessions(self)
+
+    @cached_property
+    def signatures(self) -> AsyncSignatures:
+        from didit.resources.signatures import AsyncSignatures
+
+        return AsyncSignatures(self)
 
     @cached_property
     def transactions(self) -> AsyncTransactions:

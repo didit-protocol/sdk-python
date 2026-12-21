@@ -1063,6 +1063,13 @@
                       "type": "integer",
                       "description": "Version number of the published workflow version the session was pinned to at creation. Didit resolves `workflow_id` to the workflow's latest published version when the session is created, and the session keeps running that version even if the workflow is republished later.",
                       "example": 3
+                    },
+                    "signers": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SignatureSigner"
+                      },
+                      "description": "Co-signers of the session, one per signer, each with their own `signing_url`. Present when the session co-signs a PDF."
                     }
                   }
                 },
@@ -1745,7 +1752,7 @@
                   },
                   "sign": {
                     "type": "object",
-                    "description": "E-signature input for this session. `documents` are the documents to sign, for a workflow whose E-signature step takes documents from the session (`signature_documents_source` `session` or `both`): up to 20 documents and 50 MB in total. `field_values` fills the fields whose `prefill` is `api.<key>`, on workflow and session documents alike. Creating a session again for the same `workflow_id` and `vendor_data` returns the pending session when it is eligible for reuse (API-created, legacy unknown-origin, or pending remediation or key-person; never one started on the public link; a legacy unknown-origin session only under the conditions of the Idempotency paragraph of Create session, including the 20-day limit); if that call sends `sign`, its documents, fields and values must be identical to the first ones, and anything different returns `400` with `{\"sign\": \"signature_document_changed\"}`. See [E-signature documents](/sessions-api/create-session#e-signature-documents).",
+                    "description": "E-signature input for this session. `documents` are the documents to sign, for a workflow whose E-signature step takes documents from the session (`signature_documents_source` `session` or `both`): up to 20 documents and 50 MB in total. `field_values` fills the fields whose `prefill` is `api.<key>`, on workflow and session documents alike. Creating a session again for the same `workflow_id` and `vendor_data` returns the pending session when it is eligible for reuse (API-created, legacy unknown-origin, or pending remediation or key-person; never one started on the public link; a legacy unknown-origin session only under the conditions of the Idempotency paragraph of Create session, including the 20-day limit); if that call sends `sign`, its documents, fields and values must be identical to the first ones, and anything different returns `400` with `{\"sign\": \"signature_document_changed\"}`. For several signers, see [Co-signers](/sessions-api/create-session#co-signers). See [E-signature documents](/sessions-api/create-session#e-signature-documents).",
                     "properties": {
                       "documents": {
                         "type": "array",
@@ -1772,6 +1779,42 @@
                         },
                         "example": {
                           "credit_limit": "3,000 EUR"
+                        }
+                      },
+                      "signers": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 10,
+                        "items": {
+                          "$ref": "#/components/schemas/SessionSignSigner"
+                        },
+                        "description": "Several people co-sign the same PDF at the Simple level, each from their own link (`signers[].signing_url` in the response). For a User Verification workflow with exactly one Simple E-signature step signed by `verified_person`, or whose step sets `signature_signer_mode` to `multiple`. Refused with `signature_signers_required`, `signature_signers_need_one_step`, `signature_multiple_signers_requires_simple`, `signature_signers_not_supported` (a business session), `signature_signer_role_unknown` or `signature_field_role_unknown`. Pricing is unchanged: $0.10 per signed session."
+                      },
+                      "send_email": {
+                        "type": "boolean",
+                        "description": "Overrides the step's `signature_send_invite_email` for this session. With it, Didit emails the first signer (sequential) or every signer (parallel) when the session is created."
+                      },
+                      "bcc_completed": {
+                        "type": "array",
+                        "maxItems": 5,
+                        "items": {
+                          "type": "string",
+                          "format": "email"
+                        },
+                        "description": "Up to 5 addresses that receive the completed PDF and the evidence, added to the step's `signature_completed_bcc`."
+                      },
+                      "message": {
+                        "type": "object",
+                        "description": "The invitation text.",
+                        "properties": {
+                          "subject": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "body": {
+                            "type": "string",
+                            "maxLength": 2000
+                          }
                         }
                       }
                     }
@@ -119538,6 +119581,411 @@
           }
         }
       }
+    },
+    "/v3/session/{sessionId}/signatures/{nodeId}/void/": {
+      "post": {
+        "summary": "Void a signing request",
+        "description": "Cancel a co-signing request before every signer has signed. Every signer of the step who has not signed becomes `voided` with the verdict `Declined`, Didit records the `SIGNATURE_VOIDED` warning, and a session that is still undecided is declined. A signer's link then answers `410` with `signature_voided`. Repeating the call returns the voided step again.\n\nYour custom-access API key needs **Sessions** write (and **Decisions** write). Returns `409` with `signature_already_completed` once every signer has signed, and `409` with `signature_state_conflict` while a signer is signing.",
+        "operationId": "post_v3_session_signature_void",
+        "x-didit-sdk": {
+          "resource": "sessions.signatures",
+          "method": "void",
+          "auth": "api_key",
+          "server": true
+        },
+        "tags": [
+          "Sessions"
+        ],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "description": "The User Verification (KYC) or Business Verification (KYB) session.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "11111111-2222-3333-4444-555555555555"
+            }
+          },
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "description": "The E-signature step: `node_id` of the item in `signatures[]`.",
+            "schema": {
+              "type": "string",
+              "example": "feature_signature"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The step's signers, with `voided_at` and `voided_by` set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "signatures": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SignatureResult"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing credentials, insufficient session access or a missing API key permission. A missing key returns `403`; a wrong, revoked or expired key returns `401`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "detail": "You do not have permission to perform this action."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The session or step has no signature.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "code": "signature_not_found",
+                  "detail": "signature_not_found"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Every signer has already signed (`signature_already_completed`), or a signer is signing right now (`signature_state_conflict`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "code": "signature_already_completed",
+                  "detail": "signature_already_completed"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": []
+      }
+    },
+    "/v3/session/{sessionId}/signatures/{nodeId}/signers/{signerId}/resend/": {
+      "post": {
+        "summary": "Resend a signer's invitation",
+        "description": "Email a pending co-signer their signing link again. Allowed once every 60 seconds per signer.\n\nYour custom-access API key needs **Sessions** write. Errors: `404` `signature_signer_not_found`; `409` `signature_already_signed`, `signature_waiting_previous_signer`, `signature_declined_by_signer`, `signature_signer_email_missing` or `signature_state_conflict`; `410` `signature_voided` or `signature_link_expired`; `429` `signature_resend_too_soon` with `resend_after`; `503` `signature_email_delivery_failed`.",
+        "operationId": "post_v3_session_signature_signer_resend",
+        "x-didit-sdk": {
+          "resource": "sessions.signatures",
+          "method": "resend",
+          "auth": "api_key",
+          "server": true
+        },
+        "tags": [
+          "Sessions"
+        ],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "description": "The User Verification (KYC) or Business Verification (KYB) session.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "11111111-2222-3333-4444-555555555555"
+            }
+          },
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "description": "The E-signature step: `node_id` of the item in `signatures[]`.",
+            "schema": {
+              "type": "string",
+              "example": "feature_signature"
+            }
+          },
+          {
+            "name": "signerId",
+            "in": "path",
+            "required": true,
+            "description": "The signer: `id` of the item in `signers[]` or `signatures[]`.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0e6c2a8e-6c2f-4b8e-9a51-3f2f6a7d9b10"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The signer's item, as `{ \"signatures\": [ ... ] }`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "signatures": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SignatureResult"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing credentials, insufficient session access or a missing API key permission. A missing key returns `403`; a wrong, revoked or expired key returns `401`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "detail": "You do not have permission to perform this action."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such signer in this step.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "code": "signature_signer_not_found",
+                  "detail": "signature_signer_not_found"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The signer already signed, it is not their turn, another co-signer declined, they have no email, the session is closed, or a signature is in progress.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "code": "signature_already_signed",
+                  "detail": "signature_already_signed"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The request was voided or the signing link expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "code": "signature_voided",
+                  "detail": "signature_voided"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Resent less than 60 seconds ago. The answer has `resend_after`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "resend_after": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "UTC timestamp when the next resend is allowed."
+                    }
+                  }
+                },
+                "example": {
+                  "code": "signature_resend_too_soon",
+                  "detail": "signature_resend_too_soon"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The invitation email could not be delivered. Try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "code": "signature_email_delivery_failed",
+                  "detail": "signature_email_delivery_failed"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": []
+      }
+    },
+    "/v3/signatures/templates/": {
+      "get": {
+        "summary": "List signature templates",
+        "description": "List the E-signature steps of your application's live workflows: their signature level, whether the documents come from the workflow or the session, the signer mode and order, the signer roles, and each workflow document with its fields. Use it to choose a workflow and the roles to send in `sign.signers`.\n\nYour custom-access API key needs **Workflows** read.",
+        "operationId": "get_v3_signatures_templates",
+        "x-didit-sdk": {
+          "resource": "signatures",
+          "method": "list_templates",
+          "auth": "api_key",
+          "server": true
+        },
+        "tags": [
+          "Sessions"
+        ],
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The E-signature steps of the live workflows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SignatureTemplate"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing credentials, insufficient session access or a missing API key permission. A missing key returns `403`; a wrong, revoked or expired key returns `401`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "detail": "You do not have permission to perform this action."
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": []
+      }
     }
   },
   "components": {
@@ -136062,7 +136510,7 @@
       },
       "SignatureField": {
         "type": "object",
-        "description": "A field to place on a session document: which signer fills it, how, and where. Give either a position (`page`, `x`, `y`, `width` and `height`) or an `anchor`. Positions are fractions of the page as it's displayed, from its top-left corner, rounded to 4 decimals, and the field must fit inside the page. A document takes up to 200 fields and one signer up to 500, and every role with fields on a document needs a `signature` or `initials` field there. See [Fields on the document](/core-technology/electronic-signature/overview#fields-on-the-document).",
+        "description": "A field to place on a session document: which signer fills it, how, and where. Give either a position (`page`, `x`, `y`, `width` and `height`) or an `anchor`. Positions are fractions of the page as it's displayed, from its top-left corner, rounded to 4 decimals, and the field must fit inside the page. A document takes up to 100 fields and one signer up to 500, and every role with fields on a document needs a `signature` or `initials` field there. See [Fields on the document](/core-technology/electronic-signature/overview#fields-on-the-document).",
         "required": [
           "key",
           "type"
@@ -136081,20 +136529,18 @@
               "full_name",
               "date_signed",
               "text",
+              "date",
               "checkbox",
               "email",
               "data"
             ],
-            "description": "What the field holds. The signer applies their adopted `signature` and `initials`, types `text`, ticks a `checkbox`, and types an `email` when the session has no verified email. Didit fills `full_name` (the verified name), `date_signed` (the date of signing, in the signer's time zone), `data` (from `prefill`) and a verified `email`, and shows them read-only. There is no date picker type: use `text`. After an Advanced (AES) signing fails and goes back to review, the `date_signed` fields are cleared (`value` and `filled_at` are `null`) and Didit fills them again when the signer confirms the new code."
+            "description": "What the field holds. The signer applies their adopted `signature` and `initials`, types `text`, picks a `date`, ticks a `checkbox`, and types an `email` when the session has no verified email. Didit fills `full_name` (the verified name), `date_signed` (the date of signing, in the signer's time zone), `data` (from `prefill`) and a verified `email`, and shows them read-only. After an Advanced (AES) signing fails and goes back to review, the `date_signed` fields are cleared (`value` and `filled_at` are `null`) and Didit fills them again when the signer confirms the new code."
           },
           "role": {
             "type": "string",
-            "enum": [
-              "verified_person",
-              "legal_representative",
-              "key_people"
-            ],
-            "description": "Who fills the field, with the `signature_signer` values. A step fills and stamps only the fields of its own signer. Defaults to the step's signer."
+            "nullable": true,
+            "pattern": "^[a-z][a-z0-9_]{0,31}$",
+            "description": "Who fills this field: a built-in role (`verified_person`, `legal_representative`, `key_people`) or a custom co-signer role key (`^[a-z][a-z0-9_]{0,31}$`). Defaults to the step's signer."
           },
           "page": {
             "type": "integer",
@@ -136115,15 +136561,15 @@
           },
           "width": {
             "type": "number",
-            "minimum": 0.02,
+            "minimum": 0.005,
             "maximum": 1,
-            "description": "Width, as a fraction of the page width. A signature is at least `0.12` wide."
+            "description": "Width, as a fraction of the page width. At least `0.005`."
           },
           "height": {
             "type": "number",
-            "minimum": 0.012,
+            "minimum": 0.005,
             "maximum": 1,
-            "description": "Height, as a fraction of the page height. A signature is at least `0.035` high."
+            "description": "Height, as a fraction of the page height. At least `0.005`."
           },
           "anchor": {
             "$ref": "#/components/schemas/SignatureFieldAnchor"
@@ -136150,12 +136596,12 @@
           "prefill": {
             "type": "string",
             "nullable": true,
-            "description": "Where the value comes from: `identity.full_name`, `identity.first_name`, `identity.last_name`, `identity.date_of_birth` (`DD/MM/YYYY`), `identity.nationality`, `identity.document_number`, `identity.document_type`, `identity.issuing_country`, `identity.address`, `contact.email`, `contact.phone`, `company.name`, `company.registration_number`, `company.address`, `company.country` (KYB), `session.vendor_data`, `metadata.<key>` (a key of the session's `metadata`) or `api.<key>` (a key of `sign.field_values`). Required for `data`. `full_name` always uses `identity.full_name` and `email` uses `contact.email`. The values of `data`, `full_name` and verified `email` fields are fixed when the signer starts signing."
+            "description": "Where the value comes from: `identity.full_name`, `identity.first_name`, `identity.last_name`, `identity.date_of_birth` (`DD/MM/YYYY`), `identity.nationality`, `identity.document_number`, `identity.document_type`, `identity.issuing_country`, `identity.address`, `contact.email`, `contact.phone`, `company.name`, `company.registration_number`, `company.address`, `company.country` (KYB), `session.vendor_data`, `metadata.<key>` (a key of the session's `metadata`) or `api.<key>` (a key of `sign.field_values`). Required for `data`. `full_name` always uses `identity.full_name` and `email` uses `contact.email`. The values of `data`, `full_name` and verified `email` fields are fixed when the signer starts signing. A `text` field takes `session.vendor_data`, `metadata.<key>` or `api.<key>`."
           },
           "editable_when_prefilled": {
             "type": "boolean",
             "default": false,
-            "description": "`text` and `email` only: the signer can change a pre-filled value."
+            "description": "`text` fields only: lets the signer edit a pre-filled value. Default `false`."
           },
           "checked_by_default": {
             "type": "boolean",
@@ -136172,6 +136618,12 @@
             ],
             "default": "DD/MM/YYYY",
             "description": "`date_signed` only."
+          },
+          "default_value": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true,
+            "description": "`text` only: the value the field starts with when its `prefill` source has none."
           }
         }
       },
@@ -136201,11 +136653,11 @@
           },
           "fields": {
             "type": "array",
-            "description": "Optional fields to place on this document, up to 200. Pages and positions refer to the PDF, or to the converted PDF for a Word file. Without fields, the signer reads the document and agrees to it.",
+            "description": "Optional fields to place on this document, up to 100. Pages and positions refer to the PDF, or to the converted PDF for a Word file. Without fields, the signer reads the document and agrees to it.",
             "items": {
               "$ref": "#/components/schemas/SignatureField"
             },
-            "maxItems": 200
+            "maxItems": 100
           }
         }
       },
@@ -136230,7 +136682,8 @@
               "code",
               "signing",
               "signed",
-              "declined"
+              "declined",
+              "voided"
             ],
             "description": "Where the signer is in the step. Only `signed` means the documents are signed."
           },
@@ -136301,6 +136754,17 @@
                 "type": "string",
                 "format": "uuid",
                 "description": "The KYC session that verified the signer."
+              },
+              "name_source": {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  "verified_id",
+                  "declared",
+                  "sender",
+                  null
+                ],
+                "description": "How the signer's name was supplied: `verified_id`, `declared` (typed by the signer), or `sender` (given by the sender on a co-signing request)."
               }
             }
           },
@@ -136607,7 +137071,8 @@
                     "SIGNATURE_NAME_MISMATCH",
                     "SIGNATURE_IDENTITY_NOT_VERIFIED",
                     "SIGNATURE_DOCUMENT_CHANGED",
-                    "SIGNATURE_FIELD_DATA_MISSING"
+                    "SIGNATURE_FIELD_DATA_MISSING",
+                    "SIGNATURE_VOIDED"
                   ]
                 },
                 "node_id": {
@@ -136823,13 +137288,131 @@
             "enum": [
               "not_collected"
             ]
+          },
+          "signer_role": {
+            "type": "string",
+            "nullable": true,
+            "description": "Co-signing: the signer's role key."
+          },
+          "signer_order": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Co-signing: the signer's 1-based place in the order."
+          },
+          "signer_mode": {
+            "type": "string",
+            "enum": [
+              "single",
+              "multiple"
+            ],
+            "description": "`multiple` when several people co-sign."
+          },
+          "signer_order_mode": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "sequential",
+              "parallel",
+              null
+            ],
+            "description": "Co-signing order (`sequential` or `parallel`) when `signer_mode` is `multiple`, otherwise `null`."
+          },
+          "signers": {
+            "type": "array",
+            "description": "Every co-signer of the step in signing order. Empty for single-signer steps.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "email": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "intro",
+                    "review",
+                    "code",
+                    "signing",
+                    "signed",
+                    "declined",
+                    "voided"
+                  ]
+                },
+                "signing_url": {
+                  "type": "string",
+                  "format": "uri",
+                  "nullable": true
+                },
+                "signed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "declined_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "voided_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "invite_sent_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "is_final_signer": {
+            "type": "boolean",
+            "description": "`true` when every other signer has signed."
+          },
+          "all_signers_completed": {
+            "type": "boolean"
+          },
+          "final_signature_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The signature that completed the request."
+          },
+          "voided_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "voided_by": {
+            "type": "string",
+            "nullable": true,
+            "description": "A team member's email, or `api`."
           }
         }
       },
       "SignatureFieldValidation": {
         "type": "object",
         "nullable": true,
-        "description": "Rules for a `text` field's value. The console preview, the signing flow and the API apply the same rules.",
+        "description": "Rules for a `text` field's value. The console preview, the signing flow and the API apply the same rules. For `date` fields, validates `date_format`, `min`, and `max`.",
         "properties": {
           "kind": {
             "type": "string",
@@ -136866,6 +137449,27 @@
             "nullable": true,
             "maxLength": 120,
             "description": "Shown to the signer instead of the default error."
+          },
+          "date_format": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "YYYY-MM-DD",
+              "DD/MM/YYYY",
+              "MM/DD/YYYY",
+              null
+            ],
+            "description": "For `date` fields, the display and entry format."
+          },
+          "min": {
+            "type": "string",
+            "nullable": true,
+            "description": "For `date` fields, the earliest allowed date (`YYYY-MM-DD`)."
+          },
+          "max": {
+            "type": "string",
+            "nullable": true,
+            "description": "For `date` fields, the latest allowed date (`YYYY-MM-DD`)."
           }
         }
       },
@@ -136901,13 +137505,13 @@
           },
           "width": {
             "type": "number",
-            "minimum": 0.02,
+            "minimum": 0.005,
             "maximum": 1,
             "description": "Width of the field, as a fraction of the page width."
           },
           "height": {
             "type": "number",
-            "minimum": 0.012,
+            "minimum": 0.005,
             "maximum": 1,
             "description": "Height of the field, as a fraction of the page height."
           }
@@ -136931,16 +137535,15 @@
               "text",
               "checkbox",
               "email",
-              "data"
+              "data",
+              "date"
             ]
           },
           "role": {
             "type": "string",
-            "enum": [
-              "verified_person",
-              "legal_representative",
-              "key_people"
-            ]
+            "nullable": true,
+            "pattern": "^[a-z][a-z0-9_]{0,31}$",
+            "description": "The signer role that filled the field: a built-in role (`verified_person`, `legal_representative`, `key_people`) or a custom co-signer role key."
           },
           "label": {
             "type": "string"
@@ -136970,7 +137573,7 @@
           },
           "value": {
             "nullable": true,
-            "description": "A string for `text`, `email`, `full_name`, `date_signed` and `data`, a boolean for a `checkbox`, and `true` for an applied signature or initials. `null` when empty."
+            "description": "A string for `text`, `email`, `full_name`, `date_signed` and `data`, a boolean for a `checkbox`, and `true` for an applied signature or initials. `null` when empty, a `YYYY-MM-DD` string for a `date` field."
           },
           "display_value": {
             "type": "string",
@@ -137012,6 +137615,11 @@
               null
             ],
             "description": "`source_empty` when a pre-filled field had no value in the session and `signature_field_data_missing_action` let the signer sign anyway."
+          },
+          "prefilled_value": {
+            "type": "string",
+            "nullable": true,
+            "description": "For `text` fields, the value Didit pre-filled when the attempt started (`null` when nothing pre-filled it)."
           }
         }
       },
@@ -172095,6 +172703,261 @@
             }
           }
         ]
+      },
+      "SessionSignSigner": {
+        "type": "object",
+        "required": [
+          "role",
+          "name",
+          "email"
+        ],
+        "description": "One person who co-signs the same PDF. See [Co-signing](/core-technology/electronic-signature/overview#co-signing-one-pdf-with-several-signers).",
+        "properties": {
+          "role": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,31}$",
+            "description": "The signer's role key, unique in the request. Never `verified_person`, `legal_representative` or `key_people`. A field whose `role` is this key is filled by this signer only. When the step declares roles in `signature_signer_roles`, it must be one of them (`signature_signer_role_unknown` otherwise).",
+            "example": "tenant"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name Didit shows for the signer. The evidence says the sender gave it and Didit did not verify it; the signer can type a different one.",
+            "example": "Ana Torres"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Where Didit sends the invitation and, while the step emails the signed copy, the completed PDF.",
+            "example": "ana@example.com"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional place in the signing order, from 1. Used when the step's `signature_signer_order` is `sequential`."
+          }
+        }
+      },
+      "SignatureSigner": {
+        "type": "object",
+        "description": "One co-signer of an E-signature step, as `POST /v3/session/` returns it.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The signer's signature id. Use it as `signer_id` to resend the invitation, and as `signature_id` for evidence and validation."
+          },
+          "node_id": {
+            "type": "string",
+            "example": "feature_signature"
+          },
+          "role": {
+            "type": "string",
+            "example": "tenant"
+          },
+          "label": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "order": {
+            "type": "integer",
+            "description": "1-based place in the signing order."
+          },
+          "status": {
+            "type": "string",
+            "description": "Where the signer is in the step, as in `signatures[].status`."
+          },
+          "signed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "declined_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "voided_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "invite_sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Set only for an invitation email that was accepted for delivery."
+          },
+          "signing_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The session link with `?signer={token}`. This signer's link only. Not returned to an API key without **Sessions** write access."
+          }
+        }
+      },
+      "SignatureTemplateField": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "nullable": true
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "prefill": {
+            "type": "string",
+            "nullable": true
+          },
+          "default_value": {
+            "type": "string",
+            "nullable": true,
+            "description": "`text` fields only."
+          },
+          "editable_when_prefilled": {
+            "type": "boolean",
+            "description": "`text` fields only."
+          }
+        }
+      },
+      "SignatureTemplateDocument": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "library_document_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "title": {
+            "type": "string"
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "pages": {
+            "type": "integer"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignatureTemplateField"
+            }
+          }
+        }
+      },
+      "SignatureTemplate": {
+        "type": "object",
+        "description": "One E-signature step of a live workflow.",
+        "properties": {
+          "workflow_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workflow_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workflow_label": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "node_id": {
+            "type": "string",
+            "example": "feature_signature"
+          },
+          "signature_level": {
+            "type": "string",
+            "enum": [
+              "simple",
+              "aes",
+              "qes"
+            ]
+          },
+          "documents_source": {
+            "type": "string",
+            "description": "`workflow`, `session` or `both`."
+          },
+          "signer_mode": {
+            "type": "string",
+            "enum": [
+              "single",
+              "multiple"
+            ]
+          },
+          "signer_order": {
+            "type": "string",
+            "enum": [
+              "sequential",
+              "parallel"
+            ]
+          },
+          "signer_roles": {
+            "type": "array",
+            "description": "Configured co-signer roles for the E-signature step.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "integer"
+                },
+                "default_name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "default_email": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ]
+            }
+          },
+          "send_invite_email": {
+            "type": "boolean"
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignatureTemplateDocument"
+            }
+          }
+        }
       }
     },
     "securitySchemes": {

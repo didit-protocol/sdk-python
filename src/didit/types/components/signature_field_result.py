@@ -17,13 +17,22 @@ class SignatureFieldResult(BaseModel):
 
     type: (
         Literal[
-            "signature", "initials", "full_name", "date_signed", "text", "checkbox", "email", "data"
+            "signature",
+            "initials",
+            "full_name",
+            "date_signed",
+            "text",
+            "checkbox",
+            "email",
+            "data",
+            "date",
         ]
         | str
         | None
     ) = None
 
-    role: Literal["verified_person", "legal_representative", "key_people"] | str | None = None
+    role: str | None = None
+    """The signer role that filled the field: a built-in role (`verified_person`, `legal_representative`, `key_people`) or a custom co-signer role key."""
 
     label: str | None = None
 
@@ -45,7 +54,7 @@ class SignatureFieldResult(BaseModel):
     required: bool | None = None
 
     value: object = None
-    """A string for `text`, `email`, `full_name`, `date_signed` and `data`, a boolean for a `checkbox`, and `true` for an applied signature or initials. `null` when empty."""
+    """A string for `text`, `email`, `full_name`, `date_signed` and `data`, a boolean for a `checkbox`, and `true` for an applied signature or initials. `null` when empty, a `YYYY-MM-DD` string for a `date` field."""
 
     display_value: str | None = None
     """The value as stamped on the page: dates in the field's `date_format`, `Yes` or `No` for a checkbox, `Signed` for a signature or initials."""
@@ -67,3 +76,6 @@ class SignatureFieldResult(BaseModel):
 
     value_unavailable_reason: Literal["source_empty"] | str | None = None
     """`source_empty` when a pre-filled field had no value in the session and `signature_field_data_missing_action` let the signer sign anyway."""
+
+    prefilled_value: str | None = None
+    """For `text` fields, the value Didit pre-filled when the attempt started (`null` when nothing pre-filled it)."""
