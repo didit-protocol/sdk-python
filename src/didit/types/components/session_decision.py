@@ -1276,7 +1276,7 @@ class SessionDecisionIdVerificationsExtraFields(BaseModel):
 
 
 class SessionDecisionIdVerificationsFallbackFrom(BaseModel):
-    """Why a non-document method did not end the ID step. Set when a lookup or a wallet sign-in failed: on the document verification the user continued with when the country's fallback switch was `fallback_to_document` (`action` is `fallback_to_document`), or on the declined report when it was `decline`. `null` otherwise."""
+    """Why a non-document method did not end the ID step. Set when a lookup or a wallet sign-in failed: on the document verification the user continued with when the country's fallback switch was `fallback_to_document` (`action` is `fallback_to_document`), or on the declined report when it was `decline`. For a wallet sign-in that is tied to the verification attempt (such as EUDI and Diia), it reflects only failures of the current attempt: after a reviewer resubmits the step it is `null` again unless the new attempt falls back itself. `null` otherwise."""
 
     method: Literal["id_lookup", "wallet"] | str | None = None
     """The method that failed."""
@@ -1655,7 +1655,7 @@ class SessionDecisionIdVerifications(BaseModel):
     """Catalog wallet id when `verification_method` is `wallet` (`mitid`, `bankid_se`, `itsme`, ...). `null` otherwise."""
 
     fallback_from: SessionDecisionIdVerificationsFallbackFrom | None = None
-    """Why a non-document method did not end the ID step. Set when a lookup or a wallet sign-in failed: on the document verification the user continued with when the country's fallback switch was `fallback_to_document` (`action` is `fallback_to_document`), or on the declined report when it was `decline`. `null` otherwise."""
+    """Why a non-document method did not end the ID step. Set when a lookup or a wallet sign-in failed: on the document verification the user continued with when the country's fallback switch was `fallback_to_document` (`action` is `fallback_to_document`), or on the declined report when it was `decline`. For a wallet sign-in that is tied to the verification attempt (such as EUDI and Diia), it reflects only failures of the current attempt: after a reviewer resubmits the step it is `null` again unless the new attempt falls back itself. `null` otherwise."""
 
     id_lookup: SessionDecisionIdVerificationsIdLookup | None = None
     """Registry evidence. Present only when `verification_method` is `id_lookup`; `null` otherwise."""
