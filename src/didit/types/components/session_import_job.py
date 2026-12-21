@@ -109,9 +109,10 @@ class SessionImportJob(BaseModel):
     is_dry_run: bool | None = None
 
     dry_run_summary: dict[str, object] | None = None
-    """What a dry run found: `total`, `by_status`, `already_in_didit`, `same_person`, `not_finished`, `failed`, `unmapped_statuses` and `checks` (only the checks that fired, the same list as the job's `checks`)."""
+    """What a dry run found: `total`, `by_status`, `already_in_didit`, `same_person`, `not_finished`, `failed`, `unmapped_statuses` and `checks` (only the checks that fired, the same list as the job's `checks`). A row with an invalid or future `biometric_consent_at` is counted in `dry_run_summary.failed` and in none of the other counts, as the import itself rejects it."""
 
     face_templates_enabled: bool | None = None
+    """Whether face templates are built from the imported selfies."""
 
     lawful_basis_confirmed_at: _dt.datetime | None = None
 
@@ -157,3 +158,12 @@ class SessionImportJob(BaseModel):
 
     undone_by: str | None = None
     """Who undid the import."""
+
+    biometric_attestation_version: str | None = None
+    """Version of the attestation wording the operator confirmed; `null` when nobody attested."""
+
+    biometric_attestation_covers_selfies: bool | None = None
+    """Whether the operator attested a lawful basis for the job's selfies and liveness videos."""
+
+    biometric_skip_selfies: bool | None = None
+    """Whether the job was started with `skip_selfies`: no selfie or liveness video is ingested."""

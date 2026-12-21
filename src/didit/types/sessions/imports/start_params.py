@@ -19,4 +19,10 @@ class SessionsImportsStartParams(TypedDict, total=False):
     """Build face templates from the imported selfies and search them against the application's faces and blocklist. Matches are flagged for review only. Requires `lawful_basis_confirmed`."""
 
     lawful_basis_confirmed: bool
-    """Confirms you have a lawful basis to share these selfies with Didit as processor."""
+    """Sent on its own, it replaces the attestation saved on the job: `true` records a new attestation, `false` withdraws it (and turns `face_templates` off). Left out, the saved attestation is kept, so a request that only changes `face_templates` never wipes it."""
+
+    skip_selfies: bool
+    """Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`. Sending `false` lifts a skip chosen on the dry run. Sending `true` clears the attestation and `face_templates`."""
+
+    biometric_attestation_version: str
+    """Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where."""

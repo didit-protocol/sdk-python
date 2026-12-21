@@ -2028,7 +2028,17 @@
                   "lawful_basis_confirmed": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Confirms you have a lawful basis to share these selfies with Didit as processor."
+                    "description": "Attest that you have a lawful basis to share the selfies and liveness videos of this import with Didit as processor. Without it, the import keeps every KYC record and leaves the face media out, unless a record carries its own `biometric_consent_at`. A record of a person in a US state whose law covers biometrics (Illinois, Texas, Colorado) needs its own `biometric_consent_at` whatever you attest. Required for `face_templates`."
+                  },
+                  "skip_selfies": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`."
+                  },
+                  "biometric_attestation_version": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where."
                   }
                 }
               }
@@ -2139,7 +2149,17 @@
                   "lawful_basis_confirmed": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Confirms you have a lawful basis to share these selfies with Didit as processor."
+                    "description": "Attest that you have a lawful basis to share the selfies and liveness videos of this import with Didit as processor. Without it, the import keeps every KYC record and leaves the face media out, unless a record carries its own `biometric_consent_at`. A record of a person in a US state whose law covers biometrics (Illinois, Texas, Colorado) needs its own `biometric_consent_at` whatever you attest. Required for `face_templates`."
+                  },
+                  "skip_selfies": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`."
+                  },
+                  "biometric_attestation_version": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where."
                   }
                 }
               },
@@ -96823,8 +96843,16 @@
                   },
                   "lawful_basis_confirmed": {
                     "type": "boolean",
-                    "default": false,
-                    "description": "Confirms you have a lawful basis to share these selfies with Didit as processor."
+                    "description": "Sent on its own, it replaces the attestation saved on the job: `true` records a new attestation, `false` withdraws it (and turns `face_templates` off). Left out, the saved attestation is kept, so a request that only changes `face_templates` never wipes it."
+                  },
+                  "skip_selfies": {
+                    "type": "boolean",
+                    "description": "Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`. Sending `false` lifts a skip chosen on the dry run. Sending `true` clears the attestation and `face_templates`."
+                  },
+                  "biometric_attestation_version": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where."
                   }
                 }
               }
@@ -97265,6 +97293,20 @@
                     "type": "string",
                     "format": "binary",
                     "description": "The record IDs or export file again, for `api_ids` and `export_file` providers."
+                  },
+                  "lawful_basis_confirmed": {
+                    "type": "boolean",
+                    "description": "Attest lawful basis for ingesting selfies and liveness videos on the retry. File and API retries create a new job and require re-attesting; in-place Sumsub provider resumes preserve the original job's recorded attestation unless you override it."
+                  },
+                  "skip_selfies": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`."
+                  },
+                  "biometric_attestation_version": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where."
                   }
                 }
               },
@@ -120286,10 +120328,11 @@
           },
           "dry_run_summary": {
             "type": "object",
-            "description": "What a dry run found: `total`, `by_status`, `already_in_didit`, `same_person`, `not_finished`, `failed`, `unmapped_statuses` and `checks` (only the checks that fired, the same list as the job's `checks`)."
+            "description": "What a dry run found: `total`, `by_status`, `already_in_didit`, `same_person`, `not_finished`, `failed`, `unmapped_statuses` and `checks` (only the checks that fired, the same list as the job's `checks`). A row with an invalid or future `biometric_consent_at` is counted in `dry_run_summary.failed` and in none of the other counts, as the import itself rejects it."
           },
           "face_templates_enabled": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether face templates are built from the imported selfies."
           },
           "lawful_basis_confirmed_at": {
             "type": "string",
@@ -120384,6 +120427,19 @@
             "type": "string",
             "nullable": true,
             "description": "Who undid the import."
+          },
+          "biometric_attestation_version": {
+            "type": "string",
+            "nullable": true,
+            "description": "Version of the attestation wording the operator confirmed; `null` when nobody attested."
+          },
+          "biometric_attestation_covers_selfies": {
+            "type": "boolean",
+            "description": "Whether the operator attested a lawful basis for the job's selfies and liveness videos."
+          },
+          "biometric_skip_selfies": {
+            "type": "boolean",
+            "description": "Whether the job was started with `skip_selfies`: no selfie or liveness video is ingested."
           }
         }
       },

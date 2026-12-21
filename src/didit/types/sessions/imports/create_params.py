@@ -73,7 +73,13 @@ class SessionsImportsCreateParams(TypedDict, total=False):
     """Build face templates from the imported selfies and search them against the application's faces and blocklist. Matches are flagged for review only. Requires `lawful_basis_confirmed`."""
 
     lawful_basis_confirmed: bool
-    """Confirms you have a lawful basis to share these selfies with Didit as processor."""
+    """Attest that you have a lawful basis to share the selfies and liveness videos of this import with Didit as processor. Without it, the import keeps every KYC record and leaves the face media out, unless a record carries its own `biometric_consent_at`. A record of a person in a US state whose law covers biometrics (Illinois, Texas, Colorado) needs its own `biometric_consent_at` whatever you attest. Required for `face_templates`."""
+
+    skip_selfies: bool
+    """Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`."""
+
+    biometric_attestation_version: str
+    """Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where."""
 
     file: FileTypes
     """Canonical CSV or NDJSON file. Use NDJSON for large imports. Maximum upload size 25 MB (use `source_file_url` for bigger files). Mutually exclusive with `source_file_url`."""
