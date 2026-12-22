@@ -193,10 +193,12 @@ class SessionDecisionBiometricConsent(BaseModel):
         | str
         | None
     ) = None
-    """Why consent is required, or how it was satisfied. `declared_state`: you declared a covered state (`user_state`, or a US address in `expected_details`). `ip_state`: the person's IP is in a covered state (Illinois, Texas, Colorado). `ip_unknown`: the evidence places the person in the US but the state cannot be told (the IP is in the US with no state, or cannot be located while your details or the document place the person in the US). `document_issuer`: the identity document was issued by a covered state. `forced`: the application's mode is Always. `customer_collected`: you sent `biometric_consent` when creating the session. `null` while not required."""
+    """Why consent is required, or how it was satisfied. `declared_state`: you declared a covered state or Quebec (`user_state`, or a US address in `expected_details`). `ip_state`: the person's IP is in Illinois, Texas, Colorado or Quebec. `ip_unknown`: the evidence places the person in the US but the state cannot be told (the IP is in the US with no state, or cannot be located while your details or the document place the person in the US). `document_issuer`: the identity document was issued by a covered state or Quebec. `forced`: the application's mode is Always. `customer_collected`: you sent `biometric_consent` when creating the session. `null` while not required."""
 
-    status: Literal["not_required", "pending", "given", "declined"] | str | None = None
-    """`not_required`; `pending` (required and not given: the person has not answered yet, or `reason` says why it was not collected); `given`; `declined` (a decline was recorded and the session ended as `Declined`; no Didit screen offers a decline today)."""
+    status: (
+        Literal["not_required", "pending", "given", "declined", "alternative_selected"] | str | None
+    ) = None
+    """`not_required`; `pending` (required and not given: the person has not answered yet, or `reason` says why it was not collected); `given`; `declined` (the person declined and the session ended as `Declined`); `alternative_selected` (Quebec only: the person chose the verification that uses no biometrics, `verification_mode` is `non_biometric_alternative`, and the session's face data was deleted. The session goes to `In Review` for a person to decide; this value stays after they do, so read the session's own `status` for the outcome)."""
 
     given_at: _dt.datetime | None = None
     """When consent was given. For `customer_collected`, the `given_at` you sent."""
@@ -256,7 +258,7 @@ class SessionDecisionBiometricConsent(BaseModel):
     """ISO 3166-2 subdivision that issued the identity document, read at ID capture."""
 
     jurisdictions: list[str] | None = None
-    """US states (USPS codes, for example `IL`) whose biometric law covers the person. `US` when the evidence places the person in the US but no state is known. Empty when none applies."""
+    """Jurisdictions whose biometric law covers the person: US states as USPS codes (for example `IL`), and `CA-QC` for Quebec. `US` when the evidence places the person in the US but no state is known. Empty when none applies."""
 
     retention_months: int | None = None
     """The shortest biometric retention limit, in months, among `jurisdictions`. `null` when none applies."""
@@ -270,7 +272,13 @@ class SessionDecisionBiometricConsent(BaseModel):
     """`BIOMETRIC_CONSENT_DECLINED` when a recorded decline ended the session, otherwise `null`."""
 
     face_data_deleted_at: _dt.datetime | None = None
-    """When the decline deleted the session's face images, videos and face templates. `null` unless a decline was recorded."""
+    """When the decline, or the Quebec alternative, deleted the session's face images, videos and face templates. `null` unless a decline or the alternative was recorded."""
+
+    receipt_id: str | None = None
+    """Id of the record Didit wrote with the person's answer. Quote it when you ask Didit about the answer. Also set for consent you collected yourself (`customer_collected`). `null` while the person has not answered."""
+
+    verification_mode: Literal["non_biometric_alternative"] | str | None = None
+    """`non_biometric_alternative` when the person chose the verification that uses no biometrics (`status: "alternative_selected"`, Quebec only), otherwise `null`."""
 
 
 class SessionDecisionContactDetails(BaseModel):
