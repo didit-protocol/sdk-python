@@ -41032,7 +41032,7 @@
     "/v3/session/{sessionId}/update-aml-hit-status/": {
       "patch": {
         "summary": "Update an AML hit review status",
-        "description": "Set the review status of a **single AML hit** (a potential sanction / PEP / watchlist / adverse-media match) returned by AML screening, without changing the overall session decision. Identify the hit by its `hit_id` (the `id` of an entry in the AML check's `hits` array — see the session decision). A hit id returned in the earlier format is still accepted; the response always names the hit by its current `id`.\n\n`review_status` is one of `Unreviewed`, `Confirmed Match`, `False Positive`, or `Inconclusive`. Reviewer decisions are preserved across ongoing-monitoring updates, so a hit you mark `False Positive` stays that way when the provider sends an update.\n\nA successful call fires a `data.updated` webhook and appends an activity entry (with actor attribution) to the session's review trail. For graph workflows with multiple AML checks, pass `node_id` to target a specific check.\n\nAuthenticate with your API key (`x-api-key`) or a user authorization header — either must carry the `write:sessions` privilege.",
+        "description": "Set the review status of a **single AML hit** (a potential sanction / PEP / watchlist / adverse-media match) returned by AML screening, without changing the overall session decision. Identify the hit by its `hit_id` (the `id` of an entry in the AML check's `hits` array — see the session decision). A hit id returned in the earlier format is still accepted; the response always names the hit by its current `id`.\n\n`review_status` is one of `Unreviewed`, `Confirmed Match`, `False Positive`, or `Inconclusive`. Reviewer decisions are preserved across ongoing-monitoring updates, so a hit you mark `False Positive` stays that way when the provider sends an update.\n\nA successful call fires a `data.updated` webhook and appends an activity entry (with actor attribution) to the session's review trail. For graph workflows with multiple AML checks, pass `node_id` to target a specific check.\n\nAuthenticate with your API key (`x-api-key`) or a user authorization header. Both methods require the `write:sessions` privilege. Scoped API keys also need **Decisions write**. **Sessions write** alone or with **Decisions read** returns `403`.",
         "operationId": "patch_v3_session_update_aml_hit_status",
         "x-didit-sdk": {
           "resource": "sessions",
@@ -41169,7 +41169,7 @@
             }
           },
           "403": {
-            "description": "Missing credentials or insufficient permissions. A missing key returns `403`; a wrong, revoked or expired key returns `401`.",
+            "description": "Missing credentials, missing `write:sessions` privilege or insufficient key access. Scoped API keys require **Decisions write**. A wrong, revoked or expired key returns `401`.",
             "content": {
               "application/json": {
                 "examples": {
@@ -41258,7 +41258,7 @@
     "/v3/session/{sessionId}/bulk-update-aml-hit-status/": {
       "patch": {
         "summary": "Bulk update AML hit review statuses",
-        "description": "Update the review status of **multiple AML hits** in one call. Provide `hit_updates`, a list of `{ hit_id, review_status }` pairs. `review_status` is one of `Unreviewed`, `Confirmed Match`, `False Positive`, or `Inconclusive`.\n\nThe update is all-or-nothing: if any `hit_id` is not found in the AML check, the request returns `404` and no hit is changed. A successful call fires a single `data.updated` webhook and records one activity entry covering all changes. For graph workflows with multiple AML checks, pass `node_id` to target a specific check.\n\nAuthenticate with your API key (`x-api-key`) or a user authorization header — either must carry the `write:sessions` privilege.",
+        "description": "Update the review status of **multiple AML hits** in one call. Provide `hit_updates`, a list of `{ hit_id, review_status }` pairs. `review_status` is one of `Unreviewed`, `Confirmed Match`, `False Positive`, or `Inconclusive`.\n\nThe update is all-or-nothing: if any `hit_id` is not found in the AML check, the request returns `404` and no hit is changed. A successful call fires a single `data.updated` webhook and records one activity entry covering all changes. For graph workflows with multiple AML checks, pass `node_id` to target a specific check.\n\nAuthenticate with your API key (`x-api-key`) or a user authorization header. Both methods require the `write:sessions` privilege. Scoped API keys also need **Decisions write**. **Sessions write** alone or with **Decisions read** returns `403`.",
         "operationId": "patch_v3_session_bulk_update_aml_hit_status",
         "x-didit-sdk": {
           "resource": "sessions",
@@ -41408,7 +41408,7 @@
             }
           },
           "403": {
-            "description": "Missing credentials or insufficient permissions. A missing key returns `403`; a wrong, revoked or expired key returns `401`.",
+            "description": "Missing credentials, missing `write:sessions` privilege or insufficient key access. Scoped API keys require **Decisions write**. A wrong, revoked or expired key returns `401`.",
             "content": {
               "application/json": {
                 "examples": {
