@@ -41,7 +41,7 @@ class AmlScreenParams(TypedDict, total=False):
     """Weight of country/nationality in the per-hit match score."""
 
     aml_match_score_threshold: int
-    """Per-hit cutoff: hits with `match_score` below this are `False Positive` (excluded from risk assessment); at or above are `Unreviewed` possible matches."""
+    """Per-hit cutoff: hits with `match_score` below this are `False Positive` (excluded from risk assessment); at or above are `Unreviewed` possible matches. For a company hit, when the screened name exactly equals one of the record's aliases in any script, `match_score` and `score_breakdown.total_score` are at least the higher of 75 and this threshold, rounded up, so the hit starts as `Unreviewed`. Raising the threshold can therefore raise both scores for the same evidence. When this applies, `score_breakdown.score_floor` gives the minimum and `score_breakdown.score_floor_reason` is `exact_company_alias`."""
 
     include_adverse_media: bool
     """Also search news media for negative coverage. Adds up to ~30 s of latency while results are gathered - use a ≥60 s client timeout."""

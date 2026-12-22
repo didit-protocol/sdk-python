@@ -133,8 +133,14 @@ class AmlScreenResponseAmlHitsScoreBreakdown(BaseModel):
     document_number_effect: str | None = None
     """Human-readable description of the document-number effect."""
 
+    score_floor: int | None = None
+    """Minimum match score applied to a company hit because the screened name exactly equals one of the record's aliases in any script, after ignoring case, spacing, quotes, edge punctuation and a recognized leading legal form (for example `АО`, `ПАО`, `JSC`). The value is the higher of 75 and the match score threshold, rounded up. Present only when it raised `total_score`; absent otherwise."""
+
+    score_floor_reason: Literal["exact_company_alias"] | str | None = None
+    """Why `score_floor` was applied. Present only together with `score_floor`."""
+
     total_score: int | None = None
-    """Final weighted match score (0–100) - mirrors `match_score`."""
+    """Final weighted match score (0–100) - mirrors `match_score`. Never below `score_floor` when that field is present."""
 
 
 class AmlScreenResponseAmlHits(BaseModel):
@@ -153,7 +159,7 @@ class AmlScreenResponseAmlHits(BaseModel):
     """DEPRECATED weighted match score in the 0–1 range. Use `match_score` instead."""
 
     match_score: float | None = None
-    """Identity confidence (0–100). Compared against `aml_match_score_threshold` to split False Positives from Possible Matches."""
+    """Identity confidence (0–100). Compared against `aml_match_score_threshold` to split False Positives from Possible Matches. For a company hit whose name exactly equals one of the record's aliases in any script, at least the higher of 75 and `aml_match_score_threshold`, rounded up (see `score_breakdown.score_floor`)."""
 
     risk_score: float | None = None
     """Entity risk score (0–100). The highest `risk_score` among non-false-positive hits becomes the top-level `aml.score`."""

@@ -103,7 +103,7 @@ class Aml(SyncAPIResource):
           aml_name_weight: Weight of name similarity in the per-hit match score. The three weights must sum to exactly 100 (else `400`).
           aml_dob_weight: Weight of date of birth in the per-hit match score.
           aml_country_weight: Weight of country/nationality in the per-hit match score.
-          aml_match_score_threshold: Per-hit cutoff: hits with `match_score` below this are `False Positive` (excluded from risk assessment); at or above are `Unreviewed` possible matches.
+          aml_match_score_threshold: Per-hit cutoff: hits with `match_score` below this are `False Positive` (excluded from risk assessment); at or above are `Unreviewed` possible matches. For a company hit, when the screened name exactly equals one of the record's aliases in any script, `match_score` and `score_breakdown.total_score` are at least the higher of 75 and this threshold, rounded up, so the hit starts as `Unreviewed`. Raising the threshold can therefore raise both scores for the same evidence. When this applies, `score_breakdown.score_floor` gives the minimum and `score_breakdown.score_floor_reason` is `exact_company_alias`.
           include_adverse_media: Also search news media for negative coverage. Adds up to ~30 s of latency while results are gathered - use a ≥60 s client timeout.
           include_ongoing_monitoring: Keep this profile under provider-driven ongoing monitoring and push the provider's updates via webhook. Requires `save_api_request=true` (else `400`).
           save_api_request: Persist the screening as a session (console visibility, decision endpoint, webhooks, hit review). Set to `false` for a stateless check.
@@ -262,7 +262,7 @@ class AsyncAml(AsyncAPIResource):
           aml_name_weight: Weight of name similarity in the per-hit match score. The three weights must sum to exactly 100 (else `400`).
           aml_dob_weight: Weight of date of birth in the per-hit match score.
           aml_country_weight: Weight of country/nationality in the per-hit match score.
-          aml_match_score_threshold: Per-hit cutoff: hits with `match_score` below this are `False Positive` (excluded from risk assessment); at or above are `Unreviewed` possible matches.
+          aml_match_score_threshold: Per-hit cutoff: hits with `match_score` below this are `False Positive` (excluded from risk assessment); at or above are `Unreviewed` possible matches. For a company hit, when the screened name exactly equals one of the record's aliases in any script, `match_score` and `score_breakdown.total_score` are at least the higher of 75 and this threshold, rounded up, so the hit starts as `Unreviewed`. Raising the threshold can therefore raise both scores for the same evidence. When this applies, `score_breakdown.score_floor` gives the minimum and `score_breakdown.score_floor_reason` is `exact_company_alias`.
           include_adverse_media: Also search news media for negative coverage. Adds up to ~30 s of latency while results are gathered - use a ≥60 s client timeout.
           include_ongoing_monitoring: Keep this profile under provider-driven ongoing monitoring and push the provider's updates via webhook. Requires `save_api_request=true` (else `400`).
           save_api_request: Persist the screening as a session (console visibility, decision endpoint, webhooks, hit review). Set to `false` for a stateless check.
