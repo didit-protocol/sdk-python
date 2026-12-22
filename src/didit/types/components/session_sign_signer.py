@@ -12,8 +12,8 @@ class SessionSignSigner(TypedDict, total=False):
     role: Required[str]
     """The signer's role key, unique in the request. Never `verified_person`, `legal_representative` or `key_people`. A field whose `role` is this key is filled by this signer only. When the step declares roles in `signature_signer_roles`, it must be one of them (`signature_signer_role_unknown` otherwise)."""
 
-    name: Required[str]
-    """The name Didit shows for the signer. The evidence says the sender gave it and Didit did not verify it; the signer can type a different one."""
+    name: str | None
+    """The name Didit shows for the signer, 2 to 200 characters. The evidence says the sender gave it and Didit did not verify it. Leave it out, or send `null` or an empty string, when you do not know who signs: the signer then types their own name before signing."""
 
     email: Required[str]
     """Where Didit sends the invitation and, while the step emails the signed copy, the completed PDF."""

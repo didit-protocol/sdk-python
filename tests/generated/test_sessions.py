@@ -4761,7 +4761,7 @@ def test_sessions_signatures_resend() -> None:
                             "role": "sample",
                             "roles": ["sample"],
                             "identity_session_id": "00000000-0000-4000-8000-000000000006",
-                            "name_source": "verified_id",
+                            "name_source": "verified",
                         },
                         "identity_used": {
                             "session_id": "00000000-0000-4000-8000-000000000006",
@@ -4932,7 +4932,7 @@ def test_sessions_signatures_validate() -> None:
                             "role": "sample",
                             "roles": ["sample"],
                             "identity_session_id": "00000000-0000-4000-8000-000000000006",
-                            "name_source": "verified_id",
+                            "name_source": "verified",
                         },
                         "identity_used": {
                             "session_id": "00000000-0000-4000-8000-000000000006",
@@ -5102,7 +5102,7 @@ def test_sessions_signatures_void() -> None:
                             "role": "sample",
                             "roles": ["sample"],
                             "identity_session_id": "00000000-0000-4000-8000-000000000006",
-                            "name_source": "verified_id",
+                            "name_source": "verified",
                         },
                         "identity_used": {
                             "session_id": "00000000-0000-4000-8000-000000000006",
