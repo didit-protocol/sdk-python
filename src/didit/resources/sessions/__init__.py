@@ -1287,7 +1287,7 @@ class Sessions(SyncAPIResource):
 
         A successful call fires a `data.updated` webhook and appends an activity entry (with actor attribution) to the session's review trail. For graph workflows with multiple AML checks, pass `node_id` to target a specific check.
 
-        Authenticate with your API key (`x-api-key`) or a user authorization header - either must carry the `write:sessions` privilege.
+        Authenticate with your API key (`x-api-key`) or a user authorization header. Both methods require the `write:sessions` privilege. Scoped API keys also need **Decisions write**. **Sessions write** alone or with **Decisions read** returns `403`.
 
         ``PATCH /v3/session/{sessionId}/update-aml-hit-status/``
 
@@ -1340,7 +1340,7 @@ class Sessions(SyncAPIResource):
 
         The update is all-or-nothing: if any `hit_id` is not found in the AML check, the request returns `404` and no hit is changed. A successful call fires a single `data.updated` webhook and records one activity entry covering all changes. For graph workflows with multiple AML checks, pass `node_id` to target a specific check.
 
-        Authenticate with your API key (`x-api-key`) or a user authorization header - either must carry the `write:sessions` privilege.
+        Authenticate with your API key (`x-api-key`) or a user authorization header. Both methods require the `write:sessions` privilege. Scoped API keys also need **Decisions write**. **Sessions write** alone or with **Decisions read** returns `403`.
 
         ``PATCH /v3/session/{sessionId}/bulk-update-aml-hit-status/``
 
@@ -4042,7 +4042,7 @@ class AsyncSessions(AsyncAPIResource):
 
         A successful call fires a `data.updated` webhook and appends an activity entry (with actor attribution) to the session's review trail. For graph workflows with multiple AML checks, pass `node_id` to target a specific check.
 
-        Authenticate with your API key (`x-api-key`) or a user authorization header - either must carry the `write:sessions` privilege.
+        Authenticate with your API key (`x-api-key`) or a user authorization header. Both methods require the `write:sessions` privilege. Scoped API keys also need **Decisions write**. **Sessions write** alone or with **Decisions read** returns `403`.
 
         ``PATCH /v3/session/{sessionId}/update-aml-hit-status/``
 
@@ -4095,7 +4095,7 @@ class AsyncSessions(AsyncAPIResource):
 
         The update is all-or-nothing: if any `hit_id` is not found in the AML check, the request returns `404` and no hit is changed. A successful call fires a single `data.updated` webhook and records one activity entry covering all changes. For graph workflows with multiple AML checks, pass `node_id` to target a specific check.
 
-        Authenticate with your API key (`x-api-key`) or a user authorization header - either must carry the `write:sessions` privilege.
+        Authenticate with your API key (`x-api-key`) or a user authorization header. Both methods require the `write:sessions` privilege. Scoped API keys also need **Decisions write**. **Sessions write** alone or with **Decisions read** returns `403`.
 
         ``PATCH /v3/session/{sessionId}/bulk-update-aml-hit-status/``
 
