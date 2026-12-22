@@ -10631,7 +10631,7 @@
                     "minimum": 0,
                     "maximum": 100,
                     "default": 93,
-                    "description": "Per-hit cutoff: hits with `match_score` below this are `False Positive` (excluded from risk assessment); at or above are `Unreviewed` possible matches."
+                    "description": "Per-hit cutoff: hits with `match_score` below this are `False Positive` (excluded from risk assessment); at or above are `Unreviewed` possible matches. For a company hit, when the screened name exactly equals one of the record's aliases in any script, `match_score` and `score_breakdown.total_score` are at least the higher of 75 and this threshold, rounded up, so the hit starts as `Unreviewed`. Raising the threshold can therefore raise both scores for the same evidence. When this applies, `score_breakdown.score_floor` gives the minimum and `score_breakdown.score_floor_reason` is `exact_company_alias`."
                   },
                   "include_adverse_media": {
                     "type": "boolean",
@@ -10783,7 +10783,7 @@
                               "match_score": {
                                 "type": "number",
                                 "nullable": true,
-                                "description": "Identity confidence (0–100). Compared against `aml_match_score_threshold` to split False Positives from Possible Matches."
+                                "description": "Identity confidence (0–100). Compared against `aml_match_score_threshold` to split False Positives from Possible Matches. For a company hit whose name exactly equals one of the record's aliases in any script, at least the higher of 75 and `aml_match_score_threshold`, rounded up (see `score_breakdown.score_floor`)."
                               },
                               "risk_score": {
                                 "type": "number",
@@ -11143,10 +11143,25 @@
                                     "nullable": true,
                                     "description": "Human-readable description of the document-number effect."
                                   },
+                                  "score_floor": {
+                                    "type": "integer",
+                                    "minimum": 75,
+                                    "maximum": 100,
+                                    "description": "Minimum match score applied to a company hit because the screened name exactly equals one of the record's aliases in any script, after ignoring case, spacing, quotes, edge punctuation and a recognized leading legal form (for example `АО`, `ПАО`, `JSC`). The value is the higher of 75 and the match score threshold, rounded up. Present only when it raised `total_score`; absent otherwise.",
+                                    "example": 98
+                                  },
+                                  "score_floor_reason": {
+                                    "type": "string",
+                                    "enum": [
+                                      "exact_company_alias"
+                                    ],
+                                    "description": "Why `score_floor` was applied. Present only together with `score_floor`.",
+                                    "example": "exact_company_alias"
+                                  },
                                   "total_score": {
                                     "type": "integer",
                                     "nullable": true,
-                                    "description": "Final weighted match score (0–100) — mirrors `match_score`."
+                                    "description": "Final weighted match score (0–100) — mirrors `match_score`. Never below `score_floor` when that field is present."
                                   }
                                 }
                               }
@@ -147548,7 +147563,7 @@
                 },
                 "match_score": {
                   "type": "number",
-                  "description": "Weighted identity confidence score (0-100) calculated from name similarity, date of birth, and country matching. Used to determine if hit is a False Positive or Possible Match.",
+                  "description": "Weighted identity confidence score (0-100) calculated from name similarity, date of birth, and country matching. Used to determine if hit is a False Positive or Possible Match. For a company hit whose name exactly equals one of the record's aliases in any script, at least the higher of 75 and the match score threshold, rounded up (see `score_breakdown.score_floor`).",
                   "format": "float",
                   "nullable": true
                 },
@@ -147664,9 +147679,24 @@
                       "type": "string",
                       "description": "Human-readable description of the document number effect on the score."
                     },
+                    "score_floor": {
+                      "type": "integer",
+                      "minimum": 75,
+                      "maximum": 100,
+                      "description": "Minimum match score applied to a company hit because the screened name exactly equals one of the record's aliases in any script, after ignoring case, spacing, quotes, edge punctuation and a recognized leading legal form (for example `АО`, `ПАО`, `JSC`). The value is the higher of 75 and the match score threshold, rounded up. Present only when it raised `total_score`; absent otherwise.",
+                      "example": 98
+                    },
+                    "score_floor_reason": {
+                      "type": "string",
+                      "enum": [
+                        "exact_company_alias"
+                      ],
+                      "description": "Why `score_floor` was applied. Present only together with `score_floor`.",
+                      "example": "exact_company_alias"
+                    },
                     "total_score": {
                       "type": "integer",
-                      "description": "Final weighted match score (0-100)."
+                      "description": "Final weighted match score (0-100). Never below `score_floor` when that field is present."
                     }
                   }
                 },

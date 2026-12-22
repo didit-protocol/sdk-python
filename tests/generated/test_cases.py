@@ -1191,6 +1191,8 @@ def test_cases_list_aml_hits() -> None:
                                 "country_contribution": 1.5,
                                 "document_number_match_type": "MATCH",
                                 "document_number_effect": "sample",
+                                "score_floor": 98,
+                                "score_floor_reason": "exact_company_alias",
                                 "total_score": 1,
                             },
                             "pep_matches": [
