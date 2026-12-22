@@ -74,11 +74,11 @@ class FaceMatch(SyncAPIResource):
 
         **Billing.** Each `200` response consumes one Face Match API credit (covered by eligible credit or available [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace)). When neither eligible credit nor available [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace) covers the call, the endpoint returns `403` with the not-enough-credits error before any image processing.
 
-        **Session persistence (`save_api_request`, default `true`).** When `true`, the call is persisted as an API-type session: it appears in the Business Console, the returned `request_id` is a real session id you can pass to `GET /v3/session/{sessionId}/decision/`, both images are stored as the session's face-match source/target images, and a `status.updated` webhook is emitted to your configured webhook endpoints. When `false`, nothing is stored and `request_id` is a one-off correlation UUID that cannot be looked up later.
+        **Live session persistence (`save_api_request`, default `true`).** When `true`, the call is persisted as an API-type session: it appears in the Business Console, the returned `request_id` is a real session id you can pass to `GET /v3/session/{sessionId}/decision/`, both images are stored as the session's face-match source/target images, and a `status.updated` webhook is emitted to your configured webhook endpoints. When `false`, nothing is stored and `request_id` is a one-off correlation UUID that cannot be looked up later.
 
         **Face search index.** This endpoint never enrolls faces into your face search index and never runs blocklist or duplicate screening - use `POST /v3/passive-liveness/` or `POST /v3/face-search/` for those.
 
-        **Sandbox.** Sandbox API keys skip all processing and billing: after request validation (malformed input still returns `400`), the endpoint returns a static `Approved` mock payload, no session is persisted, and no credits are consumed.
+        **Sandbox.** With `save_api_request` set to `true` (default), use `request_id` in `GET /v3/session/{request_id}/decision/`. Didit sends `status.updated` to configured sandbox endpoints. With `false`, there is no session, decision lookup or webhook. Sandbox API keys skip all processing and billing: after request validation (malformed input still returns `400`), the endpoint returns a static `Approved` mock payload and no credits are consumed.
 
         **Authentication.** Send your application's API key in the `x-api-key` header. Missing or invalid credentials return `403` (`{"detail": "You do not have permission to perform this action."}`) - this API never returns `401`.
 
@@ -176,11 +176,11 @@ class AsyncFaceMatch(AsyncAPIResource):
 
         **Billing.** Each `200` response consumes one Face Match API credit (covered by eligible credit or available [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace)). When neither eligible credit nor available [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace) covers the call, the endpoint returns `403` with the not-enough-credits error before any image processing.
 
-        **Session persistence (`save_api_request`, default `true`).** When `true`, the call is persisted as an API-type session: it appears in the Business Console, the returned `request_id` is a real session id you can pass to `GET /v3/session/{sessionId}/decision/`, both images are stored as the session's face-match source/target images, and a `status.updated` webhook is emitted to your configured webhook endpoints. When `false`, nothing is stored and `request_id` is a one-off correlation UUID that cannot be looked up later.
+        **Live session persistence (`save_api_request`, default `true`).** When `true`, the call is persisted as an API-type session: it appears in the Business Console, the returned `request_id` is a real session id you can pass to `GET /v3/session/{sessionId}/decision/`, both images are stored as the session's face-match source/target images, and a `status.updated` webhook is emitted to your configured webhook endpoints. When `false`, nothing is stored and `request_id` is a one-off correlation UUID that cannot be looked up later.
 
         **Face search index.** This endpoint never enrolls faces into your face search index and never runs blocklist or duplicate screening - use `POST /v3/passive-liveness/` or `POST /v3/face-search/` for those.
 
-        **Sandbox.** Sandbox API keys skip all processing and billing: after request validation (malformed input still returns `400`), the endpoint returns a static `Approved` mock payload, no session is persisted, and no credits are consumed.
+        **Sandbox.** With `save_api_request` set to `true` (default), use `request_id` in `GET /v3/session/{request_id}/decision/`. Didit sends `status.updated` to configured sandbox endpoints. With `false`, there is no session, decision lookup or webhook. Sandbox API keys skip all processing and billing: after request validation (malformed input still returns `400`), the endpoint returns a static `Approved` mock payload and no credits are consumed.
 
         **Authentication.** Send your application's API key in the `x-api-key` header. Missing or invalid credentials return `403` (`{"detail": "You do not have permission to perform this action."}`) - this API never returns `401`.
 
