@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.82.0](https://github.com/didit-protocol/sdk-python/compare/v1.81.0...v1.82.0) (2026-12-22)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-22 ([1abd71c](https://github.com/didit-protocol/sdk-python/commit/1abd71cd870665659b62530aceca327c855af9e6))
+
+
+### API changes that can break typed code
+
+* **spec:** `GET /v3/session/{sessionId}/decision/` response `signatures[].signer.name_source`: enum value "verified_id" removed ([1abd71c](https://github.com/didit-protocol/sdk-python/commit/1abd71cd870665659b62530aceca327c855af9e6))
+* **spec:** `POST /v3/session/{sessionId}/signatures/{nodeId}/signers/{signerId}/resend/` response `signatures[].signer.name_source`: enum value "verified_id" removed ([1abd71c](https://github.com/didit-protocol/sdk-python/commit/1abd71cd870665659b62530aceca327c855af9e6))
+* **spec:** `POST /v3/session/{sessionId}/signatures/{nodeId}/validate/` response `signatures[].signer.name_source`: enum value "verified_id" removed ([1abd71c](https://github.com/didit-protocol/sdk-python/commit/1abd71cd870665659b62530aceca327c855af9e6))
+* **spec:** `POST /v3/session/{sessionId}/signatures/{nodeId}/void/` response `signatures[].signer.name_source`: enum value "verified_id" removed ([1abd71c](https://github.com/didit-protocol/sdk-python/commit/1abd71cd870665659b62530aceca327c855af9e6))
+* **spec:** `POST /v3/session/` response `signers[].name`: can now be null ([1abd71c](https://github.com/didit-protocol/sdk-python/commit/1abd71cd870665659b62530aceca327c855af9e6))
+* **spec:** `POST /v3/session/import-shared/` response `signatures[].signer.name_source`: enum value "verified_id" removed ([1abd71c](https://github.com/didit-protocol/sdk-python/commit/1abd71cd870665659b62530aceca327c855af9e6))
+
 ## [1.81.0](https://github.com/didit-protocol/sdk-python/compare/v1.80.0...v1.81.0) (2026-12-22)
 
 
