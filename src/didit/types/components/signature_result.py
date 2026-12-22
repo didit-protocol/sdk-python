@@ -183,8 +183,8 @@ class SignatureResultSigner(BaseModel):
     identity_session_id: str | None = None
     """The KYC session that verified the signer."""
 
-    name_source: Literal["verified_id", "declared", "sender"] | str | None = None
-    """How the signer's name was supplied: `verified_id`, `declared` (typed by the signer), or `sender` (given by the sender on a co-signing request)."""
+    name_source: Literal["verified", "declared", "sender"] | str | None = None
+    """How the signer's name was supplied: `verified` (from the ID checked in the session), `declared` (typed by the signer), or `sender` (given by the sender on a co-signing request)."""
 
 
 class SignatureResultSigners(BaseModel):

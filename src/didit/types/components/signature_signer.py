@@ -21,6 +21,7 @@ class SignatureSigner(BaseModel):
     label: str | None = None
 
     name: str | None = None
+    """The name the sender gave, or the one the signer typed. `null` until a signer sent without a name signs."""
 
     email: str | None = None
 

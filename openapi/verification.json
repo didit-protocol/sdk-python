@@ -136774,12 +136774,12 @@
                 "type": "string",
                 "nullable": true,
                 "enum": [
-                  "verified_id",
+                  "verified",
                   "declared",
                   "sender",
                   null
                 ],
-                "description": "How the signer's name was supplied: `verified_id`, `declared` (typed by the signer), or `sender` (given by the sender on a co-signing request)."
+                "description": "How the signer's name was supplied: `verified` (from the ID checked in the session), `declared` (typed by the signer), or `sender` (given by the sender on a co-signing request)."
               }
             }
           },
@@ -172738,7 +172738,6 @@
         "type": "object",
         "required": [
           "role",
-          "name",
           "email"
         ],
         "description": "One person who co-signs the same PDF. See [Co-signing](/core-technology/electronic-signature/overview#co-signing-one-pdf-with-several-signers).",
@@ -172751,7 +172750,10 @@
           },
           "name": {
             "type": "string",
-            "description": "The name Didit shows for the signer. The evidence says the sender gave it and Didit did not verify it; the signer can type a different one.",
+            "nullable": true,
+            "maxLength": 200,
+            "pattern": "^$|^[\\s\\S]{2,200}$",
+            "description": "The name Didit shows for the signer, 2 to 200 characters. The evidence says the sender gave it and Didit did not verify it. Leave it out, or send `null` or an empty string, when you do not know who signs: the signer then types their own name before signing.",
             "example": "Ana Torres"
           },
           "email": {
@@ -172788,7 +172790,9 @@
             "type": "string"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "nullable": true,
+            "description": "The name the sender gave, or the one the signer typed. `null` until a signer sent without a name signs."
           },
           "email": {
             "type": "string",
