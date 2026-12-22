@@ -1822,7 +1822,7 @@
                   "user_state": {
                     "type": "string",
                     "maxLength": 16,
-                    "description": "Where the person lives, when you know it: an ISO 3166-2 subdivision code (`US-IL`, `ES-M`) or a US state code or name (`IL`, `Illinois`). A state whose law requires explicit biometric consent (Illinois, Texas, Colorado) makes the verification flow ask for it before capturing a face, with trigger `declared_state`. An unrecognized value returns `400`. See [Biometric consent](/getting-started/biometric-consent).",
+                    "description": "Where the person lives, when you know it: an ISO 3166-2 subdivision code (`US-IL`, `CA-QC`, `ES-M`) or a US state code or name (`IL`, `Illinois`). A place whose law requires explicit biometric consent (Illinois, Texas, Colorado, Quebec) makes the verification flow ask for it before capturing a face, with trigger `declared_state`. An unrecognized value returns `400`. See [Biometric consent](/getting-started/biometric-consent).",
                     "example": "US-IL"
                   },
                   "biometric_consent": {
@@ -4577,7 +4577,9 @@
                         "retention_months": null,
                         "reason": null,
                         "decline_reason": null,
-                        "face_data_deleted_at": null
+                        "face_data_deleted_at": null,
+                        "receipt_id": null,
+                        "verification_mode": null
                       }
                     }
                   },
@@ -79564,7 +79566,7 @@
                       "always",
                       "never"
                     ],
-                    "description": "When the hosted flow and the native SDKs ask the person for explicit biometric consent before a face capture. `auto` (default) asks only where a trigger applies: a declared state, the person's IP, or the identity document's issuer is in Illinois, Texas or Colorado, or the person looks to be in the US without a known state. `always` asks every person whose workflow captures a face. `never` never shows the step, and you collect consent yourself before the selfie. Each change is recorded in the audit log. See [Biometric consent](https://docs.didit.me/getting-started/biometric-consent)."
+                    "description": "When the hosted flow and the native SDKs ask the person for explicit biometric consent before a face capture. `auto` (default) asks only where a trigger applies: a declared state, the person's IP, or the identity document's issuer is in Illinois, Texas, Colorado or Quebec, or the person looks to be in the US without a known state. `always` asks every person whose workflow captures a face. `never` never shows the step, and you collect consent yourself before the selfie. Each change is recorded in the audit log. See [Biometric consent](https://docs.didit.me/getting-started/biometric-consent)."
                   },
                   "allowed_return_hosts": {
                     "type": "array",
@@ -144952,9 +144954,10 @@
                   "ip_unknown",
                   "document_issuer",
                   "forced",
-                  "customer_collected"
+                  "customer_collected",
+                  null
                 ],
-                "description": "Why consent is required, or how it was satisfied. `declared_state`: you declared a covered state (`user_state`, or a US address in `expected_details`). `ip_state`: the person's IP is in a covered state (Illinois, Texas, Colorado). `ip_unknown`: the evidence places the person in the US but the state cannot be told (the IP is in the US with no state, or cannot be located while your details or the document place the person in the US). `document_issuer`: the identity document was issued by a covered state. `forced`: the application's mode is Always. `customer_collected`: you sent `biometric_consent` when creating the session. `null` while not required."
+                "description": "Why consent is required, or how it was satisfied. `declared_state`: you declared a covered state or Quebec (`user_state`, or a US address in `expected_details`). `ip_state`: the person's IP is in Illinois, Texas, Colorado or Quebec. `ip_unknown`: the evidence places the person in the US but the state cannot be told (the IP is in the US with no state, or cannot be located while your details or the document place the person in the US). `document_issuer`: the identity document was issued by a covered state or Quebec. `forced`: the application's mode is Always. `customer_collected`: you sent `biometric_consent` when creating the session. `null` while not required."
               },
               "status": {
                 "type": "string",
@@ -144962,9 +144965,10 @@
                   "not_required",
                   "pending",
                   "given",
-                  "declined"
+                  "declined",
+                  "alternative_selected"
                 ],
-                "description": "`not_required`; `pending` (required and not given: the person has not answered yet, or `reason` says why it was not collected); `given`; `declined` (a decline was recorded and the session ended as `Declined`; no Didit screen offers a decline today)."
+                "description": "`not_required`; `pending` (required and not given: the person has not answered yet, or `reason` says why it was not collected); `given`; `declined` (the person declined and the session ended as `Declined`); `alternative_selected` (Quebec only: the person chose the verification that uses no biometrics, `verification_mode` is `non_biometric_alternative`, and the session's face data was deleted. The session goes to `In Review` for a person to decide; this value stays after they do, so read the session's own `status` for the outcome)."
               },
               "given_at": {
                 "type": "string",
@@ -145069,7 +145073,7 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "US states (USPS codes, for example `IL`) whose biometric law covers the person. `US` when the evidence places the person in the US but no state is known. Empty when none applies."
+                "description": "Jurisdictions whose biometric law covers the person: US states as USPS codes (for example `IL`), and `CA-QC` for Quebec. `US` when the evidence places the person in the US but no state is known. Empty when none applies."
               },
               "retention_months": {
                 "type": "integer",
@@ -145081,7 +145085,8 @@
                 "nullable": true,
                 "enum": [
                   "BIOMETRIC_CONSENT_UNSUPPORTED_SDK",
-                  "BIOMETRIC_CONSENT_DECLINED"
+                  "BIOMETRIC_CONSENT_DECLINED",
+                  null
                 ],
                 "description": "`BIOMETRIC_CONSENT_UNSUPPORTED_SDK`: consent was required and a native SDK below 4.10.0, or one that did not report its version, captured a face without the consent step; `status` stays `pending`, or `given` if the person later agreed in the hosted flow. `BIOMETRIC_CONSENT_DECLINED`: a decline was recorded (it replaces the SDK reason). `null` otherwise, and always `null` when the session did not require consent."
               },
@@ -145089,7 +145094,8 @@
                 "type": "string",
                 "nullable": true,
                 "enum": [
-                  "BIOMETRIC_CONSENT_DECLINED"
+                  "BIOMETRIC_CONSENT_DECLINED",
+                  null
                 ],
                 "description": "`BIOMETRIC_CONSENT_DECLINED` when a recorded decline ended the session, otherwise `null`."
               },
@@ -145097,7 +145103,22 @@
                 "type": "string",
                 "format": "date-time",
                 "nullable": true,
-                "description": "When the decline deleted the session's face images, videos and face templates. `null` unless a decline was recorded."
+                "description": "When the decline, or the Quebec alternative, deleted the session's face images, videos and face templates. `null` unless a decline or the alternative was recorded."
+              },
+              "receipt_id": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true,
+                "description": "Id of the record Didit wrote with the person's answer. Quote it when you ask Didit about the answer. Also set for consent you collected yourself (`customer_collected`). `null` while the person has not answered."
+              },
+              "verification_mode": {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  "non_biometric_alternative",
+                  null
+                ],
+                "description": "`non_biometric_alternative` when the person chose the verification that uses no biometrics (`status: \"alternative_selected\"`, Quebec only), otherwise `null`."
               }
             }
           },
@@ -150969,7 +150990,7 @@
               "always",
               "never"
             ],
-            "description": "When the hosted flow and the native SDKs ask the person for explicit biometric consent before a face capture. `auto` (default) asks only where a trigger applies: a declared state, the person's IP, or the identity document's issuer is in Illinois, Texas or Colorado, or the person looks to be in the US without a known state. `always` asks every person whose workflow captures a face. `never` never shows the step, and you collect consent yourself before the selfie. Each change is recorded in the audit log. See [Biometric consent](https://docs.didit.me/getting-started/biometric-consent)."
+            "description": "When the hosted flow and the native SDKs ask the person for explicit biometric consent before a face capture. `auto` (default) asks only where a trigger applies: a declared state, the person's IP, or the identity document's issuer is in Illinois, Texas, Colorado or Quebec, or the person looks to be in the US without a known state. `always` asks every person whose workflow captures a face. `never` never shows the step, and you collect consent yourself before the selfie. Each change is recorded in the audit log. See [Biometric consent](https://docs.didit.me/getting-started/biometric-consent)."
           },
           "available_events": {
             "type": "array",

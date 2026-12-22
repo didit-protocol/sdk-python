@@ -2849,6 +2849,8 @@ def test_sessions_retrieve_decision() -> None:
                     "reason": None,
                     "decline_reason": None,
                     "face_data_deleted_at": None,
+                    "receipt_id": None,
+                    "verification_mode": None,
                 },
             },
         ),
