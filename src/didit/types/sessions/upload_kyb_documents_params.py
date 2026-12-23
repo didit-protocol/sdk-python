@@ -26,7 +26,7 @@ class SessionsUploadKybDocumentsParams(TypedDict, total=False):
         ]
         | str
     )
-    """Required document group this upload answers."""
+    """Required document group this upload answers. For Australian companies (AU) only, set document_group=COMPANY_DETAILS while that group is pending to file a REGISTRY_EXCERPT there."""
 
     locale: str
     """Locale used to translate the response of the next step."""

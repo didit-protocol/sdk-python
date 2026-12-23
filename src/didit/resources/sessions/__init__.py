@@ -2326,7 +2326,7 @@ class Sessions(SyncAPIResource):
           session_id: UUID of the Business Verification (KYB) session. It must belong to the application of the API key.
           documents: Files to upload: JPG, JPEG, PNG, TIFF, WEBP, PDF or ZIP archives of them. PDFs up to 50 MB, photos up to 6 MB before compression.
           document_passwords: One entry per file in `documents`, in the same order: the password of a protected PDF, empty for any other file.
-          document_group: Required document group this upload answers.
+          document_group: Required document group this upload answers. For Australian companies (AU) only, set document_group=COMPANY_DETAILS while that group is pending to file a REGISTRY_EXCERPT there.
           locale: Locale used to translate the response of the next step.
           node_id: Workflow node of the KYB step. Only needed when the workflow has more than one KYB node; by default Didit uses the session's own node.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
@@ -5081,7 +5081,7 @@ class AsyncSessions(AsyncAPIResource):
           session_id: UUID of the Business Verification (KYB) session. It must belong to the application of the API key.
           documents: Files to upload: JPG, JPEG, PNG, TIFF, WEBP, PDF or ZIP archives of them. PDFs up to 50 MB, photos up to 6 MB before compression.
           document_passwords: One entry per file in `documents`, in the same order: the password of a protected PDF, empty for any other file.
-          document_group: Required document group this upload answers.
+          document_group: Required document group this upload answers. For Australian companies (AU) only, set document_group=COMPANY_DETAILS while that group is pending to file a REGISTRY_EXCERPT there.
           locale: Locale used to translate the response of the next step.
           node_id: Workflow node of the KYB step. Only needed when the workflow has more than one KYB node; by default Didit uses the session's own node.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.

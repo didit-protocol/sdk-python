@@ -100111,7 +100111,7 @@
                       "OWNERSHIP_STRUCTURE",
                       "REPRESENTATIVES_AUTHORIZATION"
                     ],
-                    "description": "Required document group this upload answers."
+                    "description": "Required document group this upload answers. For Australian companies (AU) only, set document_group=COMPANY_DETAILS while that group is pending to file a REGISTRY_EXCERPT there."
                   },
                   "locale": {
                     "type": "string",
@@ -123601,7 +123601,7 @@
           },
           "features": {
             "type": "object",
-            "description": "Aggregated per-feature status across all of this business's KYB sessions. Currently the only key is `KYB` (the registry company check status). Possible values: `Approved`, `Declined`, `In Review`, `Not Finished`, `Resub Requested`."
+            "description": "Per-feature status of the business. Currently the only key is `KYB`: the combined decision of this business's KYB sessions that are not deleted. It is `Approved` when at least one session is Approved; otherwise `Declined` when one is Declined; otherwise `In Review` when one is In Review; otherwise `Resub Requested` when one is Resubmitted; otherwise `Not Finished` (including when no session remains). The key is absent when the business has no session and no KYB history. Independent of the business `status` and of the session counters. Possible values: `Approved`, `Declined`, `In Review`, `Not Finished`, `Resub Requested`."
           },
           "features_list": {
             "type": "array",
@@ -123616,7 +123616,7 @@
                 }
               }
             },
-            "description": "Same data as `features`, as an ordered array of `{feature, status}` objects."
+            "description": "Same data as `features`, as an ordered array of `{feature, status}` objects. The `KYB` entry, when present, always has the same status as `features.KYB`."
           },
           "last_session_at": {
             "type": "string",
