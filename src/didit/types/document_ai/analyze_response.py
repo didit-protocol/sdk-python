@@ -53,10 +53,10 @@ class DocumentAiAnalyzeResponseDocumentAiWarnings(BaseModel):
     """Severity derived from the configured action: `error` (DECLINE), `warning` (REVIEW), `information` (NO_ACTION)."""
 
     short_description: str | None = None
-    """Human-readable one-liner for the risk."""
+    """Human-readable one-liner for the risk. For `DOCUMENT_AI_NAME_MISMATCH` it reads `Name mismatch with expected details`, whether the expected name is a person's or a business's."""
 
     long_description: str | None = None
-    """Human-readable explanation, interpolated with `additional_data` where relevant."""
+    """Human-readable explanation, interpolated with `additional_data` where relevant. For `DOCUMENT_AI_NAME_MISMATCH` it reads `The name extracted from the document does not match the expected name for this session: the name on the person's identity document, the expected details supplied, or the business's company name.`"""
 
 
 class DocumentAiAnalyzeResponseDocumentAi(BaseModel):
