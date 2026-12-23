@@ -78750,7 +78750,7 @@
     "/v3/blocklist/add/": {
       "post": {
         "summary": "Add session items to the blocklist",
-        "description": "Blocklists the face, identity document, phone number or email address of one person verification session of the application. For each selected type, Didit takes the session's most recent record, flags it as blocklisted and adds an entry linked to the session to the matching system blocklist (`added_by: \"api\"`), so new sessions with a matching face, document number, phone number or email address are declined. Every selected item is checked first, so if one is missing nothing is blocklisted; repeating the call for an item already listed keeps its single entry and refreshes `blocklisted_at`. The session itself and sessions that already finished are not changed. A scoped API key needs `workflows: write`.",
+        "description": "Blocklists the face, identity document, phone number or email address of one person verification session of the application. For each selected type, Didit takes the session's most recent record, flags it as blocklisted and adds an entry linked to the session to the matching system blocklist (`added_by: \"api\"`), so new sessions with a matching face, document number, phone number or email address are declined. A face is banned through the face template the session stored. If the session has no searchable face template, the call returns `400` with a `blocklist_face` reason and nothing is blocklisted, including the other types in the same call: to block that person, add a photo of their face to the face blocklist instead. While the template is still being written, the call returns `503`: repeat the same request. Every selected item is checked first, so if one is missing nothing is blocklisted; repeating the call for an item already listed keeps its single entry and refreshes `blocklisted_at`. The session itself and sessions that already finished are not changed. A scoped API key needs `workflows: write`.",
         "operationId": "add_to_blocklist",
         "x-didit-sdk": {
           "resource": "blocklist",
@@ -78887,7 +78887,7 @@
             }
           },
           "400": {
-            "description": "The body is invalid, the session is not a verification session of this application, or it has no record of a selected type. Nothing was blocklisted.",
+            "description": "The body is invalid, the session is not a verification session of this application, it has no record of a selected type, or it has no searchable face template for `blocklist_face`. Nothing was blocklisted.",
             "content": {
               "application/json": {
                 "examples": {
@@ -78932,6 +78932,14 @@
                         "This field is required."
                       ]
                     }
+                  },
+                  "No searchable face template": {
+                    "summary": "The session has no searchable face template: add a photo of the face to the face blocklist instead",
+                    "value": {
+                      "blocklist_face": [
+                        "The face index holds no searchable face template for this verification, so a ban of its face would never match anyone. To block this person, add a photo of them to the face blocklist instead."
+                      ]
+                    }
                   }
                 }
               }
@@ -78972,6 +78980,33 @@
           },
           "429": {
             "$ref": "#/components/responses/RateLimitedWrite"
+          },
+          "503": {
+            "description": "The face could not be blocklisted right now: the session's face template is still being written, or it could not be checked. Nothing was blocklisted. Repeat the same request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "Face template still being written": {
+                    "value": {
+                      "detail": "This verification's face template is still being written to the face index. Try again in a few minutes."
+                    }
+                  },
+                  "Face template could not be checked": {
+                    "value": {
+                      "detail": "The face index could not be reached, so nothing was blocklisted. Try again in a few minutes."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
