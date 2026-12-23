@@ -63,10 +63,10 @@ class BusinessListItem(BaseModel):
     """Number of sessions in review"""
 
     features: dict[str, object] | None = None
-    """Aggregated per-feature status across all of this business's KYB sessions. Currently the only key is `KYB` (the registry company check status). Possible values: `Approved`, `Declined`, `In Review`, `Not Finished`, `Resub Requested`."""
+    """Per-feature status of the business. Currently the only key is `KYB`: the combined decision of this business's KYB sessions that are not deleted. It is `Approved` when at least one session is Approved; otherwise `Declined` when one is Declined; otherwise `In Review` when one is In Review; otherwise `Resub Requested` when one is Resubmitted; otherwise `Not Finished` (including when no session remains). The key is absent when the business has no session and no KYB history. Independent of the business `status` and of the session counters. Possible values: `Approved`, `Declined`, `In Review`, `Not Finished`, `Resub Requested`."""
 
     features_list: list[BusinessListItemFeaturesList] | None = None
-    """Same data as `features`, as an ordered array of `{feature, status}` objects."""
+    """Same data as `features`, as an ordered array of `{feature, status}` objects. The `KYB` entry, when present, always has the same status as `features.KYB`."""
 
     last_session_at: _dt.datetime | None = None
     """Timestamp of the most recent session"""
