@@ -113,7 +113,7 @@ class TravelRuleSettingsDetail(BaseModel):
     """Hours an AWAITING_COUNTERPARTY transfer may remain unconfirmed before the periodic sweeper expires it. Default 48."""
 
     timeout_outcome: Literal["HOLD", "REJECT", "PROCEED"] | str | None = None
-    """What happens to the underlying transaction when a transfer expires. Default HOLD. sunrise_policy and non_responsive_policy take precedence when they apply and are set."""
+    """What happens to the underlying transaction when a transfer expires. Default HOLD. A transaction that was already declined, or that a reviewer has decided, keeps its status. sunrise_policy and non_responsive_policy take precedence when they apply and are set."""
 
     threshold_amount: str | None = None
     """Decimal string, in your application's default currency. Minimum transfer amount that triggers a managed exchange; transfers below it resolve straight to NOT_APPLICABLE. Didit compares the transaction amount converted to your default currency, or the `amount_in_default_currency` you send; when no converted amount is available, the threshold does not apply. Defaults to "0.00" (EU TFR applies no minimum amount)."""
