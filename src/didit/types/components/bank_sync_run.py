@@ -11,7 +11,7 @@ __all__ = ["BankSyncRun", "BankSyncRunError"]
 
 
 class BankSyncRunError(BaseModel):
-    """Why the run failed as a whole. `null` when it did not. Errors of single accounts and resources are in `results`."""
+    """Why the run failed as a whole. `null` when it did not. Errors of single accounts and resources are in `results`. For paid on-demand refreshes (`trigger: "requested"`), asynchronous pre-provider admission failures after queueing report `refresh_insufficient_balance`, `refresh_rate_missing`, or `refresh_billing_channel_unsupported` (distinct from synchronous `402 insufficient_credits`, `403 contract_rate_missing`, and `403 refresh_billing_channel_unsupported` refusals) and never pause the active connection. If credits expire or the billing channel changes only after the bank has already accepted the refresh, Didit releases the hold without charging and completes delivery."""
 
     code: str
 
@@ -39,4 +39,4 @@ class BankSyncRun(BaseModel):
     """What the run did, per account and resource."""
 
     error: BankSyncRunError | None
-    """Why the run failed as a whole. `null` when it did not. Errors of single accounts and resources are in `results`."""
+    """Why the run failed as a whole. `null` when it did not. Errors of single accounts and resources are in `results`. For paid on-demand refreshes (`trigger: "requested"`), asynchronous pre-provider admission failures after queueing report `refresh_insufficient_balance`, `refresh_rate_missing`, or `refresh_billing_channel_unsupported` (distinct from synchronous `402 insufficient_credits`, `403 contract_rate_missing`, and `403 refresh_billing_channel_unsupported` refusals) and never pause the active connection. If credits expire or the billing channel changes only after the bank has already accepted the refresh, Didit releases the hold without charging and completes delivery."""
