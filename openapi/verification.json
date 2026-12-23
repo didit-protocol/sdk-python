@@ -158578,7 +158578,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Codes of the US states whose biometric rules set a deletion limit for this person (`US` when the state is unknown). Empty when none applies. More than one can be listed, and the shortest limit among them applies to `deletes_at`. Each of these counts: `user_state`; the US address in `expected_details`, when no `user_state` is sent or `biometric_consent` is sent; the person's IP; and the state that issued the ID document. The IP, the ID document and an address on its own count only when the workflow captures a face. A document read by the ID Verification API also counts when its request is saved (`save_api_request`), for everything with the same `vendor_data`."
+            "description": "Codes of the US states whose biometric rules set a deletion limit for this person (`US` when the state is unknown). Empty when none applies. More than one can be listed, and the shortest limit among them applies to `deletes_at`. Each of these counts: `user_state`; the US address in `expected_details`, when no `user_state` is sent or `biometric_consent` is sent; the person's IP; and the state that issued the ID document. The IP, the ID document and an address on its own count only when the workflow captures a face. A document read by the ID Verification API also counts when its request is saved (`save_api_request`), for everything with the same `vendor_data`. When your verifications show that one `vendor_data` is used for several people, a session that no state covers itself gets no state from the others."
           },
           "deletes_at": {
             "type": "string",
@@ -164244,7 +164244,7 @@
           "error": {
             "type": "object",
             "nullable": true,
-            "description": "Why the run failed as a whole. `null` when it did not. Errors of single accounts and resources are in `results`. For paid on-demand refreshes (`trigger: \"requested\"`), asynchronous pre-provider admission failures after queueing report `refresh_insufficient_balance`, `refresh_rate_missing`, or `refresh_billing_channel_unsupported` (distinct from synchronous `402 insufficient_credits`, `403 contract_rate_missing`, and `403 refresh_billing_channel_unsupported` refusals) and never pause the active connection. If credits expire or the billing channel changes only after the bank has already accepted the refresh, Didit releases the hold without charging and completes delivery.",
+            "description": "Why the run failed as a whole. `null` when it did not. Errors of single accounts and resources are in `results`. For paid on-demand refreshes (`trigger: \"requested\"`), asynchronous pre-dispatch admission failures after queueing report `insufficient_balance` (when the balance dropped before dispatch) or `provider_unavailable` (when pricing or billing eligibility changed before dispatch), distinct from synchronous `402 insufficient_credits` and `403 contract_rate_missing` refusals, and never pause the active connection. Once the bank has accepted the refresh, Didit settles the hold and records the per-account refresh charge.",
             "properties": {
               "code": {
                 "type": "string"
