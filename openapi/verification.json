@@ -7492,10 +7492,6 @@
                                 "type": "string",
                                 "description": "Decoded payload."
                               },
-                              "data_raw": {
-                                "type": "string",
-                                "description": "Raw (undecoded) payload, when different."
-                              },
                               "side": {
                                 "type": "string",
                                 "nullable": true,

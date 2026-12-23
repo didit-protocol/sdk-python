@@ -51,9 +51,6 @@ class IdVerificationVerifyResponseIdVerificationBarcodes(BaseModel):
     data: str | None = None
     """Decoded payload."""
 
-    data_raw: str | None = None
-    """Raw (undecoded) payload, when different."""
-
     side: str | None = None
     """`front` or `back`."""
 
