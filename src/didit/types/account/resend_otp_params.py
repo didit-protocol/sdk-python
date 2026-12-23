@@ -11,4 +11,4 @@ class AccountResendOtpParams(TypedDict, total=False):
     """Email of the pending (unverified) account."""
 
     password: Required[str]
-    """Password chosen at registration."""
+    """Password sent in the latest `POST /programmatic/register/` request."""

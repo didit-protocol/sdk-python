@@ -30,7 +30,7 @@ class VerifyEmailResponse(BaseModel):
     """The organization's sandbox application (`mode: sandbox`). Use its `api_key` to build and test the integration for free: every check is mocked and never billed. Switch to the live `application` key to go live."""
 
     v_2fa_required: bool | None = Field(default=None, alias="2fa_required")
-    """Present and `true` when the account already has an authenticator app or a passkey. The response then carries `temp_token` instead of tokens and application keys."""
+    """Present and `true` when the account already has an authenticator app or a passkey and is already linked to the Didit console. The response then carries `temp_token` instead of tokens and application keys."""
 
     temp_token: str | None = None
     """Short-lived token for the second-factor step, sent only with `2fa_required`. It is not an access token."""

@@ -289,7 +289,7 @@ class IdVerificationVerifyResponseIdVerification(BaseModel):
     """Holder nationality (ISO 3166-1 alpha-3)."""
 
     extra_fields: dict[str, object] | None = None
-    """Document-specific extras that have no dedicated column (e.g. `first_surname`/`second_surname` on Spanish IDs, license classes on driving licenses)."""
+    """Document-specific extras that have no dedicated column (e.g. `first_surname`/`second_surname` on Spanish IDs, license classes on driving licenses). Documents that print the holder's parents add `father_name`/`mother_name` when each parent is labelled, `parent_1_name`/`parent_2_name` when they are not, or `parents_names` when they were read as a single text, plus the matching `*_document_number` when it is printed, and `legal_representative_name`/`legal_representative_document_number` for a minor's legal representative. A key is absent when the document does not print it."""
 
     mrz: IdVerificationVerifyResponseIdVerificationMrz | None = None
     """Parsed machine-readable zone. An **empty object** (`{}`) when the document has no MRZ or it could not be read - also check the `warnings` list in that case. Dates inside the MRZ use the raw `YYMMDD` format."""
