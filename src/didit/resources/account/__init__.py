@@ -95,6 +95,10 @@ class Account(SyncAPIResource):
 
         Register with the mailbox address without a `+tag`. If normalization removes a tag (for example, `you+test@yourdomain.com` becomes `you@yourdomain.com`), registration returns 400 with an `email` field error naming that address, before looking up an account. The response is the same whether the account exists or not. No account is created or changed and no code is sent. Only explicitly configured staging test mailboxes keep their tags; production does not allow this exception.
 
+        Registering an address whose mailbox is already verified (a mailbox confirmed with a code or through email verification, or an account whose owner set a password while signed in) changes nothing on that account and returns the same `201` response as a new registration, without issuing a confirmation code. The same `201` without a code is returned for an established account that has no password and has already signed in (for example one that signs in with an email link): no password is planted on it.
+
+        Registering a pending signup again (not verified yet and never signed in) returns `200` and emails a new code. The password in that request is staged for 1 hour: it supersedes earlier codes, and only that password works on `/programmatic/resend-otp/`. It becomes the account's password when the new code is verified.
+
         ``POST /programmatic/register/``
 
         Args:
@@ -133,7 +137,11 @@ class Account(SyncAPIResource):
     ) -> VerifyEmailResponse:
         """Verify Email and Issue Credentials.
 
-        Step 2 of onboarding. Exchanges the 6-char code for a verified account, a default org+app, and a JWT pair. Persist the returned `api_key`. An account that already has an authenticator app or a passkey gets the same second-factor step as the login instead: `2fa_required: true` and a `temp_token`, with no tokens and no application keys.
+        Step 2 of onboarding. Exchanges the 6-char code for a verified account, a default org+app, and a JWT pair. Persist the returned `api_key`. A pending signup that already has an authenticator app or a passkey, and is already linked to the Didit console, gets the same second-factor step as the login instead: `2fa_required: true` and a `temp_token`, with no tokens and no application keys. The staged password is not applied and no session is revoked. Without that console link, the code is rejected with HTTP 400.
+
+        On success, the password sent in the latest `/programmatic/register/` request becomes the account's password, and the account's earlier sessions and tokens are revoked.
+
+        A code is bound to the account and password present when it was issued: an otherwise unexpired code is rejected with HTTP 400 (`Invalid or expired verification code.`) if the pending password was replaced or cleared, if the account was erased or renamed in the meantime (replacing the earlier `User not found.` response), or if the account has already signed in. A newer code also supersedes it. Unbound codes issued before this binding change are invalidated on rollout; call `/programmatic/register/` again to get a fresh code (`/programmatic/resend-otp/` cannot resend for these signups).
 
         ``POST /programmatic/verify-email/``
 
@@ -173,7 +181,7 @@ class Account(SyncAPIResource):
     ) -> LoginResponse:
         """Programmatic Login.
 
-        Authenticate a verified email/password Didit account that belongs to at least one organization and receive an RS256 JWT pair (default lifetime 86400s). An account that belongs to no organization any more gets `400` `No organization found for this account.` even with the right credentials: retrying or changing the password does not help, the person has to join an organization first. Console-created email/password accounts can use this endpoint; OAuth-only console accounts must set a password first.
+        Authenticate a verified email/password Didit account that belongs to at least one organization and receive an RS256 JWT pair (default lifetime 86400s). An account that belongs to no organization any more gets `400` `No organization found for this account.` even with the right credentials: retrying or changing the password does not help, the person has to join an organization first. Console-created email/password accounts can use this endpoint; OAuth-only console accounts must set a password first. An account is verified when its email was confirmed with a code or through email verification, or when its owner set a password while signed in; any of these enables password sign-in.
 
         ``POST /programmatic/login/``
 
@@ -219,11 +227,15 @@ class Account(SyncAPIResource):
 
         The password is required on every resend request. Omitting it returns HTTP 400 with {"password": ["This field is required."]}; no code is sent.
 
+        An account whose mailbox ownership is already verified (a verified email address, including one confirmed through email verification, or an account whose owner set a password while signed in) is rejected with HTTP 400 instead of receiving a new code.
+
+        For a pending signup, the password must be the one sent in the latest `/programmatic/register/` request, and resend works only within 1 hour of the latest code issued by register or resend. After that hour, and for signups still pending from before this rule, resend returns HTTP 400 (`Invalid email or password.`): call `/programmatic/register/` again. An account that has already signed in cannot get a new code.
+
         ``POST /programmatic/resend-otp/``
 
         Args:
           email: Email of the pending (unverified) account.
-          password: Password chosen at registration.
+          password: Password sent in the latest `POST /programmatic/register/` request.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
           extra_body: Top-level JSON fields to add to this request's body.
@@ -292,6 +304,10 @@ class AsyncAccount(AsyncAPIResource):
 
         Register with the mailbox address without a `+tag`. If normalization removes a tag (for example, `you+test@yourdomain.com` becomes `you@yourdomain.com`), registration returns 400 with an `email` field error naming that address, before looking up an account. The response is the same whether the account exists or not. No account is created or changed and no code is sent. Only explicitly configured staging test mailboxes keep their tags; production does not allow this exception.
 
+        Registering an address whose mailbox is already verified (a mailbox confirmed with a code or through email verification, or an account whose owner set a password while signed in) changes nothing on that account and returns the same `201` response as a new registration, without issuing a confirmation code. The same `201` without a code is returned for an established account that has no password and has already signed in (for example one that signs in with an email link): no password is planted on it.
+
+        Registering a pending signup again (not verified yet and never signed in) returns `200` and emails a new code. The password in that request is staged for 1 hour: it supersedes earlier codes, and only that password works on `/programmatic/resend-otp/`. It becomes the account's password when the new code is verified.
+
         ``POST /programmatic/register/``
 
         Args:
@@ -330,7 +346,11 @@ class AsyncAccount(AsyncAPIResource):
     ) -> VerifyEmailResponse:
         """Verify Email and Issue Credentials.
 
-        Step 2 of onboarding. Exchanges the 6-char code for a verified account, a default org+app, and a JWT pair. Persist the returned `api_key`. An account that already has an authenticator app or a passkey gets the same second-factor step as the login instead: `2fa_required: true` and a `temp_token`, with no tokens and no application keys.
+        Step 2 of onboarding. Exchanges the 6-char code for a verified account, a default org+app, and a JWT pair. Persist the returned `api_key`. A pending signup that already has an authenticator app or a passkey, and is already linked to the Didit console, gets the same second-factor step as the login instead: `2fa_required: true` and a `temp_token`, with no tokens and no application keys. The staged password is not applied and no session is revoked. Without that console link, the code is rejected with HTTP 400.
+
+        On success, the password sent in the latest `/programmatic/register/` request becomes the account's password, and the account's earlier sessions and tokens are revoked.
+
+        A code is bound to the account and password present when it was issued: an otherwise unexpired code is rejected with HTTP 400 (`Invalid or expired verification code.`) if the pending password was replaced or cleared, if the account was erased or renamed in the meantime (replacing the earlier `User not found.` response), or if the account has already signed in. A newer code also supersedes it. Unbound codes issued before this binding change are invalidated on rollout; call `/programmatic/register/` again to get a fresh code (`/programmatic/resend-otp/` cannot resend for these signups).
 
         ``POST /programmatic/verify-email/``
 
@@ -370,7 +390,7 @@ class AsyncAccount(AsyncAPIResource):
     ) -> LoginResponse:
         """Programmatic Login.
 
-        Authenticate a verified email/password Didit account that belongs to at least one organization and receive an RS256 JWT pair (default lifetime 86400s). An account that belongs to no organization any more gets `400` `No organization found for this account.` even with the right credentials: retrying or changing the password does not help, the person has to join an organization first. Console-created email/password accounts can use this endpoint; OAuth-only console accounts must set a password first.
+        Authenticate a verified email/password Didit account that belongs to at least one organization and receive an RS256 JWT pair (default lifetime 86400s). An account that belongs to no organization any more gets `400` `No organization found for this account.` even with the right credentials: retrying or changing the password does not help, the person has to join an organization first. Console-created email/password accounts can use this endpoint; OAuth-only console accounts must set a password first. An account is verified when its email was confirmed with a code or through email verification, or when its owner set a password while signed in; any of these enables password sign-in.
 
         ``POST /programmatic/login/``
 
@@ -416,11 +436,15 @@ class AsyncAccount(AsyncAPIResource):
 
         The password is required on every resend request. Omitting it returns HTTP 400 with {"password": ["This field is required."]}; no code is sent.
 
+        An account whose mailbox ownership is already verified (a verified email address, including one confirmed through email verification, or an account whose owner set a password while signed in) is rejected with HTTP 400 instead of receiving a new code.
+
+        For a pending signup, the password must be the one sent in the latest `/programmatic/register/` request, and resend works only within 1 hour of the latest code issued by register or resend. After that hour, and for signups still pending from before this rule, resend returns HTTP 400 (`Invalid email or password.`): call `/programmatic/register/` again. An account that has already signed in cannot get a new code.
+
         ``POST /programmatic/resend-otp/``
 
         Args:
           email: Email of the pending (unverified) account.
-          password: Password chosen at registration.
+          password: Password sent in the latest `POST /programmatic/register/` request.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
           extra_body: Top-level JSON fields to add to this request's body.

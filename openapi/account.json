@@ -29,7 +29,7 @@
     "/programmatic/register/": {
       "post": {
         "summary": "Register Account",
-        "description": "Step 1 of programmatic onboarding. Creates a pending account and emails a 6-char code (10 min TTL). The address is checked before any account is created: one that cannot receive the code returns 400 `email_undeliverable`. Rate limits: 5/IP/hour, plus a shared hourly budget per network (/24 for IPv4, /64 for IPv6).\n\nRegister with the mailbox address without a `+tag`. If normalization removes a tag (for example, `you+test@yourdomain.com` becomes `you@yourdomain.com`), registration returns 400 with an `email` field error naming that address, before looking up an account. The response is the same whether the account exists or not. No account is created or changed and no code is sent. Only explicitly configured staging test mailboxes keep their tags; production does not allow this exception.",
+        "description": "Step 1 of programmatic onboarding. Creates a pending account and emails a 6-char code (10 min TTL). The address is checked before any account is created: one that cannot receive the code returns 400 `email_undeliverable`. Rate limits: 5/IP/hour, plus a shared hourly budget per network (/24 for IPv4, /64 for IPv6).\n\nRegister with the mailbox address without a `+tag`. If normalization removes a tag (for example, `you+test@yourdomain.com` becomes `you@yourdomain.com`), registration returns 400 with an `email` field error naming that address, before looking up an account. The response is the same whether the account exists or not. No account is created or changed and no code is sent. Only explicitly configured staging test mailboxes keep their tags; production does not allow this exception.\n\nRegistering an address whose mailbox is already verified (a mailbox confirmed with a code or through email verification, or an account whose owner set a password while signed in) changes nothing on that account and returns the same `201` response as a new registration, without issuing a confirmation code. The same `201` without a code is returned for an established account that has no password and has already signed in (for example one that signs in with an email link): no password is planted on it.\n\nRegistering a pending signup again (not verified yet and never signed in) returns `200` and emails a new code. The password in that request is staged for 1 hour: it supersedes earlier codes, and only that password works on `/programmatic/resend-otp/`. It becomes the account's password when the new code is verified.",
         "operationId": "programmatic_register",
         "x-didit-sdk": {
           "resource": "account",
@@ -68,7 +68,7 @@
         },
         "responses": {
           "200": {
-            "description": "An account with this email is already registered but not verified yet. A new 6-character verification code was emailed (valid for 10 minutes) and nothing else changes: the password sent in this request is ignored. Call `POST /programmatic/verify-email/` next with the new code.",
+            "description": "An account with this email is a pending signup: not verified yet and never signed in. A new 6-character verification code was emailed (valid for 10 minutes) and supersedes earlier codes. The password sent in this request is staged for 1 hour and replaces any earlier one for `/programmatic/resend-otp/`; it becomes the account's password only when the code is verified. Call `POST /programmatic/verify-email/` next with the new code.",
             "content": {
               "application/json": {
                 "schema": {
@@ -86,7 +86,7 @@
             }
           },
           "201": {
-            "description": "Registration successful. A 6-character alphanumeric verification code (e.g., `A3K9F2`) was emailed to the supplied address and is valid for 10 minutes. Call `POST /programmatic/verify-email/` next.",
+            "description": "Registration successful. A 6-character alphanumeric verification code (e.g., `A3K9F2`) was emailed to the supplied address and is valid for 10 minutes. Call `POST /programmatic/verify-email/` next. An already verified account, or an established account that has already signed in, gets this same response and no code.",
             "content": {
               "application/json": {
                 "schema": {
@@ -104,7 +104,7 @@
             }
           },
           "400": {
-            "description": "Validation error. The intended envelope is `{\"field\": [\"...\"]}` for field-level errors and `{\"detail\": \"...\"}` for business-rule errors (e.g. duplicate email). Password-strength rules currently respond with a bare array `[\"...\"]`, one rule at a time -- known server-side inconsistency; treat it as `{\"password\": [\"...\"]}` until fixed. When the address cannot receive the code (disposable, reserved or test domain, no mail server, a likely typo, or a previously bounced address), the body is `EmailUndeliverableError` with `code: \"email_undeliverable\"`; no account is created or changed. A tagged address whose tag would be removed returns a field-level `email` error; use the mailbox address named in the message.",
+            "description": "Validation error. The intended envelope is `{\"field\": [\"...\"]}` for field-level errors and `{\"detail\": \"...\"}` for business-rule errors. Password-strength rules currently respond with a bare array `[\"...\"]`, one rule at a time -- known server-side inconsistency; treat it as `{\"password\": [\"...\"]}` until fixed. When the address cannot receive the code (disposable, reserved or test domain, no mail server, a likely typo, or a previously bounced address), the body is `EmailUndeliverableError` with `code: \"email_undeliverable\"`; no account is created or changed. A tagged address whose tag would be removed returns a field-level `email` error; use the mailbox address named in the message.",
             "content": {
               "application/json": {
                 "schema": {
@@ -168,12 +168,6 @@
                     "value": [
                       "Password must contain at least one special character (!@#$%^&*()_+-=[]{}|;:,.<>?)."
                     ]
-                  },
-                  "Duplicate": {
-                    "summary": "Email already has an account",
-                    "value": {
-                      "detail": "An account with this email already exists."
-                    }
                   },
                   "EmailUndeliverable": {
                     "summary": "Address cannot receive email (disposable domain)",
@@ -278,7 +272,7 @@
     "/programmatic/verify-email/": {
       "post": {
         "summary": "Verify Email and Issue Credentials",
-        "description": "Step 2 of onboarding. Exchanges the 6-char code for a verified account, a default org+app, and a JWT pair. Persist the returned `api_key`. An account that already has an authenticator app or a passkey gets the same second-factor step as the login instead: `2fa_required: true` and a `temp_token`, with no tokens and no application keys.",
+        "description": "Step 2 of onboarding. Exchanges the 6-char code for a verified account, a default org+app, and a JWT pair. Persist the returned `api_key`. A pending signup that already has an authenticator app or a passkey, and is already linked to the Didit console, gets the same second-factor step as the login instead: `2fa_required: true` and a `temp_token`, with no tokens and no application keys. The staged password is not applied and no session is revoked. Without that console link, the code is rejected with HTTP 400.\n\nOn success, the password sent in the latest `/programmatic/register/` request becomes the account's password, and the account's earlier sessions and tokens are revoked.\n\nA code is bound to the account and password present when it was issued: an otherwise unexpired code is rejected with HTTP 400 (`Invalid or expired verification code.`) if the pending password was replaced or cleared, if the account was erased or renamed in the meantime (replacing the earlier `User not found.` response), or if the account has already signed in. A newer code also supersedes it. Unbound codes issued before this binding change are invalidated on rollout; call `/programmatic/register/` again to get a fresh code (`/programmatic/resend-otp/` cannot resend for these signups).",
         "operationId": "programmatic_verify_email",
         "x-didit-sdk": {
           "resource": "account",
@@ -310,7 +304,7 @@
         },
         "responses": {
           "200": {
-            "description": "Email verified. The response contains tokens for this auth API plus the brand-new application's `client_id` and `api_key`. Persist the `api_key` securely — it is the long-lived credential used by every verification API call. When the account already has an authenticator app or a passkey, the response carries `2fa_required: true`, a `temp_token`, `has_authenticator` and `has_passkeys` instead of tokens and application keys: finish the sign-in with the second factor, then read the organization and its applications from `/organizations/me/`.",
+            "description": "Email verified. The response contains tokens for this auth API plus the brand-new application's `client_id` and `api_key`. Persist the `api_key` securely — it is the long-lived credential used by every verification API call. When the account already has an authenticator app or a passkey and is already linked to the Didit console, the response carries `2fa_required: true`, a `temp_token`, `has_authenticator` and `has_passkeys` instead of tokens and application keys; the staged password is not applied and no session is revoked. Finish the sign-in with the second factor, then read the organization and its applications from `/organizations/me/`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -345,7 +339,7 @@
                     }
                   },
                   "SecondFactorRequired": {
-                    "summary": "The account already has an authenticator app or a passkey",
+                    "summary": "Second factor enrolled and linked to the Didit console: staged password not applied, no session revoked",
                     "value": {
                       "2fa_required": true,
                       "temp_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
@@ -358,7 +352,7 @@
             }
           },
           "400": {
-            "description": "Validation error. The intended envelope is `{\"field\": [\"...\"]}` for field-level problems and `{\"detail\": \"...\"}` for business-rule errors (e.g. user not found). Wrong-or-expired-code errors currently respond with a bare array `[\"Invalid or expired verification code.\"]` -- known server-side inconsistency; treat it as `{\"code\": [\"...\"]}` until fixed.",
+            "description": "Validation error. The intended envelope is `{\"field\": [\"...\"]}` for field-level problems and `{\"detail\": \"...\"}` for business-rule errors. Wrong-or-expired-code errors currently respond with a bare array `[\"Invalid or expired verification code.\"]` -- known server-side inconsistency; treat it as `{\"code\": [\"...\"]}` until fixed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -397,12 +391,6 @@
                     "value": [
                       "Invalid or expired verification code."
                     ]
-                  },
-                  "UserNotFound": {
-                    "summary": "No pending account for that email",
-                    "value": {
-                      "detail": "User not found."
-                    }
                   }
                 }
               }
@@ -515,7 +503,7 @@
     "/programmatic/login/": {
       "post": {
         "summary": "Programmatic Login",
-        "description": "Authenticate a verified email/password Didit account that belongs to at least one organization and receive an RS256 JWT pair (default lifetime 86400s). An account that belongs to no organization any more gets `400` `No organization found for this account.` even with the right credentials: retrying or changing the password does not help, the person has to join an organization first. Console-created email/password accounts can use this endpoint; OAuth-only console accounts must set a password first.",
+        "description": "Authenticate a verified email/password Didit account that belongs to at least one organization and receive an RS256 JWT pair (default lifetime 86400s). An account that belongs to no organization any more gets `400` `No organization found for this account.` even with the right credentials: retrying or changing the password does not help, the person has to join an organization first. Console-created email/password accounts can use this endpoint; OAuth-only console accounts must set a password first. An account is verified when its email was confirmed with a code or through email verification, or when its owner set a password while signed in; any of these enables password sign-in.",
         "operationId": "programmatic_login",
         "x-didit-sdk": {
           "resource": "account",
@@ -2083,7 +2071,7 @@
         "tags": [
           "Programmatic Auth"
         ],
-        "description": "Resend the 6-character verification code for an unverified programmatic account. Requires the account's email and password so only the owner can trigger a new code (no console Basic Auth). A fresh code replaces the previous one and is valid for 10 minutes.\n\nRate limits: a per-email cooldown of 60 seconds between resends (HTTP 429 with `Retry-After`), and the same 5-per-IP-per-hour and per-network hourly budgets as registration.\n\nThe password is required on every resend request. Omitting it returns HTTP 400 with {\"password\": [\"This field is required.\"]}; no code is sent.",
+        "description": "Resend the 6-character verification code for an unverified programmatic account. Requires the account's email and password so only the owner can trigger a new code (no console Basic Auth). A fresh code replaces the previous one and is valid for 10 minutes.\n\nRate limits: a per-email cooldown of 60 seconds between resends (HTTP 429 with `Retry-After`), and the same 5-per-IP-per-hour and per-network hourly budgets as registration.\n\nThe password is required on every resend request. Omitting it returns HTTP 400 with {\"password\": [\"This field is required.\"]}; no code is sent.\n\nAn account whose mailbox ownership is already verified (a verified email address, including one confirmed through email verification, or an account whose owner set a password while signed in) is rejected with HTTP 400 instead of receiving a new code.\n\nFor a pending signup, the password must be the one sent in the latest `/programmatic/register/` request, and resend works only within 1 hour of the latest code issued by register or resend. After that hour, and for signups still pending from before this rule, resend returns HTTP 400 (`Invalid email or password.`): call `/programmatic/register/` again. An account that has already signed in cannot get a new code.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2103,7 +2091,7 @@
                   },
                   "password": {
                     "type": "string",
-                    "description": "Password chosen at registration.",
+                    "description": "Password sent in the latest `POST /programmatic/register/` request.",
                     "example": "S3cure-Passw0rd!"
                   }
                 }
@@ -2146,7 +2134,7 @@
             }
           },
           "400": {
-            "description": "Missing required email or password, invalid email/password, or the email is already verified. A wrong password and an email with no account get the same `Invalid email or password.` response; `already verified` is returned only after the password has been verified.",
+            "description": "Missing required email or password, invalid email/password, or the email is already verified. A wrong or superseded password, an email with no account, a pending signup whose 1-hour window has ended and an unverified account that has already signed in get the same `Invalid email or password.` response (for an ended window, call `/programmatic/register/` again); `already verified` is returned only after the password has been verified.",
             "content": {
               "application/json": {
                 "examples": {
@@ -5802,7 +5790,7 @@
           },
           "2fa_required": {
             "type": "boolean",
-            "description": "Present and `true` when the account already has an authenticator app or a passkey. The response then carries `temp_token` instead of tokens and application keys.",
+            "description": "Present and `true` when the account already has an authenticator app or a passkey and is already linked to the Didit console. The response then carries `temp_token` instead of tokens and application keys.",
             "example": true
           },
           "temp_token": {
@@ -6176,7 +6164,7 @@
               }
             },
             "example": {
-              "detail": "An account with this email already exists."
+              "detail": "This email can't receive messages. Please use a different email address."
             }
           },
           {
