@@ -74,7 +74,7 @@ class TransactionListTravelRule(BaseModel):
     """Beneficiary party. For an inbound transfer the counterparty's values are masked until ownership is confirmed."""
 
     name_match: dict[str, object] | None = None
-    """The name comparison that decided the transfer (score and strictness). Null until one ran. The compared names are masked together with the parties."""
+    """`matched` tells you whether the names matched. When another organization supplies the name for comparison, you receive only `matched`. Comparisons against your own records can include `score` and other details. `name_match` is null until a comparison runs."""
 
     data_match: TravelRuleDataMatch | None = None
     """Field-by-field comparison of the transfer's party data with what the other side knows about the wallet holder. It names fields and results, never values, so it stays readable while the counterparty's data is masked. Null until a comparison ran."""
