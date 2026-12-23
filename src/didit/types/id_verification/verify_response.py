@@ -192,7 +192,7 @@ class IdVerificationVerifyResponseIdVerificationWarnings(BaseModel):
     """Feature that raised the warning. Always `ID_VERIFICATION` on this endpoint."""
 
     additional_data: dict[str, object] | None = None
-    """Extra context for some risks (e.g. `POSSIBLE_DUPLICATED_USER` includes `duplicated_session_id`); `null` for most. `DOCUMENT_SIDES_MISMATCH` carries `{"front_back_holder_names_differ": true}` when the names printed on the two sides share no word; that evidence never contains either name. `DATA_INCONSISTENT` carries `mismatched_fields` (the field names) and what each side printed under `front` and `back`."""
+    """Extra context for some risks; `null` for most. `DOCUMENT_SIDES_MISMATCH` carries `{"front_back_holder_names_differ": true}` when the names printed on the two sides share no word; that evidence never contains either name. `DATA_INCONSISTENT` carries `mismatched_fields` (the field names) and what each side printed under `front` and `back`. `POSSIBLE_DUPLICATED_USER` carries `{duplicated_session_id, duplicated_session_number, api_service}`, the one duplicate session named: a session that was `Approved` when the check ran if there is one, otherwise the most recent. Reports saved before this change (December 2026) always name the most recent."""
 
     log_type: Literal["error", "warning", "information"] | str | None = None
     """Severity. `error` warnings drive `status` to `Declined`; without one, `warning` drives `status` to `In Review` (`DOCUMENT_LIVENESS_NOT_COMPUTED`, when the requested forgery check produced no usable score, and `DOCUMENT_SIDES_MISMATCH`, when the `back_image` repeats the front); `information` entries are advisory and never change the status."""
