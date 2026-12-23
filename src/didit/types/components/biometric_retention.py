@@ -9,10 +9,10 @@ __all__ = ["BiometricRetention"]
 
 
 class BiometricRetention(BaseModel):
-    """When the live biometric data of this session is deleted."""
+    """When the live biometric data of this session is scheduled to be deleted."""
 
     jurisdictions: list[str]
     """Codes of the US states whose biometric rules set a deletion limit for this person (`US` when the state is unknown). Empty when none applies."""
 
     deletes_at: _dt.datetime | None
-    """The date the live biometric data (face images and templates) of this session is deleted, from your application's retention setting and, where one applies, the legal limit for the person's jurisdiction. `null` when no date applies yet."""
+    """The scheduled deletion date of the live biometric data (face images and templates) of this session, from your application's retention setting and, where one applies, the legal limit for the person's jurisdiction. `null` when no date applies yet."""

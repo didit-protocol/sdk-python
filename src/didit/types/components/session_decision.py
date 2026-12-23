@@ -4137,7 +4137,7 @@ class SessionDecision(BaseModel):
     """The item's latest Investigator review, or null when it never had one. Carried by the V3 session and business session decision (and so by `status.updated` webhooks)."""
 
     biometric_retention: BiometricRetention | None = None
-    """When the live biometric data of this session is deleted."""
+    """When the live biometric data of this session is scheduled to be deleted."""
 
     fraud_check: dict[str, object] | None = None
     """The result of a Fraud Check API call. `null` for every other session."""
