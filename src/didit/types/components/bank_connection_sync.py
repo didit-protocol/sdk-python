@@ -21,7 +21,7 @@ class BankConnectionSync(BaseModel):
     """Result of the first sync. The connection becomes `active` on `succeeded` or `partial`, and `failed` when no account succeeded."""
 
     initial_complete: bool
-    """`true` only when `initial_status` is `succeeded`: accounts, balances and recent transactions are readable."""
+    """`true` only when `initial_status` is `succeeded`: accounts and recent transactions are readable, along with balances on routes that fetch balances automatically (on routes where balances are fetched only on explicit on-demand refresh, balances populate on the first refresh)."""
 
     history_complete: bool
     """`true` when the history backfill ended, for any reason. Ranges it could not get are in each account's `history_coverage.missing_ranges`."""
@@ -42,4 +42,4 @@ class BankConnectionSync(BaseModel):
     """How many times a day the automatic sync runs for this connection, between one and four depending on the bank. Where the bank allows more unattended reads, at least two a day always remain for live syncs."""
 
     live_syncs_left_today: int | None
-    """How many live syncs (`refresh_connection`) are left today within the bank's limit: the tightest budget's `remaining`. `null` where the bank sets no limit. Live syncs are included in the monthly price."""
+    """How many live syncs (`refresh_connection`) are left today within the bank's limit: the tightest budget's `remaining`. `null` where the bank sets no daily limit. Included in the monthly price in the UK and Europe; optional and billed per refreshed account where on-demand refreshes are priced separately (such as $0.15 per refreshed account in the United States)."""

@@ -39,7 +39,7 @@ class BankSignInPricingOngoing(BaseModel):
     """`true` only where at least one bank offers ongoing access in this country."""
 
     price_usd_per_month: str | None
-    """List price per active connection per calendar month, a decimal string with 4 decimals in USD. `null` when not available. Ongoing access is billed per active connection per month, with every account, reads, refreshes within the bank's limits and renewals included; the current price is on the pricing page (https://docs.didit.me/getting-started/pricing). Amounts in examples are illustrative; the price for a country is shown on the pricing page."""
+    """List price per active connection per calendar month, a decimal string with 4 decimals in USD. `null` when not available. Ongoing access is billed per active connection per month with every account, automatic updates, API reads and renewals included. In the UK and Europe, on-demand refreshes within bank limits are included in the monthly price; in markets with separate paid on-demand refreshes (such as the United States), optional on-demand refreshes are billed separately per refreshed account and are not returned as a separate field in this schema - see https://docs.didit.me/getting-started/bank-verification-pricing for current per-account refresh list prices and https://docs.didit.me/getting-started/pricing for country monthly prices. Amounts in examples are illustrative."""
 
 
 class BankSignInPricing(BaseModel):

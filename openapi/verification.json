@@ -6645,7 +6645,7 @@
                       "DECLINE"
                     ],
                     "default": "DECLINE",
-                    "description": "What to do when extracted data is internally inconsistent: `DATA_INCONSISTENT`, `MRZ_AND_DATA_EXTRACTED_FROM_OCR_NOT_SAME` (visual zone disagrees with the MRZ), or `DOCUMENT_NAME_DIFFERENT_FROM_OTHER_APPROVED_DOCUMENTS`."
+                    "description": "What to do when extracted data is internally inconsistent: `DATA_INCONSISTENT`, `MRZ_AND_DATA_EXTRACTED_FROM_OCR_NOT_SAME` (visual zone disagrees with the MRZ), or `DOCUMENT_NAME_DIFFERENT_FROM_OTHER_APPROVED_DOCUMENTS`. It also governs `DOCUMENT_SIDES_MISMATCH` when its `additional_data` is `{\"front_back_holder_names_differ\": true}`, raised when the name printed on the front shares no word with the name printed on the back, so the two sides appear to belong to two different people (the check applies to a front and back sent separately and to one file holding both sides). With the default `DECLINE` the request is `Declined`; with `NO_ACTION` the warning stays informational. A `back_image` that is a second photograph of the front (`additional_data` `{\"back_side_repeats_front_capture\": true}`) sets `status` to `In Review`, which this setting does not change and which never overrides a `Declined`. Any other `DOCUMENT_SIDES_MISMATCH` without the holder-name evidence is informational on this endpoint."
                   },
                   "critical_field_occlusion_action": {
                     "type": "string",
@@ -7436,7 +7436,7 @@
                             "properties": {
                               "risk": {
                                 "type": "string",
-                                "description": "Machine-readable risk code. Always-decline risks: `DOCUMENT_EXPIRED`, `MINIMUM_AGE_NOT_MET`, `PORTRAIT_IMAGE_NOT_DETECTED`, `SCREEN_CAPTURE_DETECTED`, `PRINTED_COPY_DETECTED`, `PORTRAIT_MANIPULATION_DETECTED`, `PUBLIC_DOCUMENT_IMAGE_DETECTED`, `SPECIMEN_DOCUMENT_DETECTED`, `INVALID_DATE`, `COULD_NOT_RECOGNIZE_DOCUMENT` (400-only, never a warning), `DOCUMENT_NUMBER_NOT_DETECTED`, `COULD_NOT_DETECT_DOCUMENT_TYPE`, `NAME_NOT_DETECTED`, `DATE_OF_BIRTH_NOT_DETECTED`. Governed by request options: `MRZ_NOT_DETECTED` / `MRZ_VALIDATION_FAILED` (`invalid_mrz_action`), `DATA_INCONSISTENT` / `MRZ_AND_DATA_EXTRACTED_FROM_OCR_NOT_SAME` / `DOCUMENT_NAME_DIFFERENT_FROM_OTHER_APPROVED_DOCUMENTS` (`inconsistent_data_action`), `EXPIRATION_DATE_NOT_DETECTED` (`expiration_date_not_detected_action`). Other risks (e.g. `POSSIBLE_DUPLICATED_USER`) are informational. `SELFIE_MATCH_NOT_COMPUTED` is never raised on this endpoint, which has no front camera image. `DOCUMENT_LIVENESS_NOT_COMPUTED` is raised when `perform_document_liveness=true` but the forgery check returned no usable score; it sets `status` to `In Review`. `DOCUMENT_SIDES_MISMATCH` is informational when the two images do not belong to the same document. When the `back_image` is a second photograph of the front, it sets `status` to `In Review`. `COULD_NOT_DETECT_DOCUMENT_TYPE` is also returned when the front of the document does not match a known official document design with high confidence, for example an edited or computer-generated document, or a design that is not supported yet. `SPECIMEN_DOCUMENT_DETECTED` is returned when the document is a specimen or sample rather than a document issued to a person, for example with the word SPECIMEN or SAMPLE printed on it, and it declines the request.",
+                                "description": "Machine-readable risk code. Always-decline risks: `DOCUMENT_EXPIRED`, `MINIMUM_AGE_NOT_MET`, `PORTRAIT_IMAGE_NOT_DETECTED`, `SCREEN_CAPTURE_DETECTED`, `PRINTED_COPY_DETECTED`, `PORTRAIT_MANIPULATION_DETECTED`, `PUBLIC_DOCUMENT_IMAGE_DETECTED`, `SPECIMEN_DOCUMENT_DETECTED`, `INVALID_DATE`, `COULD_NOT_RECOGNIZE_DOCUMENT` (400-only, never a warning), `DOCUMENT_NUMBER_NOT_DETECTED`, `COULD_NOT_DETECT_DOCUMENT_TYPE`, `NAME_NOT_DETECTED`, `DATE_OF_BIRTH_NOT_DETECTED`. Governed by request options: `MRZ_NOT_DETECTED` / `MRZ_VALIDATION_FAILED` (`invalid_mrz_action`), `DATA_INCONSISTENT` / `MRZ_AND_DATA_EXTRACTED_FROM_OCR_NOT_SAME` / `DOCUMENT_NAME_DIFFERENT_FROM_OTHER_APPROVED_DOCUMENTS` (`inconsistent_data_action`), `DOCUMENT_SIDES_MISMATCH` when its `additional_data` is `{\"front_back_holder_names_differ\": true}` (`inconsistent_data_action`), `EXPIRATION_DATE_NOT_DETECTED` (`expiration_date_not_detected_action`). Other risks (e.g. `POSSIBLE_DUPLICATED_USER`) are informational. `SELFIE_MATCH_NOT_COMPUTED` is never raised on this endpoint, which has no front camera image. `DOCUMENT_LIVENESS_NOT_COMPUTED` is raised when `perform_document_liveness=true` but the forgery check returned no usable score; it sets `status` to `In Review`. Apart from that holder-name evidence, `DOCUMENT_SIDES_MISMATCH` is informational when the two images do not belong to the same document. When the `back_image` is a second photograph of the front, it sets `status` to `In Review`. `COULD_NOT_DETECT_DOCUMENT_TYPE` is also returned when the front of the document does not match a known official document design with high confidence, for example an edited or computer-generated document, or a design that is not supported yet. `SPECIMEN_DOCUMENT_DETECTED` is returned when the document is a specimen or sample rather than a document issued to a person, for example with the word SPECIMEN or SAMPLE printed on it, and it declines the request.",
                                 "example": "DOCUMENT_EXPIRED"
                               },
                               "feature": {
@@ -7450,7 +7450,7 @@
                                 "type": "object",
                                 "nullable": true,
                                 "additionalProperties": true,
-                                "description": "Extra context for some risks (e.g. `POSSIBLE_DUPLICATED_USER` includes `duplicated_session_id`); `null` for most."
+                                "description": "Extra context for some risks (e.g. `POSSIBLE_DUPLICATED_USER` includes `duplicated_session_id`); `null` for most. `DOCUMENT_SIDES_MISMATCH` carries `{\"front_back_holder_names_differ\": true}` when the names printed on the two sides share no word; that evidence never contains either name. `DATA_INCONSISTENT` carries `mismatched_fields` (the field names) and what each side printed under `front` and `back`."
                               },
                               "log_type": {
                                 "type": "string",
@@ -16446,7 +16446,7 @@
                               "additional_data": {
                                 "type": "object",
                                 "nullable": true,
-                                "description": "Extra context for the warning, when available."
+                                "description": "Extra context for the warning, when available. On `COULD_NOT_PERFORM_DATABASE_VALIDATION`, `services` lists each check that ran without a usable answer, once, and `reason`, when present, is the warning's `long_description`. Beside `DATABASE_VALIDATION_NO_MATCH`, `reason` gives each listed check's own reason, or else the cause its `outcome_code` names: `INCONCLUSIVE`, the search ran but could not confirm or rule out a match; `BIOMETRIC_IMAGE_UNUSABLE`, the source could not use the submitted data; `REGISTRY_UNAVAILABLE` or `REGISTRY_ERROR`, the source did not return a result; `INVALID_INPUT` or `INVALID_DOCUMENT_FORMAT`, the source refused the submitted data; a missing or other outcome, the source did not return a definitive result. See [Database Validation warnings](/core-technology/database-validation/database-validation-warnings#which-checks-the-could-not-perform-warning-lists)."
                               },
                               "log_type": {
                                 "type": "string",
@@ -108878,7 +108878,7 @@
     "/v3/bank/connections/{id}/refresh/": {
       "post": {
         "summary": "Refresh a bank connection",
-        "description": "Syncs now: reads the bank for new data at any moment. Answers `202` with the `sync_id`; if a sync is already running you get that same `sync_id`, not a second job. With `\"wait\": true` in the body, or the header `Prefer: wait=<seconds>` (up to 25), the call holds for up to 25 seconds and answers `200` with the finished sync (`outcome`, the per-account counts and `balances_changed`), so one request returns fresh data. If the bank has not answered in that time it answers `202`: read the sync with `get_sync_run` using the `sync_id`, or subscribe to `bank.sync.completed`. `bank.data.updated` follows only when the sync stores changes.\n\nLive syncs are included in the monthly price of the connection, like the automatic syncs: nothing extra is charged. The only limit is the bank's. Banks limit reads without the person present, for example to four a day (the Didit Test Bank in sandbox does the same). The automatic syncs of the day (`sync.frequency_per_day`) are set aside first and the rest are yours, so `sync.budgets` shows what is left and `sync.live_syncs_left_today` how many live syncs remain today. The automatic schedule never uses the last two reads of a day, so two live syncs always remain. When the budget is used up the call answers `429 refresh_limit_reached` with `Retry-After` (the seconds until the budget resets, 1 to 86400) and a `sync` object with `live_syncs_left_today` and `budgets`. The limit is a ceiling set by the bank, not a promise of a number of syncs.\n\nThe bank also asks to rest after every read of a connection, whoever made it (a few minutes, 15 on most banks): a call inside that rest answers `429 refresh_too_soon` with `Retry-After` set to the end of the rest, in seconds, and the same `sync` object. It costs nothing and does not touch the day's budget, so wait `Retry-After` and call again; `refresh_limit_reached` means the day's budget is used up and the wait runs to its reset. An automatic sync that meets the rest is skipped without a failure and runs again after it.\n\nWhen a sync stores changes, `bank.data.updated` tells you; then read the change feed.\n\nNeeds an API key with write access to Bank data, because this operation changes something: a full-access key has it, and a scoped key needs `bank-data` write in its scopes. Otherwise the call answers `403 bank_data_access_denied`.\n\nRefreshing a deleted connection answers `409 connection_not_active`. A one-time connection is read once and its access then ends, so refreshing it answers `409 one_time_connection`: create a new link to read the bank again.",
+        "description": "Syncs now: reads the bank for new data at any moment. Answers `202` with the `sync_id`; if a sync is already running you get that same `sync_id`, not a second job. With `\"wait\": true` in the body, or the header `Prefer: wait=<seconds>` (up to 25), the call holds for up to 25 seconds and answers `200` with the finished sync (`outcome`, the per-account counts and `balances_changed`), so one request returns fresh data. If the bank has not answered in that time it answers `202`: read the sync with `get_sync_run` using the `sync_id`, or subscribe to `bank.sync.completed`. `bank.data.updated` follows only when the sync stores changes.\n\nIn the UK and Europe, live syncs are included in the monthly price of the connection, like automatic syncs: nothing extra is charged. In markets with paid on-demand refreshes (such as the United States, at $0.15 per refreshed account at list price), automatic transaction updates (when `transactions` is in `scopes_granted`) are included in the monthly fee while calling this endpoint refreshes the connection's granted resources (`scopes_granted`, such as `balances` and `transactions`) on demand and bills per refreshed account (plan discounts and contract rates apply; sandbox is $0). Before queueing or dispatching a paid refresh, Didit verifies pricing and balance coverage for the connection's open accounts and answers `402 insufficient_credits` (`next_action: \"top_up_balance\"`; self-service organizations top up in the Console) if uncovered, or `403 contract_rate_missing` if your organization has no chargeable price above the route cost floor for paid refreshes, without queueing a run or touching your budget. If balance drops after the run is queued and before the refresh is dispatched, the asynchronous run fails with `error.code: \"insufficient_balance\"` (readable via `get_sync_run` using the `bank.sync.completed` webhook's `sync_id`, or on a waited `200` response), refunds the daily refresh budget unit, and leaves the active connection running. Paid on-demand refreshes are charged when the refresh request is accepted, even if the bank fetch later fails or times out; if a refresh is already running or fails before dispatch, nothing is charged, and if only some accounts are accepted before an error on a later account, only the accepted accounts are billed. Billed on-demand refreshes appear in Console Settings -> Billing and plan -> Usage as Bank data on-demand refresh.\n\nBanks limit reads without the person present, for example to four a day (the Didit Test Bank in sandbox does the same). The automatic syncs of the day (`sync.frequency_per_day`) are set aside first and the rest are yours, so `sync.budgets` shows what is left and `sync.live_syncs_left_today` how many live syncs remain today. The automatic schedule never uses the last two reads of a day where a shared daily limit applies, so two live syncs remain. When the budget is used up the call answers `429 refresh_limit_reached` with `Retry-After` (the seconds until the budget resets, 1 to 86400) and a `sync` object with `live_syncs_left_today` and `budgets`. The limit is a ceiling set by the bank, not a promise of a number of syncs.\n\nThe bank also asks to rest after every read of a connection, whoever made it (a few minutes, 15 on most banks): a call inside that rest answers `429 refresh_too_soon` with `Retry-After` set to the end of the rest, in seconds, and the same `sync` object. It costs nothing and does not touch the day's budget, so wait `Retry-After` and call again; `refresh_limit_reached` means the day's budget is used up and the wait runs to its reset. An automatic sync that meets the rest is skipped without a failure and runs again after it.\n\nWhen a sync stores changes, `bank.data.updated` tells you; then read the change feed.\n\nNeeds an API key with write access to Bank data, because this operation changes something: a full-access key has it, and a scoped key needs `bank-data` write in its scopes. Otherwise the call answers `403 bank_data_access_denied`.\n\nRefreshing a deleted connection answers `409 connection_not_active`. A one-time connection is read once and its access then ends, so refreshing it answers `409 one_time_connection`: create a new link to read the bank again.\n\nOn connections whose route fetches balances only on explicit on-demand refresh, calling this endpoint while an automatic sync is already queued or running answers `409 sync_in_progress` (`next_action: \"retry_later\"`) without spending refresh budget; retry once the automatic sync finishes.",
         "operationId": "refreshBankConnection",
         "tags": [
           "Bank Data"
@@ -109003,8 +109003,62 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "402": {
+            "description": "Balance cannot cover this paid on-demand refresh (`open_accounts x unit_price`). Nothing is queued or charged; automatic scheduled syncs continue unaffected. Self-service organizations top up their balance in the Console; an organization billed through [AWS Marketplace](/console/billing#pay-through-aws-marketplace) cannot top up.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankDataError"
+                },
+                "examples": {
+                  "Insufficient credits": {
+                    "summary": "Insufficient credits for paid on-demand refresh",
+                    "value": {
+                      "code": "insufficient_credits",
+                      "message": "Your balance does not cover this request. Top up your balance to continue.",
+                      "request_id": "3f6a1c8e-92b5-4d07-a1e3-8c4b7f0d2e59",
+                      "field": null,
+                      "next_action": "top_up_balance",
+                      "retry_after": null
+                    }
+                  }
+                }
+              }
+            }
+          },
           "403": {
-            "$ref": "#/components/responses/BankDataAccessDenied"
+            "description": "Refused: your organization has no chargeable refresh rate above the route cost floor, or a scoped key does not name Bank data in its scopes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankDataError"
+                },
+                "examples": {
+                  "No chargeable refresh rate": {
+                    "summary": "No chargeable refresh rate",
+                    "value": {
+                      "code": "contract_rate_missing",
+                      "message": "Your contract has no rate for bank data in this country.",
+                      "request_id": "3f6a1c8e-92b5-4d07-a1e3-8c4b7f0d2e59",
+                      "field": null,
+                      "next_action": null,
+                      "retry_after": null
+                    }
+                  },
+                  "Bank data not allowed": {
+                    "summary": "Bank data not allowed",
+                    "value": {
+                      "code": "bank_data_access_denied",
+                      "message": "Bank data calls need an API key that carries the Bank data permission.",
+                      "request_id": "3f6a1c8e-92b5-4d07-a1e3-8c4b7f0d2e59",
+                      "field": null,
+                      "next_action": "enable_bank_data_access",
+                      "retry_after": null
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "description": "The resource does not exist in this application and environment.",
@@ -109030,7 +109084,7 @@
             }
           },
           "409": {
-            "description": "The connection cannot be refreshed: `connection_not_active` (revoked, paused, failed or deleted), `consent_expired` (renew it first) or `one_time_connection` (a one-time read has ended: create a new link).",
+            "description": "The connection cannot be refreshed: `connection_not_active` (revoked, paused, failed or deleted), `consent_expired` (renew it first), `one_time_connection` (a one-time read has ended: create a new link), or `sync_in_progress` (an automatic sync is already running on an on-demand-refresh connection: wait for it to finish and retry).",
             "content": {
               "application/json": {
                 "schema": {
@@ -109067,6 +109121,17 @@
                       "request_id": "3f6a1c8e-92b5-4d07-a1e3-8c4b7f0d2e59",
                       "field": null,
                       "next_action": "create_link",
+                      "retry_after": null
+                    }
+                  },
+                  "Sync in progress": {
+                    "summary": "Automatic sync in progress",
+                    "value": {
+                      "code": "sync_in_progress",
+                      "message": "An automatic sync is already running for this connection. Wait for it to finish and request the refresh again.",
+                      "request_id": "3f6a1c8e-92b5-4d07-a1e3-8c4b7f0d2e59",
+                      "field": null,
+                      "next_action": "retry_later",
                       "retry_after": null
                     }
                   }
@@ -111233,7 +111298,7 @@
     "/v3/bank/accounts/{account_id}/balances/": {
       "get": {
         "summary": "Get account balances",
-        "description": "Returns the typed balances of an account with their reference dates. Balances are replaced at each sync.\n\nNeeds an API key with read access to Bank data: a full-access key has it, and a scoped key needs `bank-data` read in its scopes. Otherwise the call answers `403 bank_data_access_denied`. A request without an API key (client credentials) is refused on raw data with the same `403`.",
+        "description": "Returns the typed balances of an account with their reference dates and nullable top-level `last_synced_at` fetch timestamp (`null` when no balance has been fetched yet). Balances are replaced at each sync in the UK and Europe; in the United States, balances are fetched only when you call an optional paid on-demand refresh (`refresh_connection`, when `balances` is in `scopes_granted`).\n\nNeeds an API key with read access to Bank data: a full-access key has it, and a scoped key needs `bank-data` read in its scopes. Otherwise the call answers `403 bank_data_access_denied`. A request without an API key (client credentials) is refused on raw data with the same `403`.",
         "operationId": "getBankAccountBalances",
         "tags": [
           "Bank Data"
@@ -140234,7 +140299,7 @@
                       "additional_data": {
                         "type": "object",
                         "nullable": true,
-                        "description": "Additional contextual data about the warning. For a risk the capture's integrity reports raise (`FRAME_INJECTION_SUSPECTED`, `INJECTION_ATTACK_DETECTED`, `VIRTUAL_CAMERA_DETECTED`, `EXTERNAL_CAPTURE_DEVICE_DETECTED`, `SCREEN_CAPTURE_DURING_CAPTURE`, and `DEVICE_ROOTED_OR_JAILBROKEN` or `DEVICE_APP_TAMPERED` when the app attestation of a capture's report failed) it holds what those reports showed: `source` (`capture_integrity`), `reasons`, `captures`, `platforms` and `records`, at the top of the object or, when another signal raised the warning, under `capture_integrity`. `reasons`, `captures` and `platforms` each hold at most 32 distinct values. The values of the reports Didit stored come first, oldest first, then those of reports past the session's report limit, which Didit counts without storing them, whatever order the reports arrived in; reasons Didit derived on its own servers are kept before reasons the client reported. A warning keeps the values it already holds when later reports add more. `records` is the number of reports that raised the risk, stored or not, and is not limited."
+                        "description": "Additional contextual data about the warning. `DOCUMENT_SIDES_MISMATCH` carries `{\"front_back_holder_names_differ\": true}` when the names printed on the front and back share no word (the evidence never contains either name). `DATA_INCONSISTENT` carries `mismatched_fields` and the values each side printed under `front` and `back`; on a workflow whose Returned data excludes a field, the quoted values of that field are omitted from the warning, while `mismatched_fields` still lists the field names. For a risk the capture's integrity reports raise (`FRAME_INJECTION_SUSPECTED`, `INJECTION_ATTACK_DETECTED`, `VIRTUAL_CAMERA_DETECTED`, `EXTERNAL_CAPTURE_DEVICE_DETECTED`, `SCREEN_CAPTURE_DURING_CAPTURE`, and `DEVICE_ROOTED_OR_JAILBROKEN` or `DEVICE_APP_TAMPERED` when the app attestation of a capture's report failed) it holds what those reports showed: `source` (`capture_integrity`), `reasons`, `captures`, `platforms` and `records`, at the top of the object or, when another signal raised the warning, under `capture_integrity`. `reasons`, `captures` and `platforms` each hold at most 32 distinct values. The values of the reports Didit stored come first, oldest first, then those of reports past the session's report limit, which Didit counts without storing them, whatever order the reports arrived in; reasons Didit derived on its own servers are kept before reasons the client reported. A warning keeps the values it already holds when later reports add more. `records` is the number of reports that raised the risk, stored or not, and is not limited."
                       },
                       "log_type": {
                         "type": "string",
@@ -143145,7 +143210,8 @@
                       },
                       "additional_data": {
                         "type": "object",
-                        "nullable": true
+                        "nullable": true,
+                        "description": "Extra context for the warning, when available. On `COULD_NOT_PERFORM_DATABASE_VALIDATION`, `services` lists each check that ran without a usable answer, once, and `reason`, when present, is the warning's `long_description`. Beside `DATABASE_VALIDATION_NO_MATCH`, `reason` gives each listed check's own reason, or else the cause its `outcome_code` names: `INCONCLUSIVE`, the search ran but could not confirm or rule out a match; `BIOMETRIC_IMAGE_UNUSABLE`, the source could not use the submitted data; `REGISTRY_UNAVAILABLE` or `REGISTRY_ERROR`, the source did not return a result; `INVALID_INPUT` or `INVALID_DOCUMENT_FORMAT`, the source refused the submitted data; a missing or other outcome, the source did not return a definitive result. See [Database Validation warnings](/core-technology/database-validation/database-validation-warnings#which-checks-the-could-not-perform-warning-lists)."
                       },
                       "log_type": {
                         "type": "string"
@@ -145262,7 +145328,7 @@
             "type": "object",
             "nullable": true,
             "additionalProperties": true,
-            "description": "Graph structure of the workflow (nodes and edges). `null` for simple workflows. Rule conditions in the graph, and in the workflow's feature status rules, name workflow field paths. Two Proof of Address PDF forensics paths read the same decision that raises `SUSPECTED_DOCUMENT_MANIPULATION`: `poa.overlay_manipulation_detected` is `true` when text re-typeset over the PDF is a standing finding, and `poa.image_anomalies_detected` is `true` when an image pasted into the PDF is a standing finding corroborated by editing evidence. Both are `false` when nothing was found or the finding was withheld or not corroborated, and empty for image uploads (JPEG or PNG), which get no PDF structure analysis. A rule saved under the former paths `poa.document_metadata.overlay_manipulation.detected` and `poa.document_metadata.image_anomalies.detected` is returned under these paths and evaluates the same way. Each feature node's `config` holds the keys described under `SimpleWorkflowFeature.config` and the [feature configs reference](/management-api/workflows/feature-configs), for example the OCR node's `document_not_fully_visible_action` (`DECLINE`, `REVIEW` or `NO_ACTION`, default `NO_ACTION`)."
+            "description": "Graph structure of the workflow (nodes and edges). `null` for simple workflows. Rule conditions in the graph, and in the workflow's feature status rules, name workflow field paths. Two Proof of Address PDF forensics paths read the same decision that raises `SUSPECTED_DOCUMENT_MANIPULATION`: `poa.overlay_manipulation_detected` is `true` when text re-typeset over the PDF is a standing finding, and `poa.image_anomalies_detected` is `true` when an image pasted into the PDF is a standing finding corroborated by editing evidence. Both are `false` when nothing was found or the finding was withheld or not corroborated, and empty for image uploads (JPEG or PNG), which get no PDF structure analysis. A rule saved under the former paths `poa.document_metadata.overlay_manipulation.detected` and `poa.document_metadata.image_anomalies.detected` is returned under these paths and evaluates the same way. Each feature node's `config` holds the keys described under `SimpleWorkflowFeature.config` and the [feature configs reference](/management-api/workflows/feature-configs), for example the OCR node's `document_not_fully_visible_action` (`DECLINE`, `REVIEW` or `NO_ACTION`, default `NO_ACTION`). An OCR node that lists `image_capture_methods_allowed` uses exactly that list, and an empty list `[]` means camera only. An OCR node that omits the key uses the workflow's own `image_capture_methods_allowed`."
           },
           "features": {
             "type": "string",
@@ -156078,7 +156144,7 @@
               },
               "price_usd_per_month": {
                 "type": "string",
-                "description": "List price per active connection per calendar month, a decimal string with 4 decimals in USD. `null` when not available. Ongoing access is billed per active connection per month, with every account, reads, refreshes within the bank's limits and renewals included; the current price is on the pricing page (https://docs.didit.me/getting-started/pricing). Amounts in examples are illustrative; the price for a country is shown on the pricing page.",
+                "description": "List price per active connection per calendar month, a decimal string with 4 decimals in USD. `null` when not available. Ongoing access is billed per active connection per month with every account, automatic updates, API reads and renewals included. In the UK and Europe, on-demand refreshes within bank limits are included in the monthly price; in markets with separate paid on-demand refreshes (such as the United States), optional on-demand refreshes are billed separately per refreshed account and are not returned as a separate field in this schema - see https://docs.didit.me/getting-started/bank-verification-pricing for current per-account refresh list prices and https://docs.didit.me/getting-started/pricing for country monthly prices. Amounts in examples are illustrative.",
                 "pattern": "^-?\\d+(\\.\\d+)?$",
                 "nullable": true
               }
@@ -161945,6 +162011,7 @@
               "access_removed",
               "refresh_limit_reached",
               "refresh_too_soon",
+              "sync_in_progress",
               "cursor_expired",
               "page_expired",
               "invalid_cursor",
@@ -162165,7 +162232,7 @@
               "renewal_window_expired",
               "first_sync_failed"
             ],
-            "description": "Why the link failed. A failed link is not an HTTP error: the link reads with `status: failed` and this object. `bank_cancelled` means the person backed out or declined at the bank, and `bank_unavailable` that the bank could not be reached, did not accept the sign-in, did not make its accounts available in time after sign-in, or the connection could not be completed. The link's `status` tells whether it ended: a person who cancels or declines at the bank, a bank that cannot be reached, a sign-in the bank does not accept, a bank that takes too long to make accounts available after sign-in, and an unexpected error while the connection is completed leave the link `opened` and return the person to try again, to the list of banks on a first connection and to the renewal's own step on a renewal, until the tries are used up (the fifth attempt at the bank). A failure that trying again cannot fix ends the link at once. One of them is also reported as `bank_unavailable`: what comes back from the bank does not belong to the sign-in this link started, so the link reads `failed` and the business creates a new link. The same code therefore has two meanings, and the link's `status` tells them apart: `opened` means the person can try again, `failed` means the link ended. Branch on `status`, not on the code alone. A link ended by the simulate operation fails at once. A renew link whose connection changed meanwhile reads `renewal_not_needed` or `renewal_window_expired`."
+            "description": "Why the link failed. A failed link is not an HTTP error: the link reads with `status: failed` and this object. `bank_cancelled` means the person backed out or declined at the bank, and `bank_unavailable` that the bank could not be reached, did not accept the sign-in, did not make its accounts available in time after sign-in, or the connection could not be completed. The link's `status` tells whether it ended: a person who cancels or declines at the bank, a bank that cannot be reached, a sign-in the bank does not accept, a bank that takes too long to make accounts available after sign-in, and an unexpected error while the connection is completed leave the link `opened` and return the person to try again, to the list of banks on a first connection and to the renewal's own step on a renewal, until the tries are used up (the fifth attempt at the bank). A failure that trying again cannot fix ends the link at once. One of them is also reported as `bank_unavailable`: what comes back from the bank does not belong to the sign-in this link started, so the link reads `failed` and the business creates a new link. The same code therefore has two meanings, and the link's `status` tells them apart: `opened` means the person can try again, `failed` means the link ended. Branch on `status`, not on the code alone. A link ended by the simulate operation fails at once. A renew link whose connection changed meanwhile reads `renewal_not_needed` or `renewal_window_expired`. On routes where balances are fetched only on explicit on-demand refresh, withholding `transactions` on an ongoing connect or renewal link always ends `failed` with `reduced_grant`, even if `accept_reduced_grant: true`."
           },
           "message": {
             "type": "string",
@@ -162339,7 +162406,7 @@
                 "transactions"
               ]
             },
-            "description": "What to read. `accounts` is always included: name, type, currency, identifiers and the holder name where the bank shares it. Default `[\"accounts\"]`.",
+            "description": "What to read. `accounts` is always included: name, type, currency, identifiers and the holder name where the bank shares it. Default `[\"accounts\"]`. On routes where balances are fetched only on explicit on-demand refresh, ongoing links require `transactions` in `data` (one-time reads do not). Requesting `access: ongoing` without `transactions` on such a route is refused during bank sign-in unless `allow_one_time_fallback: true` is set, in which case the person can confirm and complete a one-time read instead.",
             "default": [
               "accounts"
             ],
@@ -162427,7 +162494,7 @@
           },
           "accept_reduced_grant": {
             "type": "boolean",
-            "description": "When the bank or the person grants less data than the link required (a data scope or an account), complete the link and charge only what was granted. Otherwise the link ends `failed` with `reduced_grant` and nothing is charged. A shorter history than asked for is never a reduced grant: the link completes and `history_coverage` reports what was obtained. A bank that does not finish making accounts available in time after sign-in is also not a reduced grant: the link stays `opened` with a retryable `bank_unavailable` error so the person can try again (and ends `failed` with `bank_unavailable` if retries are exhausted).",
+            "description": "When the bank or the person grants less data than the link required (a data scope or an account), complete the link and charge only what was granted. Otherwise the link ends `failed` with `reduced_grant` and nothing is charged. A shorter history than asked for is never a reduced grant: the link completes and `history_coverage` reports what was obtained. A bank that does not finish making accounts available in time after sign-in is also not a reduced grant: the link stays `opened` with a retryable `bank_unavailable` error so the person can try again (and ends `failed` with `bank_unavailable` if retries are exhausted). Exception: on routes where balances are fetched only on explicit on-demand refresh, ongoing access requires `transactions`; if the bank withholds `transactions` during an ongoing connect or renewal link, the link ends `failed` with `reduced_grant` even when `accept_reduced_grant: true`.",
             "default": false
           },
           "allow_multiple_institutions": {
@@ -162693,7 +162760,7 @@
           },
           "initial_complete": {
             "type": "boolean",
-            "description": "`true` only when `initial_status` is `succeeded`: accounts, balances and recent transactions are readable."
+            "description": "`true` only when `initial_status` is `succeeded`: accounts and recent transactions are readable, along with balances on routes that fetch balances automatically (on routes where balances are fetched only on explicit on-demand refresh, balances populate on the first refresh)."
           },
           "history_complete": {
             "type": "boolean",
@@ -162736,7 +162803,7 @@
           "live_syncs_left_today": {
             "type": "integer",
             "minimum": 0,
-            "description": "How many live syncs (`refresh_connection`) are left today within the bank's limit: the tightest budget's `remaining`. `null` where the bank sets no limit. Live syncs are included in the monthly price.",
+            "description": "How many live syncs (`refresh_connection`) are left today within the bank's limit: the tightest budget's `remaining`. `null` where the bank sets no daily limit. Included in the monthly price in the UK and Europe; optional and billed per refreshed account where on-demand refreshes are priced separately (such as $0.15 per refreshed account in the United States).",
             "nullable": true
           }
         },
@@ -163685,12 +163752,14 @@
           "reference_date": {
             "type": "string",
             "format": "date",
-            "nullable": true
+            "nullable": true,
+            "description": "Bank-reported balance reference date (YYYY-MM-DD), where the bank supplies one. For when Didit last fetched balances, read the top-level `last_synced_at` field on the balances response."
           },
           "last_change_at": {
             "type": "string",
             "format": "date-time",
-            "nullable": true
+            "nullable": true,
+            "description": "Bank-reported timestamp of the last change to this balance, where the bank supplies one (nullable, and distinct from the top-level `last_synced_at` fetch timestamp). In the United States, automatic scheduled syncs update transactions only and leave the previous balance snapshot unchanged until you call an optional paid on-demand refresh (when `balances` is in `scopes_granted`)."
           },
           "credit_limit_included": {
             "type": "boolean",
@@ -163724,7 +163793,7 @@
           },
           "last_synced_at": {
             "type": "string",
-            "description": "When the balances were last fetched from the bank.",
+            "description": "When the balances were last fetched from the bank, or `null` when balances have not been fetched yet (for example before the first explicit refresh on connections where balances are fetched only on demand).",
             "format": "date-time",
             "nullable": true
           }
@@ -164175,7 +164244,7 @@
           "error": {
             "type": "object",
             "nullable": true,
-            "description": "Why the run failed as a whole. `null` when it did not. Errors of single accounts and resources are in `results`.",
+            "description": "Why the run failed as a whole. `null` when it did not. Errors of single accounts and resources are in `results`. For paid on-demand refreshes (`trigger: \"requested\"`), asynchronous pre-provider admission failures after queueing report `refresh_insufficient_balance`, `refresh_rate_missing`, or `refresh_billing_channel_unsupported` (distinct from synchronous `402 insufficient_credits`, `403 contract_rate_missing`, and `403 refresh_billing_channel_unsupported` refusals) and never pause the active connection. If credits expire or the billing channel changes only after the bank has already accepted the refresh, Didit releases the hold without charging and completes delivery.",
             "properties": {
               "code": {
                 "type": "string"

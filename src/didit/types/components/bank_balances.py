@@ -17,4 +17,4 @@ class BankBalances(BaseModel):
     balances: list[BankBalance]
 
     last_synced_at: _dt.datetime | None
-    """When the balances were last fetched from the bank."""
+    """When the balances were last fetched from the bank, or `null` when balances have not been fetched yet (for example before the first explicit refresh on connections where balances are fetched only on demand)."""
