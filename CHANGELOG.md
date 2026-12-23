@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.86.0](https://github.com/didit-protocol/sdk-python/compare/v1.85.0...v1.86.0) (2026-12-23)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-23 ([25f514a](https://github.com/didit-protocol/sdk-python/commit/25f514aa26ce2946959542a1efec65009e2d64ca))
+
+
+### API changes that can break typed code
+
+* **spec:** `POST /v3/id-verification/` response `id_verification.barcodes[].data_raw`: removed ([25f514a](https://github.com/didit-protocol/sdk-python/commit/25f514aa26ce2946959542a1efec65009e2d64ca))
+
 ## [1.85.0](https://github.com/didit-protocol/sdk-python/compare/v1.84.0...v1.85.0) (2026-12-23)
 
 
