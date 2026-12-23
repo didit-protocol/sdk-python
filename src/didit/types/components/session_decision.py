@@ -1810,7 +1810,7 @@ class SessionDecisionIdVerifications(BaseModel):
     """Snapshot of the data extracted from the document that the person was shown to review, kept next to the confirmed values so you can compare what was read with what the person confirmed. `null` when the person was not asked to review."""
 
     barcodes: list[dict[str, object]] | None = None
-    """Data read from the document's barcodes. Empty when the document has none or none was read."""
+    """Data read from the document's barcodes. Empty when the document has none or none was read. When the person refused biometrics (`biometric_consent.status` is `declined` or `alternative_selected`), each barcode keeps its `type`, `position` and `side`, and its `data` is an empty string: on some documents the code holds the person's photo."""
 
     document_liveness_requested: bool | None = None
     """Whether the capture requested the forgery check. If `false`, the caller disabled it and `document_liveness` is `null`. If `true`, check the scores for the result. A null flag means the request setting is unknown."""
