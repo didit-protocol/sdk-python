@@ -125144,7 +125144,7 @@
                     }
                   ],
                   "nullable": true,
-                  "description": "The name comparison this entry decided, next to `detail`. Absent on entries that compared no name."
+                  "description": "The name comparison for this timeline entry. When another organization supplies the name for comparison, only `matched` is returned. Absent on entries where no names were compared."
                 },
                 "reason": {
                   "type": "string",
@@ -125215,7 +125215,7 @@
               }
             ],
             "nullable": true,
-            "description": "The name comparison that decided the transfer, or null until one ran. While the parties are masked, and on the other customer's copy of an INTERNAL exchange, `transfer_name`, `compared_name`, `matched_names` and `mismatched_names` are hidden. `score` and `matched` can disagree: `matched` follows the strictness, `score` is the similarity of the two full names."
+            "description": "`matched` tells you whether the names matched. When another organization supplies the name for comparison, you receive only `matched`. Comparisons against your own records can include `score` and other details. `name_match` is null until a comparison runs."
           },
           "data_match": {
             "$ref": "#/components/schemas/TravelRuleDataMatch"
@@ -152155,7 +152155,7 @@
           "name_match": {
             "type": "object",
             "nullable": true,
-            "description": "The name comparison that decided the transfer (score and strictness). Null until one ran. The compared names are masked together with the parties."
+            "description": "`matched` tells you whether the names matched. When another organization supplies the name for comparison, you receive only `matched`. Comparisons against your own records can include `score` and other details. `name_match` is null until a comparison runs."
           },
           "data_match": {
             "$ref": "#/components/schemas/TravelRuleDataMatch"
@@ -155013,17 +155013,17 @@
       "TravelRuleNameMatch": {
         "type": "object",
         "nullable": true,
-        "description": "The name comparison that decided the transfer, or null until one ran. While the parties are masked, and on the other customer's copy of an INTERNAL exchange, `transfer_name`, `compared_name`, `matched_names` and `mismatched_names` are hidden. `score` and `matched` can disagree: `matched` follows the strictness, `score` is the similarity of the two full names.",
+        "description": "`matched` tells you whether the names matched. When another organization supplies the name for comparison, you receive only `matched`. Comparisons against your own records can include `score` and other details. `name_match` is null until a comparison runs.",
         "properties": {
           "score": {
             "type": "integer",
             "minimum": 0,
             "maximum": 100,
-            "description": "Similarity of the two full names, 0 to 100. 0 when either name is blank."
+            "description": "Similarity of the two full names on a scale from 0 to 100. An omitted `score` means no score was shared."
           },
           "matched": {
             "type": "boolean",
-            "description": "Whether the names satisfy `strictness`. The transfer's outcome follows `data_match`, which compares every field, so a transfer can be COUNTERPARTY_MISMATCHED_DATA while this is true."
+            "description": "Whether the names matched under the configured rule. Use this value even when `score` is absent. A transfer can still be `COUNTERPARTY_MISMATCHED_DATA` if another field differs."
           },
           "method": {
             "type": "string",
@@ -155052,7 +155052,7 @@
               "wallet_holder",
               "counterparty_vasp"
             ],
-            "description": "wallet_holder: the holder recorded for the wallet. counterparty_vasp: the name the counterparty answered on the email response page, or the Didit Test VASP's answer in sandbox."
+            "description": "`wallet_holder` identifies a comparison with the holder in your records. `counterparty_vasp` can appear in sandbox for an answer from the Didit Test VASP."
           },
           "transfer_name": {
             "type": "string",
@@ -159822,7 +159822,7 @@
           "name_match": {
             "type": "object",
             "nullable": true,
-            "description": "The name comparison that decided the transfer (score and strictness). Null until one ran. The compared names are masked together with the parties."
+            "description": "`matched` tells you whether the names matched. When another organization supplies the name for comparison, you receive only `matched`. Comparisons against your own records can include `score` and other details. `name_match` is null until a comparison runs."
           },
           "data_match": {
             "$ref": "#/components/schemas/TravelRuleDataMatch"

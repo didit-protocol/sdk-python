@@ -63,7 +63,7 @@ class TravelRuleTransferDetailTimeline(BaseModel):
     detail: str | None = None
 
     name_match: TravelRuleNameMatch | None = None
-    """The name comparison this entry decided, next to `detail`. Absent on entries that compared no name."""
+    """The name comparison for this timeline entry. When another organization supplies the name for comparison, only `matched` is returned. Absent on entries where no names were compared."""
 
     reason: str | None = None
     """Present only on the entry of a transition a failed delivery caused: `email_undeliverable` or `delivery_failed`, the value the transfer's `reason` reports."""
@@ -124,7 +124,7 @@ class TravelRuleTransferDetail(BaseModel):
     """Beneficiary party. For an inbound transfer the counterparty's values are masked until ownership is confirmed."""
 
     name_match: TravelRuleNameMatch | None = None
-    """The name comparison that decided the transfer, or null until one ran. While the parties are masked, and on the other customer's copy of an INTERNAL exchange, `transfer_name`, `compared_name`, `matched_names` and `mismatched_names` are hidden. `score` and `matched` can disagree: `matched` follows the strictness, `score` is the similarity of the two full names."""
+    """`matched` tells you whether the names matched. When another organization supplies the name for comparison, you receive only `matched`. Comparisons against your own records can include `score` and other details. `name_match` is null until a comparison runs."""
 
     data_match: TravelRuleDataMatch | None = None
     """Field-by-field comparison of the transfer's party data with what the other side knows about the wallet holder. It names fields and results, never values, so it stays readable while the counterparty's data is masked. Null until a comparison ran."""
