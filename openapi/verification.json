@@ -6376,6 +6376,12 @@
                       "nodes_to_resubmit": "This person chose the verification without biometrics, so these features cannot be resubmitted: LIVENESS."
                     }
                   },
+                  "Face Step After Declined Consent": {
+                    "summary": "The person declined biometric consent, and the resubmit asks for a face step",
+                    "value": {
+                      "nodes_to_resubmit": "This person declined the use of their biometrics, so these features cannot be resubmitted: LIVENESS."
+                    }
+                  },
                   "Invalid Feature Choice": {
                     "summary": "Unknown feature in nodes_to_resubmit",
                     "value": {
@@ -71181,6 +71187,12 @@
                     "summary": "Quebec: the person chose to verify without biometrics, and the resubmit asks for a face step",
                     "value": {
                       "nodes_to_resubmit": "This person chose the verification without biometrics, so these features cannot be resubmitted: LIVENESS."
+                    }
+                  },
+                  "Face Step After Declined Consent": {
+                    "summary": "The person declined biometric consent, and the resubmit asks for a face step",
+                    "value": {
+                      "nodes_to_resubmit": "This person declined the use of their biometrics, so these features cannot be resubmitted: LIVENESS."
                     }
                   },
                   "Invalid Email": {
