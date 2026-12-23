@@ -406,7 +406,7 @@ class TransactionDetail(BaseModel):
     """Current monitoring verdict. Transactions are created `APPROVED`; rules may flip them to `IN_REVIEW`/`DECLINED` synchronously."""
 
     source: Literal["LIVE", "IMPORTED"] | str | None = None
-    """How the record originated: `LIVE` for transactions submitted through the API or SDK, `IMPORTED` for transactions loaded through the console import."""
+    """How the record originated: `LIVE` for transactions submitted directly through the API or SDK, `IMPORTED` for transactions loaded by an import job, from the console or the import API."""
 
     amount: str | None = None
     """Transaction amount as a decimal string with trailing zeros stripped (e.g. `"1500"`, `"0.5"`, `"0.123456789012345678"`). Up to 18 decimal places."""

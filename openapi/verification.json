@@ -34740,7 +34740,7 @@
                   "include_crypto_screening": {
                     "type": "boolean",
                     "nullable": true,
-                    "description": "Per-transaction override for crypto blockchain analytics screening. When `true`, crypto screening is performed regardless of the application default. When `false`, crypto screening is skipped even if enabled in the application settings. When omitted or `null`, the application-level default configured in the Console is used. Crypto screening requires `transaction_details.direction`, `currency_kind: \"crypto\"`, a chain/currency, and the wallet address selected by the direction: inbound pre-transfer screening uses `counterparty.payment_method.account_id`, inbound transaction-hash screening uses `subject.payment_method.account_id`, and outbound screening uses `counterparty.payment_method.account_id`. When `transaction_details.payment_reference_id` contains a blockchain transaction hash, Didit performs transaction screening and returns transaction summary enrichment when available."
+                    "description": "Per-transaction override for crypto blockchain analytics screening. When `true`, the transaction is screened even if transaction monitoring is off for the application. When `false`, the regular crypto screening is skipped. When omitted or `null`, the transaction is screened when transaction monitoring is on. Sandbox applications never screen wallets. Travel Rule VASP attribution has its own setting, which this field does not control; it is charged only when it makes a new, successful wallet lookup. Crypto screening requires `transaction_details.direction`, `currency_kind: \"crypto\"`, a chain/currency, and the wallet address selected by the direction: inbound pre-transfer screening uses `counterparty.payment_method.account_id`, inbound transaction-hash screening uses `subject.payment_method.account_id`, and outbound screening uses `counterparty.payment_method.account_id`. When `transaction_details.payment_reference_id` contains a blockchain transaction hash, Didit performs transaction screening and returns transaction summary enrichment when available."
                   }
                 },
                 "required": [
@@ -35851,7 +35851,7 @@
                   "includeCryptoScreening": {
                     "type": "boolean",
                     "nullable": true,
-                    "description": "Per-transaction override for crypto blockchain analytics screening (maps to `include_crypto_screening`)."
+                    "description": "Per-transaction override for crypto blockchain analytics screening (maps to `include_crypto_screening`). Live applications only. It does not control Travel Rule VASP attribution."
                   },
                   "fingerprint_v2": {
                     "type": "object",
@@ -81898,7 +81898,7 @@
       },
       "post": {
         "summary": "Create monitoring event",
-        "description": "Send one non-monetary event (login, session, gameplay, bonus, affiliate, payment, dispute, security, responsible gambling or custom) from your backend. The event is validated against its category contract, stored, IP-enriched once per unique public address, and evaluated by your real-time event rules before the response returns; cross-subject and long-window rules run asynchronously (`correlation_pending: true`), and in a sandbox application no rules run. `event_id` is the idempotency key: the same `event_id` with the same `event_category`, `action_type`, `occurred_at`, `subject.vendor_data` and `payload` returns `200` with `idempotent_replay: true` and the stored outcome (other envelope fields are not compared), while different values return `409`. Event ingestion is opt-in per application: until it is switched on this endpoint returns `403` with `code: event_monitoring_disabled` and stores nothing. A scoped API key needs `transactions: write`. See [Event ingestion](https://docs.didit.me/transaction-monitoring/events) and [Rules on events](https://docs.didit.me/transaction-monitoring/event-rules); to send events from a browser or app, use [SDK event submission](https://docs.didit.me/transaction-monitoring/sdk-event-submission).",
+        "description": "Send one non-monetary event (login, session, gameplay, bonus, affiliate, payment, dispute, security, responsible gambling or custom) from your backend. The event is validated against its category contract, stored, IP-enriched once per unique public address, and evaluated by your real-time event rules before the response returns; cross-subject and long-window rules run asynchronously (`correlation_pending: true`), and in a sandbox application no rules run. `event_id` is the idempotency key: the same `event_id` with the same `event_category`, `action_type`, `occurred_at`, `subject.vendor_data` and `payload` returns `200` with `idempotent_replay: true` and the stored outcome (other envelope fields are not compared), while different values return `409`. Event ingestion is on by default for every application. While it is switched off, this endpoint returns `403` with `code: event_monitoring_disabled` and stores nothing. A scoped API key needs `transactions: write`. See [Event ingestion](https://docs.didit.me/transaction-monitoring/events) and [Rules on events](https://docs.didit.me/transaction-monitoring/event-rules); to send events from a browser or app, use [SDK event submission](https://docs.didit.me/transaction-monitoring/sdk-event-submission).",
         "operationId": "create_monitoring_event",
         "x-didit-sdk": {
           "resource": "monitoring_events",
@@ -123750,7 +123750,7 @@
               "LIVE",
               "IMPORTED"
             ],
-            "description": "How the record originated: `LIVE` for transactions submitted through the API or SDK, `IMPORTED` for transactions loaded through the console import."
+            "description": "How the record originated: `LIVE` for transactions submitted directly through the API or SDK, `IMPORTED` for transactions loaded by an import job, from the console or the import API."
           },
           "amount": {
             "type": "string",
