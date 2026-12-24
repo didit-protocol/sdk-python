@@ -14,6 +14,9 @@ class SessionsCreateResponse(BaseModel):
     session_id: str
     """Unique identifier of the verification session. Use this id when calling `GET /v3/session/{sessionId}/decision/`."""
 
+    reused: bool | None = None
+    """True when Didit returned an eligible existing User Verification session. False for a new session."""
+
     session_number: int
     """Sequential, human-friendly number assigned to the session inside your application. Useful for support and dashboards."""
 
@@ -27,7 +30,7 @@ class SessionsCreateResponse(BaseModel):
     """Identifier you passed in the request to link the session to a user or business in your own system. Echoed back verbatim. Null when not provided."""
 
     metadata: object
-    """Arbitrary JSON payload you stored with the session at creation time. Echoed back verbatim - whatever JSON value you sent (object, string, number, array) is returned as-is, though a JSON object is recommended. Not shown to the end user. Always present in responses; `null` when not provided at creation time."""
+    """Current session metadata, or `null` if unset. A retry preserves changes that workflow actions made to protected values, even when you resend their original values. Not shown to the end user."""
 
     tags: list[str] | None = None
     """The tags on the session, by name."""
@@ -53,7 +56,7 @@ class SessionsCreateResponse(BaseModel):
     """Current status of the session. Newly created sessions return `Not Started`. For a User Verification workflow, if an eligible non-public-link session (API-created, legacy unknown-origin, or pending remediation or key-person; see the Idempotency paragraph of Create session for the complete conditions, including the 20-day limit for legacy unknown-origin sessions) already existed for the same `vendor_data` on the workflow's latest published version, the returned status reflects that existing session."""
 
     callback: str | None
-    """Final redirect URL the user is sent to after completing the flow. Didit appends `?verificationSessionId={session_id}&status={status}` to this URL. Falls back to the workflow's configured callback URL when not provided in the request; `null` when neither is set. When the application has allowed domains and this URL is a web URL outside them (for example a workflow default set before the list changed), the hosted flow does not redirect the user to it."""
+    """Final redirect URL the user is sent to after completing the flow. Didit appends `?verificationSessionId={session_id}&status={status}` to this URL. On creation, defaults to the workflow callback or `null`. Omitting it on reuse keeps the existing callback. When the application has allowed domains and this URL is a web URL outside them (for example a workflow default set before the list changed), the hosted flow does not redirect the user to it."""
 
     workflow_id: str
     """Stable identifier of the workflow this session runs on. Always the workflow's stable group identifier - even if you referenced a specific workflow version UUID in the request (backward-compatible lookup), the response carries the stable `workflow_id`. Use it to correlate the session with the workflow you configured in the Console."""
