@@ -41,4 +41,4 @@ class SignatureSigner(BaseModel):
     """Set only for an invitation email that was accepted for delivery."""
 
     signing_url: str | None = None
-    """The session link with `?signer={token}`. This signer's link only. Not returned to an API key without **Sessions** write access."""
+    """The session link with `?signer={token}`. This signer's link only. Not returned to an API key without **Sessions** write access, except a connected app's key with `can_create_sessions: true`, which receives it for each co-signer its request created."""

@@ -13,7 +13,7 @@ __all__ = ["Application"]
 
 
 class Application(BaseModel):
-    """Full application record. `uuid`, `client_id`, and `api_key` never change after creation. `data_location` doesn't either, except once on the live application created with your organization, before it is used (see the update request)."""
+    """Full application record. `uuid`, `client_id`, and the application's own `api_key` never change after creation. A connected app reads a short-lived key in `api_key` instead (see `api_key`). `data_location` doesn't either, except once on the live application created with your organization, before it is used (see the update request)."""
 
     uuid: str | None = None
     """Application UUID. Use as `{app_id}` in subsequent calls."""
@@ -25,7 +25,10 @@ class Application(BaseModel):
     """Public client identifier, safe to embed in OAuth-style flows."""
 
     api_key: str | None = None
-    """Long-lived secret (also called `client_secret`). Use as the `x-api-key` header for every call to `https://verification.didit.me/v3/...` (sessions, workflows, AML, etc.). Treat as a credential; never expose client-side. New keys start with `sk_live_` (live application) or `sk_test_` (sandbox application), followed by 43 URL-safe characters (letters, digits, `-` and `_`). Keys created before this format have no prefix and keep working unchanged. For 72 hours after you recovered your account, list, retrieve and update return an empty string here instead of the key."""
+    """Long-lived secret (also called `client_secret`). Use as the `x-api-key` header for every call to `https://verification.didit.me/v3/...` (sessions, workflows, AML, etc.). Treat as a credential; never expose client-side. New keys start with `sk_live_` (live application) or `sk_test_` (sandbox application), followed by 43 URL-safe characters (letters, digits, `-` and `_`). Keys created before this format have no prefix and keep working unchanged. For 72 hours after you recovered your account, list, retrieve and update return an empty string here instead of the key.
+
+    **Connected apps.** When the caller is a connected app (a "Log in with Didit" grant, `token_use` `mcp`), this field carries a short-lived key made for that connection, starting with `didit_cak_`. It works as `x-api-key` on the verification API for at most 60 seconds, and never longer than the access token it was read with: it ends when that token is refreshed or revoked. It holds only what your role allows within the scopes you approved, and it stops working as soon as the app is disconnected or you lose access to the organization or the application. When the connection cannot receive a key, the field is an empty string. Read it each time you need it, use it straight away, and never store it. Console sessions and programmatic sign-in tokens read the application's own key.
+    """
 
     website_url: str | None = None
     """Website or app URL associated with this application."""
