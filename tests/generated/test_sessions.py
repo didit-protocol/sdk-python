@@ -275,6 +275,7 @@ def test_sessions_create() -> None:
             status=201,
             response_json={
                 "session_id": "11111111-2222-3333-4444-555555555555",
+                "reused": False,
                 "session_number": 43762,
                 "session_token": "sample-token",
                 "url": "https://verify.didit.me/en/session/3FaJ9wLqX2Mz",
