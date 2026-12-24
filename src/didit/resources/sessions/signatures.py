@@ -148,14 +148,14 @@ class SessionsSignatures(SyncAPIResource):
     ) -> bytes:
         """Download a signature image.
 
-        Download the signature or initials a signer applied to a field, as PNG. Use the `image_url` of the field in `signatures[].documents[].fields[]`. Your custom-access API key needs **Sessions** read, **Media** read and **Decisions** read.
+        Download the signature or initials a signer applied to a field, as PNG. Use the `image_file` of the field in `signatures[].documents[].fields[]`. Your custom-access API key needs **Sessions** read, **Media** read and **Decisions** read.
 
         ``GET /v3/session/{sessionId}/signatures/{nodeId}/fields/{fieldId}/image/``
 
         Args:
           session_id: The User Verification (KYC) or Business Verification (KYB) session.
           node_id: The E-signature step: `node_id` of the item in `signatures[]`.
-          field_id: The field on this signer's copy, as in the field's `image_url`.
+          field_id: The field on this signer's copy, as in the field's `image_file`.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
           extra_body: Top-level JSON fields to add to this request's body.
@@ -433,14 +433,14 @@ class AsyncSessionsSignatures(AsyncAPIResource):
     ) -> bytes:
         """Download a signature image.
 
-        Download the signature or initials a signer applied to a field, as PNG. Use the `image_url` of the field in `signatures[].documents[].fields[]`. Your custom-access API key needs **Sessions** read, **Media** read and **Decisions** read.
+        Download the signature or initials a signer applied to a field, as PNG. Use the `image_file` of the field in `signatures[].documents[].fields[]`. Your custom-access API key needs **Sessions** read, **Media** read and **Decisions** read.
 
         ``GET /v3/session/{sessionId}/signatures/{nodeId}/fields/{fieldId}/image/``
 
         Args:
           session_id: The User Verification (KYC) or Business Verification (KYB) session.
           node_id: The E-signature step: `node_id` of the item in `signatures[]`.
-          field_id: The field on this signer's copy, as in the field's `image_url`.
+          field_id: The field on this signer's copy, as in the field's `image_file`.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
           extra_body: Top-level JSON fields to add to this request's body.

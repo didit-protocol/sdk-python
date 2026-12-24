@@ -31,10 +31,10 @@ __all__ = [
 
 
 class SignatureResultAdoptedSignature(BaseModel):
-    """The signature and initials the signer adopted for signature and initials fields. `null` until the signer adopts one."""
+    """Never returned. Read each signature or initials in `documents[].fields[].value`."""
 
     method: Literal["typed", "drawn"] | str | None = None
-    """`typed`: the verified name in a handwriting style. `drawn`: drawn with a finger or a mouse."""
+    """`typed` or `drawn`."""
 
     font: str | None = None
     """The handwriting style of a typed signature. `null` when drawn."""
@@ -141,7 +141,7 @@ class SignatureResultDocuments(BaseModel):
     """Path of the signed PDF, once signed. See [Download a signed document](/sessions-api/electronic-signature/download-signed-document)."""
 
     mode: Literal["fields", "read_and_agree"] | str | None = None
-    """`fields` for a document with fields, `read_and_agree` for a document without."""
+    """Deprecated. Never returned. `fields` is empty for a document without fields."""
 
     source_format: Literal["pdf", "docx"] | str | None = None
     """`pdf`, or `docx` for a Word document Didit converted to PDF."""
@@ -184,7 +184,7 @@ class SignatureResultSigner(BaseModel):
     """The KYC session that verified the signer."""
 
     name_source: Literal["verified", "declared", "sender"] | str | None = None
-    """How the signer's name was supplied: `verified` (from the ID checked in the session), `declared` (typed by the signer), or `sender` (given by the sender on a co-signing request)."""
+    """Simple level only: how the signer's name was supplied. `verified` (from the ID checked in the session), `declared` (typed by the signer), or `sender` (given by the sender on a co-signing request). Advanced and Qualified signatures always use the verified name and don't return this field."""
 
 
 class SignatureResultSigners(BaseModel):
@@ -410,7 +410,7 @@ class SignatureResult(BaseModel):
     documents: list[SignatureResultDocuments] | None = None
 
     adopted_signature: SignatureResultAdoptedSignature | None = None
-    """The signature and initials the signer adopted for signature and initials fields. `null` until the signer adopts one."""
+    """Deprecated. Never returned. Read each signature or initials in `documents[].fields[].value`."""
 
     electronic_signature_consent_at: _dt.datetime | None = None
     """When the signer agreed, on the review screen, to sign the documents electronically. Set when any document has fields."""
