@@ -18,7 +18,7 @@
     },
     {
       "name": "Account Management",
-      "description": "Authenticated endpoints (JWT bearer) that list organizations and create, fetch, or update applications. Use these to recover or rotate the `api_key` you authenticate verification API calls with."
+      "description": "Authenticated endpoints (JWT bearer) that list organizations and create, fetch, or update applications. Use these to recover or rotate the `api_key` you authenticate verification API calls with. A connected app reads a short-lived key in `api_key` instead of the application's own key (see the `Application` schema)."
     },
     {
       "name": "Setup",
@@ -901,7 +901,7 @@
     "/organizations/me/{org_id}/applications/": {
       "post": {
         "summary": "Create Application",
-        "description": "Create an application inside an organization, in the data location you choose (`data_location`, the European Union by default; it can't be changed afterwards). The response includes `api_key`; persist it now (recoverable via GET). Requires owner/admin JWT.\n\nSet initiate_login_uri to your HTTPS sign-in page on the exact website_url hostname, or an empty string to disable admin-sent sign-in links. Changing website_url also revalidates the saved sign-in URI. Invalid values return 400 with an initiate_login_uri field error; hostname and URI policy failures use https_url_on_registered_website_required. An MCP token (a \"Log in with Didit\" grant, `token_use` `mcp`) also needs the `didit:management` scope, which carries the `applications` resource; a grant limited to `didit:verification` is refused with 403 before anything is created.",
+        "description": "Create an application inside an organization, in the data location you choose (`data_location`, the European Union by default; it can't be changed afterwards). The response includes `api_key`; persist it now (recoverable via GET). A connected app receives a short-lived key in `api_key` instead, which it must not store (see the `Application` schema). If a request from a connected app contains rotate_secret, rotate_secret_key or revoke_previous_secret, with any value, the API returns 403 and makes no changes. Requires owner/admin JWT.\n\nSet initiate_login_uri to your HTTPS sign-in page on the exact website_url hostname, or an empty string to disable admin-sent sign-in links. Changing website_url also revalidates the saved sign-in URI. Invalid values return 400 with an initiate_login_uri field error; hostname and URI policy failures use https_url_on_registered_website_required. An MCP token (a \"Log in with Didit\" grant, `token_use` `mcp`) also needs the `didit:management` scope, which carries the `applications` resource; a grant limited to `didit:verification` is refused with 403 before anything is created.",
         "operationId": "create_organization_application",
         "x-didit-sdk": {
           "resource": "account.applications",
@@ -975,7 +975,7 @@
         },
         "responses": {
           "201": {
-            "description": "Application created. The response includes the long-lived `api_key`; persist it now and use it as the `x-api-key` header on every `https://verification.didit.me/v3/...` call.",
+            "description": "Application created. The response includes the long-lived `api_key`; persist it now and use it as the `x-api-key` header on every `https://verification.didit.me/v3/...` call. A connected app receives a short-lived key here instead and must not store it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1085,7 +1085,7 @@
             }
           },
           "403": {
-            "description": "You cannot create applications in this organization. A member of the organization who is not an owner or admin gets `Only organization owners and admins can manage applications.` An owner or admin whose access to the organization is suspended gets `Your access to this organization is suspended.` A request without an `Authorization` header gets `You do not have permission to perform this action.` For 72 hours after you recovered your account the request is refused with `code` `recovery_hold` and `until`, the time the hold ends. A token issued to an AI agent (MCP) whose consent does not include application management gets `This token's scope does not permit this action.`, and a token limited to verification cannot read or change applications or their API keys. An MCP token whose grant lacks the `applications` resource (for example one limited to `didit:verification`, or `didit:staff` alone) gets `This token's scope does not permit this action.`. A programmatic login token whose person has left the organization it was issued for gets `403` here as well, even if they still belong to another organization, and so does a token a third-party application holds because the person signed in to it (\"Sign in with Didit\"). To regain access, authenticate as an owner or admin of the target organization. API keys and ordinary sign-in tokens are rejected here; use the `BearerAuth` token from `POST /programmatic/login/` (`account_token` in the SDKs), or an MCP management grant you authorized separately.",
+            "description": "You cannot create applications in this organization. A member of the organization who is not an owner or admin gets `Only organization owners and admins can manage applications.` An owner or admin whose access to the organization is suspended gets `Your access to this organization is suspended.` A request without an `Authorization` header gets `You do not have permission to perform this action.` For 72 hours after you recovered your account the request is refused with `code` `recovery_hold` and `until`, the time the hold ends. A token issued to an AI agent (MCP) whose consent does not include application management gets `This token's scope does not permit this action.`, and a token limited to verification cannot read or change applications or their API keys. An MCP token whose grant lacks the `applications` resource (for example one limited to `didit:verification`, or `didit:staff` alone) gets `This token's scope does not permit this action.`. A connected app whose request contains `rotate_secret`, `rotate_secret_key` or `revoke_previous_secret` gets `Connected apps cannot rotate the primary secret or stop its previous one.` A programmatic login token whose person has left the organization it was issued for gets `403` here as well, even if they still belong to another organization, and so does a token a third-party application holds because the person signed in to it (\"Sign in with Didit\"). To regain access, authenticate as an owner or admin of the target organization. API keys and ordinary sign-in tokens are rejected here; use the `BearerAuth` token from `POST /programmatic/login/` (`account_token` in the SDKs), or an MCP management grant you authorized separately.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1501,7 +1501,7 @@
     "/organizations/me/{org_id}/applications/{app_id}/": {
       "get": {
         "summary": "Get Application Credentials",
-        "description": "Read one application's full record including `client_id` and `api_key`. Use this to recover a lost `api_key`. An MCP token (a \"Log in with Didit\" grant, `token_use` `mcp`) also needs the `didit:management` scope, which carries the `applications` resource; a grant limited to `didit:verification` is refused with 403 before the application is read.",
+        "description": "Read one application's full record including `client_id` and `api_key`. Use this to recover a lost `api_key`. A connected app reads a short-lived key here: read it each time it needs one and never store it. An MCP token (a \"Log in with Didit\" grant, `token_use` `mcp`) also needs the `didit:management` scope, which carries the `applications` resource; a grant limited to `didit:verification` is refused with 403 before the application is read.",
         "operationId": "get_application_credentials",
         "x-didit-sdk": {
           "resource": "account.applications",
@@ -1729,7 +1729,7 @@
       },
       "patch": {
         "summary": "Update Application",
-        "description": "Update application metadata (name, URLs, redirect URIs). `api_key` and `client_id` are never rotated. `products` is read-only: a `products` key in the body is ignored. `data_location` can't be changed after the application is created, except once on the live application created with your organization, while it is unused (see the request body). Requires owner/admin JWT.\n\nSet initiate_login_uri to your HTTPS sign-in page on the exact website_url hostname, or an empty string to disable admin-sent sign-in links. Changing website_url also revalidates the saved sign-in URI. Invalid values return 400 with an initiate_login_uri field error; hostname and URI policy failures use https_url_on_registered_website_required. An MCP token (a \"Log in with Didit\" grant, `token_use` `mcp`) also needs the `didit:management` scope, which carries the `applications` resource; a grant limited to `didit:verification` is refused with 403 before anything is changed.",
+        "description": "Update application metadata (name, URLs, redirect URIs). The application's own `api_key` and `client_id` are never rotated. A connected app receives a short-lived key in `api_key` instead, which it must not store (see the `Application` schema). If a request from a connected app contains rotate_secret, rotate_secret_key or revoke_previous_secret, with any value, the API returns 403 and makes no changes. `products` is read-only: a `products` key in the body is ignored. `data_location` can't be changed after the application is created, except once on the live application created with your organization, while it is unused (see the request body). Requires owner/admin JWT.\n\nSet initiate_login_uri to your HTTPS sign-in page on the exact website_url hostname, or an empty string to disable admin-sent sign-in links. Changing website_url also revalidates the saved sign-in URI. Invalid values return 400 with an initiate_login_uri field error; hostname and URI policy failures use https_url_on_registered_website_required. An MCP token (a \"Log in with Didit\" grant, `token_use` `mcp`) also needs the `didit:management` scope, which carries the `applications` resource; a grant limited to `didit:verification` is refused with 403 before anything is changed.",
         "operationId": "update_organization_application",
         "x-didit-sdk": {
           "resource": "account.applications",
@@ -1820,7 +1820,7 @@
         },
         "responses": {
           "200": {
-            "description": "Application updated. The response is the full application record after the change, including `products`; `uuid`, `client_id`, and `api_key` are unchanged.",
+            "description": "Application updated. The response is the full application record after the change, including `products`; `uuid`, `client_id`, and the application's own `api_key` are unchanged. A connected app receives a short-lived key in `api_key` instead and must not store it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1930,7 +1930,7 @@
             }
           },
           "403": {
-            "description": "You cannot update this application. A member of the organization who is not an owner or admin gets `Only organization owners and admins can manage applications.` An owner or admin whose access to the organization is suspended gets `Your access to this organization is suspended.` A request without an `Authorization` header gets `You do not have permission to perform this action.` A token issued to an AI agent (MCP) whose consent does not include application management gets `This token's scope does not permit this action.`, and a token limited to verification cannot read or change applications or their API keys. An MCP token whose grant lacks the `applications` resource (for example one limited to `didit:verification`, or `didit:staff` alone) gets `This token's scope does not permit this action.`. A programmatic login token whose person has left the organization it was issued for gets `403` here as well, even if they still belong to another organization, and so does a token a third-party application holds because the person signed in to it (\"Sign in with Didit\"). To regain access, authenticate as an owner or admin of the target organization. API keys and ordinary sign-in tokens are rejected here; use the `BearerAuth` token from `POST /programmatic/login/` (`account_token` in the SDKs), or an MCP management grant you authorized separately.",
+            "description": "You cannot update this application. A member of the organization who is not an owner or admin gets `Only organization owners and admins can manage applications.` An owner or admin whose access to the organization is suspended gets `Your access to this organization is suspended.` A request without an `Authorization` header gets `You do not have permission to perform this action.` A token issued to an AI agent (MCP) whose consent does not include application management gets `This token's scope does not permit this action.`, and a token limited to verification cannot read or change applications or their API keys. An MCP token whose grant lacks the `applications` resource (for example one limited to `didit:verification`, or `didit:staff` alone) gets `This token's scope does not permit this action.`. A connected app whose request contains `rotate_secret`, `rotate_secret_key` or `revoke_previous_secret` gets `Connected apps cannot rotate the primary secret or stop its previous one.` A programmatic login token whose person has left the organization it was issued for gets `403` here as well, even if they still belong to another organization, and so does a token a third-party application holds because the person signed in to it (\"Sign in with Didit\"). To regain access, authenticate as an owner or admin of the target organization. API keys and ordinary sign-in tokens are rejected here; use the `BearerAuth` token from `POST /programmatic/login/` (`account_token` in the SDKs), or an MCP management grant you authorized separately.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5926,7 +5926,7 @@
       },
       "Application": {
         "type": "object",
-        "description": "Full application record. `uuid`, `client_id`, and `api_key` never change after creation. `data_location` doesn't either, except once on the live application created with your organization, before it is used (see the update request).",
+        "description": "Full application record. `uuid`, `client_id`, and the application's own `api_key` never change after creation. A connected app reads a short-lived key in `api_key` instead (see `api_key`). `data_location` doesn't either, except once on the live application created with your organization, before it is used (see the update request).",
         "properties": {
           "uuid": {
             "type": "string",
@@ -5946,7 +5946,7 @@
           },
           "api_key": {
             "type": "string",
-            "description": "Long-lived secret (also called `client_secret`). Use as the `x-api-key` header for every call to `https://verification.didit.me/v3/...` (sessions, workflows, AML, etc.). Treat as a credential; never expose client-side. New keys start with `sk_live_` (live application) or `sk_test_` (sandbox application), followed by 43 URL-safe characters (letters, digits, `-` and `_`). Keys created before this format have no prefix and keep working unchanged. For 72 hours after you recovered your account, list, retrieve and update return an empty string here instead of the key.",
+            "description": "Long-lived secret (also called `client_secret`). Use as the `x-api-key` header for every call to `https://verification.didit.me/v3/...` (sessions, workflows, AML, etc.). Treat as a credential; never expose client-side. New keys start with `sk_live_` (live application) or `sk_test_` (sandbox application), followed by 43 URL-safe characters (letters, digits, `-` and `_`). Keys created before this format have no prefix and keep working unchanged. For 72 hours after you recovered your account, list, retrieve and update return an empty string here instead of the key.\n\n**Connected apps.** When the caller is a connected app (a \"Log in with Didit\" grant, `token_use` `mcp`), this field carries a short-lived key made for that connection, starting with `didit_cak_`. It works as `x-api-key` on the verification API for at most 60 seconds, and never longer than the access token it was read with: it ends when that token is refreshed or revoked. It holds only what your role allows within the scopes you approved, and it stops working as soon as the app is disconnected or you lose access to the organization or the application. When the connection cannot receive a key, the field is an empty string. Read it each time you need it, use it straight away, and never store it. Console sessions and programmatic sign-in tokens read the application's own key.",
             "example": "sk_live_example_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
           },
           "website_url": {
