@@ -75147,7 +75147,7 @@
     "/v3/session/{sessionId}/signatures/{nodeId}/fields/{fieldId}/image/": {
       "get": {
         "summary": "Download a signature image",
-        "description": "Download the signature or initials a signer applied to a field, as PNG. Use the `image_url` of the field in `signatures[].documents[].fields[]`. Your custom-access API key needs **Sessions** read, **Media** read and **Decisions** read.",
+        "description": "Download the signature or initials a signer applied to a field, as PNG. Use the `image_file` of the field in `signatures[].documents[].fields[]`. Your custom-access API key needs **Sessions** read, **Media** read and **Decisions** read.",
         "operationId": "get_v3_session_signature_field_image",
         "x-didit-sdk": {
           "resource": "sessions.signatures",
@@ -75184,7 +75184,7 @@
             "name": "fieldId",
             "in": "path",
             "required": true,
-            "description": "The field on this signer's copy, as in the field's `image_url`.",
+            "description": "The field on this signer's copy, as in the field's `image_file`.",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -136896,7 +136896,7 @@
                   "sender",
                   null
                 ],
-                "description": "How the signer's name was supplied: `verified` (from the ID checked in the session), `declared` (typed by the signer), or `sender` (given by the sender on a co-signing request)."
+                "description": "Simple level only: how the signer's name was supplied. `verified` (from the ID checked in the session), `declared` (typed by the signer), or `sender` (given by the sender on a co-signing request). Advanced and Qualified signatures always use the verified name and don't return this field."
               }
             }
           },
@@ -137103,7 +137103,8 @@
                     "fields",
                     "read_and_agree"
                   ],
-                  "description": "`fields` for a document with fields, `read_and_agree` for a document without."
+                  "description": "Never returned. `fields` is empty for a document without fields.",
+                  "deprecated": true
                 },
                 "source_format": {
                   "type": "string",
@@ -137155,7 +137156,7 @@
           "adopted_signature": {
             "type": "object",
             "nullable": true,
-            "description": "The signature and initials the signer adopted for signature and initials fields. `null` until the signer adopts one.",
+            "description": "Never returned. Read each signature or initials in `documents[].fields[].value`.",
             "properties": {
               "method": {
                 "type": "string",
@@ -137163,7 +137164,7 @@
                   "typed",
                   "drawn"
                 ],
-                "description": "`typed`: the verified name in a handwriting style. `drawn`: drawn with a finger or a mouse."
+                "description": "`typed` or `drawn`."
               },
               "font": {
                 "type": "string",
@@ -137174,7 +137175,8 @@
                 "type": "string",
                 "format": "date-time"
               }
-            }
+            },
+            "deprecated": true
           },
           "electronic_signature_consent_at": {
             "type": "string",
@@ -137705,12 +137707,12 @@
           },
           "value": {
             "nullable": true,
-            "description": "A string for `text`, `email`, `full_name`, `date_signed` and `data`, a boolean for a `checkbox`, and `true` for an applied signature or initials. `null` when empty, a `YYYY-MM-DD` string for a `date` field."
+            "description": "A string for `text`, `email`, `full_name`, `date_signed` and `data`, a `YYYY-MM-DD` string for a `date` field, and a boolean for a `checkbox`. For an applied signature or initials, an object: `method` (`typed` or `drawn`), `typed_text` (the name the signer signs under, or its initials, with single spaces; `null` when drawn), `font` (the handwriting style of a typed one, or `null`), `image_sha256` and `device` (`phone`, `tablet` or `desktop`). A typed name is as long as the signer's name. At the Advanced and Qualified levels it is always the verified name. At the Simple level it is verified only when `signer.name_source` is `verified`. `null` when empty."
           },
           "display_value": {
             "type": "string",
             "nullable": true,
-            "description": "The value as stamped on the page: dates in the field's `date_format`, `Yes` or `No` for a checkbox, `Signed` for a signature or initials."
+            "description": "The value as text: dates in the field's `date_format`, `Checked` or `Not checked` for a checkbox, and the typed name or initials for a typed signature or initials. `null` for a drawn one."
           },
           "value_source": {
             "type": "string",
@@ -137726,7 +137728,8 @@
               "signing_time",
               null
             ],
-            "description": "Where the value came from: `signer` (typed, ticked or applied by the signer), `identity` (the verified ID), `contact` (the verified email or phone), `company` (the verified company), `session` (`vendor_data`), `metadata`, `api` (`sign.field_values`) or `signing_time` (the date signed)."
+            "description": "Never returned.",
+            "deprecated": true
           },
           "filled_at": {
             "type": "string",
@@ -137737,16 +137740,25 @@
           "image_url": {
             "type": "string",
             "nullable": true,
+            "description": "Never returned. Use `image_file`.",
+            "deprecated": true
+          },
+          "image_file": {
+            "type": "string",
+            "nullable": true,
             "description": "Signature and initials only: the path of the applied image. See [Download a signature image](/sessions-api/electronic-signature/download-field-image)."
           },
           "value_unavailable_reason": {
             "type": "string",
             "nullable": true,
             "enum": [
-              "source_empty",
+              "not_verified",
+              "not_applicable",
+              "not_provided",
+              "set_at_confirmation",
               null
             ],
-            "description": "`source_empty` when a pre-filled field had no value in the session and `signature_field_data_missing_action` let the signer sign anyway."
+            "description": "Why a field filled by Didit has no value: `not_verified` (the identity or contact was not verified), `not_applicable` (a company field on a person's own signature), `not_provided` (the source has no value) or `set_at_confirmation` (a signing date before the signer confirms). Otherwise `null`."
           },
           "prefilled_value": {
             "type": "string",
