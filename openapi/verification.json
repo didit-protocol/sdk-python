@@ -124586,7 +124586,7 @@
           },
           "inbound_auto_accept": {
             "type": "boolean",
-            "description": "When true, an inbound TRP inquiry whose beneficiary wallet is a verified address-book entry with a matching name is approved automatically. When false, that inquiry waits in ON_HOLD for you to approve or deny it with the ownership endpoint. INTERNAL-rail and after-deposit transfers are not affected. Default true."
+            "description": "Defaults to true. For inbound inquiries that use this setting, Didit can approve a request automatically after the wallet and beneficiary checks pass and a reply address is available. Set it to false to review matching requests in ON_HOLD on networks that can wait. VerifyVASP requires an immediate answer, so Didit declines requests that need manual approval. A verified match on the Didit network can still complete automatically."
           },
           "allow_self_declaration": {
             "type": "boolean",
@@ -124638,7 +124638,7 @@
           },
           "travel_address": {
             "type": "string",
-            "description": "Read-only. Your VASP's own travel address - the encoded inbound TRP inquiry endpoint other VASPs use to reach you. Empty while `is_enabled` is false."
+            "description": "Your VASP's read-only travel address. Empty while Travel Rule is off. Incoming TRP requests are unavailable."
           },
           "disabled_networks": {
             "type": "array",
@@ -124956,7 +124956,7 @@
           "receiving_travel_address": {
             "type": "string",
             "readOnly": true,
-            "description": "Your per-wallet travel address for this wallet: give it to the sending VASP so its TRP inquiry names this wallet. Empty for a wallet recorded as another VASP's, while Travel Rule is off, and before your VASP profile is saved."
+            "description": "This travel address identifies a single wallet. Incoming TRP requests are unavailable. Empty for a wallet recorded as another VASP's, while Travel Rule is off, and before your VASP profile is saved."
           },
           "ownership_proof": {
             "allOf": [
@@ -160539,7 +160539,7 @@
           "receiving_travel_address": {
             "type": "string",
             "readOnly": true,
-            "description": "Your per-wallet travel address for this wallet: give it to the sending VASP so its TRP inquiry names this wallet. Empty for a wallet recorded as another VASP's, while Travel Rule is off, and before your VASP profile is saved."
+            "description": "This travel address identifies a single wallet. Incoming TRP requests are unavailable. Empty for a wallet recorded as another VASP's, while Travel Rule is off, and before your VASP profile is saved."
           },
           "label": {
             "type": "string",
