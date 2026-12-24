@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.88.0](https://github.com/didit-protocol/sdk-python/compare/v1.87.0...v1.88.0) (2026-12-24)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-24 ([fee0242](https://github.com/didit-protocol/sdk-python/commit/fee0242c6b7e0c681e80eae2df3b6edc265fede8))
+
+
+### API changes that can break typed code
+
+* **spec:** `GET /v3/session/{sessionId}/decision/` response `signatures[].documents[].fields[].value_unavailable_reason`: enum value "source_empty" removed ([fee0242](https://github.com/didit-protocol/sdk-python/commit/fee0242c6b7e0c681e80eae2df3b6edc265fede8))
+* **spec:** `POST /v3/session/{sessionId}/signatures/{nodeId}/signers/{signerId}/resend/` response `signatures[].documents[].fields[].value_unavailable_reason`: enum value "source_empty" removed ([fee0242](https://github.com/didit-protocol/sdk-python/commit/fee0242c6b7e0c681e80eae2df3b6edc265fede8))
+* **spec:** `POST /v3/session/{sessionId}/signatures/{nodeId}/validate/` response `signatures[].documents[].fields[].value_unavailable_reason`: enum value "source_empty" removed ([fee0242](https://github.com/didit-protocol/sdk-python/commit/fee0242c6b7e0c681e80eae2df3b6edc265fede8))
+* **spec:** `POST /v3/session/{sessionId}/signatures/{nodeId}/void/` response `signatures[].documents[].fields[].value_unavailable_reason`: enum value "source_empty" removed ([fee0242](https://github.com/didit-protocol/sdk-python/commit/fee0242c6b7e0c681e80eae2df3b6edc265fede8))
+* **spec:** `POST /v3/session/import-shared/` response `signatures[].documents[].fields[].value_unavailable_reason`: enum value "source_empty" removed ([fee0242](https://github.com/didit-protocol/sdk-python/commit/fee0242c6b7e0c681e80eae2df3b6edc265fede8))
+
 ## [1.87.0](https://github.com/didit-protocol/sdk-python/compare/v1.86.0...v1.87.0) (2026-12-23)
 
 
