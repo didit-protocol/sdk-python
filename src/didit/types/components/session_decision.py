@@ -198,7 +198,7 @@ class SessionDecisionBiometricConsent(BaseModel):
     status: (
         Literal["not_required", "pending", "given", "declined", "alternative_selected"] | str | None
     ) = None
-    """`not_required`; `pending` (required and not given: the person has not answered yet, or `reason` says why it was not collected); `given`; `declined` (the person declined and the session ended as `Declined`); `alternative_selected` (Quebec only: the person chose the verification that uses no biometrics, `verification_mode` is `non_biometric_alternative`, and the session's face data was deleted. The session goes to `In Review` for a person to decide; this value stays after they do, so read the session's own `status` for the outcome)."""
+    """`not_required`; `pending` (required and not given: the person has not answered yet, or `reason` says why it was not collected. A finished session can still say so: when a selfie was taken before the need was known and the person never answered, the session goes to `In Review` instead of `Approved`); `given`; `declined` (the person declined and the session ended as `Declined`); `alternative_selected` (Quebec only: the person chose the verification that uses no biometrics, `verification_mode` is `non_biometric_alternative`, and the session's face data was deleted. The session goes to `In Review` for a person to decide; this value stays after they do, so read the session's own `status` for the outcome)."""
 
     given_at: _dt.datetime | None = None
     """When consent was given. For `customer_collected`, the `given_at` you sent."""
@@ -1090,7 +1090,7 @@ class SessionDecisionFaceMatches(BaseModel):
     """URL of the target image used for comparison"""
 
     warnings: list[SessionDecisionFaceMatchesWarnings] | None = None
-    """Face match verification warnings"""
+    """Face match verification warnings. `FACE_MATCH_NOT_COMPUTED` with `additional_data` `{"reason": "new_document_not_compared"}` means a new document was submitted after this face match and the selfie was not compared with it. The report keeps its `status` and `score`, and only the session is affected: it resolves to `In Review` where it would have been `Approved`, and `face_match_not_computed_action` does not apply. A session that is `In Review` for another reason carries the warning too, and one that is `Declined` for another reason stays `Declined`."""
 
     face_coverage: SessionDecisionFaceMatchesFaceCoverage | None = None
     """Whether the eyes, mouth and face are covered in the captured image. Returned by `GET /v3/session/{sessionId}/decision/` only; it is not part of webhook payloads. `null` when no coverage reading exists."""
