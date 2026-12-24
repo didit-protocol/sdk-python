@@ -35606,7 +35606,7 @@
     "/v1/transactions/": {
       "post": {
         "summary": "Submit a transaction from an SDK",
-        "description": "Device-facing endpoint the Didit SDKs call to submit a transaction directly from the end-user's device. Authentication is a scoped token from `POST /v3/transactions/sdk-token/` sent in the `X-Transaction-Token` header instead of an API key, and the endpoint is CORS-enabled so browsers can call it cross-origin. The payload uses the camelCase wire aliases shown below (the SDK `submitTransaction` methods build it for you). Three server-side guarantees: the application is always taken from the token; the subject identity (`externalUserId`) is always enforced from the token's `vendor_data`, so spoofed payload values are ignored; and device intelligence (the SDK device fingerprint plus server-derived IP and user agent) is attached to the subject automatically. The device's automation score is Didit's to decide: it is returned in the subject's device context as `metadata.bot_score`, from 0 to 1, nothing the device sends can lower it, and it is absent when Didit had nothing to decide it from (absent means unknown, not 0).",
+        "description": "Use the Didit SDK's `submitTransaction` method to submit a transaction from the end user's device. The SDK sends the camelCase fields below. Browsers can call this endpoint across origins. Pass the scoped token from `POST /v3/transactions/sdk-token/` in the `X-Transaction-Token` header. The token identifies your application and the subject. Didit uses the token's `vendor_data` for the subject, combines the SDK fingerprint with the IP address and user agent from the request, and determines the network results. Didit returns its automation score in `metadata.bot_score` in the subject's device context when it has enough information. Scores range from 0 to 1. An absent score means unknown. Didit records the receipt time, determines the reporting currency, converts the amount when a rate is available and applies your screening and Travel Rule settings. Before releasing funds, your server must compare the amount, currency, direction, type, destination and names in the webhook with the transfer it is about to send.",
         "operationId": "submitTransactionFromSdk",
         "x-didit-sdk": {
           "resource": "transactions",
@@ -35637,7 +35637,7 @@
                   "txnDate": {
                     "type": "string",
                     "format": "date-time",
-                    "description": "When the transaction occurred (maps to `transaction_at`). Defaults to now if omitted."
+                    "description": "Didit sets `transaction_at` to the time it receives the transaction. It ignores any `txnDate` the device sends."
                   },
                   "zoneId": {
                     "type": "string",
@@ -35669,21 +35669,21 @@
                       },
                       "currency": {
                         "type": "string",
-                        "description": "Currency code. Any ISO 4217 alphabetic code is accepted (e.g. `EUR`, `USD`, `NGN`), as is a crypto asset symbol (e.g. `BTC`). Prefer a currently-circulating code. Not every accepted code has an exchange rate: when none is available for the code (for example the ISO accounting unit `XSU`, or a crypto symbol Didit does not price), automatic conversion fails and `preferred_currency_amount` is returned null unless the request supplied a pre-converted `amountInDefaultCurrency`.",
+                        "description": "Send an ISO 4217 alphabetic code such as `EUR`, `USD` or `NGN`, or a crypto asset symbol such as `BTC`. Prefer a currency in circulation. If no rate is available, `preferred_currency_amount` is null, even if the device supplies a converted amount.",
                         "example": "ETH"
                       },
                       "currencyType": {
                         "type": "string",
-                        "description": "Whether the currency is `fiat` or `crypto` (maps to `currency_kind`)."
+                        "description": "Send `fiat` or `crypto`. Didit treats the asset as crypto if you declare `crypto` or Didit recognizes the currency code as a crypto asset."
                       },
                       "amountInDefaultCurrency": {
                         "type": "number",
                         "nullable": true,
-                        "description": "Pre-converted amount in the default currency (maps to `amount_in_default_currency`). If omitted, automatic FX conversion is attempted."
+                        "description": "Omit this field. Didit ignores any amount the device sends here and calculates the reporting amount from `amount` and `currency` when a rate is available."
                       },
                       "defaultCurrencyCode": {
                         "type": "string",
-                        "description": "The default currency code for the converted amount (maps to `default_currency`). Any currently-circulating ISO 4217 code."
+                        "description": "Omit this field. Didit determines the reporting currency from your application settings and ignores the code the device sends here."
                       },
                       "paymentDetails": {
                         "type": "string",
@@ -35746,7 +35746,7 @@
                       },
                       "device": {
                         "type": "object",
-                        "description": "Optional explicit device context. Merged with the automatically captured device intelligence; server-derived fields win on conflict. A `metadata.bot_score` posted here is not kept: Didit decides the automation score."
+                        "description": "Optional device observations for the subject. Didit combines them with the SDK fingerprint, IP address and user agent from the request. Didit determines network results and the automation score. It ignores a supplied network snapshot and any `metadata.bot_score` the device sends."
                       },
                       "paymentMethod": {
                         "type": "object",
@@ -35770,7 +35770,7 @@
                   },
                   "counterparty": {
                     "type": "object",
-                    "description": "The counterparty of the transaction (optional). Same shape as `subject`; `externalUserId` is meaningful here.",
+                    "description": "Optional details about the other party. Supply `externalUserId` to identify the counterparty in your application. Omit the counterparty's device.",
                     "properties": {
                       "type": {
                         "type": "string",
@@ -35800,7 +35800,8 @@
                         "type": "object"
                       },
                       "device": {
-                        "type": "object"
+                        "type": "object",
+                        "description": "Omit this field. Didit ignores the counterparty's device on SDK submissions."
                       },
                       "paymentMethod": {
                         "type": "object",
@@ -35824,14 +35825,11 @@
                   "props": {
                     "type": "object",
                     "additionalProperties": true,
-                    "description": "Custom key-value pairs (maps to `custom_properties`). Each key can be referenced in rule conditions as `custom_values.<key>`."
+                    "description": "Custom key-value pairs for rules such as `custom_values.<key>`. Didit reserves its screening, Travel Rule and network result keys. Send `vpn_or_proxy_detected` and `is_data_center` only as JSON booleans. Didit can also flag either condition."
                   },
                   "travelRule": {
                     "type": "object",
-                    "description": "Travel Rule details (maps to `travel_rule_details`). When Travel Rule is enabled for the application, Didit ignores any `status` you send and drives the exchange itself.",
-                    "required": [
-                      "status"
-                    ],
+                    "description": "Send `originatorData` and `beneficiaryData`. You can omit `status`. Didit determines `status`, `protocol`, `required`, `obligationsCount` and `metadata`. Didit uses its directory for delivery and ignores a contact email, a travel address or a network code in `beneficiaryData`.",
                     "properties": {
                       "status": {
                         "type": "string"
@@ -35859,7 +35857,7 @@
                   "includeCryptoScreening": {
                     "type": "boolean",
                     "nullable": true,
-                    "description": "Per-transaction override for crypto blockchain analytics screening (maps to `include_crypto_screening`). Live applications only. It does not control Travel Rule VASP attribution."
+                    "description": "For live applications, set to `true` to request crypto screening for this transaction. Send `false` or omit the field to use your application's setting. This field does not control Travel Rule VASP attribution."
                   },
                   "fingerprint_v2": {
                     "type": "object",
@@ -35896,7 +35894,6 @@
                   }
                 },
                 "travelRule": {
-                  "status": "AWAITING_COUNTERPARTY",
                   "beneficiaryData": {
                     "wallet_address": "0xBeneficiaryWallet01",
                     "name": "Ana Diaz"
@@ -35911,7 +35908,7 @@
           {
             "lang": "curl",
             "label": "curl",
-            "source": "curl -X POST https://verification.didit.me/v1/transactions/ \\\n  -H 'X-Transaction-Token: SDK_TOKEN' -H 'Content-Type: application/json' \\\n  -d '{\"txnId\": \"wd-2026-07-07-0042\", \"type\": \"travelRule\", \"info\": {\"direction\": \"out\", \"amount\": \"0.25\", \"currency\": \"ETH\", \"currencyType\": \"crypto\"}, \"subject\": {\"fullName\": \"Jane Doe\"}, \"counterparty\": {\"fullName\": \"Ana Diaz\", \"paymentMethod\": {\"type\": \"unhosted_wallet\", \"accountId\": \"0xBeneficiaryWallet01\"}}, \"travelRule\": {\"status\": \"AWAITING_COUNTERPARTY\", \"beneficiaryData\": {\"wallet_address\": \"0xBeneficiaryWallet01\", \"name\": \"Ana Diaz\"}}, \"includeCryptoScreening\": true}'"
+            "source": "curl -X POST https://verification.didit.me/v1/transactions/ \\\n  -H 'X-Transaction-Token: SDK_TOKEN' -H 'Content-Type: application/json' \\\n  -d '{\"txnId\": \"wd-2026-07-07-0042\", \"type\": \"travelRule\", \"info\": {\"direction\": \"out\", \"amount\": \"0.25\", \"currency\": \"ETH\", \"currencyType\": \"crypto\"}, \"subject\": {\"fullName\": \"Jane Doe\"}, \"counterparty\": {\"fullName\": \"Ana Diaz\", \"paymentMethod\": {\"type\": \"unhosted_wallet\", \"accountId\": \"0xBeneficiaryWallet01\"}}, \"travelRule\": {\"beneficiaryData\": {\"wallet_address\": \"0xBeneficiaryWallet01\", \"name\": \"Ana Diaz\"}}, \"includeCryptoScreening\": true}'"
           },
           {
             "lang": "javascript",
