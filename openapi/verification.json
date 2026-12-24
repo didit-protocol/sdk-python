@@ -46389,6 +46389,7 @@
                   "reference": "33333333-4444-5555-6666-777777777777",
                   "requested_at": "2026-07-05T10:00:00Z",
                   "originator_vasp_name": "Origin CASP SL",
+                  "originator_vasp_name_confirmed": true,
                   "originator_vasp_lei": "529900EXAMPLEORIG001",
                   "recipient_vasp_name": "Example Counterparty VASP",
                   "language": "es",
@@ -46595,7 +46596,7 @@
     "/v3/travel-rule/pickup/{token}/messages/": {
       "get": {
         "summary": "List pickup messages",
-        "description": "Public, unauthenticated. The messages of an EMAIL-rail transfer as the counterparty VASP reads them: what the customer sent is `INBOUND` and is signed with the customer's VASP name. The token is the authentication.",
+        "description": "Public, unauthenticated. The messages of an EMAIL-rail transfer as the counterparty VASP reads them: what the customer sent is `INBOUND` and carries the customer's resolved VASP name in `author` and `attachment.uploaded_by` (or an empty string when the company name is withheld). The token is the authentication.",
         "operationId": "listTravelRulePickupMessages",
         "x-didit-sdk": {
           "resource": "travel_rule",
@@ -104509,6 +104510,7 @@
                       "match": "didit",
                       "directory_checked": false,
                       "vasp_name": "Example Exchange Ltd",
+                      "vasp_name_confirmed": true,
                       "proof_state": "verified"
                     }
                   },
@@ -126524,10 +126526,16 @@
             "format": "date-time"
           },
           "originator_vasp_name": {
-            "type": "string"
+            "type": "string",
+            "description": "Company name of the sending VASP, or empty when withheld."
+          },
+          "originator_vasp_name_confirmed": {
+            "type": "boolean",
+            "description": "Whether Didit confirmed `originator_vasp_name` (`true`) or the sender supplied it (`false`). Only present when `originator_vasp_name` is non-empty."
           },
           "originator_vasp_lei": {
-            "type": "string"
+            "type": "string",
+            "description": "LEI of the sending VASP, or empty when omitted or withheld."
           },
           "recipient_vasp_name": {
             "type": "string",
@@ -126612,7 +126620,7 @@
           },
           "ivms_request": {
             "type": "object",
-            "description": "The same request as an IVMS 101 object. Left out while `data_masked` is true."
+            "description": "The full IVMS 101 request payload. Omitted while `data_masked` is `true`; `originatingVASP` is omitted when the sending VASP's company name is withheld."
           },
           "data_masked": {
             "type": "boolean",
@@ -138113,7 +138121,7 @@
           "uploaded_by": {
             "type": "string",
             "nullable": true,
-            "description": "Who attached it. In the pickup portal, a file you sent shows your VASP name, never the person or API key behind it."
+            "description": "Who attached it. On the public pickup portal, a file from the sending VASP shows that company's name, never the person or API key behind it, or an empty string when its company name is withheld."
           },
           "created_at": {
             "type": "string",
@@ -138168,7 +138176,7 @@
           },
           "author": {
             "type": "string",
-            "description": "Who wrote it on its own side: a console user's email or an API key label, or the other VASP's name."
+            "description": "Who wrote it on its own side: a console user's email or an API key label, or the other VASP's name. On the public pickup portal, a message from the sending VASP carries that company's name instead of the person or API key, or an empty string when its company name is withheld."
           },
           "body": {
             "type": "string"
@@ -141337,7 +141345,7 @@
                       }
                     }
                   },
-                  "description": "Face match verification warnings"
+                  "description": "Face match verification warnings. `FACE_MATCH_NOT_COMPUTED` with `additional_data` `{\"reason\": \"new_document_not_compared\"}` means a new document was submitted after this face match and the selfie was not compared with it. The report keeps its `status` and `score`, and only the session is affected: it resolves to `In Review` where it would have been `Approved`, and `face_match_not_computed_action` does not apply. A session that is `In Review` for another reason carries the warning too, and one that is `Declined` for another reason stays `Declined`."
                 },
                 "face_coverage": {
                   "type": "object",
@@ -145174,7 +145182,7 @@
                   "declined",
                   "alternative_selected"
                 ],
-                "description": "`not_required`; `pending` (required and not given: the person has not answered yet, or `reason` says why it was not collected); `given`; `declined` (the person declined and the session ended as `Declined`); `alternative_selected` (Quebec only: the person chose the verification that uses no biometrics, `verification_mode` is `non_biometric_alternative`, and the session's face data was deleted. The session goes to `In Review` for a person to decide; this value stays after they do, so read the session's own `status` for the outcome)."
+                "description": "`not_required`; `pending` (required and not given: the person has not answered yet, or `reason` says why it was not collected. A finished session can still say so: when a selfie was taken before the need was known and the person never answered, the session goes to `In Review` instead of `Approved`); `given`; `declined` (the person declined and the session ended as `Declined`); `alternative_selected` (Quebec only: the person chose the verification that uses no biometrics, `verification_mode` is `non_biometric_alternative`, and the session's face data was deleted. The session goes to `In Review` for a person to decide; this value stays after they do, so read the session's own `status` for the outcome)."
               },
               "given_at": {
                 "type": "string",
@@ -153846,7 +153854,7 @@
           },
           "sender_name": {
             "type": "string",
-            "description": "Sender display name, using the same invitation name as vasp_name."
+            "description": "Resolved display name of the sending company that invited this counterparty, or a neutral phrase (\"a Didit customer\" / \"Didit\") when the sender's company name is withheld or no customer stands behind the invitation."
           },
           "portal_url": {
             "type": "string",
@@ -160211,7 +160219,7 @@
           },
           "sender_name": {
             "type": "string",
-            "description": "Sender display name. Present only for an expired invitation."
+            "description": "Resolved display name of the sending company for an expired invitation, or a neutral phrase (\"a Didit customer\" / \"Didit\") when the sender's company name is withheld or no customer stands behind the invitation."
           },
           "sender_contact_email": {
             "type": "string",
@@ -160359,7 +160367,7 @@
               "ambiguous",
               "none"
             ],
-            "description": "`book`: the wallet is in your address book (`entry_id`). `didit`: exactly one other Didit participant has proven ownership of it (`vasp_name`, `proof_state`). `ambiguous`: more than one other participant has proven it, so nothing about them is returned. `none`: no match."
+            "description": "`book`: the wallet is in your address book (`entry_id`). `didit`: exactly one other Didit participant has proven ownership of it (`proof_state`). `vasp_name` and `vasp_name_confirmed` come with it only when Didit can show that company's name. `ambiguous`: more than one other participant has proven it, so nothing about them is returned. `none`: no match."
           },
           "directory_checked": {
             "type": "boolean",
@@ -160372,7 +160380,11 @@
           },
           "vasp_name": {
             "type": "string",
-            "description": "Legal name of the participant that proved the wallet. Only with `match: didit`."
+            "description": "Company name of the participant that proved the wallet. Only with `match: didit` when Didit can display a company name; omitted when the name is withheld."
+          },
+          "vasp_name_confirmed": {
+            "type": "boolean",
+            "description": "Whether Didit confirmed `vasp_name` (`true`) or the participant supplied it (`false`). Only present alongside `vasp_name`."
           },
           "proof_state": {
             "type": "string",

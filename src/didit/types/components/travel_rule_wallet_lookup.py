@@ -10,7 +10,7 @@ __all__ = ["TravelRuleWalletLookup"]
 
 class TravelRuleWalletLookup(BaseModel):
     match: Literal["book", "didit", "ambiguous", "none"] | str
-    """`book`: the wallet is in your address book (`entry_id`). `didit`: exactly one other Didit participant has proven ownership of it (`vasp_name`, `proof_state`). `ambiguous`: more than one other participant has proven it, so nothing about them is returned. `none`: no match."""
+    """`book`: the wallet is in your address book (`entry_id`). `didit`: exactly one other Didit participant has proven ownership of it (`proof_state`). `vasp_name` and `vasp_name_confirmed` come with it only when Didit can show that company's name. `ambiguous`: more than one other participant has proven it, so nothing about them is returned. `none`: no match."""
 
     directory_checked: bool
     """Always `false`: no public directory is searched."""
@@ -19,7 +19,10 @@ class TravelRuleWalletLookup(BaseModel):
     """Your address book entry. Only with `match: book`."""
 
     vasp_name: str | None = None
-    """Legal name of the participant that proved the wallet. Only with `match: didit`."""
+    """Company name of the participant that proved the wallet. Only with `match: didit` when Didit can display a company name; omitted when the name is withheld."""
+
+    vasp_name_confirmed: bool | None = None
+    """Whether Didit confirmed `vasp_name` (`true`) or the participant supplied it (`false`). Only present alongside `vasp_name`."""
 
     proof_state: Literal["verified"] | str | None = None
     """Only with `match: didit`."""
