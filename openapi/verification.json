@@ -146422,6 +146422,34 @@
             "type": "string",
             "description": "Present when the event was not produced by the verification flow itself, for example `manual_review`, `manual_step_update`, `ongoing_monitoring`, `webhook_reconciliation` (a `status.updated` resent because the first terminal webhook was never created, so you may receive a second event for a decision you already got: deduplicate on `session_id` and `status`), `manual_webhook_recovery`, `kyb_registry_change`, `biometric_retention` (a `data.updated` sent once the session's live biometric data is deleted) or a `console_*` edit such as `console_registry_edit`, `console_key_people_skip` or `console_key_people_regenerate`."
           },
+          "biometric_retention": {
+            "type": "object",
+            "required": [
+              "jurisdictions",
+              "deletes_at",
+              "erased_at"
+            ],
+            "description": "Only when `trigger` is `biometric_retention`: the deletion of the session's live biometric data. Omitted on every other event.",
+            "properties": {
+              "jurisdictions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The US states whose biometric rules set the date (`US` when the state is unknown). Empty when your own retention period set it."
+              },
+              "deletes_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "The date the deletion was due."
+              },
+              "erased_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the data was deleted. Later than `deletes_at` when the deletion was already overdue."
+              }
+            }
+          },
           "workflow_id": {
             "type": "string",
             "format": "uuid",
