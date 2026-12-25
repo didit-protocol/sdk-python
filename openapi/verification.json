@@ -117986,7 +117986,7 @@
             "description": "The supplied API key is wrong, revoked or expired."
           },
           "403": {
-            "description": "The `x-api-key` header is missing, the key is scoped and does not carry write access to `webhooks`, or the request came from outside the key's allowed IP addresses."
+            "description": "The `x-api-key` header is missing, the key is scoped and does not carry write access to `webhooks` or access to the data the events hold, or the request came from outside the key's allowed IP addresses."
           },
           "429": {
             "$ref": "#/components/responses/RateLimitedWrite"
