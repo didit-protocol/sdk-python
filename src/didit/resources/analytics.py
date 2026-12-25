@@ -62,6 +62,7 @@ class Analytics(SyncAPIResource):
         tag: str | NotGiven = NOT_GIVEN,
         transaction_type: str | NotGiven = NOT_GIVEN,
         action_type: str | NotGiven = NOT_GIVEN,
+        currency_type: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
@@ -88,6 +89,7 @@ class Analytics(SyncAPIResource):
           tag: Transaction widgets only: comma-separated tag UUIDs or tag names.
           transaction_type: Transaction widgets only: comma-separated transaction categories.
           action_type: Transaction widgets only: comma-separated action types (case-insensitive).
+          currency_type: Transaction widgets only: comma-separated currency kinds, `fiat` or `crypto` (case-insensitive). `crypto` matches finance transactions sent with `currency_kind: crypto`; `fiat` matches every other finance transaction, including those sent without a currency kind. When `transaction_type` selects `finance` together with other types, `currency_type` narrows only the finance transactions and the other types keep all theirs. In every other case it applies to all selected types (every type when `transaction_type` is omitted), so send `transaction_type=finance` to count finance transactions only. Unknown values match no finance transaction.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
           extra_body: Top-level JSON fields to add to this request's body.
@@ -112,6 +114,7 @@ class Analytics(SyncAPIResource):
                     "tag": tag,
                     "transaction_type": transaction_type,
                     "action_type": action_type,
+                    "currency_type": currency_type,
                 },
                 extra_headers=extra_headers,
                 extra_query=extra_query,
@@ -190,6 +193,7 @@ class AsyncAnalytics(AsyncAPIResource):
         tag: str | NotGiven = NOT_GIVEN,
         transaction_type: str | NotGiven = NOT_GIVEN,
         action_type: str | NotGiven = NOT_GIVEN,
+        currency_type: str | NotGiven = NOT_GIVEN,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
@@ -216,6 +220,7 @@ class AsyncAnalytics(AsyncAPIResource):
           tag: Transaction widgets only: comma-separated tag UUIDs or tag names.
           transaction_type: Transaction widgets only: comma-separated transaction categories.
           action_type: Transaction widgets only: comma-separated action types (case-insensitive).
+          currency_type: Transaction widgets only: comma-separated currency kinds, `fiat` or `crypto` (case-insensitive). `crypto` matches finance transactions sent with `currency_kind: crypto`; `fiat` matches every other finance transaction, including those sent without a currency kind. When `transaction_type` selects `finance` together with other types, `currency_type` narrows only the finance transactions and the other types keep all theirs. In every other case it applies to all selected types (every type when `transaction_type` is omitted), so send `transaction_type=finance` to count finance transactions only. Unknown values match no finance transaction.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
           extra_body: Top-level JSON fields to add to this request's body.
@@ -240,6 +245,7 @@ class AsyncAnalytics(AsyncAPIResource):
                     "tag": tag,
                     "transaction_type": transaction_type,
                     "action_type": action_type,
+                    "currency_type": currency_type,
                 },
                 extra_headers=extra_headers,
                 extra_query=extra_query,
