@@ -2318,6 +2318,39 @@ if TYPE_CHECKING:
         SessionDecisionPoaVerificationsDocumentMetadataOverlayManipulationManipulatedRegions as SessionDecisionPoaVerificationsDocumentMetadataOverlayManipulationManipulatedRegions,
     )
     from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddress as SessionDecisionPoaVerificationsExpectedDetailsParsedAddress,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressDocumentLocation as SessionDecisionPoaVerificationsExpectedDetailsParsedAddressDocumentLocation,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResults as SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResults,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsAddressComponents as SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsAddressComponents,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometry as SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometry,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryLocation as SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryLocation,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewport as SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewport,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewportNortheast as SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewportNortheast,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewportSouthwest as SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewportSouthwest,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsNavigationPoints as SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsNavigationPoints,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsNavigationPointsLocation as SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsNavigationPointsLocation,
+    )
+    from didit.types.components.session_decision import (
         SessionDecisionPoaVerificationsExtraFields as SessionDecisionPoaVerificationsExtraFields,
     )
     from didit.types.components.session_decision import (
@@ -2325,6 +2358,33 @@ if TYPE_CHECKING:
     )
     from didit.types.components.session_decision import (
         SessionDecisionPoaVerificationsPoaParsedAddressDocumentLocation as SessionDecisionPoaVerificationsPoaParsedAddressDocumentLocation,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsPoaParsedAddressRawResults as SessionDecisionPoaVerificationsPoaParsedAddressRawResults,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsPoaParsedAddressRawResultsAddressComponents as SessionDecisionPoaVerificationsPoaParsedAddressRawResultsAddressComponents,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometry as SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometry,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryLocation as SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryLocation,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewport as SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewport,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewportNortheast as SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewportNortheast,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewportSouthwest as SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewportSouthwest,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsPoaParsedAddressRawResultsNavigationPoints as SessionDecisionPoaVerificationsPoaParsedAddressRawResultsNavigationPoints,
+    )
+    from didit.types.components.session_decision import (
+        SessionDecisionPoaVerificationsPoaParsedAddressRawResultsNavigationPointsLocation as SessionDecisionPoaVerificationsPoaParsedAddressRawResultsNavigationPointsLocation,
     )
     from didit.types.components.session_decision import (
         SessionDecisionPoaVerificationsWarnings as SessionDecisionPoaVerificationsWarnings,
@@ -3809,6 +3869,39 @@ if TYPE_CHECKING:
         ProofOfAddressVerifyResponsePoa as ProofOfAddressVerifyResponsePoa,
     )
     from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddress as ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddress,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressDocumentLocation as ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressDocumentLocation,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResults as ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResults,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsAddressComponents as ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsAddressComponents,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometry as ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometry,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometryLocation as ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometryLocation,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometryViewport as ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometryViewport,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometryViewportNortheast as ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometryViewportNortheast,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometryViewportSouthwest as ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometryViewportSouthwest,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsNavigationPoints as ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsNavigationPoints,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsNavigationPointsLocation as ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsNavigationPointsLocation,
+    )
+    from didit.types.proof_of_address.verify_response import (
         ProofOfAddressVerifyResponsePoaExtraFields as ProofOfAddressVerifyResponsePoaExtraFields,
     )
     from didit.types.proof_of_address.verify_response import (
@@ -3816,6 +3909,33 @@ if TYPE_CHECKING:
     )
     from didit.types.proof_of_address.verify_response import (
         ProofOfAddressVerifyResponsePoaPoaParsedAddressDocumentLocation as ProofOfAddressVerifyResponsePoaPoaParsedAddressDocumentLocation,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResults as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResults,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsAddressComponents as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsAddressComponents,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometry as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometry,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryLocation as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryLocation,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewport as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewport,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportNortheast as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportNortheast,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportSouthwest as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportSouthwest,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPoints as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPoints,
+    )
+    from didit.types.proof_of_address.verify_response import (
+        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPointsLocation as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPointsLocation,
     )
     from didit.types.proof_of_address.verify_response import (
         ProofOfAddressVerifyResponsePoaWarnings as ProofOfAddressVerifyResponsePoaWarnings,
@@ -5441,9 +5561,29 @@ _MODULES: dict[str, str] = {
     "ProofOfAddressVerifyParams": "proof_of_address.verify_params",
     "ProofOfAddressVerifyResponse": "proof_of_address.verify_response",
     "ProofOfAddressVerifyResponsePoa": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddress": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressDocumentLocation": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResults": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsAddressComponents": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometry": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometryLocation": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometryViewport": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometryViewportNortheast": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometryViewportSouthwest": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsNavigationPoints": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsNavigationPointsLocation": "proof_of_address.verify_response",
     "ProofOfAddressVerifyResponsePoaExtraFields": "proof_of_address.verify_response",
     "ProofOfAddressVerifyResponsePoaPoaParsedAddress": "proof_of_address.verify_response",
     "ProofOfAddressVerifyResponsePoaPoaParsedAddressDocumentLocation": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResults": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsAddressComponents": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometry": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryLocation": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewport": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportNortheast": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportSouthwest": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPoints": "proof_of_address.verify_response",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPointsLocation": "proof_of_address.verify_response",
     "ProofOfAddressVerifyResponsePoaWarnings": "proof_of_address.verify_response",
     "PublicPriceBook": "components.public_price_book",
     "PublicPriceBookLine": "components.public_price_book_line",
@@ -5618,9 +5758,29 @@ _MODULES: dict[str, str] = {
     "SessionDecisionPoaVerificationsDocumentMetadata": "components.session_decision",
     "SessionDecisionPoaVerificationsDocumentMetadataOverlayManipulation": "components.session_decision",
     "SessionDecisionPoaVerificationsDocumentMetadataOverlayManipulationManipulatedRegions": "components.session_decision",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddress": "components.session_decision",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressDocumentLocation": "components.session_decision",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResults": "components.session_decision",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsAddressComponents": "components.session_decision",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometry": "components.session_decision",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryLocation": "components.session_decision",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewport": "components.session_decision",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewportNortheast": "components.session_decision",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewportSouthwest": "components.session_decision",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsNavigationPoints": "components.session_decision",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsNavigationPointsLocation": "components.session_decision",
     "SessionDecisionPoaVerificationsExtraFields": "components.session_decision",
     "SessionDecisionPoaVerificationsPoaParsedAddress": "components.session_decision",
     "SessionDecisionPoaVerificationsPoaParsedAddressDocumentLocation": "components.session_decision",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResults": "components.session_decision",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsAddressComponents": "components.session_decision",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometry": "components.session_decision",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryLocation": "components.session_decision",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewport": "components.session_decision",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewportNortheast": "components.session_decision",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewportSouthwest": "components.session_decision",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsNavigationPoints": "components.session_decision",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsNavigationPointsLocation": "components.session_decision",
     "SessionDecisionPoaVerificationsWarnings": "components.session_decision",
     "SessionDecisionQuestionnaireResponses": "components.session_decision",
     "SessionDecisionQuestionnaireResponsesSections": "components.session_decision",
@@ -7113,9 +7273,29 @@ __all__ = [
     "ProofOfAddressVerifyParams",
     "ProofOfAddressVerifyResponse",
     "ProofOfAddressVerifyResponsePoa",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddress",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressDocumentLocation",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResults",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsAddressComponents",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometry",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometryLocation",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometryViewport",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometryViewportNortheast",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsGeometryViewportSouthwest",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsNavigationPoints",
+    "ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressRawResultsNavigationPointsLocation",
     "ProofOfAddressVerifyResponsePoaExtraFields",
     "ProofOfAddressVerifyResponsePoaPoaParsedAddress",
     "ProofOfAddressVerifyResponsePoaPoaParsedAddressDocumentLocation",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResults",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsAddressComponents",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometry",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryLocation",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewport",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportNortheast",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportSouthwest",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPoints",
+    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPointsLocation",
     "ProofOfAddressVerifyResponsePoaWarnings",
     "PublicPriceBook",
     "PublicPriceBookLine",
@@ -7290,9 +7470,29 @@ __all__ = [
     "SessionDecisionPoaVerificationsDocumentMetadata",
     "SessionDecisionPoaVerificationsDocumentMetadataOverlayManipulation",
     "SessionDecisionPoaVerificationsDocumentMetadataOverlayManipulationManipulatedRegions",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddress",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressDocumentLocation",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResults",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsAddressComponents",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometry",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryLocation",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewport",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewportNortheast",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewportSouthwest",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsNavigationPoints",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsNavigationPointsLocation",
     "SessionDecisionPoaVerificationsExtraFields",
     "SessionDecisionPoaVerificationsPoaParsedAddress",
     "SessionDecisionPoaVerificationsPoaParsedAddressDocumentLocation",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResults",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsAddressComponents",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometry",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryLocation",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewport",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewportNortheast",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewportSouthwest",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsNavigationPoints",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsNavigationPointsLocation",
     "SessionDecisionPoaVerificationsWarnings",
     "SessionDecisionQuestionnaireResponses",
     "SessionDecisionQuestionnaireResponsesSections",

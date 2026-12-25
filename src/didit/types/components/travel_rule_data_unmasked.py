@@ -27,7 +27,7 @@ class TravelRuleDataUnmasked(BaseModel):
         | str
         | None
     ) = None
-    """What confirmed ownership: ownership_confirmed (your confirmation through the console or the API), wallet_proof (a wallet proof in the widget, or an INTERNAL inbound transfer, set when it is created), address_book_match (a verified address-book wallet), own_verified_wallet (your user's own verified wallet), inquiry_approved (your approval of an inbound TRP inquiry or a GTR or Sygna message), known_payment_method (a wallet your user already paid with) or travel_address (the per-wallet travel address named the wallet)."""
+    """What confirmed ownership: ownership_confirmed (your confirmation through the console or the API), wallet_proof (a wallet proof in the widget, or an INTERNAL inbound transfer delivered to a recipient that proved the wallet, set when it is created; one delivered to a named member without wallet proof records ownership_confirmed when the member confirms the beneficiary), address_book_match (a verified address-book wallet), own_verified_wallet (your user's own verified wallet), inquiry_approved (your approval of an inbound TRP inquiry or a GTR or Sygna message), known_payment_method (a wallet your user already paid with) or travel_address (the per-wallet travel address named the wallet)."""
 
     actor: str | None = None
     """Who confirmed it: the console user's email or the API key's label. Blank for an automatic decision."""

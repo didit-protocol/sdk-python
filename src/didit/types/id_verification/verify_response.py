@@ -146,7 +146,7 @@ class IdVerificationVerifyResponseIdVerificationParsedAddressDocumentLocation(Ba
 
 
 class IdVerificationVerifyResponseIdVerificationParsedAddress(BaseModel):
-    """Structured, geocoded breakdown of `address`. `null` when the document carries no address or it could not be parsed."""
+    """Structured, geocoded breakdown of `address`. `null` when the document carries no address or it could not be parsed. When the address was read in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged."""
 
     street_1: str | None = None
 
@@ -164,7 +164,7 @@ class IdVerificationVerifyResponseIdVerificationParsedAddress(BaseModel):
     address_type: str | None = None
 
     formatted_address: str | None = None
-    """Canonical geocoded address string."""
+    """Canonical geocoded address string. In Latin script when the address was read in Latin script and a Latin-script name exists for the place."""
 
     raw_results: dict[str, object] | None = None
     """Raw geocoding payload (`address_components`, `geometry.location`, `place_id`, …) for advanced consumers."""
@@ -278,7 +278,7 @@ class IdVerificationVerifyResponseIdVerification(BaseModel):
     """Address exactly as printed on the document."""
 
     formatted_address: str | None = None
-    """Geocoded, normalized version of `address`."""
+    """Geocoded, normalized version of `address`. In Latin script when the address was read in Latin script and a Latin-script name exists for the place."""
 
     place_of_birth: str | None = None
 
@@ -295,7 +295,7 @@ class IdVerificationVerifyResponseIdVerification(BaseModel):
     """Parsed machine-readable zone. An **empty object** (`{}`) when the document has no MRZ or it could not be read - also check the `warnings` list in that case. Dates inside the MRZ use the raw `YYMMDD` format."""
 
     parsed_address: IdVerificationVerifyResponseIdVerificationParsedAddress | None = None
-    """Structured, geocoded breakdown of `address`. `null` when the document carries no address or it could not be parsed."""
+    """Structured, geocoded breakdown of `address`. `null` when the document carries no address or it could not be parsed. When the address was read in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged."""
 
     warnings: list[IdVerificationVerifyResponseIdVerificationWarnings] | None = None
     """Empty on a clean approval. Every entry explains one detected risk; entries with `log_type: "error"` set `status` to `Declined`. Without one, an entry with `log_type: "warning"` sets it to `In Review`: `DOCUMENT_LIVENESS_NOT_COMPUTED`, or `DOCUMENT_SIDES_MISMATCH` when the `back_image` repeats the front."""

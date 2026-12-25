@@ -7301,7 +7301,7 @@
                         "formatted_address": {
                           "type": "string",
                           "nullable": true,
-                          "description": "Geocoded, normalized version of `address`."
+                          "description": "Geocoded, normalized version of `address`. In Latin script when the address was read in Latin script and a Latin-script name exists for the place."
                         },
                         "place_of_birth": {
                           "type": "string",
@@ -7438,7 +7438,7 @@
                         "parsed_address": {
                           "type": "object",
                           "nullable": true,
-                          "description": "Structured, geocoded breakdown of `address`. `null` when the document carries no address or it could not be parsed.",
+                          "description": "Structured, geocoded breakdown of `address`. `null` when the document carries no address or it could not be parsed. When the address was read in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged.",
                           "properties": {
                             "street_1": {
                               "type": "string",
@@ -7479,7 +7479,7 @@
                             "formatted_address": {
                               "type": "string",
                               "nullable": true,
-                              "description": "Canonical geocoded address string.",
+                              "description": "Canonical geocoded address string. In Latin script when the address was read in Latin script and a Latin-script name exists for the place.",
                               "example": "Av. el Cardonal, 52, b, 38108 La Laguna, Santa Cruz de Tenerife, Spain"
                             },
                             "raw_results": {
@@ -9493,13 +9493,13 @@
                         "poa_formatted_address": {
                           "type": "string",
                           "nullable": true,
-                          "description": "Geocoded, normalized version of `poa_address`.",
+                          "description": "Geocoded, normalized version of `poa_address`. In Latin script when the address was read in Latin script and a Latin-script name exists for the place.",
                           "example": "Av. Monseñor Tavella 1291 b, A4400 Salta, Argentina"
                         },
                         "poa_parsed_address": {
                           "type": "object",
                           "nullable": true,
-                          "description": "Structured, geocoded breakdown of the document address. `null` when the address could not be parsed.",
+                          "description": "Structured, geocoded breakdown of the document address. `null` when the address could not be parsed. When the address was read in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged. `formatted_address` and `raw_results` are returned only when `save_api_request` is `true`.",
                           "properties": {
                             "street_1": {
                               "type": "string",
@@ -9543,6 +9543,113 @@
                                 }
                               },
                               "description": "Geocoded coordinates of the document address."
+                            },
+                            "formatted_address": {
+                              "type": "string",
+                              "description": "Canonical geocoded address string. Returned only when `save_api_request` is `true`."
+                            },
+                            "raw_results": {
+                              "type": "object",
+                              "properties": {
+                                "types": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "geometry": {
+                                  "type": "object",
+                                  "properties": {
+                                    "location": {
+                                      "type": "object",
+                                      "properties": {
+                                        "lat": {
+                                          "type": "number"
+                                        },
+                                        "lng": {
+                                          "type": "number"
+                                        }
+                                      }
+                                    },
+                                    "viewport": {
+                                      "type": "object",
+                                      "properties": {
+                                        "northeast": {
+                                          "type": "object",
+                                          "properties": {
+                                            "lat": {
+                                              "type": "number"
+                                            },
+                                            "lng": {
+                                              "type": "number"
+                                            }
+                                          }
+                                        },
+                                        "southwest": {
+                                          "type": "object",
+                                          "properties": {
+                                            "lat": {
+                                              "type": "number"
+                                            },
+                                            "lng": {
+                                              "type": "number"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "location_type": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "place_id": {
+                                  "type": "string"
+                                },
+                                "formatted_address": {
+                                  "type": "string"
+                                },
+                                "navigation_points": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "location": {
+                                        "type": "object",
+                                        "properties": {
+                                          "latitude": {
+                                            "type": "number"
+                                          },
+                                          "longitude": {
+                                            "type": "number"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "address_components": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "types": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "long_name": {
+                                        "type": "string"
+                                      },
+                                      "short_name": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "description": "Raw geocoder result for the address, including coordinates. Returned only when `save_api_request` is `true`."
                             }
                           }
                         },
@@ -9554,13 +9661,169 @@
                         "expected_details_formatted_address": {
                           "type": "string",
                           "nullable": true,
-                          "description": "Geocoded, normalized version of `expected_address`; `null` when not provided or not geocodable."
+                          "description": "Geocoded, normalized version of `expected_address`; `null` when not provided or not geocodable. In Latin script when the expected address is in Latin script and a Latin-script name exists for the place."
                         },
                         "expected_details_parsed_address": {
                           "type": "object",
                           "nullable": true,
                           "additionalProperties": true,
-                          "description": "Full geocoding result for `expected_address` (street/city/region/country/postal code plus raw geocoder output and an `is_verified` flag). `null` when `expected_address` was not provided."
+                          "description": "Full geocoding result for `expected_address` (street/city/region/country/postal code plus raw geocoder output and an `is_verified` flag). `null` when `expected_address` was not provided. When the expected address is in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged.",
+                          "properties": {
+                            "street_1": {
+                              "type": "string",
+                              "nullable": true,
+                              "example": "Avenida Monseñor Tavella 1291"
+                            },
+                            "street_2": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "city": {
+                              "type": "string",
+                              "nullable": true,
+                              "example": "Salta"
+                            },
+                            "region": {
+                              "type": "string",
+                              "nullable": true,
+                              "example": "Salta"
+                            },
+                            "country": {
+                              "type": "string",
+                              "nullable": true,
+                              "description": "ISO 3166-1 alpha-2 country code.",
+                              "example": "AR"
+                            },
+                            "postal_code": {
+                              "type": "string",
+                              "nullable": true,
+                              "example": "A4400"
+                            },
+                            "is_verified": {
+                              "type": "boolean",
+                              "description": "Whether geocoding confirmed that the expected address exists."
+                            },
+                            "document_location": {
+                              "type": "object",
+                              "nullable": true,
+                              "properties": {
+                                "latitude": {
+                                  "type": "number"
+                                },
+                                "longitude": {
+                                  "type": "number"
+                                }
+                              },
+                              "description": "Geocoded coordinates of the supplied `expected_address`, not of the address printed on the document. When the two differ, use `poa_parsed_address.document_location` for the document."
+                            },
+                            "formatted_address": {
+                              "type": "string",
+                              "description": "Canonical geocoded address string."
+                            },
+                            "raw_results": {
+                              "type": "object",
+                              "properties": {
+                                "types": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "geometry": {
+                                  "type": "object",
+                                  "properties": {
+                                    "location": {
+                                      "type": "object",
+                                      "properties": {
+                                        "lat": {
+                                          "type": "number"
+                                        },
+                                        "lng": {
+                                          "type": "number"
+                                        }
+                                      }
+                                    },
+                                    "viewport": {
+                                      "type": "object",
+                                      "properties": {
+                                        "northeast": {
+                                          "type": "object",
+                                          "properties": {
+                                            "lat": {
+                                              "type": "number"
+                                            },
+                                            "lng": {
+                                              "type": "number"
+                                            }
+                                          }
+                                        },
+                                        "southwest": {
+                                          "type": "object",
+                                          "properties": {
+                                            "lat": {
+                                              "type": "number"
+                                            },
+                                            "lng": {
+                                              "type": "number"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "location_type": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "place_id": {
+                                  "type": "string"
+                                },
+                                "formatted_address": {
+                                  "type": "string"
+                                },
+                                "navigation_points": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "location": {
+                                        "type": "object",
+                                        "properties": {
+                                          "latitude": {
+                                            "type": "number"
+                                          },
+                                          "longitude": {
+                                            "type": "number"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "address_components": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "types": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "long_name": {
+                                        "type": "string"
+                                      },
+                                      "short_name": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "description": "Raw geocoder result for the address, including coordinates."
+                            }
+                          }
                         },
                         "name_on_document": {
                           "type": "string",
@@ -46044,7 +46307,7 @@
             }
           },
           "409": {
-            "description": "The transfer is not waiting on ownership confirmation, no wallet address book entry matches its counterparty wallet, an INTERNAL transfer from another Didit customer needs a control proof (a signed message or a test deposit) before it can be confirmed, or a network transfer was already answered over its network (a VerifyVASP transfer, or a GTR or Sygna Bridge transfer you or Didit already decided).",
+            "description": "The transfer is not waiting on ownership confirmation, no wallet address book entry matches its counterparty wallet, an older INTERNAL transfer from another Didit customer, waiting from before the proof rule, needs a control proof (a signed message or a test deposit) before it can be confirmed (a transfer delivered to you because the sender named you as the beneficiary's VASP needs none), or a network transfer was already answered over its network (a VerifyVASP transfer, or a GTR or Sygna Bridge transfer you or Didit already decided).",
             "content": {
               "application/json": {
                 "examples": {
@@ -46317,7 +46580,7 @@
             "description": "Unknown transaction or token, or no Travel Rule transfer on the transaction."
           },
           "409": {
-            "description": "No message can reach the counterparty. `detail` gives the reason: the transfer runs over a network rail (TRP, GTR, TRUST, VerifyVASP or Sygna), it has no counterparty yet, an INTERNAL transfer's data did not match the wallet holder so nothing reached the recipient, or an EMAIL transfer's pickup link has expired or the transfer is closed.",
+            "description": "No message can reach the counterparty. `detail` gives the reason: the transfer runs over a network rail (TRP, GTR, TRUST, VerifyVASP or Sygna), it has no counterparty yet, an INTERNAL transfer's data did not match the wallet holder so nothing reached the recipient, an INTERNAL transfer's recipient has not yet proved control of the wallet or, when the sender named it as the beneficiary's VASP, confirmed the beneficiary, an EMAIL transfer's counterparty no longer has a compliance email address, or an EMAIL transfer's pickup link has expired or the transfer is closed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -138103,7 +138366,7 @@
               "known_payment_method",
               "travel_address"
             ],
-            "description": "What confirmed ownership: ownership_confirmed (your confirmation through the console or the API), wallet_proof (a wallet proof in the widget, or an INTERNAL inbound transfer, set when it is created), address_book_match (a verified address-book wallet), own_verified_wallet (your user's own verified wallet), inquiry_approved (your approval of an inbound TRP inquiry or a GTR or Sygna message), known_payment_method (a wallet your user already paid with) or travel_address (the per-wallet travel address named the wallet)."
+            "description": "What confirmed ownership: ownership_confirmed (your confirmation through the console or the API), wallet_proof (a wallet proof in the widget, or an INTERNAL inbound transfer delivered to a recipient that proved the wallet, set when it is created; one delivered to a named member without wallet proof records ownership_confirmed when the member confirms the beneficiary), address_book_match (a verified address-book wallet), own_verified_wallet (your user's own verified wallet), inquiry_approved (your approval of an inbound TRP inquiry or a GTR or Sygna message), known_payment_method (a wallet your user already paid with) or travel_address (the per-wallet travel address named the wallet)."
           },
           "actor": {
             "type": "string",
@@ -139867,7 +140130,7 @@
                 },
                 "formatted_address": {
                   "type": "string",
-                  "description": "Formatted full address"
+                  "description": "Formatted full address. In Latin script when the address was read in Latin script and a Latin-script name exists for the place."
                 },
                 "place_of_birth": {
                   "type": "string",
@@ -140043,7 +140306,7 @@
                 },
                 "parsed_address": {
                   "type": "object",
-                  "description": "Structured address details",
+                  "description": "Structured address details. When the address was read in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged.",
                   "properties": {
                     "city": {
                       "type": "string"
@@ -142127,10 +142390,11 @@
                 },
                 "poa_formatted_address": {
                   "type": "string",
-                  "description": "Formatted address from the proof of address document"
+                  "description": "Formatted address from the proof of address document. In Latin script when the address was read in Latin script and a Latin-script name exists for the place."
                 },
                 "poa_parsed_address": {
                   "type": "object",
+                  "description": "Structured, geocoded breakdown of the proof of address document address. When the address was read in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged.",
                   "properties": {
                     "address_type": {
                       "type": "string",
@@ -142173,6 +142437,113 @@
                           "description": "Longitude coordinate"
                         }
                       }
+                    },
+                    "formatted_address": {
+                      "type": "string",
+                      "description": "Canonical geocoded address string."
+                    },
+                    "raw_results": {
+                      "type": "object",
+                      "properties": {
+                        "types": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "geometry": {
+                          "type": "object",
+                          "properties": {
+                            "location": {
+                              "type": "object",
+                              "properties": {
+                                "lat": {
+                                  "type": "number"
+                                },
+                                "lng": {
+                                  "type": "number"
+                                }
+                              }
+                            },
+                            "viewport": {
+                              "type": "object",
+                              "properties": {
+                                "northeast": {
+                                  "type": "object",
+                                  "properties": {
+                                    "lat": {
+                                      "type": "number"
+                                    },
+                                    "lng": {
+                                      "type": "number"
+                                    }
+                                  }
+                                },
+                                "southwest": {
+                                  "type": "object",
+                                  "properties": {
+                                    "lat": {
+                                      "type": "number"
+                                    },
+                                    "lng": {
+                                      "type": "number"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "location_type": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "place_id": {
+                          "type": "string"
+                        },
+                        "formatted_address": {
+                          "type": "string"
+                        },
+                        "navigation_points": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "location": {
+                                "type": "object",
+                                "properties": {
+                                  "latitude": {
+                                    "type": "number"
+                                  },
+                                  "longitude": {
+                                    "type": "number"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "address_components": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "types": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "long_name": {
+                                "type": "string"
+                              },
+                              "short_name": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "description": "Raw geocoder result for the address, including coordinates."
                     }
                   }
                 },
@@ -142199,11 +142570,167 @@
                 "expected_details_formatted_address": {
                   "type": "string",
                   "nullable": true,
-                  "description": "Expected formatted address for verification"
+                  "description": "Expected formatted address for verification. In Latin script when the expected address is in Latin script and a Latin-script name exists for the place."
                 },
                 "expected_details_parsed_address": {
                   "type": "object",
-                  "description": "Expected parsed address details for verification"
+                  "description": "Expected parsed address details for verification. When the expected address is in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged.",
+                  "properties": {
+                    "address_type": {
+                      "type": "string",
+                      "description": "Type of address (Street, Avenue, etc)"
+                    },
+                    "street_1": {
+                      "type": "string",
+                      "description": "Primary street address"
+                    },
+                    "street_2": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Secondary street address"
+                    },
+                    "city": {
+                      "type": "string",
+                      "description": "City name"
+                    },
+                    "region": {
+                      "type": "string",
+                      "description": "Region or state name"
+                    },
+                    "country": {
+                      "type": "string",
+                      "description": "Two-letter country code"
+                    },
+                    "postal_code": {
+                      "type": "string",
+                      "description": "Postal code"
+                    },
+                    "is_verified": {
+                      "type": "boolean",
+                      "description": "Whether geocoding confirmed that the expected address exists."
+                    },
+                    "document_location": {
+                      "type": "object",
+                      "description": "Geocoded coordinates of the address supplied as `expected_details.address` when the session was created, not of the address printed on the document. When the two differ, use `poa_parsed_address.document_location` for the document.",
+                      "properties": {
+                        "latitude": {
+                          "type": "number",
+                          "description": "Latitude coordinate"
+                        },
+                        "longitude": {
+                          "type": "number",
+                          "description": "Longitude coordinate"
+                        }
+                      }
+                    },
+                    "formatted_address": {
+                      "type": "string",
+                      "description": "Canonical geocoded address string."
+                    },
+                    "raw_results": {
+                      "type": "object",
+                      "properties": {
+                        "types": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "geometry": {
+                          "type": "object",
+                          "properties": {
+                            "location": {
+                              "type": "object",
+                              "properties": {
+                                "lat": {
+                                  "type": "number"
+                                },
+                                "lng": {
+                                  "type": "number"
+                                }
+                              }
+                            },
+                            "viewport": {
+                              "type": "object",
+                              "properties": {
+                                "northeast": {
+                                  "type": "object",
+                                  "properties": {
+                                    "lat": {
+                                      "type": "number"
+                                    },
+                                    "lng": {
+                                      "type": "number"
+                                    }
+                                  }
+                                },
+                                "southwest": {
+                                  "type": "object",
+                                  "properties": {
+                                    "lat": {
+                                      "type": "number"
+                                    },
+                                    "lng": {
+                                      "type": "number"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "location_type": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "place_id": {
+                          "type": "string"
+                        },
+                        "formatted_address": {
+                          "type": "string"
+                        },
+                        "navigation_points": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "location": {
+                                "type": "object",
+                                "properties": {
+                                  "latitude": {
+                                    "type": "number"
+                                  },
+                                  "longitude": {
+                                    "type": "number"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "address_components": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "types": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "long_name": {
+                                "type": "string"
+                              },
+                              "short_name": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "description": "Raw geocoder result for the address, including coordinates."
+                    }
+                  }
                 },
                 "extra_fields": {
                   "type": "object",
