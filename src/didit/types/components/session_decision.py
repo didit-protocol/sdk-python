@@ -145,9 +145,29 @@ __all__ = [
     "SessionDecisionPoaVerificationsDocumentMetadata",
     "SessionDecisionPoaVerificationsDocumentMetadataOverlayManipulation",
     "SessionDecisionPoaVerificationsDocumentMetadataOverlayManipulationManipulatedRegions",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddress",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressDocumentLocation",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResults",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsAddressComponents",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometry",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryLocation",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewport",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewportNortheast",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewportSouthwest",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsNavigationPoints",
+    "SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsNavigationPointsLocation",
     "SessionDecisionPoaVerificationsExtraFields",
     "SessionDecisionPoaVerificationsPoaParsedAddress",
     "SessionDecisionPoaVerificationsPoaParsedAddressDocumentLocation",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResults",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsAddressComponents",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometry",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryLocation",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewport",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewportNortheast",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewportSouthwest",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsNavigationPoints",
+    "SessionDecisionPoaVerificationsPoaParsedAddressRawResultsNavigationPointsLocation",
     "SessionDecisionPoaVerificationsWarnings",
     "SessionDecisionQuestionnaireResponses",
     "SessionDecisionQuestionnaireResponsesSections",
@@ -1537,7 +1557,7 @@ class SessionDecisionIdVerificationsParsedAddressRawResults(BaseModel):
 
 
 class SessionDecisionIdVerificationsParsedAddress(BaseModel):
-    """Structured address details"""
+    """Structured address details. When the address was read in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged."""
 
     city: str | None = None
 
@@ -1751,7 +1771,7 @@ class SessionDecisionIdVerifications(BaseModel):
     """Raw address from document"""
 
     formatted_address: str | None = None
-    """Formatted full address"""
+    """Formatted full address. In Latin script when the address was read in Latin script and a Latin-script name exists for the place."""
 
     place_of_birth: str | None = None
     """Place of birth from document"""
@@ -1769,7 +1789,7 @@ class SessionDecisionIdVerifications(BaseModel):
     """Parsed Machine-Readable Zone (MRZ) fields extracted from the document. `null` if no MRZ was detected."""
 
     parsed_address: SessionDecisionIdVerificationsParsedAddress | None = None
-    """Structured address details"""
+    """Structured address details. When the address was read in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged."""
 
     extra_files: list[str] | None = None
     """Additional document verification files"""
@@ -3292,6 +3312,156 @@ class SessionDecisionPoaVerificationsDocumentMetadata(BaseModel):
     """Whether the creation and modification dates differ - a common manipulation signal."""
 
 
+class SessionDecisionPoaVerificationsExpectedDetailsParsedAddressDocumentLocation(BaseModel):
+    """Geocoded coordinates of the address supplied as `expected_details.address` when the session was created, not of the address printed on the document. When the two differ, use `poa_parsed_address.document_location` for the document."""
+
+    latitude: float | None = None
+    """Latitude coordinate"""
+
+    longitude: float | None = None
+    """Longitude coordinate"""
+
+
+class SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsAddressComponents(
+    BaseModel
+):
+    types: list[str] | None = None
+
+    long_name: str | None = None
+
+    short_name: str | None = None
+
+
+class SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryLocation(
+    BaseModel
+):
+    lat: float | None = None
+
+    lng: float | None = None
+
+
+class SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewportNortheast(
+    BaseModel
+):
+    lat: float | None = None
+
+    lng: float | None = None
+
+
+class SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewportSouthwest(
+    BaseModel
+):
+    lat: float | None = None
+
+    lng: float | None = None
+
+
+class SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewport(
+    BaseModel
+):
+    northeast: (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewportNortheast
+        | None
+    ) = None
+
+    southwest: (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewportSouthwest
+        | None
+    ) = None
+
+
+class SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometry(BaseModel):
+    location: (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryLocation | None
+    ) = None
+
+    viewport: (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometryViewport | None
+    ) = None
+
+    location_type: str | None = None
+
+
+class SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsNavigationPointsLocation(
+    BaseModel
+):
+    latitude: float | None = None
+
+    longitude: float | None = None
+
+
+class SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsNavigationPoints(
+    BaseModel
+):
+    location: (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsNavigationPointsLocation
+        | None
+    ) = None
+
+
+class SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResults(BaseModel):
+    """Raw geocoder result for the address, including coordinates."""
+
+    types: list[str] | None = None
+
+    geometry: (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsGeometry | None
+    ) = None
+
+    place_id: str | None = None
+
+    formatted_address: str | None = None
+
+    navigation_points: (
+        list[SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsNavigationPoints]
+        | None
+    ) = None
+
+    address_components: (
+        list[SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResultsAddressComponents]
+        | None
+    ) = None
+
+
+class SessionDecisionPoaVerificationsExpectedDetailsParsedAddress(BaseModel):
+    """Expected parsed address details for verification. When the expected address is in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged."""
+
+    address_type: str | None = None
+    """Type of address (Street, Avenue, etc)"""
+
+    street_1: str | None = None
+    """Primary street address"""
+
+    street_2: str | None = None
+    """Secondary street address"""
+
+    city: str | None = None
+    """City name"""
+
+    region: str | None = None
+    """Region or state name"""
+
+    country: str | None = None
+    """Two-letter country code"""
+
+    postal_code: str | None = None
+    """Postal code"""
+
+    is_verified: bool | None = None
+    """Whether geocoding confirmed that the expected address exists."""
+
+    document_location: (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddressDocumentLocation | None
+    ) = None
+    """Geocoded coordinates of the address supplied as `expected_details.address` when the session was created, not of the address printed on the document. When the two differ, use `poa_parsed_address.document_location` for the document."""
+
+    formatted_address: str | None = None
+    """Canonical geocoded address string."""
+
+    raw_results: SessionDecisionPoaVerificationsExpectedDetailsParsedAddressRawResults | None = None
+    """Raw geocoder result for the address, including coordinates."""
+
+
 class SessionDecisionPoaVerificationsExtraFields(BaseModel):
     """Additional banking and contact details extracted from the document."""
 
@@ -3322,7 +3492,89 @@ class SessionDecisionPoaVerificationsPoaParsedAddressDocumentLocation(BaseModel)
     """Longitude coordinate"""
 
 
+class SessionDecisionPoaVerificationsPoaParsedAddressRawResultsAddressComponents(BaseModel):
+    types: list[str] | None = None
+
+    long_name: str | None = None
+
+    short_name: str | None = None
+
+
+class SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryLocation(BaseModel):
+    lat: float | None = None
+
+    lng: float | None = None
+
+
+class SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewportNortheast(BaseModel):
+    lat: float | None = None
+
+    lng: float | None = None
+
+
+class SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewportSouthwest(BaseModel):
+    lat: float | None = None
+
+    lng: float | None = None
+
+
+class SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewport(BaseModel):
+    northeast: (
+        SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewportNortheast | None
+    ) = None
+
+    southwest: (
+        SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewportSouthwest | None
+    ) = None
+
+
+class SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometry(BaseModel):
+    location: SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryLocation | None = (
+        None
+    )
+
+    viewport: SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometryViewport | None = (
+        None
+    )
+
+    location_type: str | None = None
+
+
+class SessionDecisionPoaVerificationsPoaParsedAddressRawResultsNavigationPointsLocation(BaseModel):
+    latitude: float | None = None
+
+    longitude: float | None = None
+
+
+class SessionDecisionPoaVerificationsPoaParsedAddressRawResultsNavigationPoints(BaseModel):
+    location: (
+        SessionDecisionPoaVerificationsPoaParsedAddressRawResultsNavigationPointsLocation | None
+    ) = None
+
+
+class SessionDecisionPoaVerificationsPoaParsedAddressRawResults(BaseModel):
+    """Raw geocoder result for the address, including coordinates."""
+
+    types: list[str] | None = None
+
+    geometry: SessionDecisionPoaVerificationsPoaParsedAddressRawResultsGeometry | None = None
+
+    place_id: str | None = None
+
+    formatted_address: str | None = None
+
+    navigation_points: (
+        list[SessionDecisionPoaVerificationsPoaParsedAddressRawResultsNavigationPoints] | None
+    ) = None
+
+    address_components: (
+        list[SessionDecisionPoaVerificationsPoaParsedAddressRawResultsAddressComponents] | None
+    ) = None
+
+
 class SessionDecisionPoaVerificationsPoaParsedAddress(BaseModel):
+    """Structured, geocoded breakdown of the proof of address document address. When the address was read in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged."""
+
     address_type: str | None = None
     """Type of address (Street, Avenue, etc)"""
 
@@ -3345,6 +3597,12 @@ class SessionDecisionPoaVerificationsPoaParsedAddress(BaseModel):
     """Postal code"""
 
     document_location: SessionDecisionPoaVerificationsPoaParsedAddressDocumentLocation | None = None
+
+    formatted_address: str | None = None
+    """Canonical geocoded address string."""
+
+    raw_results: SessionDecisionPoaVerificationsPoaParsedAddressRawResults | None = None
+    """Raw geocoder result for the address, including coordinates."""
 
 
 class SessionDecisionPoaVerificationsWarnings(BaseModel):
@@ -3427,9 +3685,10 @@ class SessionDecisionPoaVerifications(BaseModel):
     """Raw address from the proof of address document"""
 
     poa_formatted_address: str | None = None
-    """Formatted address from the proof of address document"""
+    """Formatted address from the proof of address document. In Latin script when the address was read in Latin script and a Latin-script name exists for the place."""
 
     poa_parsed_address: SessionDecisionPoaVerificationsPoaParsedAddress | None = None
+    """Structured, geocoded breakdown of the proof of address document address. When the address was read in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged."""
 
     name_on_document: str | None = None
     """Account-holder / addressee name extracted from the POA document, used for name matching. `null` when no name could be extracted."""
@@ -3444,10 +3703,12 @@ class SessionDecisionPoaVerifications(BaseModel):
     """Expected raw address for verification"""
 
     expected_details_formatted_address: str | None = None
-    """Expected formatted address for verification"""
+    """Expected formatted address for verification. In Latin script when the expected address is in Latin script and a Latin-script name exists for the place."""
 
-    expected_details_parsed_address: dict[str, object] | None = None
-    """Expected parsed address details for verification"""
+    expected_details_parsed_address: (
+        SessionDecisionPoaVerificationsExpectedDetailsParsedAddress | None
+    ) = None
+    """Expected parsed address details for verification. When the expected address is in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged."""
 
     extra_fields: SessionDecisionPoaVerificationsExtraFields | None = None
     """Additional banking and contact details extracted from the document."""
