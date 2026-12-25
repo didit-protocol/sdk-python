@@ -30,6 +30,7 @@ def test_analytics_retrieve() -> None:
                 "tag": ["sample"],
                 "transaction_type": ["finance"],
                 "action_type": ["withdrawal"],
+                "currency_type": ["crypto"],
             },
             status=200,
             response_json={
@@ -288,6 +289,7 @@ def test_analytics_retrieve() -> None:
             tag="sample",
             transaction_type="finance",
             action_type="withdrawal",
+            currency_type="crypto",
         ),
         lambda c: c.analytics.retrieve(
             start_date="2026-10-01",
@@ -300,6 +302,7 @@ def test_analytics_retrieve() -> None:
             tag="sample",
             transaction_type="finance",
             action_type="withdrawal",
+            currency_type="crypto",
         ),
         lambda r: (
             (isinstance(r, ApplicationAnalyticsSummary))
