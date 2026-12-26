@@ -7,7 +7,6 @@ functions and in :class:`BaseClient`; :class:`SyncAPIClient` and
 
 from __future__ import annotations
 
-import asyncio
 import email.utils
 import logging
 import math
@@ -801,6 +800,8 @@ class AsyncAPIClient(BaseClient):
                         request, _describe(exc), delay, self.max_retries - retries_taken
                     )
                     retries_taken += 1
+                    import asyncio
+
                     await asyncio.sleep(delay)
                     continue
                 raise self._transport_error(request, exc) from exc
@@ -811,6 +812,8 @@ class AsyncAPIClient(BaseClient):
                     request, f"HTTP {response.status_code}", delay, self.max_retries - retries_taken
                 )
                 retries_taken += 1
+                import asyncio
+
                 await asyncio.sleep(delay)
                 continue
             if not response.is_success:
