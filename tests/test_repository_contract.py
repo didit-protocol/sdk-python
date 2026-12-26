@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import importlib
 import json
@@ -185,7 +186,7 @@ def test_ci_coverage_step_uses_sysmon_on_python_312(tmp_path: Path) -> None:
     assert "        if: ${{ matrix.coverage }}\n" in cov_step
     assert "        env:\n          COVERAGE_CORE: sysmon\n" in cov_step
     assert (
-        '        run: uv run pytest -m "not live" --cov --cov-report=term-missing --cov-fail-under=90'
+        '        run: uv run pytest tests -m "not live" --cov --cov-report=term-missing --cov-fail-under=90'
         in cov_step
     )
 
@@ -239,3 +240,73 @@ def test_ci_coverage_step_uses_sysmon_on_python_312(tmp_path: Path) -> None:
         assert default_file["missing_lines"] == sysmon_file["missing_lines"], filename
         assert default_file["executed_lines"] == sysmon_file["executed_lines"], filename
     assert reports["default"]["totals"] == reports["sysmon"]["totals"]
+
+
+def _collect_pytest_ids(*args: str) -> list[str]:
+    env = {k: v for k, v in os.environ.items() if not k.startswith("COVERAGE_")}
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", *args],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
+    )
+    return [line.strip() for line in result.stdout.splitlines() if "::" in line]
+
+
+def test_ci_splits_codegen_and_sdk_runtime_tests() -> None:
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text("utf-8")
+
+    codegen_job = ci.split("\n  codegen:\n", 1)[1].split("\n  test:\n", 1)[0]
+    assert "    name: Generated code is up to date\n" in codegen_job
+    assert "        run: uv run python codegen/generate.py --check\n" in codegen_job
+    assert "        run: uv run pytest codegen/tests\n" in codegen_job
+
+    test_job = ci.split("\n  test:\n", 1)[1].split("\n  build:\n", 1)[0]
+    assert '        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]\n' in test_job
+    assert "          - os: macos-latest\n" in test_job
+    assert "          - os: windows-latest\n" in test_job
+    steps = {chunk.split("\n", 1)[0]: chunk for chunk in test_job.split("\n      - name: ")[1:]}
+    assert '        run: uv run pytest tests -m "not live"\n' in steps["pytest"]
+    assert (
+        '        run: uv run pytest tests -m "not live" --cov --cov-report=term-missing --cov-fail-under=90\n'
+        in steps["pytest with the core coverage gate (90 %)"]
+    )
+
+    ci_passed_job = ci.split("\n  ci-passed:\n", 1)[1].split("\n  report:\n", 1)[0]
+    assert "    needs: [lint, typecheck, codegen, test, build, secret-scan]\n" in ci_passed_job
+
+    # Generator-only tests must not import the public SDK runtime package.
+    for path in sorted((ROOT / "codegen" / "tests").rglob("*.py")):
+        tree = ast.parse(path.read_text("utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    assert alias.name != "didit" and not alias.name.startswith("didit."), path
+            elif isinstance(node, ast.ImportFrom) and node.module is not None:
+                assert node.module != "didit" and not node.module.startswith("didit."), path
+
+    all_ids = _collect_pytest_ids("-m", "not live")
+    sdk_ids = _collect_pytest_ids("tests", "-m", "not live")
+    codegen_ids = _collect_pytest_ids("codegen/tests")
+
+    assert len(all_ids) == len(set(all_ids))
+    assert len(sdk_ids) == len(set(sdk_ids))
+    assert len(codegen_ids) == len(set(codegen_ids))
+
+    sdk_set = set(sdk_ids)
+    codegen_set = set(codegen_ids)
+    all_set = set(all_ids)
+
+    assert sdk_set and codegen_set
+    assert sdk_set.isdisjoint(codegen_set)
+    assert sdk_set | codegen_set == all_set
+    assert all(node_id.startswith("tests/") for node_id in sdk_ids)
+    assert all(node_id.startswith("codegen/tests/") for node_id in codegen_ids)
+    assert "tests/test_types.py::test_old_and_new_import_paths_give_the_same_type" in sdk_set
+    assert all(
+        not node_id.endswith("::test_old_and_new_import_paths_give_the_same_type")
+        for node_id in codegen_ids
+    )
