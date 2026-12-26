@@ -260,23 +260,28 @@ def test_ci_splits_codegen_and_sdk_runtime_tests() -> None:
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text("utf-8")
 
     codegen_job = ci.split("\n  codegen:\n", 1)[1].split("\n  test:\n", 1)[0]
-    assert "    name: Generated code is up to date\n" in codegen_job
-    assert "        run: uv run python codegen/generate.py --check\n" in codegen_job
-    assert "        run: uv run pytest codegen/tests\n" in codegen_job
+    codegen_lines = codegen_job.splitlines()
+    assert "    name: Generated code is up to date" in codegen_lines
+    assert "        run: uv run python codegen/generate.py --check" in codegen_lines
+    assert "        run: uv run pytest codegen/tests" in codegen_lines
 
     test_job = ci.split("\n  test:\n", 1)[1].split("\n  build:\n", 1)[0]
-    assert '        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]\n' in test_job
-    assert "          - os: macos-latest\n" in test_job
-    assert "          - os: windows-latest\n" in test_job
+    test_lines = test_job.splitlines()
+    assert '        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]' in test_lines
+    assert "          - os: macos-latest" in test_lines
+    assert "          - os: windows-latest" in test_lines
     steps = {chunk.split("\n", 1)[0]: chunk for chunk in test_job.split("\n      - name: ")[1:]}
-    assert '        run: uv run pytest tests -m "not live"\n' in steps["pytest"]
+    assert '        run: uv run pytest tests -m "not live"' in steps["pytest"].splitlines()
     assert (
-        '        run: uv run pytest tests -m "not live" --cov --cov-report=term-missing --cov-fail-under=90\n'
-        in steps["pytest with the core coverage gate (90 %)"]
+        '        run: uv run pytest tests -m "not live" --cov --cov-report=term-missing --cov-fail-under=90'
+        in steps["pytest with the core coverage gate (90 %)"].splitlines()
     )
 
     ci_passed_job = ci.split("\n  ci-passed:\n", 1)[1].split("\n  report:\n", 1)[0]
-    assert "    needs: [lint, typecheck, codegen, test, build, secret-scan]\n" in ci_passed_job
+    assert (
+        "    needs: [lint, typecheck, codegen, test, build, secret-scan]"
+        in ci_passed_job.splitlines()
+    )
 
     # Generator-only tests must not import the public SDK runtime package.
     for path in sorted((ROOT / "codegen" / "tests").rglob("*.py")):
