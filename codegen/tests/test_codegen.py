@@ -714,7 +714,15 @@ missing_to: MessagesSendParams = {{"body": "hello"}}  # type: ignore
         encoding="utf-8",
     )
     check = subprocess.run(
-        [sys.executable, "-m", "mypy", "--strict", str(caller)],
+        [
+            sys.executable,
+            "-m",
+            "mypy",
+            "--strict",
+            "--cache-dir",
+            str(tmp_path / ".mypy_cache"),
+            str(caller),
+        ],
         capture_output=True,
         text=True,
         timeout=60,
