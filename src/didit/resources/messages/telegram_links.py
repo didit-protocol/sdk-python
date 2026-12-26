@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.telegram_link import TelegramLink
 
 __all__ = [
     "MessagesTelegramLinks",
@@ -54,7 +54,7 @@ class MessagesTelegramLinks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TelegramLink:
+    ) -> _types.TelegramLink:
         """Create a Telegram opt-in link.
 
         Telegram reaches only people who opted in. Create a single-use link for one phone number and show it (or a QR code of it) to the person, for example on your order page or in a first SMS.
@@ -80,8 +80,10 @@ class MessagesTelegramLinks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.telegram_link import TelegramLink
+
         return cast(
-            "TelegramLink",
+            "_types.TelegramLink",
             self._client.request(
                 "post",
                 "/v3/messages/telegram/links/",
@@ -122,7 +124,7 @@ class AsyncMessagesTelegramLinks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TelegramLink:
+    ) -> _types.TelegramLink:
         """Create a Telegram opt-in link.
 
         Telegram reaches only people who opted in. Create a single-use link for one phone number and show it (or a QR code of it) to the person, for example on your order page or in a first SMS.
@@ -148,8 +150,10 @@ class AsyncMessagesTelegramLinks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.telegram_link import TelegramLink
+
         return cast(
-            "TelegramLink",
+            "_types.TelegramLink",
             await self._client.request(
                 "post",
                 "/v3/messages/telegram/links/",

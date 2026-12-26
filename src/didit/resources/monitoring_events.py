@@ -9,6 +9,7 @@ from typing import Literal, Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,24 +19,13 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.monitoring_event import MonitoringEvent
 from didit.types.components.monitoring_event_create_request import MonitoringEventCreateRequest
-from didit.types.components.monitoring_event_detail import MonitoringEventDetail
-from didit.types.components.monitoring_event_ingest_result import MonitoringEventIngestResult
-from didit.types.components.monitoring_event_page import MonitoringEventPage
-from didit.types.monitoring_events.create_batch_response import MonitoringEventsCreateBatchResponse
 from didit.types.monitoring_events.create_params import (
     MonitoringEventsCreateParamsBusiness,
     MonitoringEventsCreateParamsDeviceContext,
     MonitoringEventsCreateParamsSession,
     MonitoringEventsCreateParamsSubject,
     MonitoringEventsCreateParamsTransactionContext,
-)
-from didit.types.monitoring_events.create_sdk_token_response import (
-    MonitoringEventsCreateSdkTokenResponse,
-)
-from didit.types.monitoring_events.retrieve_enrichment_metrics_response import (
-    MonitoringEventsRetrieveEnrichmentMetricsResponse,
 )
 
 __all__ = [
@@ -111,7 +101,7 @@ class MonitoringEvents(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[MonitoringEvent]:
+    ) -> SyncPage[_types.MonitoringEvent]:
         """List monitoring events.
 
         List the monitoring events stored for your application, newest `occurred_at` first, with optional filters that combine with AND. Multi-value filters (`event_category`, `action_type`, `status`, `retention_class`) repeat the parameter and match any of the values; the other filters are exact matches, and unknown values simply return no events. Each result is a summary: call `GET /v3/events/{event_uuid}/` for the payload, device context, IP enrichment and rule evidence, and prefer `GET /v3/events/subjects/{vendor_data}/` for one subject's history. Reads work whether or not event ingestion is switched on. A scoped API key needs `transactions: read`. See [Event ingestion](https://docs.didit.me/transaction-monitoring/events).
@@ -145,8 +135,11 @@ class MonitoringEvents(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.monitoring_event import MonitoringEvent
+        from didit.types.components.monitoring_event_page import MonitoringEventPage
+
         return cast(
-            "SyncPage[MonitoringEvent]",
+            "SyncPage[_types.MonitoringEvent]",
             self._client.request_page(
                 "get",
                 "/v3/events/",
@@ -215,7 +208,7 @@ class MonitoringEvents(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MonitoringEventIngestResult:
+    ) -> _types.MonitoringEventIngestResult:
         """Create monitoring event.
 
         Send one non-monetary event (login, session, gameplay, bonus, affiliate, payment, dispute, security, responsible gambling or custom) from your backend. The event is validated against its category contract, stored, IP-enriched once per unique public address, and evaluated by your real-time event rules before the response returns; cross-subject and long-window rules run asynchronously (`correlation_pending: true`), and in a sandbox application no rules run. Sandbox events use stored IP data without fetching or refreshing it. If the address is unknown, Didit accepts the event without IP enrichment. `event_id` is the idempotency key: the same `event_id` with the same `event_category`, `action_type`, `occurred_at`, `subject.vendor_data` and `payload` returns `200` with `idempotent_replay: true` and the stored outcome (other envelope fields are not compared), while different values return `409`. Event ingestion is on by default for every application. While it is switched off, this endpoint returns `403` with `code: event_monitoring_disabled` and stores nothing. A scoped API key needs `transactions: write`. See [Event ingestion](https://docs.didit.me/transaction-monitoring/events) and [Rules on events](https://docs.didit.me/transaction-monitoring/event-rules); to send events from a browser or app, use [SDK event submission](https://docs.didit.me/transaction-monitoring/sdk-event-submission).
@@ -241,8 +234,12 @@ class MonitoringEvents(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.monitoring_event_ingest_result import (
+            MonitoringEventIngestResult,
+        )
+
         return cast(
-            "MonitoringEventIngestResult",
+            "_types.MonitoringEventIngestResult",
             self._client.request(
                 "post",
                 "/v3/events/",
@@ -279,7 +276,7 @@ class MonitoringEvents(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MonitoringEventsCreateBatchResponse:
+    ) -> _types.MonitoringEventsCreateBatchResponse:
         """Create monitoring events in batch.
 
         Submit 1 to 500 events in one request, each in the same envelope as `POST /v3/events/`. Every item is validated, stored and evaluated on its own and gets its own outcome (`accepted`, `replayed` or `rejected`), so one malformed event never rolls back the others: the response is `201` when no item was rejected and `207` when at least one was, and both mean the request was processed. Send `{"events": [...]}`; a bare JSON array of events is also accepted. Event ingestion must be switched on for the application, otherwise the whole request returns `403` with `code: event_monitoring_disabled` and nothing is stored. A scoped API key needs `transactions: write`. See [Batches](https://docs.didit.me/transaction-monitoring/events#batches).
@@ -294,8 +291,12 @@ class MonitoringEvents(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.monitoring_events.create_batch_response import (
+            MonitoringEventsCreateBatchResponse,
+        )
+
         return cast(
-            "MonitoringEventsCreateBatchResponse",
+            "_types.MonitoringEventsCreateBatchResponse",
             self._client.request(
                 "post",
                 "/v3/events/batch/",
@@ -339,7 +340,7 @@ class MonitoringEvents(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MonitoringEventsCreateSdkTokenResponse:
+    ) -> _types.MonitoringEventsCreateSdkTokenResponse:
         """Mint monitoring SDK token.
 
         Mint a short-lived device credential bound to one subject, so your web or mobile app can send that user's events straight to Didit without an API key. The app sends the returned `monitoring_token` in the `X-Monitoring-Token` header to the device lane (`POST /v1/events/` and `POST /v1/events/batch/`), where the subject is always overwritten with this `vendor_data`, events outside `allowed_event_categories` are rejected, each submitted event spends one use, and a request whose `Origin` does not equal `bind_to_origin` is refused. Call it from your backend only; minting creates the credential and nothing else (no user is created). Event ingestion must be switched on for the application, otherwise this endpoint returns `403` with `code: event_monitoring_disabled` instead of minting a credential that could never write. A scoped API key needs `transactions: write`. See [SDK event submission](https://docs.didit.me/transaction-monitoring/sdk-event-submission).
@@ -359,8 +360,12 @@ class MonitoringEvents(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.monitoring_events.create_sdk_token_response import (
+            MonitoringEventsCreateSdkTokenResponse,
+        )
+
         return cast(
-            "MonitoringEventsCreateSdkTokenResponse",
+            "_types.MonitoringEventsCreateSdkTokenResponse",
             self._client.request(
                 "post",
                 "/v3/events/sdk-token/",
@@ -390,7 +395,7 @@ class MonitoringEvents(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MonitoringEventDetail:
+    ) -> _types.MonitoringEventDetail:
         """Get monitoring event.
 
         Retrieve one monitoring event with everything the list returns plus the payload, custom values, device context, field provenance (`field_sources`), the promoted domain fields, `expires_at`, every matching rule run with its evidence, the IP enrichment and the tags rules attached. While `correlation_pending` is `true` an asynchronous rule still has to run; read the event again a few minutes later for the final `status`, `score` and `rule_runs`. Reads work whether or not event ingestion is switched on. A scoped API key needs `transactions: read`. See [Evidence](https://docs.didit.me/transaction-monitoring/event-rules#evidence) and [IP enrichment](https://docs.didit.me/transaction-monitoring/ip-enrichment).
@@ -404,8 +409,10 @@ class MonitoringEvents(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.monitoring_event_detail import MonitoringEventDetail
+
         return cast(
-            "MonitoringEventDetail",
+            "_types.MonitoringEventDetail",
             self._client.request(
                 "get",
                 "/v3/events/{event_uuid}/",
@@ -466,7 +473,7 @@ class MonitoringEvents(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[MonitoringEvent]:
+    ) -> SyncPage[_types.MonitoringEvent]:
         """Get subject event timeline.
 
         List every monitoring event of one subject, newest `occurred_at` first. A `vendor_data` is unique only within an entity type, so the same id can name an individual and a company: `entity_type` picks which timeline you get, and it defaults to `individual`, so a company's events need `entity_type=company`. The filters of `GET /v3/events/` apply on top, and a `vendor_data` with no events returns an empty page rather than `404`. A scoped API key needs `transactions: read`. See [Reading events back](https://docs.didit.me/transaction-monitoring/events#reading-events-back).
@@ -500,8 +507,11 @@ class MonitoringEvents(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.monitoring_event import MonitoringEvent
+        from didit.types.components.monitoring_event_page import MonitoringEventPage
+
         return cast(
-            "SyncPage[MonitoringEvent]",
+            "SyncPage[_types.MonitoringEvent]",
             self._client.request_page(
                 "get",
                 "/v3/events/subjects/{vendor_data}/",
@@ -546,7 +556,7 @@ class MonitoringEvents(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MonitoringEventsRetrieveEnrichmentMetricsResponse:
+    ) -> _types.MonitoringEventsRetrieveEnrichmentMetricsResponse:
         """Get event enrichment metrics.
 
         Return the event ingestion and IP-enrichment counters of your application for a period, summed over every lane (server, batch and device), so you can watch event volume and confirm that enrichment is resolved once per unique address rather than once per event. The period covers today plus the previous `days` days, counted by UTC calendar date. The three ratios are null when their denominator is zero. A scoped API key needs `transactions: read`. See [IP enrichment](https://docs.didit.me/transaction-monitoring/events#ip-enrichment).
@@ -560,8 +570,12 @@ class MonitoringEvents(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.monitoring_events.retrieve_enrichment_metrics_response import (
+            MonitoringEventsRetrieveEnrichmentMetricsResponse,
+        )
+
         return cast(
-            "MonitoringEventsRetrieveEnrichmentMetricsResponse",
+            "_types.MonitoringEventsRetrieveEnrichmentMetricsResponse",
             self._client.request(
                 "get",
                 "/v3/events/enrichment-metrics/",
@@ -679,7 +693,7 @@ class AsyncMonitoringEvents(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[MonitoringEvent]:
+    ) -> AsyncPaginator[_types.MonitoringEvent]:
         """List monitoring events.
 
         List the monitoring events stored for your application, newest `occurred_at` first, with optional filters that combine with AND. Multi-value filters (`event_category`, `action_type`, `status`, `retention_class`) repeat the parameter and match any of the values; the other filters are exact matches, and unknown values simply return no events. Each result is a summary: call `GET /v3/events/{event_uuid}/` for the payload, device context, IP enrichment and rule evidence, and prefer `GET /v3/events/subjects/{vendor_data}/` for one subject's history. Reads work whether or not event ingestion is switched on. A scoped API key needs `transactions: read`. See [Event ingestion](https://docs.didit.me/transaction-monitoring/events).
@@ -713,8 +727,11 @@ class AsyncMonitoringEvents(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.monitoring_event import MonitoringEvent
+        from didit.types.components.monitoring_event_page import MonitoringEventPage
+
         return cast(
-            "AsyncPaginator[MonitoringEvent]",
+            "AsyncPaginator[_types.MonitoringEvent]",
             self._client.request_page(
                 "get",
                 "/v3/events/",
@@ -783,7 +800,7 @@ class AsyncMonitoringEvents(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MonitoringEventIngestResult:
+    ) -> _types.MonitoringEventIngestResult:
         """Create monitoring event.
 
         Send one non-monetary event (login, session, gameplay, bonus, affiliate, payment, dispute, security, responsible gambling or custom) from your backend. The event is validated against its category contract, stored, IP-enriched once per unique public address, and evaluated by your real-time event rules before the response returns; cross-subject and long-window rules run asynchronously (`correlation_pending: true`), and in a sandbox application no rules run. Sandbox events use stored IP data without fetching or refreshing it. If the address is unknown, Didit accepts the event without IP enrichment. `event_id` is the idempotency key: the same `event_id` with the same `event_category`, `action_type`, `occurred_at`, `subject.vendor_data` and `payload` returns `200` with `idempotent_replay: true` and the stored outcome (other envelope fields are not compared), while different values return `409`. Event ingestion is on by default for every application. While it is switched off, this endpoint returns `403` with `code: event_monitoring_disabled` and stores nothing. A scoped API key needs `transactions: write`. See [Event ingestion](https://docs.didit.me/transaction-monitoring/events) and [Rules on events](https://docs.didit.me/transaction-monitoring/event-rules); to send events from a browser or app, use [SDK event submission](https://docs.didit.me/transaction-monitoring/sdk-event-submission).
@@ -809,8 +826,12 @@ class AsyncMonitoringEvents(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.monitoring_event_ingest_result import (
+            MonitoringEventIngestResult,
+        )
+
         return cast(
-            "MonitoringEventIngestResult",
+            "_types.MonitoringEventIngestResult",
             await self._client.request(
                 "post",
                 "/v3/events/",
@@ -847,7 +868,7 @@ class AsyncMonitoringEvents(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MonitoringEventsCreateBatchResponse:
+    ) -> _types.MonitoringEventsCreateBatchResponse:
         """Create monitoring events in batch.
 
         Submit 1 to 500 events in one request, each in the same envelope as `POST /v3/events/`. Every item is validated, stored and evaluated on its own and gets its own outcome (`accepted`, `replayed` or `rejected`), so one malformed event never rolls back the others: the response is `201` when no item was rejected and `207` when at least one was, and both mean the request was processed. Send `{"events": [...]}`; a bare JSON array of events is also accepted. Event ingestion must be switched on for the application, otherwise the whole request returns `403` with `code: event_monitoring_disabled` and nothing is stored. A scoped API key needs `transactions: write`. See [Batches](https://docs.didit.me/transaction-monitoring/events#batches).
@@ -862,8 +883,12 @@ class AsyncMonitoringEvents(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.monitoring_events.create_batch_response import (
+            MonitoringEventsCreateBatchResponse,
+        )
+
         return cast(
-            "MonitoringEventsCreateBatchResponse",
+            "_types.MonitoringEventsCreateBatchResponse",
             await self._client.request(
                 "post",
                 "/v3/events/batch/",
@@ -907,7 +932,7 @@ class AsyncMonitoringEvents(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MonitoringEventsCreateSdkTokenResponse:
+    ) -> _types.MonitoringEventsCreateSdkTokenResponse:
         """Mint monitoring SDK token.
 
         Mint a short-lived device credential bound to one subject, so your web or mobile app can send that user's events straight to Didit without an API key. The app sends the returned `monitoring_token` in the `X-Monitoring-Token` header to the device lane (`POST /v1/events/` and `POST /v1/events/batch/`), where the subject is always overwritten with this `vendor_data`, events outside `allowed_event_categories` are rejected, each submitted event spends one use, and a request whose `Origin` does not equal `bind_to_origin` is refused. Call it from your backend only; minting creates the credential and nothing else (no user is created). Event ingestion must be switched on for the application, otherwise this endpoint returns `403` with `code: event_monitoring_disabled` instead of minting a credential that could never write. A scoped API key needs `transactions: write`. See [SDK event submission](https://docs.didit.me/transaction-monitoring/sdk-event-submission).
@@ -927,8 +952,12 @@ class AsyncMonitoringEvents(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.monitoring_events.create_sdk_token_response import (
+            MonitoringEventsCreateSdkTokenResponse,
+        )
+
         return cast(
-            "MonitoringEventsCreateSdkTokenResponse",
+            "_types.MonitoringEventsCreateSdkTokenResponse",
             await self._client.request(
                 "post",
                 "/v3/events/sdk-token/",
@@ -958,7 +987,7 @@ class AsyncMonitoringEvents(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MonitoringEventDetail:
+    ) -> _types.MonitoringEventDetail:
         """Get monitoring event.
 
         Retrieve one monitoring event with everything the list returns plus the payload, custom values, device context, field provenance (`field_sources`), the promoted domain fields, `expires_at`, every matching rule run with its evidence, the IP enrichment and the tags rules attached. While `correlation_pending` is `true` an asynchronous rule still has to run; read the event again a few minutes later for the final `status`, `score` and `rule_runs`. Reads work whether or not event ingestion is switched on. A scoped API key needs `transactions: read`. See [Evidence](https://docs.didit.me/transaction-monitoring/event-rules#evidence) and [IP enrichment](https://docs.didit.me/transaction-monitoring/ip-enrichment).
@@ -972,8 +1001,10 @@ class AsyncMonitoringEvents(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.monitoring_event_detail import MonitoringEventDetail
+
         return cast(
-            "MonitoringEventDetail",
+            "_types.MonitoringEventDetail",
             await self._client.request(
                 "get",
                 "/v3/events/{event_uuid}/",
@@ -1034,7 +1065,7 @@ class AsyncMonitoringEvents(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[MonitoringEvent]:
+    ) -> AsyncPaginator[_types.MonitoringEvent]:
         """Get subject event timeline.
 
         List every monitoring event of one subject, newest `occurred_at` first. A `vendor_data` is unique only within an entity type, so the same id can name an individual and a company: `entity_type` picks which timeline you get, and it defaults to `individual`, so a company's events need `entity_type=company`. The filters of `GET /v3/events/` apply on top, and a `vendor_data` with no events returns an empty page rather than `404`. A scoped API key needs `transactions: read`. See [Reading events back](https://docs.didit.me/transaction-monitoring/events#reading-events-back).
@@ -1068,8 +1099,11 @@ class AsyncMonitoringEvents(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.monitoring_event import MonitoringEvent
+        from didit.types.components.monitoring_event_page import MonitoringEventPage
+
         return cast(
-            "AsyncPaginator[MonitoringEvent]",
+            "AsyncPaginator[_types.MonitoringEvent]",
             self._client.request_page(
                 "get",
                 "/v3/events/subjects/{vendor_data}/",
@@ -1114,7 +1148,7 @@ class AsyncMonitoringEvents(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MonitoringEventsRetrieveEnrichmentMetricsResponse:
+    ) -> _types.MonitoringEventsRetrieveEnrichmentMetricsResponse:
         """Get event enrichment metrics.
 
         Return the event ingestion and IP-enrichment counters of your application for a period, summed over every lane (server, batch and device), so you can watch event volume and confirm that enrichment is resolved once per unique address rather than once per event. The period covers today plus the previous `days` days, counted by UTC calendar date. The three ratios are null when their denominator is zero. A scoped API key needs `transactions: read`. See [IP enrichment](https://docs.didit.me/transaction-monitoring/events#ip-enrichment).
@@ -1128,8 +1162,12 @@ class AsyncMonitoringEvents(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.monitoring_events.retrieve_enrichment_metrics_response import (
+            MonitoringEventsRetrieveEnrichmentMetricsResponse,
+        )
+
         return cast(
-            "MonitoringEventsRetrieveEnrichmentMetricsResponse",
+            "_types.MonitoringEventsRetrieveEnrichmentMetricsResponse",
             await self._client.request(
                 "get",
                 "/v3/events/enrichment-metrics/",

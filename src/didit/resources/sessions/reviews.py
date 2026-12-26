@@ -8,6 +8,7 @@ from typing import Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,9 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.review_item import ReviewItem
-from didit.types.sessions.reviews.create_response import SessionsReviewsCreateResponse
-from didit.types.sessions.reviews.list_response import SessionsReviewsListResponse
 
 __all__ = [
     "SessionsReviews",
@@ -58,7 +56,7 @@ class SessionsReviews(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[ReviewItem]:
+    ) -> SyncPage[_types.ReviewItem]:
         """List session reviews and activity log.
 
         Return the audit trail / activity feed for a User Verification (KYC) session, newest first, in a paginated envelope (`count` / `next` / `previous` / `results`, 50 entries per page by default).
@@ -79,8 +77,11 @@ class SessionsReviews(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.review_item import ReviewItem
+        from didit.types.sessions.reviews.list_response import SessionsReviewsListResponse
+
         return cast(
-            "SyncPage[ReviewItem]",
+            "SyncPage[_types.ReviewItem]",
             self._client.request_page(
                 "get",
                 "/v3/sessions/{session_id}/reviews/",
@@ -121,7 +122,7 @@ class SessionsReviews(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsReviewsCreateResponse:
+    ) -> _types.SessionsReviewsCreateResponse:
         """Add a review note to a session's audit trail.
 
         Append a note to a User Verification (KYC) session's review / activity feed. **This endpoint only records an entry - it never changes the session.** The session's `status` is left untouched, no status-transition validation runs, and no webhook fires. To actually approve, decline, or re-open a session (which also writes a fully-attributed `STATUS_UPDATED` entry to this feed), use `PATCH /v3/session/{session_id}/update-status/` instead.
@@ -142,8 +143,10 @@ class SessionsReviews(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.reviews.create_response import SessionsReviewsCreateResponse
+
         return cast(
-            "SessionsReviewsCreateResponse",
+            "_types.SessionsReviewsCreateResponse",
             self._client.request(
                 "post",
                 "/v3/sessions/{session_id}/reviews/",
@@ -187,7 +190,7 @@ class AsyncSessionsReviews(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[ReviewItem]:
+    ) -> AsyncPaginator[_types.ReviewItem]:
         """List session reviews and activity log.
 
         Return the audit trail / activity feed for a User Verification (KYC) session, newest first, in a paginated envelope (`count` / `next` / `previous` / `results`, 50 entries per page by default).
@@ -208,8 +211,11 @@ class AsyncSessionsReviews(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.review_item import ReviewItem
+        from didit.types.sessions.reviews.list_response import SessionsReviewsListResponse
+
         return cast(
-            "AsyncPaginator[ReviewItem]",
+            "AsyncPaginator[_types.ReviewItem]",
             self._client.request_page(
                 "get",
                 "/v3/sessions/{session_id}/reviews/",
@@ -250,7 +256,7 @@ class AsyncSessionsReviews(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsReviewsCreateResponse:
+    ) -> _types.SessionsReviewsCreateResponse:
         """Add a review note to a session's audit trail.
 
         Append a note to a User Verification (KYC) session's review / activity feed. **This endpoint only records an entry - it never changes the session.** The session's `status` is left untouched, no status-transition validation runs, and no webhook fires. To actually approve, decline, or re-open a session (which also writes a fully-attributed `STATUS_UPDATED` entry to this feed), use `PATCH /v3/session/{session_id}/update-status/` instead.
@@ -271,8 +277,10 @@ class AsyncSessionsReviews(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.reviews.create_response import SessionsReviewsCreateResponse
+
         return cast(
-            "SessionsReviewsCreateResponse",
+            "_types.SessionsReviewsCreateResponse",
             await self._client.request(
                 "post",
                 "/v3/sessions/{session_id}/reviews/",

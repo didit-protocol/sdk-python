@@ -9,6 +9,7 @@ from typing import Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,9 +19,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.phone_list_entry import PhoneListEntry
-from didit.types.phone.lists.check_response import PhoneListsCheckResponse
-from didit.types.phone.lists.list_entries_response import PhoneListsListEntriesResponse
 
 __all__ = [
     "PhoneLists",
@@ -57,7 +55,7 @@ class PhoneLists(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneListsCheckResponse:
+    ) -> _types.PhoneListsCheckResponse:
         """Check a number against your allow and block lists.
 
         Answer whether a number is on the allow or the block list, and which entries match it: a number, a prefix, the country or the number's network. A match on the block list answers `blocked`.
@@ -74,8 +72,10 @@ class PhoneLists(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.phone.lists.check_response import PhoneListsCheckResponse
+
         return cast(
-            "PhoneListsCheckResponse",
+            "_types.PhoneListsCheckResponse",
             self._client.request(
                 "post",
                 "/v3/phone/lists/check/",
@@ -103,7 +103,7 @@ class PhoneLists(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[PhoneListEntry]:
+    ) -> SyncPage[_types.PhoneListEntry]:
         """List the entries of an allow or block list.
 
         Read one of the application's lists: its entries, their type and the source that added each one (`manual`, `api` or `alert`). Filter by `type` or by part of a `value` or a `note`; `format=csv` exports every row of the filtered list instead of a page. Only the application's own phone and country lists are covered: `number`, `prefix` and `network` entries are in the phone list and `country` entries in the country list.
@@ -124,8 +124,11 @@ class PhoneLists(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_list_entry import PhoneListEntry
+        from didit.types.phone.lists.list_entries_response import PhoneListsListEntriesResponse
+
         return cast(
-            "SyncPage[PhoneListEntry]",
+            "SyncPage[_types.PhoneListEntry]",
             self._client.request_page(
                 "get",
                 "/v3/phone/lists/{list_id}/entries/",
@@ -160,7 +163,7 @@ class PhoneLists(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneListEntry:
+    ) -> _types.PhoneListEntry:
         """Add an entry to an allow or block list.
 
         Add an entry to one of the application's phone lists. `list_id` is `allow` or `block`, and `value` is a number, a prefix, a country code or a network, which `type` names (`number`, `prefix`, `country` or `network`).
@@ -183,8 +186,10 @@ class PhoneLists(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_list_entry import PhoneListEntry
+
         return cast(
-            "PhoneListEntry",
+            "_types.PhoneListEntry",
             self._client.request(
                 "post",
                 "/v3/phone/lists/{list_id}/entries/",
@@ -270,7 +275,7 @@ class AsyncPhoneLists(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneListsCheckResponse:
+    ) -> _types.PhoneListsCheckResponse:
         """Check a number against your allow and block lists.
 
         Answer whether a number is on the allow or the block list, and which entries match it: a number, a prefix, the country or the number's network. A match on the block list answers `blocked`.
@@ -287,8 +292,10 @@ class AsyncPhoneLists(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.phone.lists.check_response import PhoneListsCheckResponse
+
         return cast(
-            "PhoneListsCheckResponse",
+            "_types.PhoneListsCheckResponse",
             await self._client.request(
                 "post",
                 "/v3/phone/lists/check/",
@@ -316,7 +323,7 @@ class AsyncPhoneLists(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[PhoneListEntry]:
+    ) -> AsyncPaginator[_types.PhoneListEntry]:
         """List the entries of an allow or block list.
 
         Read one of the application's lists: its entries, their type and the source that added each one (`manual`, `api` or `alert`). Filter by `type` or by part of a `value` or a `note`; `format=csv` exports every row of the filtered list instead of a page. Only the application's own phone and country lists are covered: `number`, `prefix` and `network` entries are in the phone list and `country` entries in the country list.
@@ -337,8 +344,11 @@ class AsyncPhoneLists(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_list_entry import PhoneListEntry
+        from didit.types.phone.lists.list_entries_response import PhoneListsListEntriesResponse
+
         return cast(
-            "AsyncPaginator[PhoneListEntry]",
+            "AsyncPaginator[_types.PhoneListEntry]",
             self._client.request_page(
                 "get",
                 "/v3/phone/lists/{list_id}/entries/",
@@ -373,7 +383,7 @@ class AsyncPhoneLists(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneListEntry:
+    ) -> _types.PhoneListEntry:
         """Add an entry to an allow or block list.
 
         Add an entry to one of the application's phone lists. `list_id` is `allow` or `block`, and `value` is a number, a prefix, a country code or a network, which `type` names (`number`, `prefix`, `country` or `network`).
@@ -396,8 +406,10 @@ class AsyncPhoneLists(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_list_entry import PhoneListEntry
+
         return cast(
-            "PhoneListEntry",
+            "_types.PhoneListEntry",
             await self._client.request(
                 "post",
                 "/v3/phone/lists/{list_id}/entries/",

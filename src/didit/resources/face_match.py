@@ -8,6 +8,7 @@ from typing import Mapping, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -20,7 +21,6 @@ from didit.types.face_match.compare_params import (
     FaceMatchCompareParamsBiometricConsent,
     FaceMatchCompareParamsProcessing,
 )
-from didit.types.face_match.compare_response import FaceMatchCompareResponse
 
 __all__ = [
     "FaceMatch",
@@ -65,7 +65,7 @@ class FaceMatch(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> FaceMatchCompareResponse:
+    ) -> _types.FaceMatchCompareResponse:
         """Face Match.
 
         Compare two face images (1:1) and get back a similarity `score` (0–100) plus an `Approved`/`Declined` `status`.
@@ -102,8 +102,10 @@ class FaceMatch(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.face_match.compare_response import FaceMatchCompareResponse
+
         return cast(
-            "FaceMatchCompareResponse",
+            "_types.FaceMatchCompareResponse",
             self._client.request(
                 "post",
                 "/v3/face-match/",
@@ -167,7 +169,7 @@ class AsyncFaceMatch(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> FaceMatchCompareResponse:
+    ) -> _types.FaceMatchCompareResponse:
         """Face Match.
 
         Compare two face images (1:1) and get back a similarity `score` (0–100) plus an `Approved`/`Declined` `status`.
@@ -204,8 +206,10 @@ class AsyncFaceMatch(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.face_match.compare_response import FaceMatchCompareResponse
+
         return cast(
-            "FaceMatchCompareResponse",
+            "_types.FaceMatchCompareResponse",
             await self._client.request(
                 "post",
                 "/v3/face-match/",

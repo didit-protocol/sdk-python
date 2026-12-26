@@ -8,6 +8,7 @@ from typing import Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,9 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.phone_sdk_key import PhoneSdkKey
-from didit.types.components.phone_sdk_key_rotated import PhoneSdkKeyRotated
-from didit.types.components.phone_sdk_keys_page import PhoneSdkKeysPage
 
 __all__ = [
     "PhoneSdkKeys",
@@ -54,7 +52,7 @@ class PhoneSdkKeys(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSdkKeysPage:
+    ) -> _types.PhoneSdkKeysPage:
         """List the publishable keys of your client SDKs.
 
         List the key ID, platform and status of each client SDK key for your application.
@@ -76,8 +74,10 @@ class PhoneSdkKeys(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_sdk_keys_page import PhoneSdkKeysPage
+
         return cast(
-            "PhoneSdkKeysPage",
+            "_types.PhoneSdkKeysPage",
             self._client.request(
                 "get",
                 "/v3/phone/sdk-keys/",
@@ -102,7 +102,7 @@ class PhoneSdkKeys(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSdkKey:
+    ) -> _types.PhoneSdkKey:
         """Issue a publishable key for a client SDK.
 
         Issue a publishable key for the iOS, Android or web build of your app: `platform`, the `app_ids` it may run in (bundle ids, package names or `https` origins) and an optional `name` shown in API keys. The answer carries `publishable_key`, which is safe to ship inside the app because it can only start the client SDK's checks.
@@ -127,8 +127,10 @@ class PhoneSdkKeys(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_sdk_key import PhoneSdkKey
+
         return cast(
-            "PhoneSdkKey",
+            "_types.PhoneSdkKey",
             self._client.request(
                 "post",
                 "/v3/phone/sdk-keys/",
@@ -199,7 +201,7 @@ class PhoneSdkKeys(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSdkKeyRotated:
+    ) -> _types.PhoneSdkKeyRotated:
         """Rotate a publishable key with an overlap.
 
         Rotate a publishable key without breaking the app versions already installed: Didit issues a new value and keeps the old one working for `overlap_hours` (0 to 168), long enough for your update to ship. The answer is the key with its new `publishable_key`, and `previous_expires_at` is when the value it replaced stops working.
@@ -223,8 +225,10 @@ class PhoneSdkKeys(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_sdk_key_rotated import PhoneSdkKeyRotated
+
         return cast(
-            "PhoneSdkKeyRotated",
+            "_types.PhoneSdkKeyRotated",
             self._client.request(
                 "post",
                 "/v3/phone/sdk-keys/{key_id}/rotate/",
@@ -265,7 +269,7 @@ class AsyncPhoneSdkKeys(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSdkKeysPage:
+    ) -> _types.PhoneSdkKeysPage:
         """List the publishable keys of your client SDKs.
 
         List the key ID, platform and status of each client SDK key for your application.
@@ -287,8 +291,10 @@ class AsyncPhoneSdkKeys(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_sdk_keys_page import PhoneSdkKeysPage
+
         return cast(
-            "PhoneSdkKeysPage",
+            "_types.PhoneSdkKeysPage",
             await self._client.request(
                 "get",
                 "/v3/phone/sdk-keys/",
@@ -313,7 +319,7 @@ class AsyncPhoneSdkKeys(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSdkKey:
+    ) -> _types.PhoneSdkKey:
         """Issue a publishable key for a client SDK.
 
         Issue a publishable key for the iOS, Android or web build of your app: `platform`, the `app_ids` it may run in (bundle ids, package names or `https` origins) and an optional `name` shown in API keys. The answer carries `publishable_key`, which is safe to ship inside the app because it can only start the client SDK's checks.
@@ -338,8 +344,10 @@ class AsyncPhoneSdkKeys(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_sdk_key import PhoneSdkKey
+
         return cast(
-            "PhoneSdkKey",
+            "_types.PhoneSdkKey",
             await self._client.request(
                 "post",
                 "/v3/phone/sdk-keys/",
@@ -410,7 +418,7 @@ class AsyncPhoneSdkKeys(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSdkKeyRotated:
+    ) -> _types.PhoneSdkKeyRotated:
         """Rotate a publishable key with an overlap.
 
         Rotate a publishable key without breaking the app versions already installed: Didit issues a new value and keeps the old one working for `overlap_hours` (0 to 168), long enough for your update to ship. The answer is the key with its new `publishable_key`, and `previous_expires_at` is when the value it replaced stops working.
@@ -434,8 +442,10 @@ class AsyncPhoneSdkKeys(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_sdk_key_rotated import PhoneSdkKeyRotated
+
         return cast(
-            "PhoneSdkKeyRotated",
+            "_types.PhoneSdkKeyRotated",
             await self._client.request(
                 "post",
                 "/v3/phone/sdk-keys/{key_id}/rotate/",

@@ -10,6 +10,7 @@ from typing import Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -19,27 +20,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.investigator_batch_accept_response import (
-    InvestigatorBatchAcceptResponse,
-)
-from didit.types.components.investigator_decision import InvestigatorDecision
-from didit.types.components.investigator_queue_row import InvestigatorQueueRow
-from didit.types.components.investigator_run_detail import InvestigatorRunDetail
-from didit.types.components.investigator_settings import InvestigatorSettings
-from didit.types.investigator.list_activity_response import InvestigatorListActivityResponse
-from didit.types.investigator.list_guardrails_response import InvestigatorListGuardrailsResponse
-from didit.types.investigator.list_queue_response import InvestigatorListQueueResponse
-from didit.types.investigator.retrieve_dashboard_response import (
-    InvestigatorRetrieveDashboardResponse,
-)
-from didit.types.investigator.retrieve_offer_response import InvestigatorRetrieveOfferResponse
-from didit.types.investigator.retrieve_performance_response import (
-    InvestigatorRetrievePerformanceResponse,
-)
-from didit.types.investigator.retrieve_summary_response import InvestigatorRetrieveSummaryResponse
-from didit.types.investigator.retrieve_transaction_response import (
-    InvestigatorRetrieveTransactionResponse,
-)
 
 __all__ = [
     "Investigator",
@@ -76,7 +56,7 @@ class Investigator(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorRetrieveSummaryResponse:
+    ) -> _types.InvestigatorRetrieveSummaryResponse:
         """Investigator summary.
 
         Stage, queue counts, reports prepared and decided today, 30-day agreement, prices and the autonomy level of each queue. Restricted keys need the `decisions` scope (read); transaction alerts also need `transactions`.
@@ -91,8 +71,12 @@ class Investigator(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.investigator.retrieve_summary_response import (
+            InvestigatorRetrieveSummaryResponse,
+        )
+
         return cast(
-            "InvestigatorRetrieveSummaryResponse",
+            "_types.InvestigatorRetrieveSummaryResponse",
             self._client.request(
                 "get",
                 "/v3/investigator/summary/",
@@ -124,7 +108,7 @@ class Investigator(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[InvestigatorQueueRow]:
+    ) -> SyncPage[_types.InvestigatorQueueRow]:
         """List the Investigator queue.
 
         Open reports, **Ready to accept** first, then by deadline, risk and wait. `counts` covers every kind in scope. `count` is capped at 100. Restricted keys need the `decisions` scope (read); transaction alerts also need `transactions`.
@@ -146,8 +130,11 @@ class Investigator(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.investigator_queue_row import InvestigatorQueueRow
+        from didit.types.investigator.list_queue_response import InvestigatorListQueueResponse
+
         return cast(
-            "SyncPage[InvestigatorQueueRow]",
+            "SyncPage[_types.InvestigatorQueueRow]",
             self._client.request_page(
                 "get",
                 "/v3/investigator/queue/",
@@ -180,7 +167,7 @@ class Investigator(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorRunDetail:
+    ) -> _types.InvestigatorRunDetail:
         """Get an Investigator report.
 
         The full report of one run. 404 when the run has no completed report, or its item was deleted. Restricted keys need the `decisions` scope (read); transaction alerts also need `transactions`.
@@ -194,8 +181,10 @@ class Investigator(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.investigator_run_detail import InvestigatorRunDetail
+
         return cast(
-            "InvestigatorRunDetail",
+            "_types.InvestigatorRunDetail",
             self._client.request(
                 "get",
                 "/v3/investigator/runs/{run_id}/",
@@ -222,7 +211,7 @@ class Investigator(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorDecision:
+    ) -> _types.InvestigatorDecision:
         """Accept a recommendation.
 
         Applies the recommended action through the item's normal path, so your usual webhooks fire. A `narrative` makes it edited and accepted. Restricted keys need the `decisions` scope (write); transaction alerts also need `transactions` (write). Escalating a verification or transaction opens a case.
@@ -241,8 +230,10 @@ class Investigator(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.investigator_decision import InvestigatorDecision
+
         return cast(
-            "InvestigatorDecision",
+            "_types.InvestigatorDecision",
             self._client.request(
                 "post",
                 "/v3/investigator/runs/{run_id}/accept/",
@@ -281,7 +272,7 @@ class Investigator(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorDecision:
+    ) -> _types.InvestigatorDecision:
         """Override a recommendation.
 
         Takes another action with a category and a reason. Also overrides a decision the Investigator took on its own while it still stands. Restricted keys need the `decisions` scope (write); transaction alerts also need `transactions` (write). Escalating a verification or transaction opens a case. Automated transaction decisions can be overridden only while the original decision still stands. The original decision remains unchanged, the override is recorded separately, and an immediate policy question is raised for its recorded situations with the original policy action. The override does not charge for another automated decision.
@@ -302,8 +293,10 @@ class Investigator(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.investigator_decision import InvestigatorDecision
+
         return cast(
-            "InvestigatorDecision",
+            "_types.InvestigatorDecision",
             self._client.request(
                 "post",
                 "/v3/investigator/runs/{run_id}/override/",
@@ -335,7 +328,7 @@ class Investigator(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorBatchAcceptResponse:
+    ) -> _types.InvestigatorBatchAcceptResponse:
         """Batch accept recommendations.
 
         Accepts up to 50 reports marked Ready to accept. Each is its own decision: one that cannot be accepted is skipped with its reason. Restricted keys need the `decisions` scope (write); transaction alerts also need `transactions` (write). Escalating a verification or transaction opens a case.
@@ -350,8 +343,12 @@ class Investigator(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.investigator_batch_accept_response import (
+            InvestigatorBatchAcceptResponse,
+        )
+
         return cast(
-            "InvestigatorBatchAcceptResponse",
+            "_types.InvestigatorBatchAcceptResponse",
             self._client.request(
                 "post",
                 "/v3/investigator/runs/batch-accept/",
@@ -374,7 +371,7 @@ class Investigator(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorRetrieveTransactionResponse:
+    ) -> _types.InvestigatorRetrieveTransactionResponse:
         """Get a transaction's Investigator review.
 
         The transaction's latest review, or `investigator: null` when it never had one. Restricted keys need the `decisions` and `transactions` scopes (read).
@@ -388,8 +385,12 @@ class Investigator(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.investigator.retrieve_transaction_response import (
+            InvestigatorRetrieveTransactionResponse,
+        )
+
         return cast(
-            "InvestigatorRetrieveTransactionResponse",
+            "_types.InvestigatorRetrieveTransactionResponse",
             self._client.request(
                 "get",
                 "/v3/investigator/transactions/{transaction_id}/",
@@ -410,7 +411,7 @@ class Investigator(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorListGuardrailsResponse:
+    ) -> _types.InvestigatorListGuardrailsResponse:
         """List the locked guardrails.
 
         The five guardrails that apply to every queue. They cannot be switched off. Restricted keys need the `decisions` scope (read); transaction alerts also need `transactions`.
@@ -423,8 +424,12 @@ class Investigator(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.investigator.list_guardrails_response import (
+            InvestigatorListGuardrailsResponse,
+        )
+
         return cast(
-            "InvestigatorListGuardrailsResponse",
+            "_types.InvestigatorListGuardrailsResponse",
             self._client.request(
                 "get",
                 "/v3/investigator/guardrails/",
@@ -445,7 +450,7 @@ class Investigator(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorRetrieveDashboardResponse:
+    ) -> _types.InvestigatorRetrieveDashboardResponse:
         """Investigator dashboard.
 
         The last 30 days: reviews, decisions, automation rate, hours saved, spend, overrides, quality samples since go-live, per-queue and weekly figures. Restricted keys need the `decisions` scope (read); transaction alerts also need `transactions`.
@@ -459,8 +464,12 @@ class Investigator(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.investigator.retrieve_dashboard_response import (
+            InvestigatorRetrieveDashboardResponse,
+        )
+
         return cast(
-            "InvestigatorRetrieveDashboardResponse",
+            "_types.InvestigatorRetrieveDashboardResponse",
             self._client.request(
                 "get",
                 "/v3/investigator/dashboard/",
@@ -483,7 +492,7 @@ class Investigator(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorRetrievePerformanceResponse:
+    ) -> _types.InvestigatorRetrievePerformanceResponse:
         """Investigator performance.
 
         Agreement with your team, volume, time saved, confidence calibration, per-queue results, override reasons and disagreements for a period. Restricted keys need the `decisions` scope (read); transaction alerts also need `transactions`.
@@ -498,8 +507,12 @@ class Investigator(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.investigator.retrieve_performance_response import (
+            InvestigatorRetrievePerformanceResponse,
+        )
+
         return cast(
-            "InvestigatorRetrievePerformanceResponse",
+            "_types.InvestigatorRetrievePerformanceResponse",
             self._client.request(
                 "get",
                 "/v3/investigator/performance/",
@@ -547,6 +560,8 @@ class Investigator(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.investigator.list_activity_response import InvestigatorListActivityResponse
+
         return cast(
             "SyncPage[builtins.dict[str, object]]",
             self._client.request_page(
@@ -630,7 +645,7 @@ class Investigator(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorSettings:
+    ) -> _types.InvestigatorSettings:
         """Get Investigator settings.
 
         The stage (`none`, `shadow` or `live`) and the monthly spend limit with this month's spend. Restricted keys need the `applications` scope (read).
@@ -643,8 +658,10 @@ class Investigator(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.investigator_settings import InvestigatorSettings
+
         return cast(
-            "InvestigatorSettings",
+            "_types.InvestigatorSettings",
             self._client.request(
                 "get",
                 "/v3/investigator/settings/",
@@ -667,7 +684,7 @@ class Investigator(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorSettings:
+    ) -> _types.InvestigatorSettings:
         """Update Investigator settings.
 
         Change the stage, the monthly spend limit, or both. Moving past `none` needs a plan that includes the Investigator (Growth or higher); `live` also needs a contract that prices it, if you have one. Restricted keys need the `applications` scope (write).
@@ -683,8 +700,10 @@ class Investigator(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.investigator_settings import InvestigatorSettings
+
         return cast(
-            "InvestigatorSettings",
+            "_types.InvestigatorSettings",
             self._client.request(
                 "patch",
                 "/v3/investigator/settings/",
@@ -706,7 +725,7 @@ class Investigator(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorRetrieveOfferResponse:
+    ) -> _types.InvestigatorRetrieveOfferResponse:
         """Investigator agent offer.
 
         Whether to offer the Investigator agent to this application: its decisions taken by hand in the last 30 days, the average handling time, the people who stopped halfway and whether follow-ups are on. Read from the daily analytics, never from a scan of sessions. `show` is true when 20 or more decisions were taken by hand and the agent is not set up, or when follow-ups are off and 50 or more people stopped halfway.
@@ -719,8 +738,12 @@ class Investigator(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.investigator.retrieve_offer_response import (
+            InvestigatorRetrieveOfferResponse,
+        )
+
         return cast(
-            "InvestigatorRetrieveOfferResponse",
+            "_types.InvestigatorRetrieveOfferResponse",
             self._client.request(
                 "get",
                 "/v3/investigator/offer/",
@@ -759,7 +782,7 @@ class AsyncInvestigator(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorRetrieveSummaryResponse:
+    ) -> _types.InvestigatorRetrieveSummaryResponse:
         """Investigator summary.
 
         Stage, queue counts, reports prepared and decided today, 30-day agreement, prices and the autonomy level of each queue. Restricted keys need the `decisions` scope (read); transaction alerts also need `transactions`.
@@ -774,8 +797,12 @@ class AsyncInvestigator(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.investigator.retrieve_summary_response import (
+            InvestigatorRetrieveSummaryResponse,
+        )
+
         return cast(
-            "InvestigatorRetrieveSummaryResponse",
+            "_types.InvestigatorRetrieveSummaryResponse",
             await self._client.request(
                 "get",
                 "/v3/investigator/summary/",
@@ -807,7 +834,7 @@ class AsyncInvestigator(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[InvestigatorQueueRow]:
+    ) -> AsyncPaginator[_types.InvestigatorQueueRow]:
         """List the Investigator queue.
 
         Open reports, **Ready to accept** first, then by deadline, risk and wait. `counts` covers every kind in scope. `count` is capped at 100. Restricted keys need the `decisions` scope (read); transaction alerts also need `transactions`.
@@ -829,8 +856,11 @@ class AsyncInvestigator(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.investigator_queue_row import InvestigatorQueueRow
+        from didit.types.investigator.list_queue_response import InvestigatorListQueueResponse
+
         return cast(
-            "AsyncPaginator[InvestigatorQueueRow]",
+            "AsyncPaginator[_types.InvestigatorQueueRow]",
             self._client.request_page(
                 "get",
                 "/v3/investigator/queue/",
@@ -863,7 +893,7 @@ class AsyncInvestigator(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorRunDetail:
+    ) -> _types.InvestigatorRunDetail:
         """Get an Investigator report.
 
         The full report of one run. 404 when the run has no completed report, or its item was deleted. Restricted keys need the `decisions` scope (read); transaction alerts also need `transactions`.
@@ -877,8 +907,10 @@ class AsyncInvestigator(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.investigator_run_detail import InvestigatorRunDetail
+
         return cast(
-            "InvestigatorRunDetail",
+            "_types.InvestigatorRunDetail",
             await self._client.request(
                 "get",
                 "/v3/investigator/runs/{run_id}/",
@@ -905,7 +937,7 @@ class AsyncInvestigator(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorDecision:
+    ) -> _types.InvestigatorDecision:
         """Accept a recommendation.
 
         Applies the recommended action through the item's normal path, so your usual webhooks fire. A `narrative` makes it edited and accepted. Restricted keys need the `decisions` scope (write); transaction alerts also need `transactions` (write). Escalating a verification or transaction opens a case.
@@ -924,8 +956,10 @@ class AsyncInvestigator(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.investigator_decision import InvestigatorDecision
+
         return cast(
-            "InvestigatorDecision",
+            "_types.InvestigatorDecision",
             await self._client.request(
                 "post",
                 "/v3/investigator/runs/{run_id}/accept/",
@@ -964,7 +998,7 @@ class AsyncInvestigator(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorDecision:
+    ) -> _types.InvestigatorDecision:
         """Override a recommendation.
 
         Takes another action with a category and a reason. Also overrides a decision the Investigator took on its own while it still stands. Restricted keys need the `decisions` scope (write); transaction alerts also need `transactions` (write). Escalating a verification or transaction opens a case. Automated transaction decisions can be overridden only while the original decision still stands. The original decision remains unchanged, the override is recorded separately, and an immediate policy question is raised for its recorded situations with the original policy action. The override does not charge for another automated decision.
@@ -985,8 +1019,10 @@ class AsyncInvestigator(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.investigator_decision import InvestigatorDecision
+
         return cast(
-            "InvestigatorDecision",
+            "_types.InvestigatorDecision",
             await self._client.request(
                 "post",
                 "/v3/investigator/runs/{run_id}/override/",
@@ -1018,7 +1054,7 @@ class AsyncInvestigator(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorBatchAcceptResponse:
+    ) -> _types.InvestigatorBatchAcceptResponse:
         """Batch accept recommendations.
 
         Accepts up to 50 reports marked Ready to accept. Each is its own decision: one that cannot be accepted is skipped with its reason. Restricted keys need the `decisions` scope (write); transaction alerts also need `transactions` (write). Escalating a verification or transaction opens a case.
@@ -1033,8 +1069,12 @@ class AsyncInvestigator(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.investigator_batch_accept_response import (
+            InvestigatorBatchAcceptResponse,
+        )
+
         return cast(
-            "InvestigatorBatchAcceptResponse",
+            "_types.InvestigatorBatchAcceptResponse",
             await self._client.request(
                 "post",
                 "/v3/investigator/runs/batch-accept/",
@@ -1057,7 +1097,7 @@ class AsyncInvestigator(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorRetrieveTransactionResponse:
+    ) -> _types.InvestigatorRetrieveTransactionResponse:
         """Get a transaction's Investigator review.
 
         The transaction's latest review, or `investigator: null` when it never had one. Restricted keys need the `decisions` and `transactions` scopes (read).
@@ -1071,8 +1111,12 @@ class AsyncInvestigator(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.investigator.retrieve_transaction_response import (
+            InvestigatorRetrieveTransactionResponse,
+        )
+
         return cast(
-            "InvestigatorRetrieveTransactionResponse",
+            "_types.InvestigatorRetrieveTransactionResponse",
             await self._client.request(
                 "get",
                 "/v3/investigator/transactions/{transaction_id}/",
@@ -1093,7 +1137,7 @@ class AsyncInvestigator(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorListGuardrailsResponse:
+    ) -> _types.InvestigatorListGuardrailsResponse:
         """List the locked guardrails.
 
         The five guardrails that apply to every queue. They cannot be switched off. Restricted keys need the `decisions` scope (read); transaction alerts also need `transactions`.
@@ -1106,8 +1150,12 @@ class AsyncInvestigator(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.investigator.list_guardrails_response import (
+            InvestigatorListGuardrailsResponse,
+        )
+
         return cast(
-            "InvestigatorListGuardrailsResponse",
+            "_types.InvestigatorListGuardrailsResponse",
             await self._client.request(
                 "get",
                 "/v3/investigator/guardrails/",
@@ -1128,7 +1176,7 @@ class AsyncInvestigator(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorRetrieveDashboardResponse:
+    ) -> _types.InvestigatorRetrieveDashboardResponse:
         """Investigator dashboard.
 
         The last 30 days: reviews, decisions, automation rate, hours saved, spend, overrides, quality samples since go-live, per-queue and weekly figures. Restricted keys need the `decisions` scope (read); transaction alerts also need `transactions`.
@@ -1142,8 +1190,12 @@ class AsyncInvestigator(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.investigator.retrieve_dashboard_response import (
+            InvestigatorRetrieveDashboardResponse,
+        )
+
         return cast(
-            "InvestigatorRetrieveDashboardResponse",
+            "_types.InvestigatorRetrieveDashboardResponse",
             await self._client.request(
                 "get",
                 "/v3/investigator/dashboard/",
@@ -1166,7 +1218,7 @@ class AsyncInvestigator(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorRetrievePerformanceResponse:
+    ) -> _types.InvestigatorRetrievePerformanceResponse:
         """Investigator performance.
 
         Agreement with your team, volume, time saved, confidence calibration, per-queue results, override reasons and disagreements for a period. Restricted keys need the `decisions` scope (read); transaction alerts also need `transactions`.
@@ -1181,8 +1233,12 @@ class AsyncInvestigator(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.investigator.retrieve_performance_response import (
+            InvestigatorRetrievePerformanceResponse,
+        )
+
         return cast(
-            "InvestigatorRetrievePerformanceResponse",
+            "_types.InvestigatorRetrievePerformanceResponse",
             await self._client.request(
                 "get",
                 "/v3/investigator/performance/",
@@ -1230,6 +1286,8 @@ class AsyncInvestigator(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.investigator.list_activity_response import InvestigatorListActivityResponse
+
         return cast(
             "AsyncPaginator[builtins.dict[str, object]]",
             self._client.request_page(
@@ -1313,7 +1371,7 @@ class AsyncInvestigator(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorSettings:
+    ) -> _types.InvestigatorSettings:
         """Get Investigator settings.
 
         The stage (`none`, `shadow` or `live`) and the monthly spend limit with this month's spend. Restricted keys need the `applications` scope (read).
@@ -1326,8 +1384,10 @@ class AsyncInvestigator(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.investigator_settings import InvestigatorSettings
+
         return cast(
-            "InvestigatorSettings",
+            "_types.InvestigatorSettings",
             await self._client.request(
                 "get",
                 "/v3/investigator/settings/",
@@ -1350,7 +1410,7 @@ class AsyncInvestigator(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorSettings:
+    ) -> _types.InvestigatorSettings:
         """Update Investigator settings.
 
         Change the stage, the monthly spend limit, or both. Moving past `none` needs a plan that includes the Investigator (Growth or higher); `live` also needs a contract that prices it, if you have one. Restricted keys need the `applications` scope (write).
@@ -1366,8 +1426,10 @@ class AsyncInvestigator(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.investigator_settings import InvestigatorSettings
+
         return cast(
-            "InvestigatorSettings",
+            "_types.InvestigatorSettings",
             await self._client.request(
                 "patch",
                 "/v3/investigator/settings/",
@@ -1389,7 +1451,7 @@ class AsyncInvestigator(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> InvestigatorRetrieveOfferResponse:
+    ) -> _types.InvestigatorRetrieveOfferResponse:
         """Investigator agent offer.
 
         Whether to offer the Investigator agent to this application: its decisions taken by hand in the last 30 days, the average handling time, the people who stopped halfway and whether follow-ups are on. Read from the daily analytics, never from a scan of sessions. `show` is true when 20 or more decisions were taken by hand and the agent is not set up, or when follow-ups are off and 50 or more people stopped halfway.
@@ -1402,8 +1464,12 @@ class AsyncInvestigator(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.investigator.retrieve_offer_response import (
+            InvestigatorRetrieveOfferResponse,
+        )
+
         return cast(
-            "InvestigatorRetrieveOfferResponse",
+            "_types.InvestigatorRetrieveOfferResponse",
             await self._client.request(
                 "get",
                 "/v3/investigator/offer/",

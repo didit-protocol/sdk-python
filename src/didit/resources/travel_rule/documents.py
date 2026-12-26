@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,9 +18,7 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, FileTypes, Headers, NotGiven, Query
-from didit.types.components.travel_rule_document import TravelRuleDocument
 from didit.types.components.travel_rule_document_kind import TravelRuleDocumentKind
-from didit.types.travel_rule.documents.list_response import TravelRuleDocumentsListResponse
 
 __all__ = [
     "TravelRuleDocuments",
@@ -56,7 +55,7 @@ class TravelRuleDocuments(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[TravelRuleDocument]:
+    ) -> SyncPage[_types.TravelRuleDocument]:
         """List your Travel Rule documents.
 
         Paginated inventory of the PDF documents you uploaded to share with counterparties, newest first. Documents counterparties sent you with a questionnaire are not listed here: they appear on the questionnaire. Needs the transactions read privilege.
@@ -71,8 +70,11 @@ class TravelRuleDocuments(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_document import TravelRuleDocument
+        from didit.types.travel_rule.documents.list_response import TravelRuleDocumentsListResponse
+
         return cast(
-            "SyncPage[TravelRuleDocument]",
+            "SyncPage[_types.TravelRuleDocument]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/documents/",
@@ -97,7 +99,7 @@ class TravelRuleDocuments(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleDocument:
+    ) -> _types.TravelRuleDocument:
         """Upload a Travel Rule document.
 
         Stores a PDF in your inventory so you can share it with counterparties. The file must be a PDF of at most 5 MiB. Uploading identical content of the same kind again returns the existing document. Needs the transactions write privilege.
@@ -113,8 +115,10 @@ class TravelRuleDocuments(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_document import TravelRuleDocument
+
         return cast(
-            "TravelRuleDocument",
+            "_types.TravelRuleDocument",
             self._client.request(
                 "post",
                 "/v3/travel-rule/documents/",
@@ -235,7 +239,7 @@ class AsyncTravelRuleDocuments(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[TravelRuleDocument]:
+    ) -> AsyncPaginator[_types.TravelRuleDocument]:
         """List your Travel Rule documents.
 
         Paginated inventory of the PDF documents you uploaded to share with counterparties, newest first. Documents counterparties sent you with a questionnaire are not listed here: they appear on the questionnaire. Needs the transactions read privilege.
@@ -250,8 +254,11 @@ class AsyncTravelRuleDocuments(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_document import TravelRuleDocument
+        from didit.types.travel_rule.documents.list_response import TravelRuleDocumentsListResponse
+
         return cast(
-            "AsyncPaginator[TravelRuleDocument]",
+            "AsyncPaginator[_types.TravelRuleDocument]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/documents/",
@@ -276,7 +283,7 @@ class AsyncTravelRuleDocuments(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleDocument:
+    ) -> _types.TravelRuleDocument:
         """Upload a Travel Rule document.
 
         Stores a PDF in your inventory so you can share it with counterparties. The file must be a PDF of at most 5 MiB. Uploading identical content of the same kind again returns the existing document. Needs the transactions write privilege.
@@ -292,8 +299,10 @@ class AsyncTravelRuleDocuments(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_document import TravelRuleDocument
+
         return cast(
-            "TravelRuleDocument",
+            "_types.TravelRuleDocument",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/documents/",

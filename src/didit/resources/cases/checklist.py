@@ -9,6 +9,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -17,7 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.case_checklist_item import CaseChecklistItem
 
 __all__ = [
     "CasesChecklist",
@@ -53,7 +53,7 @@ class CasesChecklist(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> builtins.list[CaseChecklistItem]:
+    ) -> builtins.list[_types.CaseChecklistItem]:
         """List case checklist.
 
         List the case's checklist items, copied from the blueprint's content_config.checklist.items at creation, ordered.
@@ -67,8 +67,10 @@ class CasesChecklist(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_checklist_item import CaseChecklistItem
+
         return cast(
-            "builtins.list[CaseChecklistItem]",
+            "builtins.list[_types.CaseChecklistItem]",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/checklist/",
@@ -94,7 +96,7 @@ class CasesChecklist(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseChecklistItem:
+    ) -> _types.CaseChecklistItem:
         """Toggle checklist item.
 
         Mark a checklist item complete or incomplete. Resolution is blocked while any item is incomplete, unless the blueprint marks the checklist optional.
@@ -111,8 +113,10 @@ class CasesChecklist(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_checklist_item import CaseChecklistItem
+
         return cast(
-            "CaseChecklistItem",
+            "_types.CaseChecklistItem",
             self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/checklist/{item_uuid}/",
@@ -154,7 +158,7 @@ class AsyncCasesChecklist(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> builtins.list[CaseChecklistItem]:
+    ) -> builtins.list[_types.CaseChecklistItem]:
         """List case checklist.
 
         List the case's checklist items, copied from the blueprint's content_config.checklist.items at creation, ordered.
@@ -168,8 +172,10 @@ class AsyncCasesChecklist(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_checklist_item import CaseChecklistItem
+
         return cast(
-            "builtins.list[CaseChecklistItem]",
+            "builtins.list[_types.CaseChecklistItem]",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/checklist/",
@@ -195,7 +201,7 @@ class AsyncCasesChecklist(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseChecklistItem:
+    ) -> _types.CaseChecklistItem:
         """Toggle checklist item.
 
         Mark a checklist item complete or incomplete. Resolution is blocked while any item is incomplete, unless the blueprint marks the checklist optional.
@@ -212,8 +218,10 @@ class AsyncCasesChecklist(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_checklist_item import CaseChecklistItem
+
         return cast(
-            "CaseChecklistItem",
+            "_types.CaseChecklistItem",
             await self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/checklist/{item_uuid}/",

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,10 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.account.resend_otp_response import AccountResendOtpResponse
-from didit.types.components.login_response import LoginResponse
-from didit.types.components.register_response import RegisterResponse
-from didit.types.components.verify_email_response import VerifyEmailResponse
 
 if TYPE_CHECKING:
     from didit.resources.account.applications import (
@@ -88,7 +85,7 @@ class Account(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RegisterResponse:
+    ) -> _types.RegisterResponse:
         """Register Account.
 
         Step 1 of programmatic onboarding. Creates a pending account and emails a 6-char code (10 min TTL). The address is checked before any account is created: one that cannot receive the code returns 400 `email_undeliverable`. Rate limits: 5/IP/hour, plus a shared hourly budget per network (/24 for IPv4, /64 for IPv6).
@@ -109,8 +106,10 @@ class Account(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.register_response import RegisterResponse
+
         return cast(
-            "RegisterResponse",
+            "_types.RegisterResponse",
             self._client.request(
                 "post",
                 "/programmatic/register/",
@@ -134,7 +133,7 @@ class Account(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> VerifyEmailResponse:
+    ) -> _types.VerifyEmailResponse:
         """Verify Email and Issue Credentials.
 
         Step 2 of onboarding. Exchanges the 6-char code for a verified account, a default org+app, and a JWT pair. Persist the returned `api_key`. A pending signup that already has an authenticator app or a passkey, and is already linked to the Didit console, gets the same second-factor step as the login instead: `2fa_required: true` and a `temp_token`, with no tokens and no application keys. The staged password is not applied and no session is revoked. Without that console link, the code is rejected with HTTP 400.
@@ -153,8 +152,10 @@ class Account(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.verify_email_response import VerifyEmailResponse
+
         return cast(
-            "VerifyEmailResponse",
+            "_types.VerifyEmailResponse",
             self._client.request(
                 "post",
                 "/programmatic/verify-email/",
@@ -178,7 +179,7 @@ class Account(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> LoginResponse:
+    ) -> _types.LoginResponse:
         """Programmatic Login.
 
         Authenticate a verified email/password Didit account that belongs to at least one organization and receive an RS256 JWT pair (default lifetime 86400s). An account that belongs to no organization any more gets `400` `No organization found for this account.` even with the right credentials: retrying or changing the password does not help, the person has to join an organization first. Console-created email/password accounts can use this endpoint; OAuth-only console accounts must set a password first. An account is verified when its email was confirmed with a code or through email verification, or when its owner set a password while signed in; any of these enables password sign-in.
@@ -193,8 +194,10 @@ class Account(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.login_response import LoginResponse
+
         return cast(
-            "LoginResponse",
+            "_types.LoginResponse",
             self._client.request(
                 "post",
                 "/programmatic/login/",
@@ -218,7 +221,7 @@ class Account(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AccountResendOtpResponse:
+    ) -> _types.AccountResendOtpResponse:
         """Resend the email verification code.
 
         Resend the 6-character verification code for an unverified programmatic account. Requires the account's email and password so only the owner can trigger a new code (no console Basic Auth). A fresh code replaces the previous one and is valid for 10 minutes.
@@ -241,8 +244,10 @@ class Account(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.account.resend_otp_response import AccountResendOtpResponse
+
         return cast(
-            "AccountResendOtpResponse",
+            "_types.AccountResendOtpResponse",
             self._client.request(
                 "post",
                 "/programmatic/resend-otp/",
@@ -297,7 +302,7 @@ class AsyncAccount(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RegisterResponse:
+    ) -> _types.RegisterResponse:
         """Register Account.
 
         Step 1 of programmatic onboarding. Creates a pending account and emails a 6-char code (10 min TTL). The address is checked before any account is created: one that cannot receive the code returns 400 `email_undeliverable`. Rate limits: 5/IP/hour, plus a shared hourly budget per network (/24 for IPv4, /64 for IPv6).
@@ -318,8 +323,10 @@ class AsyncAccount(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.register_response import RegisterResponse
+
         return cast(
-            "RegisterResponse",
+            "_types.RegisterResponse",
             await self._client.request(
                 "post",
                 "/programmatic/register/",
@@ -343,7 +350,7 @@ class AsyncAccount(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> VerifyEmailResponse:
+    ) -> _types.VerifyEmailResponse:
         """Verify Email and Issue Credentials.
 
         Step 2 of onboarding. Exchanges the 6-char code for a verified account, a default org+app, and a JWT pair. Persist the returned `api_key`. A pending signup that already has an authenticator app or a passkey, and is already linked to the Didit console, gets the same second-factor step as the login instead: `2fa_required: true` and a `temp_token`, with no tokens and no application keys. The staged password is not applied and no session is revoked. Without that console link, the code is rejected with HTTP 400.
@@ -362,8 +369,10 @@ class AsyncAccount(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.verify_email_response import VerifyEmailResponse
+
         return cast(
-            "VerifyEmailResponse",
+            "_types.VerifyEmailResponse",
             await self._client.request(
                 "post",
                 "/programmatic/verify-email/",
@@ -387,7 +396,7 @@ class AsyncAccount(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> LoginResponse:
+    ) -> _types.LoginResponse:
         """Programmatic Login.
 
         Authenticate a verified email/password Didit account that belongs to at least one organization and receive an RS256 JWT pair (default lifetime 86400s). An account that belongs to no organization any more gets `400` `No organization found for this account.` even with the right credentials: retrying or changing the password does not help, the person has to join an organization first. Console-created email/password accounts can use this endpoint; OAuth-only console accounts must set a password first. An account is verified when its email was confirmed with a code or through email verification, or when its owner set a password while signed in; any of these enables password sign-in.
@@ -402,8 +411,10 @@ class AsyncAccount(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.login_response import LoginResponse
+
         return cast(
-            "LoginResponse",
+            "_types.LoginResponse",
             await self._client.request(
                 "post",
                 "/programmatic/login/",
@@ -427,7 +438,7 @@ class AsyncAccount(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AccountResendOtpResponse:
+    ) -> _types.AccountResendOtpResponse:
         """Resend the email verification code.
 
         Resend the 6-character verification code for an unverified programmatic account. Requires the account's email and password so only the owner can trigger a new code (no console Basic Auth). A fresh code replaces the previous one and is valid for 10 minutes.
@@ -450,8 +461,10 @@ class AsyncAccount(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.account.resend_otp_response import AccountResendOtpResponse
+
         return cast(
-            "AccountResendOtpResponse",
+            "_types.AccountResendOtpResponse",
             await self._client.request(
                 "post",
                 "/programmatic/resend-otp/",

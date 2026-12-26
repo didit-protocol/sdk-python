@@ -8,6 +8,7 @@ from typing import Literal, Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,24 +18,8 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.cases.routing_rules.list_response import CasesRoutingRulesListResponse
 from didit.types.components.case_routing_condition import CaseRoutingConditionParam
-from didit.types.components.case_routing_preview import CaseRoutingPreview
-from didit.types.components.case_routing_rule import CaseRoutingRule
 from didit.types.components.case_routing_rule_create import CaseRoutingRuleCreate
-from didit.types.components.routing_publication_case_routing_rule import (
-    RoutingPublicationCaseRoutingRule,
-)
-from didit.types.components.routing_publication_paginated_policy_revision_list import (
-    RoutingPublicationPaginatedPolicyRevisionList,
-)
-from didit.types.components.routing_publication_policy_draft import RoutingPublicationPolicyDraft
-from didit.types.components.routing_publication_policy_draft_response import (
-    RoutingPublicationPolicyDraftResponse,
-)
-from didit.types.components.routing_publication_policy_revision import (
-    RoutingPublicationPolicyRevision,
-)
 
 __all__ = [
     "CasesRoutingRules",
@@ -73,7 +58,7 @@ class CasesRoutingRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[RoutingPublicationPolicyRevision]:
+    ) -> SyncPage[_types.RoutingPublicationPolicyRevision]:
         """``GET /v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/history/``
 
         Args:
@@ -86,8 +71,15 @@ class CasesRoutingRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.routing_publication_paginated_policy_revision_list import (
+            RoutingPublicationPaginatedPolicyRevisionList,
+        )
+        from didit.types.components.routing_publication_policy_revision import (
+            RoutingPublicationPolicyRevision,
+        )
+
         return cast(
-            "SyncPage[RoutingPublicationPolicyRevision]",
+            "SyncPage[_types.RoutingPublicationPolicyRevision]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/history/",
@@ -112,7 +104,7 @@ class CasesRoutingRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseRoutingRule:
+    ) -> _types.CaseRoutingRule:
         """Retrieve routing rule.
 
         Requires `read:cases` for the requested application.
@@ -126,8 +118,10 @@ class CasesRoutingRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_routing_rule import CaseRoutingRule
+
         return cast(
-            "CaseRoutingRule",
+            "_types.CaseRoutingRule",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/",
@@ -160,7 +154,7 @@ class CasesRoutingRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseRoutingRule:
+    ) -> _types.CaseRoutingRule:
         """Update routing rule.
 
         Requires `write:cases` for the requested application.
@@ -184,8 +178,10 @@ class CasesRoutingRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_routing_rule import CaseRoutingRule
+
         return cast(
-            "CaseRoutingRule",
+            "_types.CaseRoutingRule",
             self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/",
@@ -221,7 +217,7 @@ class CasesRoutingRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[CaseRoutingRule]:
+    ) -> SyncPage[_types.CaseRoutingRule]:
         """List routing rules.
 
         Requires `list:cases` for the requested application.
@@ -236,8 +232,11 @@ class CasesRoutingRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.routing_rules.list_response import CasesRoutingRulesListResponse
+        from didit.types.components.case_routing_rule import CaseRoutingRule
+
         return cast(
-            "SyncPage[CaseRoutingRule]",
+            "SyncPage[_types.CaseRoutingRule]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/",
@@ -270,7 +269,7 @@ class CasesRoutingRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseRoutingRule:
+    ) -> _types.CaseRoutingRule:
         """Create routing rule.
 
         Requires `write:cases` for the requested application. Set publish=false to create an unpublished draft; Publish creates its first live version. Discarding a never-published draft deletes it.
@@ -293,8 +292,10 @@ class CasesRoutingRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_routing_rule import CaseRoutingRule
+
         return cast(
-            "CaseRoutingRule",
+            "_types.CaseRoutingRule",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/",
@@ -331,7 +332,7 @@ class CasesRoutingRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RoutingPublicationCaseRoutingRule:
+    ) -> _types.RoutingPublicationCaseRoutingRule:
         """``POST /v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/publish/``
 
         Args:
@@ -344,8 +345,12 @@ class CasesRoutingRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.routing_publication_case_routing_rule import (
+            RoutingPublicationCaseRoutingRule,
+        )
+
         return cast(
-            "RoutingPublicationCaseRoutingRule",
+            "_types.RoutingPublicationCaseRoutingRule",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/publish/",
@@ -370,7 +375,7 @@ class CasesRoutingRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RoutingPublicationPolicyDraftResponse:
+    ) -> _types.RoutingPublicationPolicyDraftResponse:
         """``GET /v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/draft/``
 
         Args:
@@ -380,8 +385,12 @@ class CasesRoutingRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.routing_publication_policy_draft_response import (
+            RoutingPublicationPolicyDraftResponse,
+        )
+
         return cast(
-            "RoutingPublicationPolicyDraftResponse",
+            "_types.RoutingPublicationPolicyDraftResponse",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/draft/",
@@ -408,7 +417,7 @@ class CasesRoutingRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RoutingPublicationPolicyDraft:
+    ) -> _types.RoutingPublicationPolicyDraft:
         """``PUT /v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/draft/``
 
         Args:
@@ -422,8 +431,12 @@ class CasesRoutingRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.routing_publication_policy_draft import (
+            RoutingPublicationPolicyDraft,
+        )
+
         return cast(
-            "RoutingPublicationPolicyDraft",
+            "_types.RoutingPublicationPolicyDraft",
             self._client.request(
                 "put",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/draft/",
@@ -499,7 +512,7 @@ class CasesRoutingRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseRoutingPreview:
+    ) -> _types.CaseRoutingPreview:
         """Test case routing.
 
         Requires `read:cases` for the requested application. Evaluates current rules or a supplied draft against current reviewer access, availability, skills and capacity. It does not save the draft or reserve reviewer capacity.
@@ -518,8 +531,10 @@ class CasesRoutingRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_routing_preview import CaseRoutingPreview
+
         return cast(
-            "CaseRoutingPreview",
+            "_types.CaseRoutingPreview",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/preview/",
@@ -569,7 +584,7 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[RoutingPublicationPolicyRevision]:
+    ) -> AsyncPaginator[_types.RoutingPublicationPolicyRevision]:
         """``GET /v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/history/``
 
         Args:
@@ -582,8 +597,15 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.routing_publication_paginated_policy_revision_list import (
+            RoutingPublicationPaginatedPolicyRevisionList,
+        )
+        from didit.types.components.routing_publication_policy_revision import (
+            RoutingPublicationPolicyRevision,
+        )
+
         return cast(
-            "AsyncPaginator[RoutingPublicationPolicyRevision]",
+            "AsyncPaginator[_types.RoutingPublicationPolicyRevision]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/history/",
@@ -608,7 +630,7 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseRoutingRule:
+    ) -> _types.CaseRoutingRule:
         """Retrieve routing rule.
 
         Requires `read:cases` for the requested application.
@@ -622,8 +644,10 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_routing_rule import CaseRoutingRule
+
         return cast(
-            "CaseRoutingRule",
+            "_types.CaseRoutingRule",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/",
@@ -656,7 +680,7 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseRoutingRule:
+    ) -> _types.CaseRoutingRule:
         """Update routing rule.
 
         Requires `write:cases` for the requested application.
@@ -680,8 +704,10 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_routing_rule import CaseRoutingRule
+
         return cast(
-            "CaseRoutingRule",
+            "_types.CaseRoutingRule",
             await self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/",
@@ -717,7 +743,7 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[CaseRoutingRule]:
+    ) -> AsyncPaginator[_types.CaseRoutingRule]:
         """List routing rules.
 
         Requires `list:cases` for the requested application.
@@ -732,8 +758,11 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.routing_rules.list_response import CasesRoutingRulesListResponse
+        from didit.types.components.case_routing_rule import CaseRoutingRule
+
         return cast(
-            "AsyncPaginator[CaseRoutingRule]",
+            "AsyncPaginator[_types.CaseRoutingRule]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/",
@@ -766,7 +795,7 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseRoutingRule:
+    ) -> _types.CaseRoutingRule:
         """Create routing rule.
 
         Requires `write:cases` for the requested application. Set publish=false to create an unpublished draft; Publish creates its first live version. Discarding a never-published draft deletes it.
@@ -789,8 +818,10 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_routing_rule import CaseRoutingRule
+
         return cast(
-            "CaseRoutingRule",
+            "_types.CaseRoutingRule",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/",
@@ -827,7 +858,7 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RoutingPublicationCaseRoutingRule:
+    ) -> _types.RoutingPublicationCaseRoutingRule:
         """``POST /v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/publish/``
 
         Args:
@@ -840,8 +871,12 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.routing_publication_case_routing_rule import (
+            RoutingPublicationCaseRoutingRule,
+        )
+
         return cast(
-            "RoutingPublicationCaseRoutingRule",
+            "_types.RoutingPublicationCaseRoutingRule",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/publish/",
@@ -866,7 +901,7 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RoutingPublicationPolicyDraftResponse:
+    ) -> _types.RoutingPublicationPolicyDraftResponse:
         """``GET /v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/draft/``
 
         Args:
@@ -876,8 +911,12 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.routing_publication_policy_draft_response import (
+            RoutingPublicationPolicyDraftResponse,
+        )
+
         return cast(
-            "RoutingPublicationPolicyDraftResponse",
+            "_types.RoutingPublicationPolicyDraftResponse",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/draft/",
@@ -904,7 +943,7 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RoutingPublicationPolicyDraft:
+    ) -> _types.RoutingPublicationPolicyDraft:
         """``PUT /v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/draft/``
 
         Args:
@@ -918,8 +957,12 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.routing_publication_policy_draft import (
+            RoutingPublicationPolicyDraft,
+        )
+
         return cast(
-            "RoutingPublicationPolicyDraft",
+            "_types.RoutingPublicationPolicyDraft",
             await self._client.request(
                 "put",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/{record_uuid}/draft/",
@@ -995,7 +1038,7 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseRoutingPreview:
+    ) -> _types.CaseRoutingPreview:
         """Test case routing.
 
         Requires `read:cases` for the requested application. Evaluates current rules or a supplied draft against current reviewer access, availability, skills and capacity. It does not save the draft or reserve reviewer capacity.
@@ -1014,8 +1057,10 @@ class AsyncCasesRoutingRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_routing_preview import CaseRoutingPreview
+
         return cast(
-            "CaseRoutingPreview",
+            "_types.CaseRoutingPreview",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/routing-rules/preview/",

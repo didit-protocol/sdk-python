@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.aml_monitoring.retrieve_job_response import AmlMonitoringRetrieveJobResponse
 
 __all__ = [
     "AmlMonitoring",
@@ -52,7 +52,7 @@ class AmlMonitoring(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AmlMonitoringRetrieveJobResponse:
+    ) -> _types.AmlMonitoringRetrieveJobResponse:
         """Get AML ongoing monitoring job.
 
         Status, outcome counters and per-record results of a monitoring toggle job started from `POST /v3/users/aml-monitoring/` or `POST /v3/businesses/aml-monitoring/`. Poll every couple of seconds while `status` is `PENDING` or `PROCESSING`; `results` is complete once it is `COMPLETED`.
@@ -66,8 +66,12 @@ class AmlMonitoring(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.aml_monitoring.retrieve_job_response import (
+            AmlMonitoringRetrieveJobResponse,
+        )
+
         return cast(
-            "AmlMonitoringRetrieveJobResponse",
+            "_types.AmlMonitoringRetrieveJobResponse",
             self._client.request(
                 "get",
                 "/v3/aml-monitoring/jobs/{job_id}/",
@@ -106,7 +110,7 @@ class AsyncAmlMonitoring(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AmlMonitoringRetrieveJobResponse:
+    ) -> _types.AmlMonitoringRetrieveJobResponse:
         """Get AML ongoing monitoring job.
 
         Status, outcome counters and per-record results of a monitoring toggle job started from `POST /v3/users/aml-monitoring/` or `POST /v3/businesses/aml-monitoring/`. Poll every couple of seconds while `status` is `PENDING` or `PROCESSING`; `results` is complete once it is `COMPLETED`.
@@ -120,8 +124,12 @@ class AsyncAmlMonitoring(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.aml_monitoring.retrieve_job_response import (
+            AmlMonitoringRetrieveJobResponse,
+        )
+
         return cast(
-            "AmlMonitoringRetrieveJobResponse",
+            "_types.AmlMonitoringRetrieveJobResponse",
             await self._client.request(
                 "get",
                 "/v3/aml-monitoring/jobs/{job_id}/",

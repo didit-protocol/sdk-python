@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Literal, Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,50 +18,12 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.travel_rule_counterparty_decision_response import (
-    TravelRuleCounterpartyDecisionResponse,
-)
-from didit.types.components.travel_rule_counterparty_questionnaire import (
-    TravelRuleCounterpartyQuestionnaire,
-)
-from didit.types.components.travel_rule_counterparty_questionnaire_list import (
-    TravelRuleCounterpartyQuestionnaireList,
-)
-from didit.types.components.travel_rule_counterparty_screening_result import (
-    TravelRuleCounterpartyScreeningResult,
-)
-from didit.types.components.travel_rule_counterparty_screening_status import (
-    TravelRuleCounterpartyScreeningStatus,
-)
 from didit.types.components.travel_rule_data_sharing_fields import TravelRuleDataSharingFieldsParam
-from didit.types.components.travel_rule_decision_event import TravelRuleDecisionEvent
 from didit.types.components.travel_rule_document_kind import TravelRuleDocumentKind
-from didit.types.components.travel_rule_document_share import TravelRuleDocumentShare
-from didit.types.components.travel_rule_inbound_response import TravelRuleInboundResponse
 from didit.types.components.travel_rule_matching_rules import TravelRuleMatchingRulesParam
-from didit.types.components.travel_rule_settings_detail import TravelRuleSettingsDetail
 from didit.types.components.travel_rule_utxo import TravelRuleUtxo
-from didit.types.components.travel_rule_widget_session_response import (
-    TravelRuleWidgetSessionResponse,
-)
-from didit.types.components.vasp_directory_entry import VaspDirectoryEntry
-from didit.types.travel_rule.assign_vasp_response import TravelRuleAssignVaspResponse
-from didit.types.travel_rule.list_vasp_decision_history_response import (
-    TravelRuleListVaspDecisionHistoryResponse,
-)
-from didit.types.travel_rule.list_vasp_reviewers_response import TravelRuleListVaspReviewersResponse
-from didit.types.travel_rule.list_vasp_shared_documents_response import (
-    TravelRuleListVaspSharedDocumentsResponse,
-)
-from didit.types.travel_rule.list_vasps_response import TravelRuleListVaspsResponse
 from didit.types.travel_rule.register_inbound_params import (
     TravelRuleRegisterInboundParamsOriginatingVasp,
-)
-from didit.types.travel_rule.review_vasp_screening_hit_response import (
-    TravelRuleReviewVaspScreeningHitResponse,
-)
-from didit.types.travel_rule.send_compliance_email_confirmation_response import (
-    TravelRuleSendComplianceEmailConfirmationResponse,
 )
 
 if TYPE_CHECKING:
@@ -212,7 +175,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleSettingsDetail:
+    ) -> _types.TravelRuleSettingsDetail:
         """Get Travel Rule settings.
 
         Read the application's Travel Rule settings and VASP profile. Auto-creates a default (disabled) settings row and an empty profile on first read.
@@ -225,8 +188,10 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_settings_detail import TravelRuleSettingsDetail
+
         return cast(
-            "TravelRuleSettingsDetail",
+            "_types.TravelRuleSettingsDetail",
             self._client.request(
                 "get",
                 "/v3/travel-rule/settings/",
@@ -279,7 +244,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleSettingsDetail:
+    ) -> _types.TravelRuleSettingsDetail:
         """Update Travel Rule settings.
 
         Upsert the application's Travel Rule settings and VASP profile. Partial update - only send the fields you want to change. Setting `is_enabled: true` requires a non-blank `legal_name` (already stored or included in the same request), otherwise returns 400.
@@ -318,8 +283,10 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_settings_detail import TravelRuleSettingsDetail
+
         return cast(
-            "TravelRuleSettingsDetail",
+            "_types.TravelRuleSettingsDetail",
             self._client.request(
                 "put",
                 "/v3/travel-rule/settings/",
@@ -368,7 +335,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleSendComplianceEmailConfirmationResponse:
+    ) -> _types.TravelRuleSendComplianceEmailConfirmationResponse:
         """Send the compliance email confirmation.
 
         Emails a single-use confirmation link to your VASP profile's compliance_email. Opening the link and pressing its confirm button confirms the address, which the Didit network needs before it lists your profile. A new request replaces the previous link; the link stops working when the compliance email changes. One email per minute per address.
@@ -382,8 +349,12 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.travel_rule.send_compliance_email_confirmation_response import (
+            TravelRuleSendComplianceEmailConfirmationResponse,
+        )
+
         return cast(
-            "TravelRuleSendComplianceEmailConfirmationResponse",
+            "_types.TravelRuleSendComplianceEmailConfirmationResponse",
             self._client.request(
                 "post",
                 "/v3/travel-rule/settings/compliance-email/confirmation/",
@@ -417,7 +388,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[VaspDirectoryEntry]:
+    ) -> SyncPage[_types.VaspDirectoryEntry]:
         """Search the VASP directory.
 
         Paginated, name-sorted search of the VASP directory: the shared directory entries, which Didit builds from the ESMA interim MiCA register, the public TRISA directory, the global LEI register and its own curation, plus the members of the Didit network. Each row carries the routes your application has to it today. Your own application's profile is never listed. Rows also carry the shared due-diligence assessment and your application's own decision, entity screening and questionnaires. Includes entries your application added privately. The optional source field distinguishes their provenance; kind=didit member results may omit source.
@@ -439,8 +410,11 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.vasp_directory_entry import VaspDirectoryEntry
+        from didit.types.travel_rule.list_vasps_response import TravelRuleListVaspsResponse
+
         return cast(
-            "SyncPage[VaspDirectoryEntry]",
+            "SyncPage[_types.VaspDirectoryEntry]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/vasps/",
@@ -478,7 +452,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> VaspDirectoryEntry:
+    ) -> _types.VaspDirectoryEntry:
         """Create a private VASP directory entry.
 
         Add a VASP privately to your application and optionally invite it. Requires write access to transactions. The response uses source=added_by_you. A matching visible name or LEI returns 409 with the existing vasp_id. See [Search the directory](/management-api/travel-rule/search-vasps).
@@ -497,8 +471,10 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.vasp_directory_entry import VaspDirectoryEntry
+
         return cast(
-            "VaspDirectoryEntry",
+            "_types.VaspDirectoryEntry",
             self._client.request(
                 "post",
                 "/v3/travel-rule/vasps/",
@@ -527,7 +503,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> VaspDirectoryEntry:
+    ) -> _types.VaspDirectoryEntry:
         """Get a VASP directory entry.
 
         One directory entry or Didit network member by the id the search returned, with the same fields and the routes your application has to it.
@@ -541,8 +517,10 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.vasp_directory_entry import VaspDirectoryEntry
+
         return cast(
-            "VaspDirectoryEntry",
+            "_types.VaspDirectoryEntry",
             self._client.request(
                 "get",
                 "/v3/travel-rule/vasps/{vasp_id}/",
@@ -564,7 +542,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyDecisionResponse:
+    ) -> _types.TravelRuleCounterpartyDecisionResponse:
         """Get your decision on a VASP.
 
         Your application's decision on a counterparty (a directory entry or a Didit network member): approved, restricted or blocked. An entity of a brand with no decision of its own follows the brand's decision, named in inherited_from. Private to your application.
@@ -578,8 +556,12 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_decision_response import (
+            TravelRuleCounterpartyDecisionResponse,
+        )
+
         return cast(
-            "TravelRuleCounterpartyDecisionResponse",
+            "_types.TravelRuleCounterpartyDecisionResponse",
             self._client.request(
                 "get",
                 "/v3/travel-rule/vasps/{vasp_id}/decision/",
@@ -604,7 +586,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyDecisionResponse:
+    ) -> _types.TravelRuleCounterpartyDecisionResponse:
         """Set your decision on a VASP.
 
         Make or change your application's decision on a counterparty: APPROVED, RESTRICTED or BLOCKED, with an optional reason. It never changes the shared directory entry and acts only through your transaction rules (counterparty_dd_status). A decision on a brand also covers each of its entities that has no decision of its own.
@@ -621,8 +603,12 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_decision_response import (
+            TravelRuleCounterpartyDecisionResponse,
+        )
+
         return cast(
-            "TravelRuleCounterpartyDecisionResponse",
+            "_types.TravelRuleCounterpartyDecisionResponse",
             self._client.request(
                 "put",
                 "/v3/travel-rule/vasps/{vasp_id}/decision/",
@@ -647,7 +633,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyDecisionResponse:
+    ) -> _types.TravelRuleCounterpartyDecisionResponse:
         """Clear your decision on a VASP.
 
         Clear your application's own decision on a counterparty. The response shows the decision that applies afterwards: null, or for an entity of a brand the brand's decision, which the entity follows again.
@@ -662,8 +648,12 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_decision_response import (
+            TravelRuleCounterpartyDecisionResponse,
+        )
+
         return cast(
-            "TravelRuleCounterpartyDecisionResponse",
+            "_types.TravelRuleCounterpartyDecisionResponse",
             self._client.request(
                 "delete",
                 "/v3/travel-rule/vasps/{vasp_id}/decision/",
@@ -686,7 +676,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyScreeningStatus:
+    ) -> _types.TravelRuleCounterpartyScreeningStatus:
         """Get a VASP's entity screening.
 
         Whether counterparty screening is on for your application, what one screening costs your organization, how long a result stays fresh, and your latest sanctions and adverse-media screening of the counterparty. Reading it is free.
@@ -700,8 +690,12 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_screening_status import (
+            TravelRuleCounterpartyScreeningStatus,
+        )
+
         return cast(
-            "TravelRuleCounterpartyScreeningStatus",
+            "_types.TravelRuleCounterpartyScreeningStatus",
             self._client.request(
                 "get",
                 "/v3/travel-rule/vasps/{vasp_id}/screening/",
@@ -725,7 +719,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyScreeningResult:
+    ) -> _types.TravelRuleCounterpartyScreeningResult:
         """Screen a VASP.
 
         Screen the counterparty entity against sanctions and adverse media for your application. Opt-in: counterparty_screening_enabled must be on in your Travel Rule settings. Each new screening is billed at your organization's Company AML Screening price; a screening younger than 30 days is returned instead (200, not billed) unless you send refresh: true. One screening of a counterparty runs at a time per application. The result is private to your application. Sandbox applications are never screened.
@@ -741,8 +735,12 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_screening_result import (
+            TravelRuleCounterpartyScreeningResult,
+        )
+
         return cast(
-            "TravelRuleCounterpartyScreeningResult",
+            "_types.TravelRuleCounterpartyScreeningResult",
             self._client.request(
                 "post",
                 "/v3/travel-rule/vasps/{vasp_id}/screening/",
@@ -772,7 +770,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleReviewVaspScreeningHitResponse:
+    ) -> _types.TravelRuleReviewVaspScreeningHitResponse:
         """Review a screening hit.
 
         Records your review of one possible match of a screening. The screening score and status are recomputed from the reviewed hits, but the counterparty's decision is never changed for you: decide it with `PUT /v3/travel-rule/vasps/{vasp_id}/decision/`. Repeating the same review changes nothing (`changed: false`). Needs the transactions write privilege.
@@ -791,8 +789,12 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.travel_rule.review_vasp_screening_hit_response import (
+            TravelRuleReviewVaspScreeningHitResponse,
+        )
+
         return cast(
-            "TravelRuleReviewVaspScreeningHitResponse",
+            "_types.TravelRuleReviewVaspScreeningHitResponse",
             self._client.request(
                 "patch",
                 "/v3/travel-rule/vasps/{vasp_id}/screening/",
@@ -821,7 +823,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyQuestionnaireList:
+    ) -> _types.TravelRuleCounterpartyQuestionnaireList:
         """List due-diligence questionnaires with a VASP.
 
         Every due-diligence questionnaire your application sent the counterparty, newest first, with its status and, once answered, the answers. Private to your application.
@@ -835,8 +837,12 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_questionnaire_list import (
+            TravelRuleCounterpartyQuestionnaireList,
+        )
+
         return cast(
-            "TravelRuleCounterpartyQuestionnaireList",
+            "_types.TravelRuleCounterpartyQuestionnaireList",
             self._client.request(
                 "get",
                 "/v3/travel-rule/vasps/{vasp_id}/questionnaires/",
@@ -862,7 +868,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyQuestionnaire:
+    ) -> _types.TravelRuleCounterpartyQuestionnaire:
         """Send a due-diligence questionnaire to a VASP.
 
         Email Didit's standard due-diligence questionnaire to a compliance address on record for the counterparty, with a single-use answer link. The counterparty has 30 days to answer every question; the answers stay current for 365 days. A new send replaces your earlier unanswered questionnaire to the same counterparty, whose link stops working. One email per minute per address.
@@ -880,8 +886,12 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_questionnaire import (
+            TravelRuleCounterpartyQuestionnaire,
+        )
+
         return cast(
-            "TravelRuleCounterpartyQuestionnaire",
+            "_types.TravelRuleCounterpartyQuestionnaire",
             self._client.request(
                 "post",
                 "/v3/travel-rule/vasps/{vasp_id}/questionnaires/",
@@ -919,7 +929,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleInboundResponse:
+    ) -> _types.TravelRuleInboundResponse:
         """Register an after-deposit (sunrise) inbound transfer.
 
         Register Travel Rule data for a crypto deposit that already settled on-chain before any exchange took place. Creates an inbound travelRule transaction (or reuses an unclaimed deposit) and resolves the transfer against your wallet address book. For a newly created transaction, Didit sends transaction.created first and the travel_rule.status.updated webhooks after it.
@@ -943,8 +953,10 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_inbound_response import TravelRuleInboundResponse
+
         return cast(
-            "TravelRuleInboundResponse",
+            "_types.TravelRuleInboundResponse",
             self._client.request(
                 "post",
                 "/v3/travel-rule/inbound/",
@@ -989,7 +1001,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWidgetSessionResponse:
+    ) -> _types.TravelRuleWidgetSessionResponse:
         """Mint a wallet-ownership widget session.
 
         Mint a hosted wallet-ownership widget URL/token. Send the customer to the returned url to prove control of a wallet (message signing, Satoshi test, screenshot, or self-declaration). The widget is web-only in this release - open the url in the system browser or a custom tab, never inside a mobile SDK webview.
@@ -1014,8 +1026,12 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_widget_session_response import (
+            TravelRuleWidgetSessionResponse,
+        )
+
         return cast(
-            "TravelRuleWidgetSessionResponse",
+            "_types.TravelRuleWidgetSessionResponse",
             self._client.request(
                 "post",
                 "/v3/travel-rule/widget-session/",
@@ -1050,7 +1066,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleListVaspSharedDocumentsResponse:
+    ) -> _types.TravelRuleListVaspSharedDocumentsResponse:
         """List the documents shared with a VASP.
 
         The documents currently shared with the counterparty.
@@ -1064,8 +1080,12 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.travel_rule.list_vasp_shared_documents_response import (
+            TravelRuleListVaspSharedDocumentsResponse,
+        )
+
         return cast(
-            "TravelRuleListVaspSharedDocumentsResponse",
+            "_types.TravelRuleListVaspSharedDocumentsResponse",
             self._client.request(
                 "get",
                 "/v3/travel-rule/vasps/{vasp_id}/shared-documents/",
@@ -1090,7 +1110,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleDocumentShare:
+    ) -> _types.TravelRuleDocumentShare:
         """Share documents with a VASP.
 
         Emails the counterparty a private link to the selected documents. Sharing again replaces the earlier share: the earlier link stops working for good. Sharing exactly what is already shared with the same address changes nothing and answers `200` with `url: null`. Needs the transactions write privilege.
@@ -1107,8 +1127,10 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_document_share import TravelRuleDocumentShare
+
         return cast(
-            "TravelRuleDocumentShare",
+            "_types.TravelRuleDocumentShare",
             self._client.request(
                 "post",
                 "/v3/travel-rule/vasps/{vasp_id}/shared-documents/",
@@ -1216,7 +1238,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[TravelRuleDecisionEvent]:
+    ) -> SyncPage[_types.TravelRuleDecisionEvent]:
         """List a VASP's decision history.
 
         Your application's own decision changes for the counterparty, newest first. Only changes made after this history existed are listed. Needs the transactions read privilege.
@@ -1232,8 +1254,13 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_decision_event import TravelRuleDecisionEvent
+        from didit.types.travel_rule.list_vasp_decision_history_response import (
+            TravelRuleListVaspDecisionHistoryResponse,
+        )
+
         return cast(
-            "SyncPage[TravelRuleDecisionEvent]",
+            "SyncPage[_types.TravelRuleDecisionEvent]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/vasps/{vasp_id}/decision-history/",
@@ -1256,7 +1283,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleListVaspReviewersResponse:
+    ) -> _types.TravelRuleListVaspReviewersResponse:
         """List the members who can be assigned a VASP.
 
         The application members who can review Travel Rule counterparties. Use one `email` as `assignee_email` of `POST /v3/travel-rule/vasps/{vasp_id}/assign/`. Needs the transactions read privilege.
@@ -1269,8 +1296,12 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.travel_rule.list_vasp_reviewers_response import (
+            TravelRuleListVaspReviewersResponse,
+        )
+
         return cast(
-            "TravelRuleListVaspReviewersResponse",
+            "_types.TravelRuleListVaspReviewersResponse",
             self._client.request(
                 "get",
                 "/v3/travel-rule/vasps/reviewers/",
@@ -1293,7 +1324,7 @@ class TravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleAssignVaspResponse:
+    ) -> _types.TravelRuleAssignVaspResponse:
         """Assign a VASP to a member.
 
         Assigns the counterparty to one application member, or unassigns it with `assignee_email: null`. Repeating the same assignment changes nothing (`changed: false`). The assignment is private to your application. Needs the transactions write privilege.
@@ -1309,8 +1340,10 @@ class TravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.travel_rule.assign_vasp_response import TravelRuleAssignVaspResponse
+
         return cast(
-            "TravelRuleAssignVaspResponse",
+            "_types.TravelRuleAssignVaspResponse",
             self._client.request(
                 "post",
                 "/v3/travel-rule/vasps/{vasp_id}/assign/",
@@ -1402,7 +1435,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleSettingsDetail:
+    ) -> _types.TravelRuleSettingsDetail:
         """Get Travel Rule settings.
 
         Read the application's Travel Rule settings and VASP profile. Auto-creates a default (disabled) settings row and an empty profile on first read.
@@ -1415,8 +1448,10 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_settings_detail import TravelRuleSettingsDetail
+
         return cast(
-            "TravelRuleSettingsDetail",
+            "_types.TravelRuleSettingsDetail",
             await self._client.request(
                 "get",
                 "/v3/travel-rule/settings/",
@@ -1469,7 +1504,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleSettingsDetail:
+    ) -> _types.TravelRuleSettingsDetail:
         """Update Travel Rule settings.
 
         Upsert the application's Travel Rule settings and VASP profile. Partial update - only send the fields you want to change. Setting `is_enabled: true` requires a non-blank `legal_name` (already stored or included in the same request), otherwise returns 400.
@@ -1508,8 +1543,10 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_settings_detail import TravelRuleSettingsDetail
+
         return cast(
-            "TravelRuleSettingsDetail",
+            "_types.TravelRuleSettingsDetail",
             await self._client.request(
                 "put",
                 "/v3/travel-rule/settings/",
@@ -1558,7 +1595,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleSendComplianceEmailConfirmationResponse:
+    ) -> _types.TravelRuleSendComplianceEmailConfirmationResponse:
         """Send the compliance email confirmation.
 
         Emails a single-use confirmation link to your VASP profile's compliance_email. Opening the link and pressing its confirm button confirms the address, which the Didit network needs before it lists your profile. A new request replaces the previous link; the link stops working when the compliance email changes. One email per minute per address.
@@ -1572,8 +1609,12 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.travel_rule.send_compliance_email_confirmation_response import (
+            TravelRuleSendComplianceEmailConfirmationResponse,
+        )
+
         return cast(
-            "TravelRuleSendComplianceEmailConfirmationResponse",
+            "_types.TravelRuleSendComplianceEmailConfirmationResponse",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/settings/compliance-email/confirmation/",
@@ -1607,7 +1648,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[VaspDirectoryEntry]:
+    ) -> AsyncPaginator[_types.VaspDirectoryEntry]:
         """Search the VASP directory.
 
         Paginated, name-sorted search of the VASP directory: the shared directory entries, which Didit builds from the ESMA interim MiCA register, the public TRISA directory, the global LEI register and its own curation, plus the members of the Didit network. Each row carries the routes your application has to it today. Your own application's profile is never listed. Rows also carry the shared due-diligence assessment and your application's own decision, entity screening and questionnaires. Includes entries your application added privately. The optional source field distinguishes their provenance; kind=didit member results may omit source.
@@ -1629,8 +1670,11 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.vasp_directory_entry import VaspDirectoryEntry
+        from didit.types.travel_rule.list_vasps_response import TravelRuleListVaspsResponse
+
         return cast(
-            "AsyncPaginator[VaspDirectoryEntry]",
+            "AsyncPaginator[_types.VaspDirectoryEntry]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/vasps/",
@@ -1668,7 +1712,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> VaspDirectoryEntry:
+    ) -> _types.VaspDirectoryEntry:
         """Create a private VASP directory entry.
 
         Add a VASP privately to your application and optionally invite it. Requires write access to transactions. The response uses source=added_by_you. A matching visible name or LEI returns 409 with the existing vasp_id. See [Search the directory](/management-api/travel-rule/search-vasps).
@@ -1687,8 +1731,10 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.vasp_directory_entry import VaspDirectoryEntry
+
         return cast(
-            "VaspDirectoryEntry",
+            "_types.VaspDirectoryEntry",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/vasps/",
@@ -1717,7 +1763,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> VaspDirectoryEntry:
+    ) -> _types.VaspDirectoryEntry:
         """Get a VASP directory entry.
 
         One directory entry or Didit network member by the id the search returned, with the same fields and the routes your application has to it.
@@ -1731,8 +1777,10 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.vasp_directory_entry import VaspDirectoryEntry
+
         return cast(
-            "VaspDirectoryEntry",
+            "_types.VaspDirectoryEntry",
             await self._client.request(
                 "get",
                 "/v3/travel-rule/vasps/{vasp_id}/",
@@ -1754,7 +1802,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyDecisionResponse:
+    ) -> _types.TravelRuleCounterpartyDecisionResponse:
         """Get your decision on a VASP.
 
         Your application's decision on a counterparty (a directory entry or a Didit network member): approved, restricted or blocked. An entity of a brand with no decision of its own follows the brand's decision, named in inherited_from. Private to your application.
@@ -1768,8 +1816,12 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_decision_response import (
+            TravelRuleCounterpartyDecisionResponse,
+        )
+
         return cast(
-            "TravelRuleCounterpartyDecisionResponse",
+            "_types.TravelRuleCounterpartyDecisionResponse",
             await self._client.request(
                 "get",
                 "/v3/travel-rule/vasps/{vasp_id}/decision/",
@@ -1794,7 +1846,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyDecisionResponse:
+    ) -> _types.TravelRuleCounterpartyDecisionResponse:
         """Set your decision on a VASP.
 
         Make or change your application's decision on a counterparty: APPROVED, RESTRICTED or BLOCKED, with an optional reason. It never changes the shared directory entry and acts only through your transaction rules (counterparty_dd_status). A decision on a brand also covers each of its entities that has no decision of its own.
@@ -1811,8 +1863,12 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_decision_response import (
+            TravelRuleCounterpartyDecisionResponse,
+        )
+
         return cast(
-            "TravelRuleCounterpartyDecisionResponse",
+            "_types.TravelRuleCounterpartyDecisionResponse",
             await self._client.request(
                 "put",
                 "/v3/travel-rule/vasps/{vasp_id}/decision/",
@@ -1837,7 +1893,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyDecisionResponse:
+    ) -> _types.TravelRuleCounterpartyDecisionResponse:
         """Clear your decision on a VASP.
 
         Clear your application's own decision on a counterparty. The response shows the decision that applies afterwards: null, or for an entity of a brand the brand's decision, which the entity follows again.
@@ -1852,8 +1908,12 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_decision_response import (
+            TravelRuleCounterpartyDecisionResponse,
+        )
+
         return cast(
-            "TravelRuleCounterpartyDecisionResponse",
+            "_types.TravelRuleCounterpartyDecisionResponse",
             await self._client.request(
                 "delete",
                 "/v3/travel-rule/vasps/{vasp_id}/decision/",
@@ -1876,7 +1936,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyScreeningStatus:
+    ) -> _types.TravelRuleCounterpartyScreeningStatus:
         """Get a VASP's entity screening.
 
         Whether counterparty screening is on for your application, what one screening costs your organization, how long a result stays fresh, and your latest sanctions and adverse-media screening of the counterparty. Reading it is free.
@@ -1890,8 +1950,12 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_screening_status import (
+            TravelRuleCounterpartyScreeningStatus,
+        )
+
         return cast(
-            "TravelRuleCounterpartyScreeningStatus",
+            "_types.TravelRuleCounterpartyScreeningStatus",
             await self._client.request(
                 "get",
                 "/v3/travel-rule/vasps/{vasp_id}/screening/",
@@ -1915,7 +1979,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyScreeningResult:
+    ) -> _types.TravelRuleCounterpartyScreeningResult:
         """Screen a VASP.
 
         Screen the counterparty entity against sanctions and adverse media for your application. Opt-in: counterparty_screening_enabled must be on in your Travel Rule settings. Each new screening is billed at your organization's Company AML Screening price; a screening younger than 30 days is returned instead (200, not billed) unless you send refresh: true. One screening of a counterparty runs at a time per application. The result is private to your application. Sandbox applications are never screened.
@@ -1931,8 +1995,12 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_screening_result import (
+            TravelRuleCounterpartyScreeningResult,
+        )
+
         return cast(
-            "TravelRuleCounterpartyScreeningResult",
+            "_types.TravelRuleCounterpartyScreeningResult",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/vasps/{vasp_id}/screening/",
@@ -1962,7 +2030,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleReviewVaspScreeningHitResponse:
+    ) -> _types.TravelRuleReviewVaspScreeningHitResponse:
         """Review a screening hit.
 
         Records your review of one possible match of a screening. The screening score and status are recomputed from the reviewed hits, but the counterparty's decision is never changed for you: decide it with `PUT /v3/travel-rule/vasps/{vasp_id}/decision/`. Repeating the same review changes nothing (`changed: false`). Needs the transactions write privilege.
@@ -1981,8 +2049,12 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.travel_rule.review_vasp_screening_hit_response import (
+            TravelRuleReviewVaspScreeningHitResponse,
+        )
+
         return cast(
-            "TravelRuleReviewVaspScreeningHitResponse",
+            "_types.TravelRuleReviewVaspScreeningHitResponse",
             await self._client.request(
                 "patch",
                 "/v3/travel-rule/vasps/{vasp_id}/screening/",
@@ -2011,7 +2083,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyQuestionnaireList:
+    ) -> _types.TravelRuleCounterpartyQuestionnaireList:
         """List due-diligence questionnaires with a VASP.
 
         Every due-diligence questionnaire your application sent the counterparty, newest first, with its status and, once answered, the answers. Private to your application.
@@ -2025,8 +2097,12 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_questionnaire_list import (
+            TravelRuleCounterpartyQuestionnaireList,
+        )
+
         return cast(
-            "TravelRuleCounterpartyQuestionnaireList",
+            "_types.TravelRuleCounterpartyQuestionnaireList",
             await self._client.request(
                 "get",
                 "/v3/travel-rule/vasps/{vasp_id}/questionnaires/",
@@ -2052,7 +2128,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyQuestionnaire:
+    ) -> _types.TravelRuleCounterpartyQuestionnaire:
         """Send a due-diligence questionnaire to a VASP.
 
         Email Didit's standard due-diligence questionnaire to a compliance address on record for the counterparty, with a single-use answer link. The counterparty has 30 days to answer every question; the answers stay current for 365 days. A new send replaces your earlier unanswered questionnaire to the same counterparty, whose link stops working. One email per minute per address.
@@ -2070,8 +2146,12 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_questionnaire import (
+            TravelRuleCounterpartyQuestionnaire,
+        )
+
         return cast(
-            "TravelRuleCounterpartyQuestionnaire",
+            "_types.TravelRuleCounterpartyQuestionnaire",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/vasps/{vasp_id}/questionnaires/",
@@ -2109,7 +2189,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleInboundResponse:
+    ) -> _types.TravelRuleInboundResponse:
         """Register an after-deposit (sunrise) inbound transfer.
 
         Register Travel Rule data for a crypto deposit that already settled on-chain before any exchange took place. Creates an inbound travelRule transaction (or reuses an unclaimed deposit) and resolves the transfer against your wallet address book. For a newly created transaction, Didit sends transaction.created first and the travel_rule.status.updated webhooks after it.
@@ -2133,8 +2213,10 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_inbound_response import TravelRuleInboundResponse
+
         return cast(
-            "TravelRuleInboundResponse",
+            "_types.TravelRuleInboundResponse",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/inbound/",
@@ -2179,7 +2261,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWidgetSessionResponse:
+    ) -> _types.TravelRuleWidgetSessionResponse:
         """Mint a wallet-ownership widget session.
 
         Mint a hosted wallet-ownership widget URL/token. Send the customer to the returned url to prove control of a wallet (message signing, Satoshi test, screenshot, or self-declaration). The widget is web-only in this release - open the url in the system browser or a custom tab, never inside a mobile SDK webview.
@@ -2204,8 +2286,12 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_widget_session_response import (
+            TravelRuleWidgetSessionResponse,
+        )
+
         return cast(
-            "TravelRuleWidgetSessionResponse",
+            "_types.TravelRuleWidgetSessionResponse",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/widget-session/",
@@ -2240,7 +2326,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleListVaspSharedDocumentsResponse:
+    ) -> _types.TravelRuleListVaspSharedDocumentsResponse:
         """List the documents shared with a VASP.
 
         The documents currently shared with the counterparty.
@@ -2254,8 +2340,12 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.travel_rule.list_vasp_shared_documents_response import (
+            TravelRuleListVaspSharedDocumentsResponse,
+        )
+
         return cast(
-            "TravelRuleListVaspSharedDocumentsResponse",
+            "_types.TravelRuleListVaspSharedDocumentsResponse",
             await self._client.request(
                 "get",
                 "/v3/travel-rule/vasps/{vasp_id}/shared-documents/",
@@ -2280,7 +2370,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleDocumentShare:
+    ) -> _types.TravelRuleDocumentShare:
         """Share documents with a VASP.
 
         Emails the counterparty a private link to the selected documents. Sharing again replaces the earlier share: the earlier link stops working for good. Sharing exactly what is already shared with the same address changes nothing and answers `200` with `url: null`. Needs the transactions write privilege.
@@ -2297,8 +2387,10 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_document_share import TravelRuleDocumentShare
+
         return cast(
-            "TravelRuleDocumentShare",
+            "_types.TravelRuleDocumentShare",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/vasps/{vasp_id}/shared-documents/",
@@ -2406,7 +2498,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[TravelRuleDecisionEvent]:
+    ) -> AsyncPaginator[_types.TravelRuleDecisionEvent]:
         """List a VASP's decision history.
 
         Your application's own decision changes for the counterparty, newest first. Only changes made after this history existed are listed. Needs the transactions read privilege.
@@ -2422,8 +2514,13 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_decision_event import TravelRuleDecisionEvent
+        from didit.types.travel_rule.list_vasp_decision_history_response import (
+            TravelRuleListVaspDecisionHistoryResponse,
+        )
+
         return cast(
-            "AsyncPaginator[TravelRuleDecisionEvent]",
+            "AsyncPaginator[_types.TravelRuleDecisionEvent]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/vasps/{vasp_id}/decision-history/",
@@ -2446,7 +2543,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleListVaspReviewersResponse:
+    ) -> _types.TravelRuleListVaspReviewersResponse:
         """List the members who can be assigned a VASP.
 
         The application members who can review Travel Rule counterparties. Use one `email` as `assignee_email` of `POST /v3/travel-rule/vasps/{vasp_id}/assign/`. Needs the transactions read privilege.
@@ -2459,8 +2556,12 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.travel_rule.list_vasp_reviewers_response import (
+            TravelRuleListVaspReviewersResponse,
+        )
+
         return cast(
-            "TravelRuleListVaspReviewersResponse",
+            "_types.TravelRuleListVaspReviewersResponse",
             await self._client.request(
                 "get",
                 "/v3/travel-rule/vasps/reviewers/",
@@ -2483,7 +2584,7 @@ class AsyncTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleAssignVaspResponse:
+    ) -> _types.TravelRuleAssignVaspResponse:
         """Assign a VASP to a member.
 
         Assigns the counterparty to one application member, or unassigns it with `assignee_email: null`. Repeating the same assignment changes nothing (`changed: false`). The assignment is private to your application. Needs the transactions write privilege.
@@ -2499,8 +2600,10 @@ class AsyncTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.travel_rule.assign_vasp_response import TravelRuleAssignVaspResponse
+
         return cast(
-            "TravelRuleAssignVaspResponse",
+            "_types.TravelRuleAssignVaspResponse",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/vasps/{vasp_id}/assign/",

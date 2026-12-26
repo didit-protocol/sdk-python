@@ -9,6 +9,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -17,7 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.session_webhook_delivery import SessionWebhookDelivery
 
 __all__ = [
     "SessionsWebhooks",
@@ -53,7 +53,7 @@ class SessionsWebhooks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> builtins.list[SessionWebhookDelivery]:
+    ) -> builtins.list[_types.SessionWebhookDelivery]:
         """List session webhook deliveries.
 
         List every webhook delivery Didit recorded for one verification session, user (KYC) or business (KYB), newest first, as a plain JSON array (not paginated). Each entry is one attempt to one destination: the first send, each automatic [retry](https://docs.didit.me/integration/webhooks#retry-policy) and each resend are separate entries with their own `uuid`, and retries and resends keep the payload's `event_id`. `request_header` and `request_body` are JSON text; parse them to read the signatures and the payload. Delivery records are available for about 30 days, so an empty array means no webhook has been sent for the session yet or every delivery is older than that. A scoped API key needs `sessions: read` and `decisions: read`.
@@ -67,8 +67,10 @@ class SessionsWebhooks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_webhook_delivery import SessionWebhookDelivery
+
         return cast(
-            "builtins.list[SessionWebhookDelivery]",
+            "builtins.list[_types.SessionWebhookDelivery]",
             self._client.request(
                 "get",
                 "/v3/session/{sessionId}/webhooks/",
@@ -91,7 +93,7 @@ class SessionsWebhooks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionWebhookDelivery:
+    ) -> _types.SessionWebhookDelivery:
         """Get session webhook delivery.
 
         Retrieve one webhook delivery of a verification session: the URL it went to, the HTTP status your endpoint returned, and the request headers and JSON body recorded for it. `request_header` and `request_body` are JSON text. To authenticate an incoming request, verify the raw bytes your endpoint received, never this copy; see [signature verification](https://docs.didit.me/integration/webhooks#signature-verification). To debug a recorded attempt, and only when `request_body_as_sent` is `true`, recompute `X-Signature-V2` from the parsed body with the secret of the destination it was sent to (or the application-level secret for a delivery to the legacy webhook URL). The path has no trailing slash: with one it returns `404`. A scoped API key needs `sessions: read` and `decisions: read`.
@@ -106,8 +108,10 @@ class SessionsWebhooks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_webhook_delivery import SessionWebhookDelivery
+
         return cast(
-            "SessionWebhookDelivery",
+            "_types.SessionWebhookDelivery",
             self._client.request(
                 "get",
                 "/v3/session/{sessionId}/webhook/{webhook_uuid}",
@@ -131,7 +135,7 @@ class SessionsWebhooks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionWebhookDelivery:
+    ) -> _types.SessionWebhookDelivery:
         """Resend session webhook delivery.
 
         Send a recorded session webhook again to the URL it first went to, with the same payload and `event_id` and a fresh `timestamp`, `X-Timestamp` header and signatures. Didit signs it with the current secret of the destination the delivery belongs to (or the application-level secret for a delivery to the legacy webhook URL), waits up to 5 seconds for your endpoint, records the attempt as a new delivery and returns it with `200` whatever your endpoint answered: read `response_status`. A resend is not retried automatically, and every call sends again, so make your endpoint idempotent on `event_id`. The one exception is a delivery of the sandbox's example data (the example records every sandbox starts with): it is never resent, nothing is recorded, and the call answers `409` with `code` `example_delivery`. The path has no trailing slash and the request has no body. A scoped API key needs `webhooks: write` and `decisions: read`.
@@ -147,8 +151,10 @@ class SessionsWebhooks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_webhook_delivery import SessionWebhookDelivery
+
         return cast(
-            "SessionWebhookDelivery",
+            "_types.SessionWebhookDelivery",
             self._client.request(
                 "post",
                 "/v3/session/{sessionId}/webhook/{webhook_uuid}/resend",
@@ -188,7 +194,7 @@ class AsyncSessionsWebhooks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> builtins.list[SessionWebhookDelivery]:
+    ) -> builtins.list[_types.SessionWebhookDelivery]:
         """List session webhook deliveries.
 
         List every webhook delivery Didit recorded for one verification session, user (KYC) or business (KYB), newest first, as a plain JSON array (not paginated). Each entry is one attempt to one destination: the first send, each automatic [retry](https://docs.didit.me/integration/webhooks#retry-policy) and each resend are separate entries with their own `uuid`, and retries and resends keep the payload's `event_id`. `request_header` and `request_body` are JSON text; parse them to read the signatures and the payload. Delivery records are available for about 30 days, so an empty array means no webhook has been sent for the session yet or every delivery is older than that. A scoped API key needs `sessions: read` and `decisions: read`.
@@ -202,8 +208,10 @@ class AsyncSessionsWebhooks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_webhook_delivery import SessionWebhookDelivery
+
         return cast(
-            "builtins.list[SessionWebhookDelivery]",
+            "builtins.list[_types.SessionWebhookDelivery]",
             await self._client.request(
                 "get",
                 "/v3/session/{sessionId}/webhooks/",
@@ -226,7 +234,7 @@ class AsyncSessionsWebhooks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionWebhookDelivery:
+    ) -> _types.SessionWebhookDelivery:
         """Get session webhook delivery.
 
         Retrieve one webhook delivery of a verification session: the URL it went to, the HTTP status your endpoint returned, and the request headers and JSON body recorded for it. `request_header` and `request_body` are JSON text. To authenticate an incoming request, verify the raw bytes your endpoint received, never this copy; see [signature verification](https://docs.didit.me/integration/webhooks#signature-verification). To debug a recorded attempt, and only when `request_body_as_sent` is `true`, recompute `X-Signature-V2` from the parsed body with the secret of the destination it was sent to (or the application-level secret for a delivery to the legacy webhook URL). The path has no trailing slash: with one it returns `404`. A scoped API key needs `sessions: read` and `decisions: read`.
@@ -241,8 +249,10 @@ class AsyncSessionsWebhooks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_webhook_delivery import SessionWebhookDelivery
+
         return cast(
-            "SessionWebhookDelivery",
+            "_types.SessionWebhookDelivery",
             await self._client.request(
                 "get",
                 "/v3/session/{sessionId}/webhook/{webhook_uuid}",
@@ -266,7 +276,7 @@ class AsyncSessionsWebhooks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionWebhookDelivery:
+    ) -> _types.SessionWebhookDelivery:
         """Resend session webhook delivery.
 
         Send a recorded session webhook again to the URL it first went to, with the same payload and `event_id` and a fresh `timestamp`, `X-Timestamp` header and signatures. Didit signs it with the current secret of the destination the delivery belongs to (or the application-level secret for a delivery to the legacy webhook URL), waits up to 5 seconds for your endpoint, records the attempt as a new delivery and returns it with `200` whatever your endpoint answered: read `response_status`. A resend is not retried automatically, and every call sends again, so make your endpoint idempotent on `event_id`. The one exception is a delivery of the sandbox's example data (the example records every sandbox starts with): it is never resent, nothing is recorded, and the call answers `409` with `code` `example_delivery`. The path has no trailing slash and the request has no body. A scoped API key needs `webhooks: write` and `decisions: read`.
@@ -282,8 +292,10 @@ class AsyncSessionsWebhooks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_webhook_delivery import SessionWebhookDelivery
+
         return cast(
-            "SessionWebhookDelivery",
+            "_types.SessionWebhookDelivery",
             await self._client.request(
                 "post",
                 "/v3/session/{sessionId}/webhook/{webhook_uuid}/resend",

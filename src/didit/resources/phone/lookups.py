@@ -9,6 +9,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,8 +19,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.phone_lookup_list import PhoneLookupList
-from didit.types.components.phone_lookup_summary import PhoneLookupSummary
 
 __all__ = [
     "PhoneLookups",
@@ -59,7 +58,7 @@ class PhoneLookups(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[PhoneLookupSummary]:
+    ) -> SyncPage[_types.PhoneLookupSummary]:
         """Lookup history.
 
         List your application's [Phone risk lookups](/standalone-apis/phone-risk), newest first. Each result includes the full phone number, lookup status and risk score when available. Filter by an exact number or creation time. Use `limit` and `offset` to page through the results: `next` and `previous` are offsets, not URLs, so send `next` as `offset` to read the next page.
@@ -77,8 +76,11 @@ class PhoneLookups(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_lookup_list import PhoneLookupList
+        from didit.types.components.phone_lookup_summary import PhoneLookupSummary
+
         return cast(
-            "SyncPage[PhoneLookupSummary]",
+            "SyncPage[_types.PhoneLookupSummary]",
             self._client.request_page(
                 "get",
                 "/v3/phone/lookups/",
@@ -128,7 +130,7 @@ class AsyncPhoneLookups(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[PhoneLookupSummary]:
+    ) -> AsyncPaginator[_types.PhoneLookupSummary]:
         """Lookup history.
 
         List your application's [Phone risk lookups](/standalone-apis/phone-risk), newest first. Each result includes the full phone number, lookup status and risk score when available. Filter by an exact number or creation time. Use `limit` and `offset` to page through the results: `next` and `previous` are offsets, not URLs, so send `next` as `offset` to read the next page.
@@ -146,8 +148,11 @@ class AsyncPhoneLookups(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_lookup_list import PhoneLookupList
+        from didit.types.components.phone_lookup_summary import PhoneLookupSummary
+
         return cast(
-            "AsyncPaginator[PhoneLookupSummary]",
+            "AsyncPaginator[_types.PhoneLookupSummary]",
             self._client.request_page(
                 "get",
                 "/v3/phone/lookups/",

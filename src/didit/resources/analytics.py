@@ -9,6 +9,7 @@ from typing import Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -17,11 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.application_analytics_summary import ApplicationAnalyticsSummary
-from didit.types.components.application_analytics_today import ApplicationAnalyticsToday
-from didit.types.components.application_analytics_widget_response import (
-    ApplicationAnalyticsWidgetResponse,
-)
 
 __all__ = [
     "Analytics",
@@ -67,7 +63,7 @@ class Analytics(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ApplicationAnalyticsSummary | ApplicationAnalyticsWidgetResponse:
+    ) -> _types.ApplicationAnalyticsSummary | _types.ApplicationAnalyticsWidgetResponse:
         """Get application analytics.
 
         Read the numbers behind the Business Console [analytics dashboard](https://docs.didit.me/console/analytics) for a date range. Without `scope` and `widget_keys` the response is the user verification (KYC) summary (`ApplicationAnalyticsSummary`): daily session counts, status totals, conversion rate, the same figures for the preceding period of equal length, locations, demographics, devices, workflow funnels, active verification time, resubmissions, warnings and time series. With `scope` or `widget_keys` it is the widgets of one dashboard tab (`ApplicationAnalyticsWidgetResponse`): `kyc`, `kyb`, `transactions` or `home`.
@@ -95,8 +91,13 @@ class Analytics(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.application_analytics_summary import ApplicationAnalyticsSummary
+        from didit.types.components.application_analytics_widget_response import (
+            ApplicationAnalyticsWidgetResponse,
+        )
+
         return cast(
-            "ApplicationAnalyticsSummary | ApplicationAnalyticsWidgetResponse",
+            "_types.ApplicationAnalyticsSummary | _types.ApplicationAnalyticsWidgetResponse",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/analytics/",
@@ -131,7 +132,7 @@ class Analytics(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ApplicationAnalyticsToday:
+    ) -> _types.ApplicationAnalyticsToday:
         """Get today's verifications by hour.
 
         Today's user verification (KYC) sessions, from local midnight in `tz`, counted per local hour they were created in, next to the same hours of the same weekday one week before, and split by the outcome each one holds now: approved, in review or declined. This is the volume card of the Business Console's Home.
@@ -147,8 +148,10 @@ class Analytics(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.application_analytics_today import ApplicationAnalyticsToday
+
         return cast(
-            "ApplicationAnalyticsToday",
+            "_types.ApplicationAnalyticsToday",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/analytics/today/",
@@ -198,7 +201,7 @@ class AsyncAnalytics(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ApplicationAnalyticsSummary | ApplicationAnalyticsWidgetResponse:
+    ) -> _types.ApplicationAnalyticsSummary | _types.ApplicationAnalyticsWidgetResponse:
         """Get application analytics.
 
         Read the numbers behind the Business Console [analytics dashboard](https://docs.didit.me/console/analytics) for a date range. Without `scope` and `widget_keys` the response is the user verification (KYC) summary (`ApplicationAnalyticsSummary`): daily session counts, status totals, conversion rate, the same figures for the preceding period of equal length, locations, demographics, devices, workflow funnels, active verification time, resubmissions, warnings and time series. With `scope` or `widget_keys` it is the widgets of one dashboard tab (`ApplicationAnalyticsWidgetResponse`): `kyc`, `kyb`, `transactions` or `home`.
@@ -226,8 +229,13 @@ class AsyncAnalytics(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.application_analytics_summary import ApplicationAnalyticsSummary
+        from didit.types.components.application_analytics_widget_response import (
+            ApplicationAnalyticsWidgetResponse,
+        )
+
         return cast(
-            "ApplicationAnalyticsSummary | ApplicationAnalyticsWidgetResponse",
+            "_types.ApplicationAnalyticsSummary | _types.ApplicationAnalyticsWidgetResponse",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/analytics/",
@@ -262,7 +270,7 @@ class AsyncAnalytics(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ApplicationAnalyticsToday:
+    ) -> _types.ApplicationAnalyticsToday:
         """Get today's verifications by hour.
 
         Today's user verification (KYC) sessions, from local midnight in `tz`, counted per local hour they were created in, next to the same hours of the same weekday one week before, and split by the outcome each one holds now: approved, in review or declined. This is the volume card of the Business Console's Home.
@@ -278,8 +286,10 @@ class AsyncAnalytics(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.application_analytics_today import ApplicationAnalyticsToday
+
         return cast(
-            "ApplicationAnalyticsToday",
+            "_types.ApplicationAnalyticsToday",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/analytics/today/",

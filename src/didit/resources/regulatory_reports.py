@@ -9,6 +9,7 @@ from typing import Literal, Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,14 +19,8 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.regulatory_report_detail import RegulatoryReportDetail
-from didit.types.components.regulatory_report_list import RegulatoryReportList
 from didit.types.regulatory_reports.create_params import RegulatoryReportsCreateParamsNarrative
-from didit.types.regulatory_reports.retrieve_download_url_response import (
-    RegulatoryReportsRetrieveDownloadUrlResponse,
-)
 from didit.types.regulatory_reports.update_params import RegulatoryReportsUpdateParamsNarrative
-from didit.types.regulatory_reports.validate_response import RegulatoryReportsValidateResponse
 
 __all__ = [
     "RegulatoryReports",
@@ -67,7 +62,7 @@ class RegulatoryReports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[RegulatoryReportDetail]:
+    ) -> SyncPage[_types.RegulatoryReportDetail]:
         """List reports.
 
         Application-wide FIU report list, optionally filtered by status, report_type, or case.
@@ -85,8 +80,11 @@ class RegulatoryReports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.regulatory_report_detail import RegulatoryReportDetail
+        from didit.types.components.regulatory_report_list import RegulatoryReportList
+
         return cast(
-            "SyncPage[RegulatoryReportDetail]",
+            "SyncPage[_types.RegulatoryReportDetail]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/regulatory-reports/",
@@ -138,7 +136,7 @@ class RegulatoryReports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RegulatoryReportDetail:
+    ) -> _types.RegulatoryReportDetail:
         """Create standalone report.
 
         Create a draft FIU report from the standalone Reports page: both case and template are required (unlike the case-scoped create, which can omit template).
@@ -172,8 +170,10 @@ class RegulatoryReports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.regulatory_report_detail import RegulatoryReportDetail
+
         return cast(
-            "RegulatoryReportDetail",
+            "_types.RegulatoryReportDetail",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/regulatory-reports/",
@@ -218,7 +218,7 @@ class RegulatoryReports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RegulatoryReportDetail:
+    ) -> _types.RegulatoryReportDetail:
         """Get report.
 
         Retrieve a regulatory report. A report filed on a case answers 403 `plan_upgrade_required` when the plan or the release does not include Cases, like the case's own routes; a standalone report is not refused.
@@ -232,8 +232,10 @@ class RegulatoryReports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.regulatory_report_detail import RegulatoryReportDetail
+
         return cast(
-            "RegulatoryReportDetail",
+            "_types.RegulatoryReportDetail",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/regulatory-reports/{report_uuid}/",
@@ -319,7 +321,7 @@ class RegulatoryReports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RegulatoryReportDetail:
+    ) -> _types.RegulatoryReportDetail:
         """Update report.
 
         Edit a draft or validated report's fields. Finalized reports cannot be edited (409). A report filed on a case answers 403 `plan_upgrade_required` when the plan or the release does not include Cases, like the case's own routes; a standalone report is not refused.
@@ -350,8 +352,10 @@ class RegulatoryReports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.regulatory_report_detail import RegulatoryReportDetail
+
         return cast(
-            "RegulatoryReportDetail",
+            "_types.RegulatoryReportDetail",
             self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/regulatory-reports/{report_uuid}/",
@@ -394,7 +398,7 @@ class RegulatoryReports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RegulatoryReportsValidateResponse:
+    ) -> _types.RegulatoryReportsValidateResponse:
         """Validate report.
 
         Check the report against the obligatory goAML header fields (reporting entity ID, submission code, local currency, action taken, submission date), plus at least one attached transaction and a 2-letter jurisdiction, without generating any files. For jurisdiction AE, once those pass, the report's goAML XML is also checked against the UAE FIU's goAML XML schema and each problem is returned as a field and a message; finalize refuses a report that fails. FFR and PNMR reports need no attached transaction: they require the case to have a subject, otherwise validation_errors contains an error with field `subject`. Also stores the result on the report: validation_errors and validated_at are updated, and a non-finalized report's status moves to VALIDATED (no errors) or back to DRAFT (errors). A report filed on a case answers 403 `plan_upgrade_required` when the plan or the release does not include Cases, like the case's own routes; a standalone report is not refused.
@@ -409,8 +413,12 @@ class RegulatoryReports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.regulatory_reports.validate_response import (
+            RegulatoryReportsValidateResponse,
+        )
+
         return cast(
-            "RegulatoryReportsValidateResponse",
+            "_types.RegulatoryReportsValidateResponse",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/regulatory-reports/{report_uuid}/validate/",
@@ -435,7 +443,7 @@ class RegulatoryReports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RegulatoryReportDetail:
+    ) -> _types.RegulatoryReportDetail:
         """Finalize report.
 
         Re-validate, then render the goAML XML and PDF and upload both to S3. On SAR/STR/TFR reports, this also moves the case's transaction alerts from Pending SAR to SAR filed. FFR and PNMR reports do not move alerts. A report filed on a case answers 403 `plan_upgrade_required` when the plan or the release does not include Cases, like the case's own routes; a standalone report is not refused.
@@ -450,8 +458,10 @@ class RegulatoryReports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.regulatory_report_detail import RegulatoryReportDetail
+
         return cast(
-            "RegulatoryReportDetail",
+            "_types.RegulatoryReportDetail",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/regulatory-reports/{report_uuid}/finalize/",
@@ -476,7 +486,7 @@ class RegulatoryReports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RegulatoryReportsRetrieveDownloadUrlResponse:
+    ) -> _types.RegulatoryReportsRetrieveDownloadUrlResponse:
         """Get report download URL.
 
         Mint a presigned URL for a finalized report's goAML XML or PDF. A report filed on a case answers 403 `plan_upgrade_required` when the plan or the release does not include Cases, like the case's own routes; a standalone report is not refused.
@@ -491,8 +501,12 @@ class RegulatoryReports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.regulatory_reports.retrieve_download_url_response import (
+            RegulatoryReportsRetrieveDownloadUrlResponse,
+        )
+
         return cast(
-            "RegulatoryReportsRetrieveDownloadUrlResponse",
+            "_types.RegulatoryReportsRetrieveDownloadUrlResponse",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/regulatory-reports/{report_uuid}/download-url/",
@@ -539,7 +553,7 @@ class AsyncRegulatoryReports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[RegulatoryReportDetail]:
+    ) -> AsyncPaginator[_types.RegulatoryReportDetail]:
         """List reports.
 
         Application-wide FIU report list, optionally filtered by status, report_type, or case.
@@ -557,8 +571,11 @@ class AsyncRegulatoryReports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.regulatory_report_detail import RegulatoryReportDetail
+        from didit.types.components.regulatory_report_list import RegulatoryReportList
+
         return cast(
-            "AsyncPaginator[RegulatoryReportDetail]",
+            "AsyncPaginator[_types.RegulatoryReportDetail]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/regulatory-reports/",
@@ -610,7 +627,7 @@ class AsyncRegulatoryReports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RegulatoryReportDetail:
+    ) -> _types.RegulatoryReportDetail:
         """Create standalone report.
 
         Create a draft FIU report from the standalone Reports page: both case and template are required (unlike the case-scoped create, which can omit template).
@@ -644,8 +661,10 @@ class AsyncRegulatoryReports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.regulatory_report_detail import RegulatoryReportDetail
+
         return cast(
-            "RegulatoryReportDetail",
+            "_types.RegulatoryReportDetail",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/regulatory-reports/",
@@ -690,7 +709,7 @@ class AsyncRegulatoryReports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RegulatoryReportDetail:
+    ) -> _types.RegulatoryReportDetail:
         """Get report.
 
         Retrieve a regulatory report. A report filed on a case answers 403 `plan_upgrade_required` when the plan or the release does not include Cases, like the case's own routes; a standalone report is not refused.
@@ -704,8 +723,10 @@ class AsyncRegulatoryReports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.regulatory_report_detail import RegulatoryReportDetail
+
         return cast(
-            "RegulatoryReportDetail",
+            "_types.RegulatoryReportDetail",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/regulatory-reports/{report_uuid}/",
@@ -791,7 +812,7 @@ class AsyncRegulatoryReports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RegulatoryReportDetail:
+    ) -> _types.RegulatoryReportDetail:
         """Update report.
 
         Edit a draft or validated report's fields. Finalized reports cannot be edited (409). A report filed on a case answers 403 `plan_upgrade_required` when the plan or the release does not include Cases, like the case's own routes; a standalone report is not refused.
@@ -822,8 +843,10 @@ class AsyncRegulatoryReports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.regulatory_report_detail import RegulatoryReportDetail
+
         return cast(
-            "RegulatoryReportDetail",
+            "_types.RegulatoryReportDetail",
             await self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/regulatory-reports/{report_uuid}/",
@@ -866,7 +889,7 @@ class AsyncRegulatoryReports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RegulatoryReportsValidateResponse:
+    ) -> _types.RegulatoryReportsValidateResponse:
         """Validate report.
 
         Check the report against the obligatory goAML header fields (reporting entity ID, submission code, local currency, action taken, submission date), plus at least one attached transaction and a 2-letter jurisdiction, without generating any files. For jurisdiction AE, once those pass, the report's goAML XML is also checked against the UAE FIU's goAML XML schema and each problem is returned as a field and a message; finalize refuses a report that fails. FFR and PNMR reports need no attached transaction: they require the case to have a subject, otherwise validation_errors contains an error with field `subject`. Also stores the result on the report: validation_errors and validated_at are updated, and a non-finalized report's status moves to VALIDATED (no errors) or back to DRAFT (errors). A report filed on a case answers 403 `plan_upgrade_required` when the plan or the release does not include Cases, like the case's own routes; a standalone report is not refused.
@@ -881,8 +904,12 @@ class AsyncRegulatoryReports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.regulatory_reports.validate_response import (
+            RegulatoryReportsValidateResponse,
+        )
+
         return cast(
-            "RegulatoryReportsValidateResponse",
+            "_types.RegulatoryReportsValidateResponse",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/regulatory-reports/{report_uuid}/validate/",
@@ -907,7 +934,7 @@ class AsyncRegulatoryReports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RegulatoryReportDetail:
+    ) -> _types.RegulatoryReportDetail:
         """Finalize report.
 
         Re-validate, then render the goAML XML and PDF and upload both to S3. On SAR/STR/TFR reports, this also moves the case's transaction alerts from Pending SAR to SAR filed. FFR and PNMR reports do not move alerts. A report filed on a case answers 403 `plan_upgrade_required` when the plan or the release does not include Cases, like the case's own routes; a standalone report is not refused.
@@ -922,8 +949,10 @@ class AsyncRegulatoryReports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.regulatory_report_detail import RegulatoryReportDetail
+
         return cast(
-            "RegulatoryReportDetail",
+            "_types.RegulatoryReportDetail",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/regulatory-reports/{report_uuid}/finalize/",
@@ -948,7 +977,7 @@ class AsyncRegulatoryReports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RegulatoryReportsRetrieveDownloadUrlResponse:
+    ) -> _types.RegulatoryReportsRetrieveDownloadUrlResponse:
         """Get report download URL.
 
         Mint a presigned URL for a finalized report's goAML XML or PDF. A report filed on a case answers 403 `plan_upgrade_required` when the plan or the release does not include Cases, like the case's own routes; a standalone report is not refused.
@@ -963,8 +992,12 @@ class AsyncRegulatoryReports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.regulatory_reports.retrieve_download_url_response import (
+            RegulatoryReportsRetrieveDownloadUrlResponse,
+        )
+
         return cast(
-            "RegulatoryReportsRetrieveDownloadUrlResponse",
+            "_types.RegulatoryReportsRetrieveDownloadUrlResponse",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/regulatory-reports/{report_uuid}/download-url/",

@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.billing_top_up_invoice import BillingTopUpInvoice
 
 __all__ = [
     "BillingTopUpInvoices",
@@ -54,7 +54,7 @@ class BillingTopUpInvoices(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BillingTopUpInvoice:
+    ) -> _types.BillingTopUpInvoice:
         """Create a top-up invoice.
 
         Issue a USD invoice that tops up the organization's balance when it is paid by bank transfer, from any bank, within **45 days**: the same invoice a person creates in the console's Top up dialog. Built for finance teams that automate top-ups: watch `GET /v3/billing/balance/`, create an invoice, pay it, and follow it with `GET /v3/billing/top-up-invoices/{top_up_id}/`.
@@ -81,8 +81,10 @@ class BillingTopUpInvoices(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.billing_top_up_invoice import BillingTopUpInvoice
+
         return cast(
-            "BillingTopUpInvoice",
+            "_types.BillingTopUpInvoice",
             self._client.request(
                 "post",
                 "/v3/billing/top-up-invoices/",
@@ -105,7 +107,7 @@ class BillingTopUpInvoices(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BillingTopUpInvoice:
+    ) -> _types.BillingTopUpInvoice:
         """Get a top-up invoice.
 
         Read one of the organization's top-up invoices: its `status`, what arrived (`amount_received`), what was added to the balance (`amount_credited`), what is still to send (`amount_open`) and, while it can take a transfer, the `bank_details`. Settle on `status` and the amounts, not on the timestamps, and stop following it once `status` is `paid`, `expired`, `cancelled` or `failed`.
@@ -119,8 +121,10 @@ class BillingTopUpInvoices(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.billing_top_up_invoice import BillingTopUpInvoice
+
         return cast(
-            "BillingTopUpInvoice",
+            "_types.BillingTopUpInvoice",
             self._client.request(
                 "get",
                 "/v3/billing/top-up-invoices/{top_up_id}/",
@@ -161,7 +165,7 @@ class AsyncBillingTopUpInvoices(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BillingTopUpInvoice:
+    ) -> _types.BillingTopUpInvoice:
         """Create a top-up invoice.
 
         Issue a USD invoice that tops up the organization's balance when it is paid by bank transfer, from any bank, within **45 days**: the same invoice a person creates in the console's Top up dialog. Built for finance teams that automate top-ups: watch `GET /v3/billing/balance/`, create an invoice, pay it, and follow it with `GET /v3/billing/top-up-invoices/{top_up_id}/`.
@@ -188,8 +192,10 @@ class AsyncBillingTopUpInvoices(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.billing_top_up_invoice import BillingTopUpInvoice
+
         return cast(
-            "BillingTopUpInvoice",
+            "_types.BillingTopUpInvoice",
             await self._client.request(
                 "post",
                 "/v3/billing/top-up-invoices/",
@@ -212,7 +218,7 @@ class AsyncBillingTopUpInvoices(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BillingTopUpInvoice:
+    ) -> _types.BillingTopUpInvoice:
         """Get a top-up invoice.
 
         Read one of the organization's top-up invoices: its `status`, what arrived (`amount_received`), what was added to the balance (`amount_credited`), what is still to send (`amount_open`) and, while it can take a transfer, the `bank_details`. Settle on `status` and the amounts, not on the timestamps, and stop following it once `status` is `paid`, `expired`, `cancelled` or `failed`.
@@ -226,8 +232,10 @@ class AsyncBillingTopUpInvoices(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.billing_top_up_invoice import BillingTopUpInvoice
+
         return cast(
-            "BillingTopUpInvoice",
+            "_types.BillingTopUpInvoice",
             await self._client.request(
                 "get",
                 "/v3/billing/top-up-invoices/{top_up_id}/",

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,9 +18,7 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.phone_rate_limit import PhoneRateLimit
 from didit.types.phone.rate_limits.create_params import PhoneRateLimitsCreateParamsBuckets
-from didit.types.phone.rate_limits.list_response import PhoneRateLimitsListResponse
 from didit.types.phone.rate_limits.update_params import PhoneRateLimitsUpdateParamsBuckets
 
 if TYPE_CHECKING:
@@ -75,7 +74,7 @@ class PhoneRateLimits(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[PhoneRateLimit]:
+    ) -> SyncPage[_types.PhoneRateLimit]:
         """List velocity limits.
 
         List the application's velocity limits, oldest first, each with its key and its buckets.
@@ -92,8 +91,11 @@ class PhoneRateLimits(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_rate_limit import PhoneRateLimit
+        from didit.types.phone.rate_limits.list_response import PhoneRateLimitsListResponse
+
         return cast(
-            "SyncPage[PhoneRateLimit]",
+            "SyncPage[_types.PhoneRateLimit]",
             self._client.request_page(
                 "get",
                 "/v3/phone/rate-limits/",
@@ -118,7 +120,7 @@ class PhoneRateLimits(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneRateLimit:
+    ) -> _types.PhoneRateLimit:
         """Create a velocity limit.
 
         Create a velocity limit of your own. A limit is keyed by the name of the value your sends are counted by, for example `user_id`, and each of its `buckets` allows `max` starts in `interval` seconds, at most 30 days (2,592,000 seconds). Send history is kept for that longest window, so every bucket counts the starts of its whole interval.
@@ -138,8 +140,10 @@ class PhoneRateLimits(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_rate_limit import PhoneRateLimit
+
         return cast(
-            "PhoneRateLimit",
+            "_types.PhoneRateLimit",
             self._client.request(
                 "post",
                 "/v3/phone/rate-limits/",
@@ -162,7 +166,7 @@ class PhoneRateLimits(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneRateLimit:
+    ) -> _types.PhoneRateLimit:
         """Retrieve a velocity limit.
 
         One velocity limit with its buckets, each bucket's `max`, `interval` and the starts already counted in the current interval as `in_use`.
@@ -178,8 +182,10 @@ class PhoneRateLimits(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_rate_limit import PhoneRateLimit
+
         return cast(
-            "PhoneRateLimit",
+            "_types.PhoneRateLimit",
             self._client.request(
                 "get",
                 "/v3/phone/rate-limits/{rate_limit_id}/",
@@ -245,7 +251,7 @@ class PhoneRateLimits(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneRateLimit:
+    ) -> _types.PhoneRateLimit:
         """Update a velocity limit.
 
         Change a velocity limit's buckets: send a `bucket_id` to change that bucket, or leave it out to add one. `max` and `interval` must be positive, and `interval` at most 30 days (2,592,000 seconds), or the answer is `400`. A `bucket_id` that is not a bucket of this limit answers `404` and nothing is changed; a bucket can be removed with Delete a bucket of a velocity limit.
@@ -263,8 +269,10 @@ class PhoneRateLimits(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_rate_limit import PhoneRateLimit
+
         return cast(
-            "PhoneRateLimit",
+            "_types.PhoneRateLimit",
             self._client.request(
                 "patch",
                 "/v3/phone/rate-limits/{rate_limit_id}/",
@@ -314,7 +322,7 @@ class AsyncPhoneRateLimits(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[PhoneRateLimit]:
+    ) -> AsyncPaginator[_types.PhoneRateLimit]:
         """List velocity limits.
 
         List the application's velocity limits, oldest first, each with its key and its buckets.
@@ -331,8 +339,11 @@ class AsyncPhoneRateLimits(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_rate_limit import PhoneRateLimit
+        from didit.types.phone.rate_limits.list_response import PhoneRateLimitsListResponse
+
         return cast(
-            "AsyncPaginator[PhoneRateLimit]",
+            "AsyncPaginator[_types.PhoneRateLimit]",
             self._client.request_page(
                 "get",
                 "/v3/phone/rate-limits/",
@@ -357,7 +368,7 @@ class AsyncPhoneRateLimits(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneRateLimit:
+    ) -> _types.PhoneRateLimit:
         """Create a velocity limit.
 
         Create a velocity limit of your own. A limit is keyed by the name of the value your sends are counted by, for example `user_id`, and each of its `buckets` allows `max` starts in `interval` seconds, at most 30 days (2,592,000 seconds). Send history is kept for that longest window, so every bucket counts the starts of its whole interval.
@@ -377,8 +388,10 @@ class AsyncPhoneRateLimits(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_rate_limit import PhoneRateLimit
+
         return cast(
-            "PhoneRateLimit",
+            "_types.PhoneRateLimit",
             await self._client.request(
                 "post",
                 "/v3/phone/rate-limits/",
@@ -401,7 +414,7 @@ class AsyncPhoneRateLimits(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneRateLimit:
+    ) -> _types.PhoneRateLimit:
         """Retrieve a velocity limit.
 
         One velocity limit with its buckets, each bucket's `max`, `interval` and the starts already counted in the current interval as `in_use`.
@@ -417,8 +430,10 @@ class AsyncPhoneRateLimits(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_rate_limit import PhoneRateLimit
+
         return cast(
-            "PhoneRateLimit",
+            "_types.PhoneRateLimit",
             await self._client.request(
                 "get",
                 "/v3/phone/rate-limits/{rate_limit_id}/",
@@ -484,7 +499,7 @@ class AsyncPhoneRateLimits(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneRateLimit:
+    ) -> _types.PhoneRateLimit:
         """Update a velocity limit.
 
         Change a velocity limit's buckets: send a `bucket_id` to change that bucket, or leave it out to add one. `max` and `interval` must be positive, and `interval` at most 30 days (2,592,000 seconds), or the answer is `400`. A `bucket_id` that is not a bucket of this limit answers `404` and nothing is changed; a bucket can be removed with Delete a bucket of a velocity limit.
@@ -502,8 +517,10 @@ class AsyncPhoneRateLimits(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_rate_limit import PhoneRateLimit
+
         return cast(
-            "PhoneRateLimit",
+            "_types.PhoneRateLimit",
             await self._client.request(
                 "patch",
                 "/v3/phone/rate-limits/{rate_limit_id}/",

@@ -770,3 +770,57 @@ def test_old_and_new_import_paths_give_the_same_type() -> None:
     )
 
     assert via_operation is via_component is didit_types.CasesLinksCreateParams
+
+
+def test_resource_response_imports_are_method_local_and_annotations_lazy() -> None:
+    files = generate(REPO / "openapi")
+    sessions = files["src/didit/resources/sessions/__init__.py"]
+    header = sessions.split("class Sessions(", 1)[0]
+    assert "from didit import types as _types" in header
+    assert "SessionDecision" not in header
+    assert "SessionsCreateResponse" not in header
+    assert "SessionsListResponse" not in header
+    assert "SessionDeletionJob" not in header
+    # Method-local imports cover single models, paginated unions, and status maps.
+    assert (
+        "        from didit.types.sessions.create_response import SessionsCreateResponse"
+        in sessions
+    )
+    assert (
+        "        from didit.types.components.user_session_list_item import UserSessionListItem"
+        in sessions
+    )
+    assert (
+        "        from didit.types.components.business_session_list_item import BusinessSessionListItem"
+        in sessions
+    )
+    assert (
+        "        from didit.types.components.session_deletion_job import SessionDeletionJob"
+        in sessions
+    )
+    assert (
+        "        from didit.types.sessions.batch_delete_response import SessionsBatchDeleteResponse"
+        in sessions
+    )
+    # Return annotations qualify response types through _types so typing.get_type_hints resolves lazily.
+    assert ") -> _types.SessionsCreateResponse:" in sessions
+    assert ") -> SyncPage[_types.UserSessionListItem | _types.BusinessSessionListItem]:" in sessions
+    assert (
+        ") -> AsyncPaginator[_types.UserSessionListItem | _types.BusinessSessionListItem]:"
+        in sessions
+    )
+    assert ") -> _types.SessionsBatchDeleteResponse | _types.SessionDeletionJob:" in sessions
+    # Union cast_to and list cast_to also generate method-local imports.
+    networks = files["src/didit/resources/networks/__init__.py"]
+    assert "        from didit.types.components.network_timeline import NetworkTimeline" in networks
+    assert (
+        "        from didit.types.components.network_timeline_page import NetworkTimelinePage"
+        in networks
+    )
+    assert ") -> _types.NetworkTimeline | _types.NetworkTimelinePage:" in networks
+    checklist = files["src/didit/resources/cases/checklist.py"]
+    assert (
+        "        from didit.types.components.case_checklist_item import CaseChecklistItem"
+        in checklist
+    )
+    assert ") -> builtins.list[_types.CaseChecklistItem]:" in checklist
