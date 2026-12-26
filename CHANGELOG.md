@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.95.2](https://github.com/didit-protocol/sdk-python/compare/v1.95.1...v1.95.2) (2026-12-26)
+
+
+### Performance Improvements
+
+* **resources:** lazily import response models per method ([#362](https://github.com/didit-protocol/sdk-python/issues/362)) ([9edd6f6](https://github.com/didit-protocol/sdk-python/commit/9edd6f6e322bd15b032531faa566b09c41681407))
+
 ## [1.95.1](https://github.com/didit-protocol/sdk-python/compare/v1.95.0...v1.95.1) (2026-12-26)
 
 
