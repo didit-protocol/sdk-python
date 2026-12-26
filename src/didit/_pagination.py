@@ -6,13 +6,18 @@
 
 from __future__ import annotations
 
+import functools
+import types
 from collections.abc import AsyncIterator, Awaitable, Callable, Generator, Iterator
 from typing import (
     TYPE_CHECKING,
     Any,
     Generic,
     TypeVar,
+    Union,
     cast,
+    get_args,
+    get_origin,
 )
 
 import httpx
@@ -28,6 +33,38 @@ if TYPE_CHECKING:
 __all__ = ["AsyncPage", "AsyncPaginator", "SyncPage"]
 
 ItemT = TypeVar("ItemT")
+
+_NO_DECLARED_ITEM_TYPE: object = object()
+
+
+def _unwrap_results_item_type(annotation: Any) -> Any:
+    origin = get_origin(annotation)
+    if origin is Union or origin is types.UnionType:
+        non_none = [arg for arg in get_args(annotation) if arg is not type(None)]
+        if len(non_none) == 1:
+            return _unwrap_results_item_type(non_none[0])
+        return _NO_DECLARED_ITEM_TYPE
+    if origin is list:
+        args = get_args(annotation)
+        return args[0] if len(args) == 1 else _NO_DECLARED_ITEM_TYPE
+    return _NO_DECLARED_ITEM_TYPE
+
+
+@functools.cache
+def _declared_results_item_type(cast_to: type[BaseModel]) -> Any:
+    field = cast_to.model_fields.get("results")
+    if field is None:
+        return _NO_DECLARED_ITEM_TYPE
+    if field.alias not in (None, "results") or field.validation_alias not in (None, "results"):
+        return _NO_DECLARED_ITEM_TYPE
+    return _unwrap_results_item_type(field.annotation)
+
+
+def _can_defer_response(cast_to: Any, item_type: Any) -> bool:
+    if not (isinstance(cast_to, type) and issubclass(cast_to, BaseModel)):
+        return False
+    declared = _declared_results_item_type(cast_to)
+    return declared is not _NO_DECLARED_ITEM_TYPE and bool(declared == item_type)
 
 
 class _BasePage(Generic[ItemT]):

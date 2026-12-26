@@ -914,3 +914,152 @@ def test_response_fallback_non_basemodel_and_setter() -> None:
     page2 = api2.client().businesses.list()
     page2.response = None
     assert page2.response is None
+
+
+def test_mismatched_item_type_keeps_eager_response_validation_sync_and_async() -> None:
+    """When item_type differs from cast_to's declared results item type, mutating
+    page.results before reading page.response must not alter page.response."""
+    from pydantic import Field
+
+    from didit._models import BaseModel
+    from didit.types.components.user_session_list_item import UserSessionListItem
+    from didit.types.sessions.list_response import SessionsListResponse
+
+    sessions_base = "https://verification.didit.me/v3/sessions/"
+    generated_session_item: dict[str, Any] = {
+        "session_id": "5b3720ed-d429-42ef-b67f-37ea805f48ee",
+        "session_kind": "user",
+        "session_number": 720,
+        "session_url": "https://verify.didit.me/session/CuXoBYCYVO5Y",
+        "portrait_image": None,
+        "document_type": "Passport",
+        "full_name": "Jane Marie Doe",
+        "country": "ESP",
+        "status": "Approved",
+        "vendor_data": "your-user-id-123",
+        "didit_internal_id": "d9e78474-6c8d-4f2a-bb90-6f5c2f3a1147",
+        "created_at": "2026-06-09T12:26:54.328364Z",
+        "features": [
+            {"feature": "ID_VERIFICATION", "status": "Approved"},
+            {"feature": "LIVENESS", "status": "Approved"},
+            {"feature": "FACE_MATCH", "status": "Approved"},
+            {"feature": "AML", "status": "Approved"},
+            {"feature": "IP_ANALYSIS", "status": "Approved"},
+        ],
+        "phone_number": {"number": "+14155552671", "is_verified": True},
+        "email_address": {"email": "jane@example.com", "is_verified": True},
+        "additional_details": {
+            "aml": {
+                "total_hits": 0,
+                "entity_type": "person",
+                "is_adverse_media_fetched": False,
+            },
+            "liveness": {"method": "PASSIVE", "score": 0.98},
+            "face_match": {"score": 0.95},
+        },
+    }
+    page1_body: dict[str, Any] = {
+        "count": 2,
+        "next": f"{sessions_base}?limit=1&offset=1",
+        "previous": None,
+        "results": [generated_session_item],
+    }
+    page2_body: dict[str, Any] = {
+        "count": 2,
+        "next": None,
+        "previous": f"{sessions_base}?limit=1&offset=0",
+        "results": [generated_session_item],
+    }
+
+    # Sync: clear page.results[0]["features"] before reading page.response on both pages.
+    api = MockAPI().json(200, page1_body).json(200, page2_body)
+    page = api.client().request_page(
+        "GET",
+        "/v3/sessions/",
+        cast_to=SessionsListResponse,
+        item_type=dict[str, object],
+    )
+    features = page.results[0]["features"]
+    assert isinstance(features, list)
+    assert len(features) == 5
+    features.clear()
+    assert page.results[0]["features"] == []
+
+    resp = page.response
+    assert isinstance(resp, SessionsListResponse)
+    item = resp.results[0]
+    assert isinstance(item, UserSessionListItem)
+    assert item.features is not None
+    assert len(item.features) == 5
+
+    next_page = page.get_next_page()
+    next_features = next_page.results[0]["features"]
+    assert isinstance(next_features, list)
+    next_features.clear()
+    assert isinstance(next_page.response, SessionsListResponse)
+    next_item = next_page.response.results[0]
+    assert isinstance(next_item, UserSessionListItem)
+    assert next_item.features is not None
+    assert len(next_item.features) == 5
+
+    # Async: same regression check across both pages.
+    async def run_async() -> None:
+        async_api = MockAPI().json(200, page1_body).json(200, page2_body)
+        apage = await async_api.async_client().request_page(
+            "GET",
+            "/v3/sessions/",
+            cast_to=SessionsListResponse,
+            item_type=dict[str, object],
+        )
+        afeatures = apage.results[0]["features"]
+        assert isinstance(afeatures, list)
+        assert len(afeatures) == 5
+        afeatures.clear()
+        assert apage.results[0]["features"] == []
+
+        aresp = apage.response
+        assert isinstance(aresp, SessionsListResponse)
+        aitem = aresp.results[0]
+        assert isinstance(aitem, UserSessionListItem)
+        assert aitem.features is not None
+        assert len(aitem.features) == 5
+
+        anext_page = await apage.get_next_page()
+        anext_features = anext_page.results[0]["features"]
+        assert isinstance(anext_features, list)
+        anext_features.clear()
+        assert isinstance(anext_page.response, SessionsListResponse)
+        anext_item = anext_page.response.results[0]
+        assert isinstance(anext_item, UserSessionListItem)
+        assert anext_item.features is not None
+        assert len(anext_item.features) == 5
+
+    asyncio.run(run_async())
+
+    # Envelopes whose results field cannot be matched to item_type also stay eager.
+    class NoResultsEnvelope(BaseModel):
+        count: int | None = None
+
+    class AliasedResultsEnvelope(BaseModel):
+        results: list[dict[str, object]] = Field(alias="items", default_factory=list)
+
+    class MultiUnionResultsEnvelope(BaseModel):
+        results: list[UserSessionListItem] | dict[str, object] | None = None
+
+    class NonListResultsEnvelope(BaseModel):
+        results: dict[str, object] | None = None
+
+    for envelope in (
+        NoResultsEnvelope,
+        AliasedResultsEnvelope,
+        MultiUnionResultsEnvelope,
+        NonListResultsEnvelope,
+    ):
+        epage = (
+            MockAPI()
+            .json(200, page1_body)
+            .client()
+            .request_page("GET", "/v3/sessions/", cast_to=envelope, item_type=dict[str, object])
+        )
+        assert isinstance(epage.response, envelope)
+
