@@ -17,6 +17,7 @@ import re
 import shutil
 import subprocess
 import sys
+import textwrap
 from typing import Any
 
 import pytest
@@ -830,6 +831,152 @@ def test_the_sync_runs_the_ready_step_only_after_passing_checks() -> None:
         < names.index("Mark the pull request ready once its checks pass")
         < names.index("Fail the run when a check failed")
     )
+
+
+UV_CHECKS_STUB = """
+import os, pathlib, sys, time
+
+args = sys.argv[1:]
+assert args and args[0] == "run", args
+idx = 1
+if idx < len(args) and args[idx] == "--no-sync":
+    idx += 1
+cmd = args[idx:]
+tool = cmd[0]
+state = pathlib.Path(os.environ["UV_STATE"])
+runner_temp = pathlib.Path(os.environ["RUNNER_TEMP"]).resolve()
+
+if tool == "ruff":
+    label = f"ruff-{cmd[1]}"
+else:
+    label = tool
+
+if tool == "mypy":
+    assert "--cache-dir" in cmd, cmd
+    cache_dir = pathlib.Path(cmd[cmd.index("--cache-dir") + 1]).resolve()
+    assert cache_dir.is_relative_to(runner_temp), cache_dir
+elif tool == "pytest":
+    assert "-m" in cmd and cmd[cmd.index("-m") + 1] == "not live", cmd
+    assert "-n" in cmd and cmd[cmd.index("-n") + 1] == "2", cmd
+
+(state / f"{label}.started").write_text("started\\n", "utf-8")
+
+parallel = ("mypy", "pyright", "pytest")
+if tool in parallel:
+    deadline = time.monotonic() + 5.0
+    while not all((state / f"{name}.started").exists() for name in parallel):
+        if time.monotonic() > deadline:
+            sys.stderr.write(f"{tool}: timed out waiting for parallel checks to start\\n")
+            sys.exit(98)
+        time.sleep(0.01)
+    if tool != os.environ.get("FAIL_CHECK"):
+        time.sleep(0.05)
+
+sys.stdout.write(f"{label} line 1\\n")
+sys.stderr.write(f"{label} line 2\\n")
+(state / f"{label}.finished").write_text("finished\\n", "utf-8")
+sys.exit(1 if tool == os.environ.get("FAIL_CHECK") else 0)
+"""
+
+
+def _extract_checks_script(workflow: str) -> str:
+    steps = {chunk.split("\n", 1)[0]: chunk for chunk in workflow.split("\n      - name: ")[1:]}
+    step = steps["Regenerate the SDK and run the checks"]
+    _, body = step.split("\n        run: |\n", 1)
+    return textwrap.dedent(body)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the step runs on ubuntu-latest only")
+@pytest.mark.parametrize("fail_check", [None, "mypy", "pyright", "pytest"])
+def test_parallel_spec_sync_checks_capture_failures_in_order_and_keep_draft(
+    tmp_path: pathlib.Path, fail_check: str | None
+) -> None:
+    workflow = (REPO / ".github" / "workflows" / "spec-sync.yml").read_text("utf-8")
+    steps = {chunk.split("\n", 1)[0]: chunk for chunk in workflow.split("\n      - name: ")[1:]}
+    assert (
+        "draft: ${{ steps.checks.outputs.failed == 'true' }}"
+        in steps["Open or update the spec sync pull request"]
+    )
+    assert "if: steps.checks.outputs.failed == 'true'" in steps["Fail the run when a check failed"]
+
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "uv.py").write_text(UV_CHECKS_STUB, "utf-8")
+    uv_stub = bin_dir / "uv"
+    uv_stub.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{bin_dir / "uv.py"}" "$@"\n', "utf-8")
+    uv_stub.chmod(0o755)
+
+    runner_temp = tmp_path / "runner-temp"
+    runner_temp.mkdir()
+    state = tmp_path / "state"
+    state.mkdir()
+    checks_md = runner_temp / "checks.md"
+    github_output = tmp_path / "github_output"
+    script_path = tmp_path / "checks.sh"
+    script_path.write_text(_extract_checks_script(workflow), "utf-8")
+
+    env = {
+        **os.environ,
+        "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
+        "RUNNER_TEMP": str(runner_temp),
+        "CHECKS": str(checks_md),
+        "GITHUB_OUTPUT": str(github_output),
+        "GITHUB_RUN_ID": "12345",
+        "GITHUB_SERVER_URL": "https://github.com",
+        "GITHUB_REPOSITORY": "example-org/sdk-sample",
+        "UV_STATE": str(state),
+        "FAIL_CHECK": fail_check or "",
+    }
+    bash = shutil.which("bash")
+    assert bash is not None
+    result = subprocess.run(
+        [bash, "--noprofile", "--norc", "-eo", "pipefail", str(script_path)],
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stdout
+
+    expected_labels = ("python", "ruff-check", "ruff-format", "mypy", "pyright", "pytest")
+    for label in expected_labels:
+        assert (state / f"{label}.finished").exists(), f"{label} did not finish"
+
+    expected_failed = "true" if fail_check is not None else "false"
+    assert github_output.read_text("utf-8").splitlines() == [f"failed={expected_failed}"]
+
+    check_names = [
+        ("python", "Regenerate (codegen/generate.py)"),
+        ("ruff-check", "ruff check"),
+        ("ruff-format", "ruff format --check"),
+        ("mypy", "mypy --strict"),
+        ("pyright", "pyright"),
+        ("pytest", "pytest"),
+    ]
+    expected_checklist = [
+        f"- [ ] {name}: **failed**, see the workflow run"
+        if label == fail_check
+        else f"- [x] {name}"
+        for label, name in check_names
+    ]
+    assert checks_md.read_text("utf-8") == (
+        "\n## Checks\n\n" + "\n".join(expected_checklist) + "\n\nOpened by [spec sync run 12345]"
+        "(https://github.com/example-org/sdk-sample/actions/runs/12345).\n"
+        "Generated code comes from codegen/ and openapi/; do not edit it by hand.\n"
+    )
+
+    groups = re.findall(r"::group::([^\n]+)\n(.*?)::endgroup::", result.stdout, re.DOTALL)
+    assert [name for name, _ in groups] == [name for _, name in check_names]
+    for (label, name), (_, body) in zip(check_names, groups, strict=True):
+        assert f"{label} line 1\n" in body
+        assert f"{label} line 2\n" in body
+        if label == fail_check:
+            assert f"::error::{name} failed\n" in body
+        else:
+            assert "::error::" not in body
+
+    assert list(runner_temp.glob("spec-sync-checks.*")) == []
 
 
 # Command line ----------------------------------------------------------------------------------
