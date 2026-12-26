@@ -119755,6 +119755,93 @@
         }
       }
     },
+    "/v3/organization/phone-lookup-pricing/": {
+      "get": {
+        "summary": "Get phone lookup prices (public, unauthenticated)",
+        "description": "Returns the list price of a phone lookup (`POST /v3/phone/risk/`), the same in every country. Use it to quote phone lookups before you integrate, or to show their prices in your own product.\n\n`basic` and `risk` are the tiers a lookup is requested at, by the value you send in `tier`. They are alternatives: one lookup is charged as `basic` or as `risk`, never as both.\n\n`social` is not a tier here but an add-on: the social profiles you ask for with `enable_social: true`, charged on top of the lookup named in `add_on_to` (`risk`). The API refuses it on a `basic` lookup. `total_price_usd` is what the lookup costs with it, the `risk` price and the `social` price together.\n\nPublic: send no auth header. The response contains no organization data and is the same for every caller. It is cached publicly for five minutes, may be served stale for five more while it refreshes, and carries an `ETag`. A server-side client can send it back in `If-None-Match` to get a `304 Not Modified` when nothing changed. The same response is served at `/v1/organization/phone-lookup-pricing/`.\n\nLookups are charged in USD; the EUR amounts are converted at Didit's current exchange rate. These are list prices before your plan discount. A negotiated or contract price replaces the list price for your organization. For the price of verification codes and messages by country, see `GET /v3/organization/phone-verification-pricing/`.",
+        "operationId": "get_v3_phone_lookup_pricing",
+        "tags": [
+          "Pricing"
+        ],
+        "security": [
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "The `ETag` of a price list you already hold: the response is `304 Not Modified`, with no body, when nothing changed. For server-side clients: a browser page cannot send this header to this endpoint across origins.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl -fsS https://verification.didit.me/v3/organization/phone-lookup-pricing/"
+          }
+        ],
+        "x-didit-sdk": {
+          "resource": "pricing",
+          "method": "phone_lookup",
+          "auth": "none",
+          "server": true
+        },
+        "responses": {
+          "200": {
+            "description": "Phone lookup list prices.",
+            "headers": {
+              "ETag": {
+                "description": "A weak validator of the response body, to send back in `If-None-Match`.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "Public, cached for five minutes, then served stale for up to five more while it refreshes.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhoneLookupPricing"
+                },
+                "examples": {
+                  "Phone lookup prices": {
+                    "summary": "Both tiers and the social profiles add-on",
+                    "value": {
+                      "basic": {
+                        "price_usd": "0.0060",
+                        "price_eur": "0.0055"
+                      },
+                      "risk": {
+                        "price_usd": "0.0400",
+                        "price_eur": "0.0369"
+                      },
+                      "social": {
+                        "price_usd": "0.0500",
+                        "price_eur": "0.0462",
+                        "add_on_to": "risk",
+                        "total_price_usd": "0.0900"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified: the `ETag` you sent in `If-None-Match` still matches. No body."
+          }
+        }
+      }
+    },
     "/v3/organization/id-verification-methods-pricing/": {
       "get": {
         "summary": "Get ID verification and digital ID wallet prices (public, unauthenticated)",
@@ -173084,6 +173171,98 @@
         "description": "Phone list prices, keyed by the two-letter code of each destination in Didit's phone catalog: ISO 3166-1 alpha-2 country codes, plus `XK` for Kosovo. A country the catalog does not list has no entry.",
         "additionalProperties": {
           "$ref": "#/components/schemas/PhoneVerificationCountryPricing"
+        }
+      },
+      "PhoneLookupPricing": {
+        "type": "object",
+        "description": "The list prices of a phone lookup, the same in every country. `basic` and `risk` are alternatives; `social` is charged on top of `risk`.",
+        "required": [
+          "basic",
+          "risk",
+          "social"
+        ],
+        "properties": {
+          "basic": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PhoneLookupPrice"
+              }
+            ],
+            "description": "A basic lookup: line type, current carrier, porting status, country and validity."
+          },
+          "risk": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PhoneLookupPrice"
+              }
+            ],
+            "description": "A risk and intelligence lookup: everything in the basic lookup plus the phone intelligence block."
+          },
+          "social": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PhoneLookupAddOnPrice"
+              }
+            ],
+            "description": "The social profiles add-on (`enable_social: true`): the online platforms the number is registered on."
+          }
+        }
+      },
+      "PhoneLookupPrice": {
+        "type": "object",
+        "description": "The list price of one lookup, before your plan discount.",
+        "required": [
+          "price_usd",
+          "price_eur"
+        ],
+        "properties": {
+          "price_usd": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d{4}$",
+            "description": "List price in USD, as a decimal string with four decimals.",
+            "example": "0.0400"
+          },
+          "price_eur": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d{4}$",
+            "description": "The same price in EUR.",
+            "example": "0.0369"
+          }
+        }
+      },
+      "PhoneLookupAddOnPrice": {
+        "type": "object",
+        "description": "The list price of an add-on, before your plan discount, and what the lookup costs with it.",
+        "required": [
+          "price_usd",
+          "price_eur",
+          "add_on_to",
+          "total_price_usd"
+        ],
+        "properties": {
+          "price_usd": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d{4}$",
+            "description": "List price of the add-on alone in USD, charged on top of the lookup it is added to.",
+            "example": "0.0500"
+          },
+          "price_eur": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d{4}$",
+            "description": "The same price in EUR.",
+            "example": "0.0462"
+          },
+          "add_on_to": {
+            "type": "string",
+            "description": "The lookup tier the add-on needs and is charged on top of.",
+            "example": "risk"
+          },
+          "total_price_usd": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d{4}$",
+            "description": "What the lookup costs with the add-on in USD: the `price_usd` of the tier in `add_on_to` plus this `price_usd`.",
+            "example": "0.0900"
+          }
         }
       },
       "PhoneVerificationCountryPricing": {

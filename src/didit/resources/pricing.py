@@ -31,7 +31,7 @@ __all__ = [
 class Pricing(SyncAPIResource):
     """The ``pricing`` resource of the Didit API.
 
-    Methods: ``bank_verification``, ``bank_verification_country_coverage``, ``bank_verification_coverage``, ``id_verification_methods``, ``kyb_registry``, ``phone_verification``, ``price_book``.
+    Methods: ``bank_verification``, ``bank_verification_country_coverage``, ``bank_verification_coverage``, ``id_verification_methods``, ``kyb_registry``, ``phone_lookup``, ``phone_verification``, ``price_book``.
     """
 
     @cached_property
@@ -293,6 +293,50 @@ class Pricing(SyncAPIResource):
             ),
         )
 
+    def phone_lookup(
+        self,
+        *,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
+    ) -> _types.PhoneLookupPricing:
+        """Get phone lookup prices (public, unauthenticated).
+
+        Returns the list price of a phone lookup (`POST /v3/phone/risk/`), the same in every country. Use it to quote phone lookups before you integrate, or to show their prices in your own product.
+
+        `basic` and `risk` are the tiers a lookup is requested at, by the value you send in `tier`. They are alternatives: one lookup is charged as `basic` or as `risk`, never as both.
+
+        `social` is not a tier here but an add-on: the social profiles you ask for with `enable_social: true`, charged on top of the lookup named in `add_on_to` (`risk`). The API refuses it on a `basic` lookup. `total_price_usd` is what the lookup costs with it, the `risk` price and the `social` price together.
+
+        Public: send no auth header. The response contains no organization data and is the same for every caller. It is cached publicly for five minutes, may be served stale for five more while it refreshes, and carries an `ETag`. A server-side client can send it back in `If-None-Match` to get a `304 Not Modified` when nothing changed. The same response is served at `/v1/organization/phone-lookup-pricing/`.
+
+        Lookups are charged in USD; the EUR amounts are converted at Didit's current exchange rate. These are list prices before your plan discount. A negotiated or contract price replaces the list price for your organization. For the price of verification codes and messages by country, see `GET /v3/organization/phone-verification-pricing/`.
+
+        ``GET /v3/organization/phone-lookup-pricing/``
+
+        Args:
+          extra_headers: Headers to add to (or, with ``None``, remove from) this request.
+          extra_query: Query parameters to add to this request.
+          extra_body: Top-level JSON fields to add to this request's body.
+          timeout: Overrides the client's timeout for this request, in seconds.
+        """
+        from didit.types.components.phone_lookup_pricing import PhoneLookupPricing
+
+        return cast(
+            "_types.PhoneLookupPricing",
+            self._client.request(
+                "get",
+                "/v3/organization/phone-lookup-pricing/",
+                cast_to=PhoneLookupPricing,
+                auth="none",
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+            ),
+        )
+
     def id_verification_methods(
         self,
         *,
@@ -341,7 +385,7 @@ class Pricing(SyncAPIResource):
 class AsyncPricing(AsyncAPIResource):
     """The ``pricing`` resource of the Didit API.
 
-    Methods: ``bank_verification``, ``bank_verification_country_coverage``, ``bank_verification_coverage``, ``id_verification_methods``, ``kyb_registry``, ``phone_verification``, ``price_book``.
+    Methods: ``bank_verification``, ``bank_verification_country_coverage``, ``bank_verification_coverage``, ``id_verification_methods``, ``kyb_registry``, ``phone_lookup``, ``phone_verification``, ``price_book``.
     """
 
     @cached_property
@@ -603,6 +647,50 @@ class AsyncPricing(AsyncAPIResource):
             ),
         )
 
+    async def phone_lookup(
+        self,
+        *,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
+    ) -> _types.PhoneLookupPricing:
+        """Get phone lookup prices (public, unauthenticated).
+
+        Returns the list price of a phone lookup (`POST /v3/phone/risk/`), the same in every country. Use it to quote phone lookups before you integrate, or to show their prices in your own product.
+
+        `basic` and `risk` are the tiers a lookup is requested at, by the value you send in `tier`. They are alternatives: one lookup is charged as `basic` or as `risk`, never as both.
+
+        `social` is not a tier here but an add-on: the social profiles you ask for with `enable_social: true`, charged on top of the lookup named in `add_on_to` (`risk`). The API refuses it on a `basic` lookup. `total_price_usd` is what the lookup costs with it, the `risk` price and the `social` price together.
+
+        Public: send no auth header. The response contains no organization data and is the same for every caller. It is cached publicly for five minutes, may be served stale for five more while it refreshes, and carries an `ETag`. A server-side client can send it back in `If-None-Match` to get a `304 Not Modified` when nothing changed. The same response is served at `/v1/organization/phone-lookup-pricing/`.
+
+        Lookups are charged in USD; the EUR amounts are converted at Didit's current exchange rate. These are list prices before your plan discount. A negotiated or contract price replaces the list price for your organization. For the price of verification codes and messages by country, see `GET /v3/organization/phone-verification-pricing/`.
+
+        ``GET /v3/organization/phone-lookup-pricing/``
+
+        Args:
+          extra_headers: Headers to add to (or, with ``None``, remove from) this request.
+          extra_query: Query parameters to add to this request.
+          extra_body: Top-level JSON fields to add to this request's body.
+          timeout: Overrides the client's timeout for this request, in seconds.
+        """
+        from didit.types.components.phone_lookup_pricing import PhoneLookupPricing
+
+        return cast(
+            "_types.PhoneLookupPricing",
+            await self._client.request(
+                "get",
+                "/v3/organization/phone-lookup-pricing/",
+                cast_to=PhoneLookupPricing,
+                auth="none",
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+            ),
+        )
+
     async def id_verification_methods(
         self,
         *,
@@ -661,6 +749,7 @@ class PricingWithRawResponse:
             resource.bank_verification_country_coverage
         )
         self.phone_verification = to_raw_response_wrapper(resource.phone_verification)
+        self.phone_lookup = to_raw_response_wrapper(resource.phone_lookup)
         self.id_verification_methods = to_raw_response_wrapper(resource.id_verification_methods)
 
 
@@ -677,6 +766,7 @@ class AsyncPricingWithRawResponse:
             resource.bank_verification_country_coverage
         )
         self.phone_verification = async_to_raw_response_wrapper(resource.phone_verification)
+        self.phone_lookup = async_to_raw_response_wrapper(resource.phone_lookup)
         self.id_verification_methods = async_to_raw_response_wrapper(
             resource.id_verification_methods
         )
@@ -695,6 +785,7 @@ class PricingWithStreamingResponse:
             resource.bank_verification_country_coverage
         )
         self.phone_verification = to_streamed_response_wrapper(resource.phone_verification)
+        self.phone_lookup = to_streamed_response_wrapper(resource.phone_lookup)
         self.id_verification_methods = to_streamed_response_wrapper(
             resource.id_verification_methods
         )
@@ -713,6 +804,7 @@ class AsyncPricingWithStreamingResponse:
             resource.bank_verification_country_coverage
         )
         self.phone_verification = async_to_streamed_response_wrapper(resource.phone_verification)
+        self.phone_lookup = async_to_streamed_response_wrapper(resource.phone_lookup)
         self.id_verification_methods = async_to_streamed_response_wrapper(
             resource.id_verification_methods
         )
