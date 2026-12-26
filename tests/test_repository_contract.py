@@ -289,9 +289,9 @@ def test_ci_splits_codegen_and_sdk_runtime_tests() -> None:
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 for alias in node.names:
-                    assert alias.name != "didit" and not alias.name.startswith("didit."), path
+                    assert alias.name.split(".", 1)[0] != "didit", path
             elif isinstance(node, ast.ImportFrom) and node.module is not None:
-                assert node.module != "didit" and not node.module.startswith("didit."), path
+                assert node.module.split(".", 1)[0] != "didit", path
 
     all_ids = _collect_pytest_ids("-m", "not live")
     sdk_ids = _collect_pytest_ids("tests", "-m", "not live")
@@ -305,7 +305,8 @@ def test_ci_splits_codegen_and_sdk_runtime_tests() -> None:
     codegen_set = set(codegen_ids)
     all_set = set(all_ids)
 
-    assert sdk_set and codegen_set
+    assert sdk_set
+    assert codegen_set
     assert sdk_set.isdisjoint(codegen_set)
     assert sdk_set | codegen_set == all_set
     assert all(node_id.startswith("tests/") for node_id in sdk_ids)
