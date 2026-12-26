@@ -105,30 +105,59 @@ jobs:
         if: steps.sync.outputs.changed == 'true'
         run: |
           failed=false
+          check_dir="$(mktemp -d "${RUNNER_TEMP:-/tmp}/spec-sync-checks.XXXXXX")"
+          trap 'rm -rf "$check_dir"' EXIT
           {
             echo
             echo "## Checks"
             echo
           } >> "$CHECKS"
-          run_check() {
-            name="$1"
-            shift
-            echo "::group::$name"
-            if "$@"; then
+          record_check() {
+            local name="$1" status="$2"
+            if [ "$status" -eq 0 ]; then
               echo "- [x] $name" >> "$CHECKS"
             else
               echo "- [ ] $name: **failed**, see the workflow run" >> "$CHECKS"
               echo "::error::$name failed"
               failed=true
             fi
+          }
+          run_check() {
+            local name="$1" status
+            shift
+            echo "::group::$name"
+            if "$@"; then
+              status=0
+            else
+              status=$?
+            fi
+            record_check "$name" "$status"
+            echo "::endgroup::"
+          }
+          finish_check() {
+            local name="$1" pid="$2" log="$3" status
+            if wait "$pid"; then
+              status=0
+            else
+              status=$?
+            fi
+            echo "::group::$name"
+            cat "$log"
+            record_check "$name" "$status"
             echo "::endgroup::"
           }
           run_check "Regenerate (codegen/generate.py)" uv run python codegen/generate.py
           run_check "ruff check" uv run ruff check .
           run_check "ruff format --check" uv run ruff format --check .
-          run_check "mypy --strict" uv run mypy
-          run_check "pyright" uv run pyright
-          run_check "pytest" uv run pytest -m "not live"
+          uv run --no-sync mypy --cache-dir "$check_dir/mypy-cache" > "$check_dir/mypy.log" 2>&1 &
+          pid_mypy=$!
+          uv run --no-sync pyright > "$check_dir/pyright.log" 2>&1 &
+          pid_pyright=$!
+          uv run --no-sync pytest -m "not live" -n 2 > "$check_dir/pytest.log" 2>&1 &
+          pid_pytest=$!
+          finish_check "mypy --strict" "$pid_mypy" "$check_dir/mypy.log"
+          finish_check "pyright" "$pid_pyright" "$check_dir/pyright.log"
+          finish_check "pytest" "$pid_pytest" "$check_dir/pytest.log"
           {
             echo
             echo "Opened by [spec sync run ${GITHUB_RUN_ID}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})."
