@@ -193,7 +193,7 @@ def test_ci_coverage_step_uses_sysmon_on_python_312(tmp_path: Path) -> None:
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
     assert not pyproject["tool"]["coverage"]["run"].get("branch", False)
 
-    if sys.version_info[:2] != (3, 12):
+    if platform.python_version_tuple()[:2] != ("3", "12"):
         return
 
     probe = (
