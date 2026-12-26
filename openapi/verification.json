@@ -116493,7 +116493,7 @@
             "description": "The three-send limit returns `max_sends_reached`. The hourly resend limit returns `velocity_limit`. A temporary delivery throttle returns `PHONE_RATE_LIMITED`. Exceeding 300 write requests per minute per API key returns the shared write-limit response with a support reference and the budget reset time.",
             "headers": {
               "Retry-After": {
-                "description": "Seconds to wait when the shared API write limit is reached.",
+                "description": "Seconds to wait when the shared API write limit is reached, or when `PHONE_RATE_LIMITED` names a wait.",
                 "schema": {
                   "type": "integer"
                 }
@@ -116523,6 +116523,10 @@
                         },
                         "detail": {
                           "type": "string"
+                        },
+                        "retry_after": {
+                          "type": "integer",
+                          "description": "Seconds until a new code can be sent. Present on `PHONE_RATE_LIMITED` when the wait is known, with the same value in `Retry-After`."
                         }
                       }
                     }
@@ -116892,7 +116896,7 @@
             "description": "A retry within 30 seconds of the last send returns `retry_too_soon`. The three-send limit returns `max_sends_reached`. The hourly resend limit returns `velocity_limit`. A temporary delivery throttle returns `PHONE_RATE_LIMITED`. Exceeding 300 write requests per minute per API key returns the shared write-limit response with a support reference and the budget reset time.",
             "headers": {
               "Retry-After": {
-                "description": "Seconds to wait when the shared API write limit is reached.",
+                "description": "Seconds to wait when the shared API write limit is reached, or when `PHONE_RATE_LIMITED` names a wait.",
                 "schema": {
                   "type": "integer"
                 }
@@ -116923,6 +116927,10 @@
                         },
                         "detail": {
                           "type": "string"
+                        },
+                        "retry_after": {
+                          "type": "integer",
+                          "description": "Seconds to wait before sending again. Present on `PHONE_RATE_LIMITED` when the wait is known, with the same value in `Retry-After`."
                         }
                       }
                     }
