@@ -263,10 +263,10 @@ def _session_item(session_id: str, status: str = "Approved") -> dict[str, Any]:
 
 def test_response_is_built_lazily_and_cached(monkeypatch: pytest.MonkeyPatch) -> None:
     from didit import _pagination
+    from didit._models import validate_response as real_validate
     from didit.types.sessions.list_response import SessionsListResponse
 
     calls: list[Any] = []
-    real_validate = _pagination.validate_response
 
     def spy_validate(type_: Any, data: object) -> Any:
         calls.append(type_)
@@ -564,8 +564,11 @@ def test_old_and_new_sync_and_async_pagination_match_under_mutation_and_null_res
 
     assert old_page.has_next_page() == new_page.has_next_page() is True
     assert [x.to_dict() for x in old_page] == [x.to_dict() for x in new_page]
-    assert old_page.response is not None and new_page.response is not None
-    assert old_page.response.to_dict() == new_page.response.to_dict()
+    old_resp = old_page.response
+    new_resp = new_page.response
+    assert old_resp is not None
+    assert new_resp is not None
+    assert old_resp.to_dict() == new_resp.to_dict()
 
     # Nullable results comparison (sync + async)
     null_body: dict[str, Any] = {
@@ -586,9 +589,12 @@ def test_old_and_new_sync_and_async_pagination_match_under_mutation_and_null_res
     new_null = MockAPI().json(200, null_body).client().investigator.list_activity()
     assert old_null.results == new_null.results == []
     assert old_null.has_next_page() == new_null.has_next_page() is False
-    assert old_null.response is not None and new_null.response is not None
-    assert old_null.response.to_dict() == new_null.response.to_dict()
-    assert old_null.response.model_fields_set == new_null.response.model_fields_set
+    old_null_resp = old_null.response
+    new_null_resp = new_null.response
+    assert old_null_resp is not None
+    assert new_null_resp is not None
+    assert old_null_resp.to_dict() == new_null_resp.to_dict()
+    assert old_null_resp.model_fields_set == new_null_resp.model_fields_set
 
     async def check_async_parity() -> None:
         a_api = MockAPI().json(200, page1).json(200, page2)
@@ -605,7 +611,7 @@ def test_old_and_new_sync_and_async_pagination_match_under_mutation_and_null_res
         assert async_items == [x.to_dict() for x in old_page.results] + [
             validate_response(UserSessionListItem, _session_item("s-2")).to_dict()
         ]
-        assert apage.response.to_dict() == old_page.response.to_dict()
+        assert apage.response.to_dict() == old_resp.to_dict()
 
         anull_page = (
             await MockAPI().json(200, null_body).async_client().investigator.list_activity()
@@ -613,13 +619,15 @@ def test_old_and_new_sync_and_async_pagination_match_under_mutation_and_null_res
         assert anull_page.results == old_null.results == []
         assert anull_page.has_next_page() == old_null.has_next_page() is False
         assert anull_page.response is not None
-        assert anull_page.response.to_dict() == old_null.response.to_dict()
-        assert anull_page.response.model_fields_set == old_null.response.model_fields_set
+        assert anull_page.response.to_dict() == old_null_resp.to_dict()
+        assert anull_page.response.model_fields_set == old_null_resp.model_fields_set
 
     asyncio.run(check_async_parity())
 
 
 def test_response_fallback_non_basemodel_and_setter() -> None:
+    from didit.types.businesses.list_response import BusinessesListResponse
+
     # Malformed items fall back cleanly for both page.results and page.response.
     bad_body: dict[str, Any] = {
         "count": "not-an-int",
@@ -631,7 +639,7 @@ def test_response_fallback_non_basemodel_and_setter() -> None:
     page = api.client().businesses.list()
     assert page.count is None
     assert len(page.results) == 1
-    assert page.response is not None
+    assert isinstance(page.response, BusinessesListResponse)
     assert page.response.results is not None
     page.response.results.clear()
     assert len(page.results) == 1
