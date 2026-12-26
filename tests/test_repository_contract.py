@@ -3,10 +3,15 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
+import json
+import os
 import platform
 import re
+import subprocess
+import sys
 from pathlib import Path
-from typing import get_args
+from typing import Any, get_args
 
 import didit
 from didit._base_client import (
@@ -160,3 +165,77 @@ def test_readme_covers_the_integration_flows() -> None:
         "webhooks/fastapi_app",
     ):
         assert (ROOT / "examples" / (example + ".py")).is_file()
+
+
+def test_ci_coverage_step_uses_sysmon_on_python_312(tmp_path: Path) -> None:
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text("utf-8")
+    assert "name: Test (Python ${{ matrix.python-version }}, ${{ matrix.os }})" in ci
+    assert "name: CI passed" in ci
+
+    test_job = ci.split("\n  test:\n", 1)[1].split("\n  build:\n", 1)[0]
+    include_block = test_job.split("\n        include:\n", 1)[1].split("\n    steps:\n", 1)[0]
+    include_entries = ("\n" + include_block).split("\n          - ")[1:]
+    coverage_entries = [entry for entry in include_entries if "coverage: true" in entry]
+    assert len(coverage_entries) == 1
+    assert 'python-version: "3.12"' in coverage_entries[0]
+    assert "os: ubuntu-latest" in coverage_entries[0]
+
+    steps = {chunk.split("\n", 1)[0]: chunk for chunk in test_job.split("\n      - name: ")[1:]}
+    cov_step = steps["pytest with the core coverage gate (90 %)"]
+    assert "        if: ${{ matrix.coverage }}\n" in cov_step
+    assert "        env:\n          COVERAGE_CORE: sysmon\n" in cov_step
+    assert (
+        '        run: uv run pytest -m "not live" --cov --cov-report=term-missing --cov-fail-under=90'
+        in cov_step
+    )
+
+    tomllib: Any = importlib.import_module("tomllib" if sys.version_info >= (3, 11) else "tomli")
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
+    assert not pyproject["tool"]["coverage"]["run"].get("branch", False)
+
+    if platform.python_version_tuple()[:2] != ("3", "12"):
+        return
+
+    probe = (
+        "import coverage, sys\n"
+        "cov = coverage.Coverage()\n"
+        "cov.start()\n"
+        "tracer = cov._collector.tracer_name()\n"
+        "import didit\n"
+        "from didit._utils import client_header, user_agent\n"
+        "from didit.webhooks import canonical_json\n"
+        "user_agent()\n"
+        "client_header()\n"
+        "canonical_json({'b': 1, 'a': [True, None, 'x']})\n"
+        "cov.stop()\n"
+        "cov.json_report(outfile=sys.argv[1])\n"
+        "print(tracer)\n"
+    )
+    reports: dict[str, dict[str, Any]] = {}
+    tracers: dict[str, str] = {}
+    for label, core in (("default", None), ("sysmon", "sysmon")):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("COVERAGE_")}
+        env["COVERAGE_FILE"] = str(tmp_path / f"{label}.coverage")
+        if core is not None:
+            env["COVERAGE_CORE"] = core
+        out_json = tmp_path / f"{label}.json"
+        result = subprocess.run(
+            [sys.executable, "-c", probe, str(out_json)],
+            cwd=ROOT,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=60,
+        )
+        tracers[label] = result.stdout.strip().splitlines()[-1]
+        reports[label] = json.loads(out_json.read_text("utf-8"))
+
+    assert tracers == {"default": "CTracer", "sysmon": "SysMonitor"}
+    assert set(reports["default"]["files"]) == set(reports["sysmon"]["files"])
+    for filename in sorted(reports["default"]["files"]):
+        default_file = reports["default"]["files"][filename]
+        sysmon_file = reports["sysmon"]["files"][filename]
+        assert default_file["missing_lines"] == sysmon_file["missing_lines"], filename
+        assert default_file["executed_lines"] == sysmon_file["executed_lines"], filename
+    assert reports["default"]["totals"] == reports["sysmon"]["totals"]
