@@ -9,6 +9,7 @@ from typing import Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -19,27 +20,9 @@ from didit._response import (
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
 from didit.types.bank.account_check_params import BankAccountCheckParamsAccount
 from didit.types.bank.create_link_params import BankCreateLinkParamsSandbox
-from didit.types.components.bank_account import BankAccount
 from didit.types.components.bank_account_check_holder import BankAccountCheckHolder
-from didit.types.components.bank_account_check_response import BankAccountCheckResponse
-from didit.types.components.bank_account_list import BankAccountList
-from didit.types.components.bank_balances import BankBalances
-from didit.types.components.bank_connection import BankConnection
-from didit.types.components.bank_connection_deletion import BankConnectionDeletion
-from didit.types.components.bank_connection_list import BankConnectionList
-from didit.types.components.bank_coverage import BankCoverage
-from didit.types.components.bank_institution import BankInstitution
-from didit.types.components.bank_institution_list import BankInstitutionList
-from didit.types.components.bank_link import BankLink
 from didit.types.components.bank_link_end_user import BankLinkEndUser
 from didit.types.components.bank_link_ownership_request import BankLinkOwnershipRequest
-from didit.types.components.bank_manage_link import BankManageLink
-from didit.types.components.bank_refresh_accepted import BankRefreshAccepted
-from didit.types.components.bank_sync_completed import BankSyncCompleted
-from didit.types.components.bank_sync_run import BankSyncRun
-from didit.types.components.bank_sync_run_list import BankSyncRunList
-from didit.types.components.bank_transaction_changes import BankTransactionChanges
-from didit.types.components.bank_transaction_page import BankTransactionPage
 
 __all__ = [
     "Bank",
@@ -80,7 +63,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankAccountCheckResponse:
+    ) -> _types.BankAccountCheckResponse:
         """Check a bank account.
 
         Check that a bank account belongs to the person or company you name, before you send money to it. No session and no sign-in: send the name and the account, read the result. It is the [account check](/core-technology/bank-verification/account-check) of the Bank Verification step, run from your backend.
@@ -111,8 +94,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_account_check_response import BankAccountCheckResponse
+
         return cast(
-            "BankAccountCheckResponse",
+            "_types.BankAccountCheckResponse",
             self._client.request(
                 "post",
                 "/v3/bank/account-check/",
@@ -165,7 +150,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankLink:
+    ) -> _types.BankLink:
         """Create a bank link.
 
         Creates a Bank Link: one run of the flow in which a person connects a bank, or renews a connection. Send the person to `url`. The `client_token` is for Didit's embedded Bank Link, which is not released yet: open the `url` today. A completed link yields a connection.
@@ -210,8 +195,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_link import BankLink
+
         return cast(
-            "BankLink",
+            "_types.BankLink",
             self._client.request(
                 "post",
                 "/v3/bank/links/",
@@ -258,7 +245,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankLink:
+    ) -> _types.BankLink:
         """Get a bank link.
 
         Returns the status of a link and, once it is `completed`, its `connection_id` and `check_id`. This is the authoritative answer: call it from your server after the browser reports success, or on the `bank.link.completed` webhook.
@@ -276,8 +263,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_link import BankLink
+
         return cast(
-            "BankLink",
+            "_types.BankLink",
             self._client.request(
                 "get",
                 "/v3/bank/links/{id}/",
@@ -300,7 +289,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankLink:
+    ) -> _types.BankLink:
         """Cancel a bank link.
 
         Cancels a link that is not completed yet; its url and token stop working. Cancelling a link that is already cancelled, expired, failed or completed answers `200` and returns it unchanged, so it is safe to repeat. A completed link keeps its connection. On a link created with `allow_multiple_institutions` that already connected at least one bank, cancelling, expiring or failing it completes it instead (`status` `completed`, `bank.link.completed`, `connection_ids` of the banks already connected): what the person shared is never undone.
@@ -315,8 +304,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_link import BankLink
+
         return cast(
-            "BankLink",
+            "_types.BankLink",
             self._client.request(
                 "post",
                 "/v3/bank/links/{id}/cancel/",
@@ -374,7 +365,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankLink:
+    ) -> _types.BankLink:
         """Simulate a bank link (sandbox).
 
         Finishes a link of your sandbox application in one call, as if the person had gone through the Didit Test Bank: you choose the Test Bank customer (`persona`) and how the link ends (`outcome`). The link goes through the same completion code as a real bank sign-in, so the connection, its accounts, the first sync and the `bank.*` webhooks happen exactly as they would for a real person. Answers the link, so read `status`, `connection_id` and `connection_ids`.
@@ -398,8 +389,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_link import BankLink
+
         return cast(
-            "BankLink",
+            "_types.BankLink",
             self._client.request(
                 "post",
                 "/v3/bank/links/{id}/simulate/",
@@ -436,7 +429,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankConnectionList:
+    ) -> _types.BankConnectionList:
         """List bank connections.
 
         Lists the connections of your application, newest first, with cursor pagination. All filters apply inside your application and environment.
@@ -465,8 +458,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_connection_list import BankConnectionList
+
         return cast(
-            "BankConnectionList",
+            "_types.BankConnectionList",
             self._client.request(
                 "get",
                 "/v3/bank/connections/",
@@ -499,7 +494,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankConnection:
+    ) -> _types.BankConnection:
         """Get a bank connection.
 
         Returns the connection with its consent, sync state and a summary of each account. Read the data itself with the accounts, balances and transactions operations. A connection that was deleted reads as a minimal record: its id, `status: deleted`, the reason, its dates and its `erasure` status, and no accounts, balances, transactions, consent or sync data.
@@ -515,8 +510,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_connection import BankConnection
+
         return cast(
-            "BankConnection",
+            "_types.BankConnection",
             self._client.request(
                 "get",
                 "/v3/bank/connections/{id}/",
@@ -539,7 +536,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankConnectionDeletion:
+    ) -> _types.BankConnectionDeletion:
         """Delete a bank connection.
 
         Deletes the connection's bank data and stops access at the bank. Deletion is immediate and irreversible: when the call returns, the connection's accounts, balances, transactions, sync history, consent records and ownership results are deleted, and its data operations (refresh, sync runs, accounts, balances, transactions and the change feed) answer `409 connection_not_active`.
@@ -560,8 +557,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_connection_deletion import BankConnectionDeletion
+
         return cast(
-            "BankConnectionDeletion",
+            "_types.BankConnectionDeletion",
             self._client.request(
                 "delete",
                 "/v3/bank/connections/{id}/",
@@ -586,7 +585,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankSyncCompleted | BankRefreshAccepted:
+    ) -> _types.BankSyncCompleted | _types.BankRefreshAccepted:
         """Refresh a bank connection.
 
         Syncs now: reads the bank for new data at any moment. Answers `202` with the `sync_id`; if a sync is already running you get that same `sync_id`, not a second job. With `"wait": true` in the body, or the header `Prefer: wait=<seconds>` (up to 25), the call holds for up to 25 seconds and answers `200` with the finished sync (`outcome`, the per-account counts and `balances_changed`), so one request returns fresh data. If the bank has not answered in that time it answers `202`: read the sync with `get_sync_run` using the `sync_id`, or subscribe to `bank.sync.completed`. `bank.data.updated` follows only when the sync stores changes.
@@ -616,8 +615,11 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_refresh_accepted import BankRefreshAccepted
+        from didit.types.components.bank_sync_completed import BankSyncCompleted
+
         return cast(
-            "BankSyncCompleted | BankRefreshAccepted",
+            "_types.BankSyncCompleted | _types.BankRefreshAccepted",
             self._client.request(
                 "post",
                 "/v3/bank/connections/{id}/refresh/",
@@ -643,7 +645,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankSyncRunList:
+    ) -> _types.BankSyncRunList:
         """List sync runs.
 
         Lists what each sync of a connection did, newest first, per account and resource.
@@ -661,8 +663,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_sync_run_list import BankSyncRunList
+
         return cast(
-            "BankSyncRunList",
+            "_types.BankSyncRunList",
             self._client.request(
                 "get",
                 "/v3/bank/connections/{id}/sync-runs/",
@@ -686,7 +690,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankSyncRun:
+    ) -> _types.BankSyncRun:
         """Get a sync run.
 
         Returns one sync run with its results per account and resource.
@@ -703,8 +707,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_sync_run import BankSyncRun
+
         return cast(
-            "BankSyncRun",
+            "_types.BankSyncRun",
             self._client.request(
                 "get",
                 "/v3/bank/connections/{id}/sync-runs/{sync_id}/",
@@ -732,7 +738,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankLink:
+    ) -> _types.BankLink:
         """Renew a bank connection.
 
         Creates a renew link for this connection, a shortcut for `create_link` with `mode: renew`. The connection id and every account id stay the same.
@@ -762,8 +768,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_link import BankLink
+
         return cast(
-            "BankLink",
+            "_types.BankLink",
             self._client.request(
                 "post",
                 "/v3/bank/connections/{id}/renew/",
@@ -794,7 +802,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankConnection:
+    ) -> _types.BankConnection:
         """Revoke a bank connection.
 
         Stops access to the bank. Bank fetches stop the moment you ask, even while the bank's confirmation is pending: the consent reads `revocation_pending`, then `revoked` once the bank confirms access is terminated, or `revocation_failed` while the call is retried automatically. `consent.ended_by` is `customer`. Until the bank confirms, `status` keeps its value and `status_reason` is `null`; once `status` is `revoked`, `status_reason` is `revoked_by_customer`.
@@ -815,8 +823,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_connection import BankConnection
+
         return cast(
-            "BankConnection",
+            "_types.BankConnection",
             self._client.request(
                 "post",
                 "/v3/bank/connections/{id}/revoke/",
@@ -840,7 +850,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankManageLink:
+    ) -> _types.BankManageLink:
         """Create a manage link.
 
         On your server, verify that the connection belongs to the signed-in user before you request a manage link. Open the single-use URL immediately. It bypasses identity proof and expires in 15 minutes. Never email or log it. Retrying the same operation with the same `Idempotency-Key` and the same credential within 24 hours returns the original URL. The replay does not survive deleting the connection: that retry answers `409 idempotency_key_forgotten`. Use a new key to issue a fresh link after use or expiry.
@@ -859,8 +869,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_manage_link import BankManageLink
+
         return cast(
-            "BankManageLink",
+            "_types.BankManageLink",
             self._client.request(
                 "post",
                 "/v3/bank/connections/{id}/manage-link/",
@@ -902,7 +914,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankConnection:
+    ) -> _types.BankConnection:
         """Simulate a bank connection event (sandbox).
 
         Moves a sandbox connection through time without waiting: new transactions, a pending row that posts, a consent that is about to end or has ended, a revocation, a failing sync, a duplicate webhook or a used-up refresh allowance. It uses the real sync engine and the real webhooks, so `bank.*` deliveries, the change feed and `sync` behave as they do for a real bank. Answers the connection as `get_connection` would.
@@ -939,8 +951,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_connection import BankConnection
+
         return cast(
-            "BankConnection",
+            "_types.BankConnection",
             self._client.request(
                 "post",
                 "/v3/bank/connections/{id}/simulate/",
@@ -966,7 +980,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankAccountList:
+    ) -> _types.BankAccountList:
         """List accounts of a connection.
 
         Lists every account of the connection, oldest first, with full identifiers and holders. A read never bills.
@@ -984,8 +998,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_account_list import BankAccountList
+
         return cast(
-            "BankAccountList",
+            "_types.BankAccountList",
             self._client.request(
                 "get",
                 "/v3/bank/connections/{id}/accounts/",
@@ -1008,7 +1024,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankAccount:
+    ) -> _types.BankAccount:
         """Get an account.
 
         Returns one account with full identifiers, holders, sync state and `history_coverage`, which says what the bank delivered of the history you asked for. `sync.last_synced_at` is when the data was fetched from the bank, not when you read it.
@@ -1024,8 +1040,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_account import BankAccount
+
         return cast(
-            "BankAccount",
+            "_types.BankAccount",
             self._client.request(
                 "get",
                 "/v3/bank/accounts/{account_id}/",
@@ -1047,7 +1065,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankBalances:
+    ) -> _types.BankBalances:
         """Get account balances.
 
         Returns the typed balances of an account with their reference dates and nullable top-level `last_synced_at` fetch timestamp (`null` when no balance has been fetched yet). Balances are replaced at each sync in the UK and Europe; in the United States, balances are fetched only when you call an optional paid on-demand refresh (`refresh_connection`, when `balances` is in `scopes_granted`).
@@ -1063,8 +1081,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_balances import BankBalances
+
         return cast(
-            "BankBalances",
+            "_types.BankBalances",
             self._client.request(
                 "get",
                 "/v3/bank/accounts/{account_id}/balances/",
@@ -1091,7 +1111,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankTransactionPage:
+    ) -> _types.BankTransactionPage:
         """List account transactions.
 
         Date-range read of an account's transactions, sorted by `effective_date` descending, then `id` descending, in pages of up to 500. `date_from` and `date_to` are calendar dates, inclusive, in the bank's own time zone with nothing converted. They apply to `effective_date`: for a booked transaction its booking date, else its value date, else the date it was first seen; for a pending one its transaction date, else the date it was first seen. By default `date_from` is the start of the stored history and `date_to` has no upper bound, and booked and pending are both returned.
@@ -1116,8 +1136,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_transaction_page import BankTransactionPage
+
         return cast(
-            "BankTransactionPage",
+            "_types.BankTransactionPage",
             self._client.request(
                 "get",
                 "/v3/bank/accounts/{account_id}/transactions/",
@@ -1149,7 +1171,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankTransactionChanges:
+    ) -> _types.BankTransactionChanges:
         """Sync transactions (change feed).
 
         Returns what changed in a connection's transactions since a `cursor`: `added`, `modified` and `removed` (with a `reason`), across all its accounts. An empty cursor returns every current transaction as `added` and sets `reset: true`: replace your copy with it instead of adding to it.
@@ -1172,8 +1194,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_transaction_changes import BankTransactionChanges
+
         return cast(
-            "BankTransactionChanges",
+            "_types.BankTransactionChanges",
             self._client.request(
                 "get",
                 "/v3/bank/connections/{id}/transactions/sync/",
@@ -1201,7 +1225,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankInstitutionList:
+    ) -> _types.BankInstitutionList:
         """List institutions.
 
         Lists the banks per country with their capabilities: segments, access modes, the longest consent and deepest history the bank offers, whether it reports pending transactions, which transaction fields it is known to send, and how the person signs in. Values come from observed data, refreshed daily; a value never observed is `null`. The same data feeds the bank picker, so use it to know what to expect before you create a link. `access` lists `ongoing` only where ongoing access is available.
@@ -1226,8 +1250,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_institution_list import BankInstitutionList
+
         return cast(
-            "BankInstitutionList",
+            "_types.BankInstitutionList",
             self._client.request(
                 "get",
                 "/v3/bank/institutions/",
@@ -1256,7 +1282,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankInstitution:
+    ) -> _types.BankInstitution:
         """Get an institution.
 
         Returns one bank with its capabilities. The id is Didit's slug, as listed by `list_institutions`.
@@ -1272,8 +1298,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_institution import BankInstitution
+
         return cast(
-            "BankInstitution",
+            "_types.BankInstitution",
             self._client.request(
                 "get",
                 "/v3/bank/institutions/{id}/",
@@ -1294,7 +1322,7 @@ class Bank(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankCoverage:
+    ) -> _types.BankCoverage:
         """Get bank data coverage.
 
         Returns one entry per country: whether bank sign-in and the account check are available, and whether ongoing access is available, with how many banks offer it, the longest consent and deepest history any of them allows, and whether business accounts are supported. Ongoing access is counted only where a bank is switched on for it. Use it to decide which countries to offer; use `list_institutions` for a single bank.
@@ -1309,8 +1337,10 @@ class Bank(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_coverage import BankCoverage
+
         return cast(
-            "BankCoverage",
+            "_types.BankCoverage",
             self._client.request(
                 "get",
                 "/v3/bank/coverage/",
@@ -1353,7 +1383,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankAccountCheckResponse:
+    ) -> _types.BankAccountCheckResponse:
         """Check a bank account.
 
         Check that a bank account belongs to the person or company you name, before you send money to it. No session and no sign-in: send the name and the account, read the result. It is the [account check](/core-technology/bank-verification/account-check) of the Bank Verification step, run from your backend.
@@ -1384,8 +1414,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_account_check_response import BankAccountCheckResponse
+
         return cast(
-            "BankAccountCheckResponse",
+            "_types.BankAccountCheckResponse",
             await self._client.request(
                 "post",
                 "/v3/bank/account-check/",
@@ -1438,7 +1470,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankLink:
+    ) -> _types.BankLink:
         """Create a bank link.
 
         Creates a Bank Link: one run of the flow in which a person connects a bank, or renews a connection. Send the person to `url`. The `client_token` is for Didit's embedded Bank Link, which is not released yet: open the `url` today. A completed link yields a connection.
@@ -1483,8 +1515,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_link import BankLink
+
         return cast(
-            "BankLink",
+            "_types.BankLink",
             await self._client.request(
                 "post",
                 "/v3/bank/links/",
@@ -1531,7 +1565,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankLink:
+    ) -> _types.BankLink:
         """Get a bank link.
 
         Returns the status of a link and, once it is `completed`, its `connection_id` and `check_id`. This is the authoritative answer: call it from your server after the browser reports success, or on the `bank.link.completed` webhook.
@@ -1549,8 +1583,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_link import BankLink
+
         return cast(
-            "BankLink",
+            "_types.BankLink",
             await self._client.request(
                 "get",
                 "/v3/bank/links/{id}/",
@@ -1573,7 +1609,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankLink:
+    ) -> _types.BankLink:
         """Cancel a bank link.
 
         Cancels a link that is not completed yet; its url and token stop working. Cancelling a link that is already cancelled, expired, failed or completed answers `200` and returns it unchanged, so it is safe to repeat. A completed link keeps its connection. On a link created with `allow_multiple_institutions` that already connected at least one bank, cancelling, expiring or failing it completes it instead (`status` `completed`, `bank.link.completed`, `connection_ids` of the banks already connected): what the person shared is never undone.
@@ -1588,8 +1624,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_link import BankLink
+
         return cast(
-            "BankLink",
+            "_types.BankLink",
             await self._client.request(
                 "post",
                 "/v3/bank/links/{id}/cancel/",
@@ -1647,7 +1685,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankLink:
+    ) -> _types.BankLink:
         """Simulate a bank link (sandbox).
 
         Finishes a link of your sandbox application in one call, as if the person had gone through the Didit Test Bank: you choose the Test Bank customer (`persona`) and how the link ends (`outcome`). The link goes through the same completion code as a real bank sign-in, so the connection, its accounts, the first sync and the `bank.*` webhooks happen exactly as they would for a real person. Answers the link, so read `status`, `connection_id` and `connection_ids`.
@@ -1671,8 +1709,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_link import BankLink
+
         return cast(
-            "BankLink",
+            "_types.BankLink",
             await self._client.request(
                 "post",
                 "/v3/bank/links/{id}/simulate/",
@@ -1709,7 +1749,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankConnectionList:
+    ) -> _types.BankConnectionList:
         """List bank connections.
 
         Lists the connections of your application, newest first, with cursor pagination. All filters apply inside your application and environment.
@@ -1738,8 +1778,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_connection_list import BankConnectionList
+
         return cast(
-            "BankConnectionList",
+            "_types.BankConnectionList",
             await self._client.request(
                 "get",
                 "/v3/bank/connections/",
@@ -1772,7 +1814,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankConnection:
+    ) -> _types.BankConnection:
         """Get a bank connection.
 
         Returns the connection with its consent, sync state and a summary of each account. Read the data itself with the accounts, balances and transactions operations. A connection that was deleted reads as a minimal record: its id, `status: deleted`, the reason, its dates and its `erasure` status, and no accounts, balances, transactions, consent or sync data.
@@ -1788,8 +1830,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_connection import BankConnection
+
         return cast(
-            "BankConnection",
+            "_types.BankConnection",
             await self._client.request(
                 "get",
                 "/v3/bank/connections/{id}/",
@@ -1812,7 +1856,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankConnectionDeletion:
+    ) -> _types.BankConnectionDeletion:
         """Delete a bank connection.
 
         Deletes the connection's bank data and stops access at the bank. Deletion is immediate and irreversible: when the call returns, the connection's accounts, balances, transactions, sync history, consent records and ownership results are deleted, and its data operations (refresh, sync runs, accounts, balances, transactions and the change feed) answer `409 connection_not_active`.
@@ -1833,8 +1877,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_connection_deletion import BankConnectionDeletion
+
         return cast(
-            "BankConnectionDeletion",
+            "_types.BankConnectionDeletion",
             await self._client.request(
                 "delete",
                 "/v3/bank/connections/{id}/",
@@ -1859,7 +1905,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankSyncCompleted | BankRefreshAccepted:
+    ) -> _types.BankSyncCompleted | _types.BankRefreshAccepted:
         """Refresh a bank connection.
 
         Syncs now: reads the bank for new data at any moment. Answers `202` with the `sync_id`; if a sync is already running you get that same `sync_id`, not a second job. With `"wait": true` in the body, or the header `Prefer: wait=<seconds>` (up to 25), the call holds for up to 25 seconds and answers `200` with the finished sync (`outcome`, the per-account counts and `balances_changed`), so one request returns fresh data. If the bank has not answered in that time it answers `202`: read the sync with `get_sync_run` using the `sync_id`, or subscribe to `bank.sync.completed`. `bank.data.updated` follows only when the sync stores changes.
@@ -1889,8 +1935,11 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_refresh_accepted import BankRefreshAccepted
+        from didit.types.components.bank_sync_completed import BankSyncCompleted
+
         return cast(
-            "BankSyncCompleted | BankRefreshAccepted",
+            "_types.BankSyncCompleted | _types.BankRefreshAccepted",
             await self._client.request(
                 "post",
                 "/v3/bank/connections/{id}/refresh/",
@@ -1916,7 +1965,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankSyncRunList:
+    ) -> _types.BankSyncRunList:
         """List sync runs.
 
         Lists what each sync of a connection did, newest first, per account and resource.
@@ -1934,8 +1983,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_sync_run_list import BankSyncRunList
+
         return cast(
-            "BankSyncRunList",
+            "_types.BankSyncRunList",
             await self._client.request(
                 "get",
                 "/v3/bank/connections/{id}/sync-runs/",
@@ -1959,7 +2010,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankSyncRun:
+    ) -> _types.BankSyncRun:
         """Get a sync run.
 
         Returns one sync run with its results per account and resource.
@@ -1976,8 +2027,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_sync_run import BankSyncRun
+
         return cast(
-            "BankSyncRun",
+            "_types.BankSyncRun",
             await self._client.request(
                 "get",
                 "/v3/bank/connections/{id}/sync-runs/{sync_id}/",
@@ -2005,7 +2058,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankLink:
+    ) -> _types.BankLink:
         """Renew a bank connection.
 
         Creates a renew link for this connection, a shortcut for `create_link` with `mode: renew`. The connection id and every account id stay the same.
@@ -2035,8 +2088,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_link import BankLink
+
         return cast(
-            "BankLink",
+            "_types.BankLink",
             await self._client.request(
                 "post",
                 "/v3/bank/connections/{id}/renew/",
@@ -2067,7 +2122,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankConnection:
+    ) -> _types.BankConnection:
         """Revoke a bank connection.
 
         Stops access to the bank. Bank fetches stop the moment you ask, even while the bank's confirmation is pending: the consent reads `revocation_pending`, then `revoked` once the bank confirms access is terminated, or `revocation_failed` while the call is retried automatically. `consent.ended_by` is `customer`. Until the bank confirms, `status` keeps its value and `status_reason` is `null`; once `status` is `revoked`, `status_reason` is `revoked_by_customer`.
@@ -2088,8 +2143,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_connection import BankConnection
+
         return cast(
-            "BankConnection",
+            "_types.BankConnection",
             await self._client.request(
                 "post",
                 "/v3/bank/connections/{id}/revoke/",
@@ -2113,7 +2170,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankManageLink:
+    ) -> _types.BankManageLink:
         """Create a manage link.
 
         On your server, verify that the connection belongs to the signed-in user before you request a manage link. Open the single-use URL immediately. It bypasses identity proof and expires in 15 minutes. Never email or log it. Retrying the same operation with the same `Idempotency-Key` and the same credential within 24 hours returns the original URL. The replay does not survive deleting the connection: that retry answers `409 idempotency_key_forgotten`. Use a new key to issue a fresh link after use or expiry.
@@ -2132,8 +2189,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_manage_link import BankManageLink
+
         return cast(
-            "BankManageLink",
+            "_types.BankManageLink",
             await self._client.request(
                 "post",
                 "/v3/bank/connections/{id}/manage-link/",
@@ -2175,7 +2234,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankConnection:
+    ) -> _types.BankConnection:
         """Simulate a bank connection event (sandbox).
 
         Moves a sandbox connection through time without waiting: new transactions, a pending row that posts, a consent that is about to end or has ended, a revocation, a failing sync, a duplicate webhook or a used-up refresh allowance. It uses the real sync engine and the real webhooks, so `bank.*` deliveries, the change feed and `sync` behave as they do for a real bank. Answers the connection as `get_connection` would.
@@ -2212,8 +2271,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_connection import BankConnection
+
         return cast(
-            "BankConnection",
+            "_types.BankConnection",
             await self._client.request(
                 "post",
                 "/v3/bank/connections/{id}/simulate/",
@@ -2239,7 +2300,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankAccountList:
+    ) -> _types.BankAccountList:
         """List accounts of a connection.
 
         Lists every account of the connection, oldest first, with full identifiers and holders. A read never bills.
@@ -2257,8 +2318,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_account_list import BankAccountList
+
         return cast(
-            "BankAccountList",
+            "_types.BankAccountList",
             await self._client.request(
                 "get",
                 "/v3/bank/connections/{id}/accounts/",
@@ -2281,7 +2344,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankAccount:
+    ) -> _types.BankAccount:
         """Get an account.
 
         Returns one account with full identifiers, holders, sync state and `history_coverage`, which says what the bank delivered of the history you asked for. `sync.last_synced_at` is when the data was fetched from the bank, not when you read it.
@@ -2297,8 +2360,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_account import BankAccount
+
         return cast(
-            "BankAccount",
+            "_types.BankAccount",
             await self._client.request(
                 "get",
                 "/v3/bank/accounts/{account_id}/",
@@ -2320,7 +2385,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankBalances:
+    ) -> _types.BankBalances:
         """Get account balances.
 
         Returns the typed balances of an account with their reference dates and nullable top-level `last_synced_at` fetch timestamp (`null` when no balance has been fetched yet). Balances are replaced at each sync in the UK and Europe; in the United States, balances are fetched only when you call an optional paid on-demand refresh (`refresh_connection`, when `balances` is in `scopes_granted`).
@@ -2336,8 +2401,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_balances import BankBalances
+
         return cast(
-            "BankBalances",
+            "_types.BankBalances",
             await self._client.request(
                 "get",
                 "/v3/bank/accounts/{account_id}/balances/",
@@ -2364,7 +2431,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankTransactionPage:
+    ) -> _types.BankTransactionPage:
         """List account transactions.
 
         Date-range read of an account's transactions, sorted by `effective_date` descending, then `id` descending, in pages of up to 500. `date_from` and `date_to` are calendar dates, inclusive, in the bank's own time zone with nothing converted. They apply to `effective_date`: for a booked transaction its booking date, else its value date, else the date it was first seen; for a pending one its transaction date, else the date it was first seen. By default `date_from` is the start of the stored history and `date_to` has no upper bound, and booked and pending are both returned.
@@ -2389,8 +2456,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_transaction_page import BankTransactionPage
+
         return cast(
-            "BankTransactionPage",
+            "_types.BankTransactionPage",
             await self._client.request(
                 "get",
                 "/v3/bank/accounts/{account_id}/transactions/",
@@ -2422,7 +2491,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankTransactionChanges:
+    ) -> _types.BankTransactionChanges:
         """Sync transactions (change feed).
 
         Returns what changed in a connection's transactions since a `cursor`: `added`, `modified` and `removed` (with a `reason`), across all its accounts. An empty cursor returns every current transaction as `added` and sets `reset: true`: replace your copy with it instead of adding to it.
@@ -2445,8 +2514,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_transaction_changes import BankTransactionChanges
+
         return cast(
-            "BankTransactionChanges",
+            "_types.BankTransactionChanges",
             await self._client.request(
                 "get",
                 "/v3/bank/connections/{id}/transactions/sync/",
@@ -2474,7 +2545,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankInstitutionList:
+    ) -> _types.BankInstitutionList:
         """List institutions.
 
         Lists the banks per country with their capabilities: segments, access modes, the longest consent and deepest history the bank offers, whether it reports pending transactions, which transaction fields it is known to send, and how the person signs in. Values come from observed data, refreshed daily; a value never observed is `null`. The same data feeds the bank picker, so use it to know what to expect before you create a link. `access` lists `ongoing` only where ongoing access is available.
@@ -2499,8 +2570,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_institution_list import BankInstitutionList
+
         return cast(
-            "BankInstitutionList",
+            "_types.BankInstitutionList",
             await self._client.request(
                 "get",
                 "/v3/bank/institutions/",
@@ -2529,7 +2602,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankInstitution:
+    ) -> _types.BankInstitution:
         """Get an institution.
 
         Returns one bank with its capabilities. The id is Didit's slug, as listed by `list_institutions`.
@@ -2545,8 +2618,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_institution import BankInstitution
+
         return cast(
-            "BankInstitution",
+            "_types.BankInstitution",
             await self._client.request(
                 "get",
                 "/v3/bank/institutions/{id}/",
@@ -2567,7 +2642,7 @@ class AsyncBank(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankCoverage:
+    ) -> _types.BankCoverage:
         """Get bank data coverage.
 
         Returns one entry per country: whether bank sign-in and the account check are available, and whether ongoing access is available, with how many banks offer it, the longest consent and deepest history any of them allows, and whether business accounts are supported. Ongoing access is counted only where a bank is switched on for it. Use it to decide which countries to offer; use `list_institutions` for a single bank.
@@ -2582,8 +2657,10 @@ class AsyncBank(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_coverage import BankCoverage
+
         return cast(
-            "BankCoverage",
+            "_types.BankCoverage",
             await self._client.request(
                 "get",
                 "/v3/bank/coverage/",

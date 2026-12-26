@@ -9,6 +9,7 @@ from typing import Literal, Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -21,8 +22,6 @@ from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
 from didit.types.cases.regulatory_reports.create_params import (
     CasesRegulatoryReportsCreateParamsNarrative,
 )
-from didit.types.components.regulatory_report_detail import RegulatoryReportDetail
-from didit.types.components.regulatory_report_list import RegulatoryReportList
 
 __all__ = [
     "CasesRegulatoryReports",
@@ -60,7 +59,7 @@ class CasesRegulatoryReports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[RegulatoryReportDetail]:
+    ) -> SyncPage[_types.RegulatoryReportDetail]:
         """List reports for case.
 
         List FIU reports generated for the case.
@@ -76,8 +75,11 @@ class CasesRegulatoryReports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.regulatory_report_detail import RegulatoryReportDetail
+        from didit.types.components.regulatory_report_list import RegulatoryReportList
+
         return cast(
-            "SyncPage[RegulatoryReportDetail]",
+            "SyncPage[_types.RegulatoryReportDetail]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/regulatory-reports/",
@@ -124,7 +126,7 @@ class CasesRegulatoryReports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RegulatoryReportDetail:
+    ) -> _types.RegulatoryReportDetail:
         """Create report from case.
 
         Create a draft FIU report for the case: DRAFT status, auto-populated from the optional template plus the case's subject, linked transactions, and narrative. Validate then finalize to produce the goAML XML and PDF. FFR (Confirmed Name Match Report, formerly the Funds Freeze Report) and PNMR (Partial Name Match Report) are activity reports: they report the case's subject, not transactions, so a draft links no transactions by default and the narrative, reason and action are written from the sanctions matches on the case's AML screenings.
@@ -158,8 +160,10 @@ class CasesRegulatoryReports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.regulatory_report_detail import RegulatoryReportDetail
+
         return cast(
-            "RegulatoryReportDetail",
+            "_types.RegulatoryReportDetail",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/regulatory-reports/",
@@ -223,7 +227,7 @@ class AsyncCasesRegulatoryReports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[RegulatoryReportDetail]:
+    ) -> AsyncPaginator[_types.RegulatoryReportDetail]:
         """List reports for case.
 
         List FIU reports generated for the case.
@@ -239,8 +243,11 @@ class AsyncCasesRegulatoryReports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.regulatory_report_detail import RegulatoryReportDetail
+        from didit.types.components.regulatory_report_list import RegulatoryReportList
+
         return cast(
-            "AsyncPaginator[RegulatoryReportDetail]",
+            "AsyncPaginator[_types.RegulatoryReportDetail]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/regulatory-reports/",
@@ -287,7 +294,7 @@ class AsyncCasesRegulatoryReports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> RegulatoryReportDetail:
+    ) -> _types.RegulatoryReportDetail:
         """Create report from case.
 
         Create a draft FIU report for the case: DRAFT status, auto-populated from the optional template plus the case's subject, linked transactions, and narrative. Validate then finalize to produce the goAML XML and PDF. FFR (Confirmed Name Match Report, formerly the Funds Freeze Report) and PNMR (Partial Name Match Report) are activity reports: they report the case's subject, not transactions, so a draft links no transactions by default and the narrative, reason and action are written from the sanctions matches on the case's AML screenings.
@@ -321,8 +328,10 @@ class AsyncCasesRegulatoryReports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.regulatory_report_detail import RegulatoryReportDetail
+
         return cast(
-            "RegulatoryReportDetail",
+            "_types.RegulatoryReportDetail",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/regulatory-reports/",

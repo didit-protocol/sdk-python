@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,8 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.phone_silent_coverage import PhoneSilentCoverage
-from didit.types.components.phone_silent_eligibility import PhoneSilentEligibility
 
 if TYPE_CHECKING:
     from didit.resources.phone.silent.registrations import (
@@ -71,7 +70,7 @@ class PhoneSilent(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSilentCoverage:
+    ) -> _types.PhoneSilentCoverage:
         """List where silent verification runs.
 
         Where silent verification runs: every country where at least one mobile network can run the check, and per country the networks that can. Read this instead of hardcoding a list, because coverage grows as networks approve the feature.
@@ -95,8 +94,10 @@ class PhoneSilent(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_silent_coverage import PhoneSilentCoverage
+
         return cast(
-            "PhoneSilentCoverage",
+            "_types.PhoneSilentCoverage",
             self._client.request(
                 "get",
                 "/v3/phone/silent/coverage/",
@@ -120,7 +121,7 @@ class PhoneSilent(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSilentEligibility:
+    ) -> _types.PhoneSilentEligibility:
         """Check silent eligibility before you start.
 
         Whether a silent check can run for one number now, so you can decide whether to offer it before you start a verification. `eligible` is the answer and, when it is `false`, `reason` says why: `unsupported_network` (the number's mobile network cannot run the check), `not_mobile_data` (the device is not on mobile data) or `country_not_covered` (silent verification does not run in the number's country).
@@ -146,8 +147,10 @@ class PhoneSilent(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_silent_eligibility import PhoneSilentEligibility
+
         return cast(
-            "PhoneSilentEligibility",
+            "_types.PhoneSilentEligibility",
             self._client.request(
                 "post",
                 "/v3/phone/silent/eligibility/",
@@ -195,7 +198,7 @@ class AsyncPhoneSilent(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSilentCoverage:
+    ) -> _types.PhoneSilentCoverage:
         """List where silent verification runs.
 
         Where silent verification runs: every country where at least one mobile network can run the check, and per country the networks that can. Read this instead of hardcoding a list, because coverage grows as networks approve the feature.
@@ -219,8 +222,10 @@ class AsyncPhoneSilent(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_silent_coverage import PhoneSilentCoverage
+
         return cast(
-            "PhoneSilentCoverage",
+            "_types.PhoneSilentCoverage",
             await self._client.request(
                 "get",
                 "/v3/phone/silent/coverage/",
@@ -244,7 +249,7 @@ class AsyncPhoneSilent(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSilentEligibility:
+    ) -> _types.PhoneSilentEligibility:
         """Check silent eligibility before you start.
 
         Whether a silent check can run for one number now, so you can decide whether to offer it before you start a verification. `eligible` is the answer and, when it is `false`, `reason` says why: `unsupported_network` (the number's mobile network cannot run the check), `not_mobile_data` (the device is not on mobile data) or `country_not_covered` (silent verification does not run in the number's country).
@@ -270,8 +275,10 @@ class AsyncPhoneSilent(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_silent_eligibility import PhoneSilentEligibility
+
         return cast(
-            "PhoneSilentEligibility",
+            "_types.PhoneSilentEligibility",
             await self._client.request(
                 "post",
                 "/v3/phone/silent/eligibility/",

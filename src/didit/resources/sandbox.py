@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.sandbox_scenario_catalog import SandboxScenarioCatalog
 
 __all__ = [
     "Sandbox",
@@ -51,7 +51,7 @@ class Sandbox(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SandboxScenarioCatalog:
+    ) -> _types.SandboxScenarioCatalog:
         """List sandbox scenarios and Test VASP metadata.
 
         Read the sandbox catalog Didit serves for testing. Authenticate with your application's API key or access token; a sandbox session's `Session-Token` also reads it, narrowed to the scenarios that session's workflow can produce. A scoped API key needs the Sessions Read permission (Sessions Write includes read). Workflow and approved-only limits do not narrow the catalog, which holds no session data, and still apply on every session endpoint. `scenarios`, `magic_values`, `risk_cases`, `sample_identity` and `delivery_conventions` describe the mocked session outcomes and the values that trigger them. `fraud_attempt_samples` lists synthetic fraud-attempt files for anti-fraud pilots (a printed copy, a screen-replay photo and a short screen-replay recording): download each from its `download_path` with the same credential and pair it with one of its `scenarios`. Sandbox simulates the document liveness score, so the scenario (or the `SANDBOX_OCR_PRINTED_COPY` or `SANDBOX_OCR_SCREEN_REPLAY` magic value in `expected_details.first_name`) decides the outcome, not the captured image. `travel_rule` is the Didit Test VASP: its identity, the `routes` it answers over, and each scenario's own `route`. Every Test VASP exchange runs in process inside Didit, so `TEST_VASP` is not a live network or email transport and no real VASP is contacted. Pick a Travel Rule scenario by its beneficiary wallet address or by a beneficiary name of the form `Didit Test VASP <suffix>`. See [Travel Rule sandbox testing](/transaction-monitoring/travel-rule-sandbox).
@@ -64,8 +64,10 @@ class Sandbox(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.sandbox_scenario_catalog import SandboxScenarioCatalog
+
         return cast(
-            "SandboxScenarioCatalog",
+            "_types.SandboxScenarioCatalog",
             self._client.request(
                 "get",
                 "/v1/sandbox/scenarios/",
@@ -140,7 +142,7 @@ class AsyncSandbox(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SandboxScenarioCatalog:
+    ) -> _types.SandboxScenarioCatalog:
         """List sandbox scenarios and Test VASP metadata.
 
         Read the sandbox catalog Didit serves for testing. Authenticate with your application's API key or access token; a sandbox session's `Session-Token` also reads it, narrowed to the scenarios that session's workflow can produce. A scoped API key needs the Sessions Read permission (Sessions Write includes read). Workflow and approved-only limits do not narrow the catalog, which holds no session data, and still apply on every session endpoint. `scenarios`, `magic_values`, `risk_cases`, `sample_identity` and `delivery_conventions` describe the mocked session outcomes and the values that trigger them. `fraud_attempt_samples` lists synthetic fraud-attempt files for anti-fraud pilots (a printed copy, a screen-replay photo and a short screen-replay recording): download each from its `download_path` with the same credential and pair it with one of its `scenarios`. Sandbox simulates the document liveness score, so the scenario (or the `SANDBOX_OCR_PRINTED_COPY` or `SANDBOX_OCR_SCREEN_REPLAY` magic value in `expected_details.first_name`) decides the outcome, not the captured image. `travel_rule` is the Didit Test VASP: its identity, the `routes` it answers over, and each scenario's own `route`. Every Test VASP exchange runs in process inside Didit, so `TEST_VASP` is not a live network or email transport and no real VASP is contacted. Pick a Travel Rule scenario by its beneficiary wallet address or by a beneficiary name of the form `Didit Test VASP <suffix>`. See [Travel Rule sandbox testing](/transaction-monitoring/travel-rule-sandbox).
@@ -153,8 +155,10 @@ class AsyncSandbox(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.sandbox_scenario_catalog import SandboxScenarioCatalog
+
         return cast(
-            "SandboxScenarioCatalog",
+            "_types.SandboxScenarioCatalog",
             await self._client.request(
                 "get",
                 "/v1/sandbox/scenarios/",

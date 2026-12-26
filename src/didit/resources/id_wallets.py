@@ -8,6 +8,7 @@ from typing import Mapping, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -80,12 +81,6 @@ from didit.types.components.digital_id_wallet_api_smart_id_wallet_verification_s
 from didit.types.components.digital_id_wallet_api_uae_pass_wallet_verification_start_country_enum import (
     DigitalIdWalletApiUaePassWalletVerificationStartCountryEnum,
 )
-from didit.types.components.digital_id_wallet_api_wallet_catalog_response import (
-    DigitalIdWalletApiWalletCatalogResponse,
-)
-from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
-    DigitalIdWalletApiWalletVerificationResponse,
-)
 
 __all__ = [
     "IdWallets",
@@ -120,7 +115,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletCatalogResponse:
+    ) -> _types.DigitalIdWalletApiWalletCatalogResponse:
         """List Digital ID wallets.
 
         Every Digital ID wallet with its start endpoint, countries, required fields and whether this application can start it in this environment now. Listed does not mean live.
@@ -133,8 +128,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_catalog_response import (
+            DigitalIdWalletApiWalletCatalogResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletCatalogResponse",
+            "_types.DigitalIdWalletApiWalletCatalogResponse",
             self._client.request(
                 "get",
                 "/v3/id-verification/wallets/",
@@ -155,7 +154,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Get a wallet verification.
 
         Status and result of a wallet verification: the normalized identity and the wallet's own attributes once verified, the error code once declined, the next action while pending. A verification past expires_at is decided timeout.
@@ -169,8 +168,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "get",
                 "/v3/id-verification/wallets/verifications/{request_id}/",
@@ -193,7 +196,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Poll a wallet verification.
 
         Smart-ID and Mobile-ID: ask the provider whether the user confirmed, refused or let the prompt lapse, and verify the signed identity when they confirmed. Redirect wallets complete through the user's browser, so for them this only reads the verification back. Answers the verification as it is afterwards.
@@ -208,8 +211,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/verifications/{request_id}/poll/",
@@ -233,7 +240,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Cancel a wallet verification.
 
         Withdraw a pending verification: it is declined as cancelled and never billed. A decided one is returned unchanged. Smart-ID and Mobile-ID: a cancel that arrives while a poll is checking the sign-in waits a few seconds for that poll, then declines it, or returns it verified if the user had already confirmed. A verification the user is completing right now cannot be cancelled (409 verification_in_progress with Retry-After): retry after that many seconds to read its outcome.
@@ -248,8 +255,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/verifications/{request_id}/cancel/",
@@ -278,7 +289,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start MitID verification.
 
         Start a MitID sign-in (Danish Agency for Digital Government; DNK) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -298,8 +309,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/mitid/",
@@ -335,7 +350,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start BankID (SWE) verification.
 
         Start a BankID (SWE) sign-in (Finansiell ID-Teknik / bank consortium; SWE) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -355,8 +370,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/bankid-se/",
@@ -392,7 +411,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start BankID (NOR) verification.
 
         Start a BankID (NOR) sign-in (BankID BankAxept AS; NOR) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -412,8 +431,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/bankid-no/",
@@ -449,7 +472,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Vipps verification.
 
         Start a Vipps sign-in (Vipps MobilePay / BankID NO; NOR) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -469,8 +492,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/vipps/",
@@ -506,7 +533,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Buypass ID verification.
 
         Start a Buypass ID sign-in (Buypass AS; NOR) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -526,8 +553,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/buypass/",
@@ -563,7 +594,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start itsme verification.
 
         Start a itsme sign-in (Belgian Mobile ID; BEL, LUX, NLD) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -583,8 +614,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/itsme/",
@@ -620,7 +655,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start iDIN verification.
 
         Start a iDIN sign-in (Dutch banks (Currence iDIN); NLD) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -640,8 +675,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/idin/",
@@ -677,7 +716,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Finnish Trust Network verification.
 
         Start a Finnish Trust Network sign-in (Finnish banks and mobile operators (FTN); FIN) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -697,8 +736,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/ftn/",
@@ -735,7 +778,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Personalausweis verification.
 
         Start a Personalausweis sign-in (Bundesministerium des Innern (eID); DEU) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -755,8 +798,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/personalausweis/",
@@ -792,7 +839,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Freja eID verification.
 
         Start a Freja eID sign-in (Freja eID Group; SWE) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -812,8 +859,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/frejaid/",
@@ -849,7 +900,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start UAE PASS verification.
 
         Start a UAE PASS sign-in (UAE Digital Government Authority; ARE) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider. Requires onboarding: UAE PASS signs people in with your own UAE PASS service provider account, which Didit sets up for you; until it is active this endpoint answers 403 wallet_unavailable (sandbox applications are not affected).
@@ -869,8 +920,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/uae-pass/",
@@ -906,7 +961,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start gov.br verification.
 
         Start a gov.br sign-in (Governo Federal do Brasil; BRA) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -926,8 +981,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/govbr/",
@@ -963,7 +1022,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start OneID verification.
 
         Start a OneID sign-in (OneID (UK bank-verified identity); GBR) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -983,8 +1042,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/oneid/",
@@ -1020,7 +1083,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start GOV.UK Wallet verification.
 
         Start a GOV.UK Wallet sign-in (UK Government Digital Service; GBR) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -1040,8 +1103,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/govuk-wallet/",
@@ -1076,7 +1143,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Smart-ID verification.
 
         Start a Smart-ID sign-in (SK ID Solutions; EST, LVA, LTU, BEL) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=confirm_in_app with the comparison code to show the user; the user confirms it and enters their PIN in the app (never collect the PIN). Poll POST /v3/id-verification/wallets/verifications/{request_id}/poll/ every poll_interval_seconds, or rely on the webhook: Didit polls in the background too. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -1095,8 +1162,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/smart-id/",
@@ -1131,7 +1202,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Mobile-ID verification.
 
         Start a Mobile-ID sign-in (SK ID Solutions with the national mobile operators; EST, LTU) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=confirm_in_app with the comparison code to show the user; the user confirms it and enters their PIN in the app (never collect the PIN). Poll POST /v3/id-verification/wallets/verifications/{request_id}/poll/ every poll_interval_seconds, or rely on the webhook: Didit polls in the background too. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -1151,8 +1222,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/mobile-id/",
@@ -1189,7 +1264,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Estonian ID-card verification.
 
         Start a Estonian ID-card sign-in (Police and Border Guard Board (Estonia); EST) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -1209,8 +1284,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/idcard-ee/",
@@ -1247,7 +1326,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start eParaksts mobile verification.
 
         Start a eParaksts mobile sign-in (LVRTC (Latvian State Radio and Television Centre); LVA) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -1267,8 +1346,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/eparaksts-mobile/",
@@ -1304,7 +1387,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Bank iD verification.
 
         Start a Bank iD sign-in (Bankovní identita, a.s.; CZE) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -1324,8 +1407,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/bankid-cz/",
@@ -1361,7 +1448,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start MojeID verification.
 
         Start a MojeID sign-in (CZ.NIC; CZE) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -1381,8 +1468,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/mojeid/",
@@ -1418,7 +1509,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Diia verification.
 
         Start a Diia sign-in (Ministry of Digital Transformation of Ukraine; UKR) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -1438,8 +1529,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/diia/",
@@ -1476,7 +1571,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start FranceConnect verification.
 
         Start a FranceConnect sign-in (DINUM (French state); FRA) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -1496,8 +1591,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/franceconnect/",
@@ -1534,7 +1633,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Auðkenni verification.
 
         Start a Auðkenni sign-in (Auðkenni (Icelandic electronic ID); ISL) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -1554,8 +1653,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/audkenni/",
@@ -1593,7 +1696,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start ConnectID verification.
 
         Start a ConnectID sign-in (Australian Payments Plus; AUS) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider. The sign-in requests the details of the ConnectID use case set for your application: given, middle and family names and date of birth (essential), residential address, phone number and email address (the user may decline these), and for existing customer verification a verified bank account. The shared claims are returned in wallet_verification.attributes as ConnectID signs them: the address as an object, the bank account in verified_claims.claims.beneficiary_account_au (account_bsb, account_number, beneficiary_name).
@@ -1614,8 +1717,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/connectid/",
@@ -1652,7 +1759,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start EUDI Wallet verification.
 
         Start a EUDI Wallet sign-in (The user's own member state; the issuer differs per country; AUT, BEL, BGR, HRV, CYP, CZE, DNK, EST, FIN, FRA, DEU, GRC, HUN, IRL, ITA, LVA, LTU, LUX, MLT, NLD, POL, PRT, ROU, SVK, SVN, ESP, SWE, ISL, LIE, NOR) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -1672,8 +1779,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/eudi/",
@@ -1705,7 +1816,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Submit a wallet response.
 
         Digital Credentials API wallets (Google Wallet): send what the wallet returned to your page or app for a verification whose next_action is request_digital_credential. Didit decrypts it, checks the issuer's signature against the trusted issuer roots, every returned value against its signed digest, and the device signature over your origin and this request, then decides the verification: verified (billed once) or declined with the error code. Single use: a second submit returns the decided verification.
@@ -1721,8 +1832,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/verifications/{request_id}/response/",
@@ -1751,7 +1866,7 @@ class IdWallets(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Google Wallet verification.
 
         Start a Google Wallet sign-in (Google Wallet (ID pass) and US state issuers (mobile driving licence); USA, GBR, BRA, SGP, TWN) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=request_digital_credential with a request Didit signed for your application, usable only from origin. In a user gesture there, pass next_action.digital_credentials.request to navigator.credentials.get({digital: ...}) (or to Android Credential Manager as GetDigitalCredentialOption requestJson), then POST what the wallet returns to /v3/id-verification/wallets/verifications/{request_id}/response/. The browser offers its own QR code when the wallet is on another device. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -1770,8 +1885,12 @@ class IdWallets(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/wallets/google-wallet/",
@@ -1816,7 +1935,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletCatalogResponse:
+    ) -> _types.DigitalIdWalletApiWalletCatalogResponse:
         """List Digital ID wallets.
 
         Every Digital ID wallet with its start endpoint, countries, required fields and whether this application can start it in this environment now. Listed does not mean live.
@@ -1829,8 +1948,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_catalog_response import (
+            DigitalIdWalletApiWalletCatalogResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletCatalogResponse",
+            "_types.DigitalIdWalletApiWalletCatalogResponse",
             await self._client.request(
                 "get",
                 "/v3/id-verification/wallets/",
@@ -1851,7 +1974,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Get a wallet verification.
 
         Status and result of a wallet verification: the normalized identity and the wallet's own attributes once verified, the error code once declined, the next action while pending. A verification past expires_at is decided timeout.
@@ -1865,8 +1988,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "get",
                 "/v3/id-verification/wallets/verifications/{request_id}/",
@@ -1889,7 +2016,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Poll a wallet verification.
 
         Smart-ID and Mobile-ID: ask the provider whether the user confirmed, refused or let the prompt lapse, and verify the signed identity when they confirmed. Redirect wallets complete through the user's browser, so for them this only reads the verification back. Answers the verification as it is afterwards.
@@ -1904,8 +2031,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/verifications/{request_id}/poll/",
@@ -1929,7 +2060,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Cancel a wallet verification.
 
         Withdraw a pending verification: it is declined as cancelled and never billed. A decided one is returned unchanged. Smart-ID and Mobile-ID: a cancel that arrives while a poll is checking the sign-in waits a few seconds for that poll, then declines it, or returns it verified if the user had already confirmed. A verification the user is completing right now cannot be cancelled (409 verification_in_progress with Retry-After): retry after that many seconds to read its outcome.
@@ -1944,8 +2075,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/verifications/{request_id}/cancel/",
@@ -1974,7 +2109,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start MitID verification.
 
         Start a MitID sign-in (Danish Agency for Digital Government; DNK) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -1994,8 +2129,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/mitid/",
@@ -2031,7 +2170,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start BankID (SWE) verification.
 
         Start a BankID (SWE) sign-in (Finansiell ID-Teknik / bank consortium; SWE) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -2051,8 +2190,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/bankid-se/",
@@ -2088,7 +2231,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start BankID (NOR) verification.
 
         Start a BankID (NOR) sign-in (BankID BankAxept AS; NOR) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -2108,8 +2251,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/bankid-no/",
@@ -2145,7 +2292,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Vipps verification.
 
         Start a Vipps sign-in (Vipps MobilePay / BankID NO; NOR) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -2165,8 +2312,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/vipps/",
@@ -2202,7 +2353,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Buypass ID verification.
 
         Start a Buypass ID sign-in (Buypass AS; NOR) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -2222,8 +2373,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/buypass/",
@@ -2259,7 +2414,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start itsme verification.
 
         Start a itsme sign-in (Belgian Mobile ID; BEL, LUX, NLD) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -2279,8 +2434,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/itsme/",
@@ -2316,7 +2475,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start iDIN verification.
 
         Start a iDIN sign-in (Dutch banks (Currence iDIN); NLD) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -2336,8 +2495,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/idin/",
@@ -2373,7 +2536,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Finnish Trust Network verification.
 
         Start a Finnish Trust Network sign-in (Finnish banks and mobile operators (FTN); FIN) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -2393,8 +2556,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/ftn/",
@@ -2431,7 +2598,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Personalausweis verification.
 
         Start a Personalausweis sign-in (Bundesministerium des Innern (eID); DEU) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -2451,8 +2618,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/personalausweis/",
@@ -2488,7 +2659,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Freja eID verification.
 
         Start a Freja eID sign-in (Freja eID Group; SWE) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -2508,8 +2679,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/frejaid/",
@@ -2545,7 +2720,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start UAE PASS verification.
 
         Start a UAE PASS sign-in (UAE Digital Government Authority; ARE) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider. Requires onboarding: UAE PASS signs people in with your own UAE PASS service provider account, which Didit sets up for you; until it is active this endpoint answers 403 wallet_unavailable (sandbox applications are not affected).
@@ -2565,8 +2740,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/uae-pass/",
@@ -2602,7 +2781,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start gov.br verification.
 
         Start a gov.br sign-in (Governo Federal do Brasil; BRA) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -2622,8 +2801,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/govbr/",
@@ -2659,7 +2842,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start OneID verification.
 
         Start a OneID sign-in (OneID (UK bank-verified identity); GBR) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -2679,8 +2862,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/oneid/",
@@ -2716,7 +2903,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start GOV.UK Wallet verification.
 
         Start a GOV.UK Wallet sign-in (UK Government Digital Service; GBR) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -2736,8 +2923,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/govuk-wallet/",
@@ -2772,7 +2963,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Smart-ID verification.
 
         Start a Smart-ID sign-in (SK ID Solutions; EST, LVA, LTU, BEL) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=confirm_in_app with the comparison code to show the user; the user confirms it and enters their PIN in the app (never collect the PIN). Poll POST /v3/id-verification/wallets/verifications/{request_id}/poll/ every poll_interval_seconds, or rely on the webhook: Didit polls in the background too. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -2791,8 +2982,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/smart-id/",
@@ -2827,7 +3022,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Mobile-ID verification.
 
         Start a Mobile-ID sign-in (SK ID Solutions with the national mobile operators; EST, LTU) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=confirm_in_app with the comparison code to show the user; the user confirms it and enters their PIN in the app (never collect the PIN). Poll POST /v3/id-verification/wallets/verifications/{request_id}/poll/ every poll_interval_seconds, or rely on the webhook: Didit polls in the background too. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -2847,8 +3042,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/mobile-id/",
@@ -2885,7 +3084,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Estonian ID-card verification.
 
         Start a Estonian ID-card sign-in (Police and Border Guard Board (Estonia); EST) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -2905,8 +3104,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/idcard-ee/",
@@ -2943,7 +3146,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start eParaksts mobile verification.
 
         Start a eParaksts mobile sign-in (LVRTC (Latvian State Radio and Television Centre); LVA) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -2963,8 +3166,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/eparaksts-mobile/",
@@ -3000,7 +3207,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Bank iD verification.
 
         Start a Bank iD sign-in (Bankovní identita, a.s.; CZE) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -3020,8 +3227,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/bankid-cz/",
@@ -3057,7 +3268,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start MojeID verification.
 
         Start a MojeID sign-in (CZ.NIC; CZE) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -3077,8 +3288,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/mojeid/",
@@ -3114,7 +3329,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Diia verification.
 
         Start a Diia sign-in (Ministry of Digital Transformation of Ukraine; UKR) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -3134,8 +3349,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/diia/",
@@ -3172,7 +3391,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start FranceConnect verification.
 
         Start a FranceConnect sign-in (DINUM (French state); FRA) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -3192,8 +3411,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/franceconnect/",
@@ -3230,7 +3453,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Auðkenni verification.
 
         Start a Auðkenni sign-in (Auðkenni (Icelandic electronic ID); ISL) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -3250,8 +3473,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/audkenni/",
@@ -3289,7 +3516,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start ConnectID verification.
 
         Start a ConnectID sign-in (Australian Payments Plus; AUS) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider. The sign-in requests the details of the ConnectID use case set for your application: given, middle and family names and date of birth (essential), residential address, phone number and email address (the user may decline these), and for existing customer verification a verified bank account. The shared claims are returned in wallet_verification.attributes as ConnectID signs them: the address as an object, the bank account in verified_claims.claims.beneficiary_account_au (account_bsb, account_number, beneficiary_name).
@@ -3310,8 +3537,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/connectid/",
@@ -3348,7 +3579,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start EUDI Wallet verification.
 
         Start a EUDI Wallet sign-in (The user's own member state; the issuer differs per country; AUT, BEL, BGR, HRV, CYP, CZE, DNK, EST, FIN, FRA, DEU, GRC, HUN, IRL, ITA, LVA, LTU, LUX, MLT, NLD, POL, PRT, ROU, SVK, SVN, ESP, SWE, ISL, LIE, NOR) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=redirect with the URL to send the user's browser to; the user returns to return_url with request_id and result appended. Read the outcome with GET /v3/id-verification/wallets/verifications/{request_id}/ or from the webhook, never from the URL. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -3368,8 +3599,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/eudi/",
@@ -3401,7 +3636,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Submit a wallet response.
 
         Digital Credentials API wallets (Google Wallet): send what the wallet returned to your page or app for a verification whose next_action is request_digital_credential. Didit decrypts it, checks the issuer's signature against the trusted issuer roots, every returned value against its signed digest, and the device signature over your origin and this request, then decides the verification: verified (billed once) or declined with the error code. Single use: a second submit returns the decided verification.
@@ -3417,8 +3652,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/verifications/{request_id}/response/",
@@ -3447,7 +3686,7 @@ class AsyncIdWallets(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DigitalIdWalletApiWalletVerificationResponse:
+    ) -> _types.DigitalIdWalletApiWalletVerificationResponse:
         """Start Google Wallet verification.
 
         Start a Google Wallet sign-in (Google Wallet (ID pass) and US state issuers (mobile driving licence); USA, GBR, BRA, SGP, TWN) without any workflow. Billed once, only when the identity is verified. The response carries next_action.type=request_digital_credential with a request Didit signed for your application, usable only from origin. In a user gesture there, pass next_action.digital_credentials.request to navigator.credentials.get({digital: ...}) (or to Android Credential Manager as GetDigitalCredentialOption requestJson), then POST what the wallet returns to /v3/id-verification/wallets/verifications/{request_id}/response/. The browser offers its own QR code when the wallet is on another device. Sandbox applications get a deterministic simulation (simulated: true) that never contacts the provider.
@@ -3466,8 +3705,12 @@ class AsyncIdWallets(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.digital_id_wallet_api_wallet_verification_response import (
+            DigitalIdWalletApiWalletVerificationResponse,
+        )
+
         return cast(
-            "DigitalIdWalletApiWalletVerificationResponse",
+            "_types.DigitalIdWalletApiWalletVerificationResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/wallets/google-wallet/",

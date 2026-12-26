@@ -8,6 +8,7 @@ from typing import Literal, Mapping, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, FileTypes, Headers, NotGiven, Query
-from didit.types.document_ai.analyze_response import DocumentAiAnalyzeResponse
 
 __all__ = [
     "DocumentAi",
@@ -77,7 +77,7 @@ class DocumentAi(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DocumentAiAnalyzeResponse:
+    ) -> _types.DocumentAiAnalyzeResponse:
         """Document AI (custom field extraction + tamper checks).
 
         Extract the fields **you** define from any supporting document - payslips, proof of funds, source-of-wealth letters, tax statements, contracts, invoices - in one call. Send the file plus a `fields` definition (key, name, extraction instruction, type) and get back typed values (`text`, `number`, `date` as `YYYY-MM-DD`), an optional name-match score against the expected person or company, PDF/EXIF tamper signals, an `Approved`/`Declined`/`In Review` `status`, and a `warnings` list explaining every issue found. This is the server-to-server counterpart of the hosted Document AI workflow step (see `/core-technology/document-ai/overview`); it uses Didit's default extraction model and does not expose provider selection.
@@ -120,8 +120,10 @@ class DocumentAi(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.document_ai.analyze_response import DocumentAiAnalyzeResponse
+
         return cast(
-            "DocumentAiAnalyzeResponse",
+            "_types.DocumentAiAnalyzeResponse",
             self._client.request(
                 "post",
                 "/v3/document-ai/",
@@ -204,7 +206,7 @@ class AsyncDocumentAi(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DocumentAiAnalyzeResponse:
+    ) -> _types.DocumentAiAnalyzeResponse:
         """Document AI (custom field extraction + tamper checks).
 
         Extract the fields **you** define from any supporting document - payslips, proof of funds, source-of-wealth letters, tax statements, contracts, invoices - in one call. Send the file plus a `fields` definition (key, name, extraction instruction, type) and get back typed values (`text`, `number`, `date` as `YYYY-MM-DD`), an optional name-match score against the expected person or company, PDF/EXIF tamper signals, an `Approved`/`Declined`/`In Review` `status`, and a `warnings` list explaining every issue found. This is the server-to-server counterpart of the hosted Document AI workflow step (see `/core-technology/document-ai/overview`); it uses Didit's default extraction model and does not expose provider selection.
@@ -247,8 +249,10 @@ class AsyncDocumentAi(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.document_ai.analyze_response import DocumentAiAnalyzeResponse
+
         return cast(
-            "DocumentAiAnalyzeResponse",
+            "_types.DocumentAiAnalyzeResponse",
             await self._client.request(
                 "post",
                 "/v3/document-ai/",

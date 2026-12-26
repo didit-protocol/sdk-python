@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.signatures.list_templates_response import SignaturesListTemplatesResponse
 
 __all__ = [
     "Signatures",
@@ -51,7 +51,7 @@ class Signatures(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SignaturesListTemplatesResponse:
+    ) -> _types.SignaturesListTemplatesResponse:
         """List signature templates.
 
         List the E-signature steps of your application's live workflows: their signature level, whether the documents come from the workflow or the session, the signer mode and order, the signer roles, and each workflow document with its fields. Use it to choose a workflow and the roles to send in `sign.signers`.
@@ -66,8 +66,10 @@ class Signatures(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.signatures.list_templates_response import SignaturesListTemplatesResponse
+
         return cast(
-            "SignaturesListTemplatesResponse",
+            "_types.SignaturesListTemplatesResponse",
             self._client.request(
                 "get",
                 "/v3/signatures/templates/",
@@ -104,7 +106,7 @@ class AsyncSignatures(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SignaturesListTemplatesResponse:
+    ) -> _types.SignaturesListTemplatesResponse:
         """List signature templates.
 
         List the E-signature steps of your application's live workflows: their signature level, whether the documents come from the workflow or the session, the signer mode and order, the signer roles, and each workflow document with its fields. Use it to choose a workflow and the roles to send in `sign.signers`.
@@ -119,8 +121,10 @@ class AsyncSignatures(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.signatures.list_templates_response import SignaturesListTemplatesResponse
+
         return cast(
-            "SignaturesListTemplatesResponse",
+            "_types.SignaturesListTemplatesResponse",
             await self._client.request(
                 "get",
                 "/v3/signatures/templates/",

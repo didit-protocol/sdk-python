@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,15 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.bank_verification_country_coverage import (
-    BankVerificationCountryCoverage,
-)
-from didit.types.components.bank_verification_coverage import BankVerificationCoverage
-from didit.types.components.bank_verification_pricing import BankVerificationPricing
-from didit.types.components.id_verification_methods_pricing import IdVerificationMethodsPricing
-from didit.types.components.kyb_registry_pricing import KYBRegistryPricing
-from didit.types.components.phone_verification_pricing import PhoneVerificationPricing
-from didit.types.components.public_price_book import PublicPriceBook
 
 __all__ = [
     "Pricing",
@@ -59,7 +51,7 @@ class Pricing(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankVerificationPricing:
+    ) -> _types.BankVerificationPricing:
         """Get bank verification prices (public, unauthenticated).
 
         Returns the list price of each Bank Verification method in every country: bank sign-in with its balance and transactions add-ons, ongoing access to bank data, and the account check. A method a country does not offer today shows as not available, with no price. Use it to quote a bank step before you build a workflow, or to show bank prices in your own product.
@@ -78,8 +70,10 @@ class Pricing(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_verification_pricing import BankVerificationPricing
+
         return cast(
-            "BankVerificationPricing",
+            "_types.BankVerificationPricing",
             self._client.request(
                 "get",
                 "/v3/organization/bank-verification-pricing/",
@@ -99,7 +93,7 @@ class Pricing(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> KYBRegistryPricing:
+    ) -> _types.KYBRegistryPricing:
         """Get KYB registry prices by country (public, unauthenticated).
 
         Returns the list price of a KYB registry check in every country, for each data tier: Lite (`basic`), Shareholders (`shareholders`) and UBOs (`ubo`), plus continuous registry monitoring. Use it to quote a registry step before you build a workflow, or to show KYB prices in your own product.
@@ -118,8 +112,10 @@ class Pricing(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.kyb_registry_pricing import KYBRegistryPricing
+
         return cast(
-            "KYBRegistryPricing",
+            "_types.KYBRegistryPricing",
             self._client.request(
                 "get",
                 "/v3/organization/kyb-registry-pricing/",
@@ -139,7 +135,7 @@ class Pricing(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PublicPriceBook:
+    ) -> _types.PublicPriceBook:
         """Get the price book (public, unauthenticated).
 
         Returns Didit's public list prices: every plan with its monthly and yearly price and its discount, the white label price, Didit's fee on each Messages channel, and every flat usage price. Use it to quote Didit's prices in your own product or to check a price before you build a workflow.
@@ -158,8 +154,10 @@ class Pricing(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.public_price_book import PublicPriceBook
+
         return cast(
-            "PublicPriceBook",
+            "_types.PublicPriceBook",
             self._client.request(
                 "get",
                 "/v3/organization/price-book/",
@@ -179,7 +177,7 @@ class Pricing(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankVerificationCoverage:
+    ) -> _types.BankVerificationCoverage:
         """List the countries with bank coverage (public, unauthenticated).
 
         List bank directories and check which methods are live. Use `open.account_check.countries` for account checks, including countries without a bank directory. When a country has `search_in_provider` set to `true`, the person searches for their bank during connection. No authentication is required. Use the `ETag` to revalidate cached results. See the Bank Verification pricing feed for prices.
@@ -192,8 +190,10 @@ class Pricing(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_verification_coverage import BankVerificationCoverage
+
         return cast(
-            "BankVerificationCoverage",
+            "_types.BankVerificationCoverage",
             self._client.request(
                 "get",
                 "/v3/organization/bank-verification-coverage/",
@@ -214,7 +214,7 @@ class Pricing(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankVerificationCountryCoverage:
+    ) -> _types.BankVerificationCountryCoverage:
         """List the banks of one country (public, unauthenticated).
 
         List the banks in a country, their capabilities and their logo URLs. When `search_in_provider` is `true`, the person chooses a bank during connection. Use the list for discovery and let the person search during that step. No authentication is required. Use the `ETag` to revalidate the cached list.
@@ -228,8 +228,12 @@ class Pricing(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_verification_country_coverage import (
+            BankVerificationCountryCoverage,
+        )
+
         return cast(
-            "BankVerificationCountryCoverage",
+            "_types.BankVerificationCountryCoverage",
             self._client.request(
                 "get",
                 "/v3/organization/bank-verification-coverage/{country}/",
@@ -250,7 +254,7 @@ class Pricing(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVerificationPricing:
+    ) -> _types.PhoneVerificationPricing:
         """Get phone verification and message prices by country (public, unauthenticated).
 
         Returns, for each destination in Didit's phone catalog, a list quote for one phone verification code on each channel and for one transactional message: an SMS segment and a WhatsApp message. Use it to quote phone verification or Messages before you build a workflow, or to show phone prices in your own product.
@@ -273,8 +277,10 @@ class Pricing(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_pricing import PhoneVerificationPricing
+
         return cast(
-            "PhoneVerificationPricing",
+            "_types.PhoneVerificationPricing",
             self._client.request(
                 "get",
                 "/v3/organization/phone-verification-pricing/",
@@ -294,7 +300,7 @@ class Pricing(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> IdVerificationMethodsPricing:
+    ) -> _types.IdVerificationMethodsPricing:
         """Get ID verification and digital ID wallet prices (public, unauthenticated).
 
         Returns the customer list price of a document verification and of every digital ID wallet (national eIDs, bank IDs and government wallets), with the countries each wallet covers, its level of assurance and whether it is available in production today. Use it to quote ID verification before you build a workflow, or to show wallet prices in your own product.
@@ -313,8 +319,12 @@ class Pricing(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.id_verification_methods_pricing import (
+            IdVerificationMethodsPricing,
+        )
+
         return cast(
-            "IdVerificationMethodsPricing",
+            "_types.IdVerificationMethodsPricing",
             self._client.request(
                 "get",
                 "/v3/organization/id-verification-methods-pricing/",
@@ -351,7 +361,7 @@ class AsyncPricing(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankVerificationPricing:
+    ) -> _types.BankVerificationPricing:
         """Get bank verification prices (public, unauthenticated).
 
         Returns the list price of each Bank Verification method in every country: bank sign-in with its balance and transactions add-ons, ongoing access to bank data, and the account check. A method a country does not offer today shows as not available, with no price. Use it to quote a bank step before you build a workflow, or to show bank prices in your own product.
@@ -370,8 +380,10 @@ class AsyncPricing(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_verification_pricing import BankVerificationPricing
+
         return cast(
-            "BankVerificationPricing",
+            "_types.BankVerificationPricing",
             await self._client.request(
                 "get",
                 "/v3/organization/bank-verification-pricing/",
@@ -391,7 +403,7 @@ class AsyncPricing(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> KYBRegistryPricing:
+    ) -> _types.KYBRegistryPricing:
         """Get KYB registry prices by country (public, unauthenticated).
 
         Returns the list price of a KYB registry check in every country, for each data tier: Lite (`basic`), Shareholders (`shareholders`) and UBOs (`ubo`), plus continuous registry monitoring. Use it to quote a registry step before you build a workflow, or to show KYB prices in your own product.
@@ -410,8 +422,10 @@ class AsyncPricing(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.kyb_registry_pricing import KYBRegistryPricing
+
         return cast(
-            "KYBRegistryPricing",
+            "_types.KYBRegistryPricing",
             await self._client.request(
                 "get",
                 "/v3/organization/kyb-registry-pricing/",
@@ -431,7 +445,7 @@ class AsyncPricing(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PublicPriceBook:
+    ) -> _types.PublicPriceBook:
         """Get the price book (public, unauthenticated).
 
         Returns Didit's public list prices: every plan with its monthly and yearly price and its discount, the white label price, Didit's fee on each Messages channel, and every flat usage price. Use it to quote Didit's prices in your own product or to check a price before you build a workflow.
@@ -450,8 +464,10 @@ class AsyncPricing(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.public_price_book import PublicPriceBook
+
         return cast(
-            "PublicPriceBook",
+            "_types.PublicPriceBook",
             await self._client.request(
                 "get",
                 "/v3/organization/price-book/",
@@ -471,7 +487,7 @@ class AsyncPricing(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankVerificationCoverage:
+    ) -> _types.BankVerificationCoverage:
         """List the countries with bank coverage (public, unauthenticated).
 
         List bank directories and check which methods are live. Use `open.account_check.countries` for account checks, including countries without a bank directory. When a country has `search_in_provider` set to `true`, the person searches for their bank during connection. No authentication is required. Use the `ETag` to revalidate cached results. See the Bank Verification pricing feed for prices.
@@ -484,8 +500,10 @@ class AsyncPricing(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_verification_coverage import BankVerificationCoverage
+
         return cast(
-            "BankVerificationCoverage",
+            "_types.BankVerificationCoverage",
             await self._client.request(
                 "get",
                 "/v3/organization/bank-verification-coverage/",
@@ -506,7 +524,7 @@ class AsyncPricing(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BankVerificationCountryCoverage:
+    ) -> _types.BankVerificationCountryCoverage:
         """List the banks of one country (public, unauthenticated).
 
         List the banks in a country, their capabilities and their logo URLs. When `search_in_provider` is `true`, the person chooses a bank during connection. Use the list for discovery and let the person search during that step. No authentication is required. Use the `ETag` to revalidate the cached list.
@@ -520,8 +538,12 @@ class AsyncPricing(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.bank_verification_country_coverage import (
+            BankVerificationCountryCoverage,
+        )
+
         return cast(
-            "BankVerificationCountryCoverage",
+            "_types.BankVerificationCountryCoverage",
             await self._client.request(
                 "get",
                 "/v3/organization/bank-verification-coverage/{country}/",
@@ -542,7 +564,7 @@ class AsyncPricing(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVerificationPricing:
+    ) -> _types.PhoneVerificationPricing:
         """Get phone verification and message prices by country (public, unauthenticated).
 
         Returns, for each destination in Didit's phone catalog, a list quote for one phone verification code on each channel and for one transactional message: an SMS segment and a WhatsApp message. Use it to quote phone verification or Messages before you build a workflow, or to show phone prices in your own product.
@@ -565,8 +587,10 @@ class AsyncPricing(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_pricing import PhoneVerificationPricing
+
         return cast(
-            "PhoneVerificationPricing",
+            "_types.PhoneVerificationPricing",
             await self._client.request(
                 "get",
                 "/v3/organization/phone-verification-pricing/",
@@ -586,7 +610,7 @@ class AsyncPricing(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> IdVerificationMethodsPricing:
+    ) -> _types.IdVerificationMethodsPricing:
         """Get ID verification and digital ID wallet prices (public, unauthenticated).
 
         Returns the customer list price of a document verification and of every digital ID wallet (national eIDs, bank IDs and government wallets), with the countries each wallet covers, its level of assurance and whether it is available in production today. Use it to quote ID verification before you build a workflow, or to show wallet prices in your own product.
@@ -605,8 +629,12 @@ class AsyncPricing(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.id_verification_methods_pricing import (
+            IdVerificationMethodsPricing,
+        )
+
         return cast(
-            "IdVerificationMethodsPricing",
+            "_types.IdVerificationMethodsPricing",
             await self._client.request(
                 "get",
                 "/v3/organization/id-verification-methods-pricing/",

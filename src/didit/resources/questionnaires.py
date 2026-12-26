@@ -8,6 +8,7 @@ from typing import Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,10 +18,7 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.questionnaire_detail import QuestionnaireDetail
-from didit.types.components.questionnaire_list_item import QuestionnaireListItem
 from didit.types.components.simple_questionnaire_element import SimpleQuestionnaireElement
-from didit.types.questionnaires.list_response import QuestionnairesListResponse
 
 __all__ = [
     "Questionnaires",
@@ -57,7 +55,7 @@ class Questionnaires(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[QuestionnaireListItem]:
+    ) -> SyncPage[_types.QuestionnaireListItem]:
         """List questionnaires.
 
         List your questionnaires, newest first, in a limit/offset pagination envelope (`{count, next, previous, results}`, default page size 50). Each row is one version; `questionnaire_group_id` is the stable group ID resolved to the latest `published` version.
@@ -72,8 +70,11 @@ class Questionnaires(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.questionnaire_list_item import QuestionnaireListItem
+        from didit.types.questionnaires.list_response import QuestionnairesListResponse
+
         return cast(
-            "SyncPage[QuestionnaireListItem]",
+            "SyncPage[_types.QuestionnaireListItem]",
             self._client.request_page(
                 "get",
                 "/v3/questionnaires/",
@@ -103,7 +104,7 @@ class Questionnaires(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> QuestionnaireDetail:
+    ) -> _types.QuestionnaireDetail:
         """Create questionnaire.
 
         Create a simple linear questionnaire. Send `form_elements` in display order; branching and repeatable groups require the Console. Defaults to `published` v1.
@@ -124,8 +125,10 @@ class Questionnaires(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.questionnaire_detail import QuestionnaireDetail
+
         return cast(
-            "QuestionnaireDetail",
+            "_types.QuestionnaireDetail",
             self._client.request(
                 "post",
                 "/v3/questionnaires/",
@@ -156,7 +159,7 @@ class Questionnaires(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> QuestionnaireDetail:
+    ) -> _types.QuestionnaireDetail:
         """Get questionnaire.
 
         Fetch full questionnaire detail for one version by `questionnaire_uuid`: title, `languages`, canonical `graph`, derived `sections`, and version metadata.
@@ -170,8 +173,10 @@ class Questionnaires(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.questionnaire_detail import QuestionnaireDetail
+
         return cast(
-            "QuestionnaireDetail",
+            "_types.QuestionnaireDetail",
             self._client.request(
                 "get",
                 "/v3/questionnaires/{questionnaire_uuid}/",
@@ -241,7 +246,7 @@ class Questionnaires(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> QuestionnaireDetail:
+    ) -> _types.QuestionnaireDetail:
         """Update questionnaire.
 
         Update a questionnaire. Versioning depends on the `status` field you send and the current state of the version: (1) no `status` on a **published** version → the published version is updated in place (same `questionnaire_id`, same `version`); (2) no `status` on a **draft** → the draft is updated and immediately published; (3) `status: "published"` on a **published** version → a NEW published version is created under the same `questionnaire_group_id` (new `questionnaire_id`, `version` + 1) and returned, and any existing draft in the group is deleted; (4) `status: "draft"` keeps a draft as a draft (autosave) but is rejected with 400 on a published version (`"Cannot revert a published version to draft."`).
@@ -263,8 +268,10 @@ class Questionnaires(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.questionnaire_detail import QuestionnaireDetail
+
         return cast(
-            "QuestionnaireDetail",
+            "_types.QuestionnaireDetail",
             self._client.request(
                 "patch",
                 "/v3/questionnaires/{questionnaire_uuid}/",
@@ -314,7 +321,7 @@ class AsyncQuestionnaires(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[QuestionnaireListItem]:
+    ) -> AsyncPaginator[_types.QuestionnaireListItem]:
         """List questionnaires.
 
         List your questionnaires, newest first, in a limit/offset pagination envelope (`{count, next, previous, results}`, default page size 50). Each row is one version; `questionnaire_group_id` is the stable group ID resolved to the latest `published` version.
@@ -329,8 +336,11 @@ class AsyncQuestionnaires(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.questionnaire_list_item import QuestionnaireListItem
+        from didit.types.questionnaires.list_response import QuestionnairesListResponse
+
         return cast(
-            "AsyncPaginator[QuestionnaireListItem]",
+            "AsyncPaginator[_types.QuestionnaireListItem]",
             self._client.request_page(
                 "get",
                 "/v3/questionnaires/",
@@ -360,7 +370,7 @@ class AsyncQuestionnaires(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> QuestionnaireDetail:
+    ) -> _types.QuestionnaireDetail:
         """Create questionnaire.
 
         Create a simple linear questionnaire. Send `form_elements` in display order; branching and repeatable groups require the Console. Defaults to `published` v1.
@@ -381,8 +391,10 @@ class AsyncQuestionnaires(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.questionnaire_detail import QuestionnaireDetail
+
         return cast(
-            "QuestionnaireDetail",
+            "_types.QuestionnaireDetail",
             await self._client.request(
                 "post",
                 "/v3/questionnaires/",
@@ -413,7 +425,7 @@ class AsyncQuestionnaires(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> QuestionnaireDetail:
+    ) -> _types.QuestionnaireDetail:
         """Get questionnaire.
 
         Fetch full questionnaire detail for one version by `questionnaire_uuid`: title, `languages`, canonical `graph`, derived `sections`, and version metadata.
@@ -427,8 +439,10 @@ class AsyncQuestionnaires(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.questionnaire_detail import QuestionnaireDetail
+
         return cast(
-            "QuestionnaireDetail",
+            "_types.QuestionnaireDetail",
             await self._client.request(
                 "get",
                 "/v3/questionnaires/{questionnaire_uuid}/",
@@ -498,7 +512,7 @@ class AsyncQuestionnaires(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> QuestionnaireDetail:
+    ) -> _types.QuestionnaireDetail:
         """Update questionnaire.
 
         Update a questionnaire. Versioning depends on the `status` field you send and the current state of the version: (1) no `status` on a **published** version → the published version is updated in place (same `questionnaire_id`, same `version`); (2) no `status` on a **draft** → the draft is updated and immediately published; (3) `status: "published"` on a **published** version → a NEW published version is created under the same `questionnaire_group_id` (new `questionnaire_id`, `version` + 1) and returned, and any existing draft in the group is deleted; (4) `status: "draft"` keeps a draft as a draft (autosave) but is rejected with 400 on a published version (`"Cannot revert a published version to draft."`).
@@ -520,8 +534,10 @@ class AsyncQuestionnaires(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.questionnaire_detail import QuestionnaireDetail
+
         return cast(
-            "QuestionnaireDetail",
+            "_types.QuestionnaireDetail",
             await self._client.request(
                 "patch",
                 "/v3/questionnaires/{questionnaire_uuid}/",

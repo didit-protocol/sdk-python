@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,9 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.sessions.signatures.resend_response import SessionsSignaturesResendResponse
-from didit.types.sessions.signatures.validate_response import SessionsSignaturesValidateResponse
-from didit.types.sessions.signatures.void_response import SessionsSignaturesVoidResponse
 
 __all__ = [
     "SessionsSignatures",
@@ -188,7 +186,7 @@ class SessionsSignatures(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsSignaturesValidateResponse:
+    ) -> _types.SessionsSignaturesValidateResponse:
         """Validate signatures again.
 
         Re-check the signed documents of an E-signature step. Didit re-reads every signed PDF, checks its SHA-256 and, for an Advanced (AES) signature, validates the PAdES signature, the certificate, the revocation data and the timestamp (a Simple signature has no digital signature, so only the file integrity is checked), then saves the result in each signer's `validation` and returns the updated items. Nothing is signed again. Send `signature_id` to check one signer; without it, every signer of the step is checked, and the call fails if any of them hasn't signed.
@@ -207,8 +205,12 @@ class SessionsSignatures(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.signatures.validate_response import (
+            SessionsSignaturesValidateResponse,
+        )
+
         return cast(
-            "SessionsSignaturesValidateResponse",
+            "_types.SessionsSignaturesValidateResponse",
             self._client.request(
                 "post",
                 "/v3/session/{sessionId}/signatures/{nodeId}/validate/",
@@ -234,7 +236,7 @@ class SessionsSignatures(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsSignaturesVoidResponse:
+    ) -> _types.SessionsSignaturesVoidResponse:
         """Void a signing request.
 
         Cancel a co-signing request before every signer has signed. Every signer of the step who has not signed becomes `voided` with the verdict `Declined`, Didit records the `SIGNATURE_VOIDED` warning, and a session that is still undecided is declined. A signer's link then answers `410` with `signature_voided`. Repeating the call returns the voided step again.
@@ -252,8 +254,10 @@ class SessionsSignatures(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.signatures.void_response import SessionsSignaturesVoidResponse
+
         return cast(
-            "SessionsSignaturesVoidResponse",
+            "_types.SessionsSignaturesVoidResponse",
             self._client.request(
                 "post",
                 "/v3/session/{sessionId}/signatures/{nodeId}/void/",
@@ -279,7 +283,7 @@ class SessionsSignatures(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsSignaturesResendResponse:
+    ) -> _types.SessionsSignaturesResendResponse:
         """Resend a signer's invitation.
 
         Email a pending co-signer their signing link again. Allowed once every 60 seconds per signer.
@@ -298,8 +302,10 @@ class SessionsSignatures(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.signatures.resend_response import SessionsSignaturesResendResponse
+
         return cast(
-            "SessionsSignaturesResendResponse",
+            "_types.SessionsSignaturesResendResponse",
             self._client.request(
                 "post",
                 "/v3/session/{sessionId}/signatures/{nodeId}/signers/{signerId}/resend/",
@@ -473,7 +479,7 @@ class AsyncSessionsSignatures(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsSignaturesValidateResponse:
+    ) -> _types.SessionsSignaturesValidateResponse:
         """Validate signatures again.
 
         Re-check the signed documents of an E-signature step. Didit re-reads every signed PDF, checks its SHA-256 and, for an Advanced (AES) signature, validates the PAdES signature, the certificate, the revocation data and the timestamp (a Simple signature has no digital signature, so only the file integrity is checked), then saves the result in each signer's `validation` and returns the updated items. Nothing is signed again. Send `signature_id` to check one signer; without it, every signer of the step is checked, and the call fails if any of them hasn't signed.
@@ -492,8 +498,12 @@ class AsyncSessionsSignatures(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.signatures.validate_response import (
+            SessionsSignaturesValidateResponse,
+        )
+
         return cast(
-            "SessionsSignaturesValidateResponse",
+            "_types.SessionsSignaturesValidateResponse",
             await self._client.request(
                 "post",
                 "/v3/session/{sessionId}/signatures/{nodeId}/validate/",
@@ -519,7 +529,7 @@ class AsyncSessionsSignatures(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsSignaturesVoidResponse:
+    ) -> _types.SessionsSignaturesVoidResponse:
         """Void a signing request.
 
         Cancel a co-signing request before every signer has signed. Every signer of the step who has not signed becomes `voided` with the verdict `Declined`, Didit records the `SIGNATURE_VOIDED` warning, and a session that is still undecided is declined. A signer's link then answers `410` with `signature_voided`. Repeating the call returns the voided step again.
@@ -537,8 +547,10 @@ class AsyncSessionsSignatures(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.signatures.void_response import SessionsSignaturesVoidResponse
+
         return cast(
-            "SessionsSignaturesVoidResponse",
+            "_types.SessionsSignaturesVoidResponse",
             await self._client.request(
                 "post",
                 "/v3/session/{sessionId}/signatures/{nodeId}/void/",
@@ -564,7 +576,7 @@ class AsyncSessionsSignatures(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsSignaturesResendResponse:
+    ) -> _types.SessionsSignaturesResendResponse:
         """Resend a signer's invitation.
 
         Email a pending co-signer their signing link again. Allowed once every 60 seconds per signer.
@@ -583,8 +595,10 @@ class AsyncSessionsSignatures(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.signatures.resend_response import SessionsSignaturesResendResponse
+
         return cast(
-            "SessionsSignaturesResendResponse",
+            "_types.SessionsSignaturesResendResponse",
             await self._client.request(
                 "post",
                 "/v3/session/{sessionId}/signatures/{nodeId}/signers/{signerId}/resend/",

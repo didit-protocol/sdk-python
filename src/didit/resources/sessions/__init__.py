@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Literal, Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,73 +19,21 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, FileTypes, Headers, NotGiven, Query
-from didit.types.components.aml_screening_run import AMLScreeningRun
-from didit.types.components.business_session_list_item import BusinessSessionListItem
-from didit.types.components.entity_network_membership_list import EntityNetworkMembershipList
-from didit.types.components.feature_status_override import FeatureStatusOverride
-from didit.types.components.kyb_key_people_party import KYBKeyPeopleParty
-from didit.types.components.sandbox_simulate_response import SandboxSimulateResponse
-from didit.types.components.session_decision import SessionDecision
-from didit.types.components.session_deletion_job import SessionDeletionJob
-from didit.types.components.session_event import SessionEvent
-from didit.types.components.session_files_export import SessionFilesExport
-from didit.types.components.user_session_list_item import UserSessionListItem
-from didit.types.sessions.add_images_response import SessionsAddImagesResponse
-from didit.types.sessions.batch_delete_response import SessionsBatchDeleteResponse
 from didit.types.sessions.bulk_update_aml_hit_status_params import (
     SessionsBulkUpdateAmlHitStatusParamsHitUpdates,
 )
-from didit.types.sessions.bulk_update_aml_hit_status_response import (
-    SessionsBulkUpdateAmlHitStatusResponse,
-)
-from didit.types.sessions.create_kyb_party_draft_response import SessionsCreateKybPartyDraftResponse
 from didit.types.sessions.create_params import (
     SessionsCreateParamsBiometricConsent,
     SessionsCreateParamsContactDetails,
     SessionsCreateParamsExpectedDetails,
     SessionsCreateParamsSign,
 )
-from didit.types.sessions.create_response import SessionsCreateResponse
-from didit.types.sessions.delete_response import SessionsDeleteResponse
-from didit.types.sessions.list_aml_screening_history_response import (
-    SessionsListAmlScreeningHistoryResponse,
-)
-from didit.types.sessions.list_events_response import SessionsListEventsResponse
-from didit.types.sessions.list_feature_overrides_response import (
-    SessionsListFeatureOverridesResponse,
-)
-from didit.types.sessions.list_kyb_extracted_parties_response import (
-    SessionsListKybExtractedPartiesResponse,
-)
-from didit.types.sessions.list_kyb_party_drafts_response import SessionsListKybPartyDraftsResponse
-from didit.types.sessions.list_response import SessionsListResponse
-from didit.types.sessions.preview_decision_email_response import (
-    SessionsPreviewDecisionEmailResponse,
-)
 from didit.types.sessions.preview_resubmission_params import (
     SessionsPreviewResubmissionParamsNodesToResubmit,
 )
-from didit.types.sessions.preview_resubmission_response import SessionsPreviewResubmissionResponse
-from didit.types.sessions.share_response import SessionsShareResponse
-from didit.types.sessions.submit_kyb_parties_response import SessionsSubmitKybPartiesResponse
-from didit.types.sessions.update_aml_hit_status_response import SessionsUpdateAmlHitStatusResponse
-from didit.types.sessions.update_aml_status_response import SessionsUpdateAmlStatusResponse
 from didit.types.sessions.update_data_params import SessionsUpdateDataParamsParsedAddress
-from didit.types.sessions.update_data_response import SessionsUpdateDataResponse
-from didit.types.sessions.update_document_ai_data_response import (
-    SessionsUpdateDocumentAiDataResponse,
-)
-from didit.types.sessions.update_feature_status_response import SessionsUpdateFeatureStatusResponse
-from didit.types.sessions.update_kyb_company_data_response import (
-    SessionsUpdateKybCompanyDataResponse,
-)
-from didit.types.sessions.update_kyb_party_draft_response import SessionsUpdateKybPartyDraftResponse
-from didit.types.sessions.update_kyb_party_response import SessionsUpdateKybPartyResponse
 from didit.types.sessions.update_poa_data_params import SessionsUpdatePoaDataParamsPoaParsedAddress
-from didit.types.sessions.update_poa_data_response import SessionsUpdatePoaDataResponse
 from didit.types.sessions.update_status_params import SessionsUpdateStatusParamsNodesToResubmit
-from didit.types.sessions.update_status_response import SessionsUpdateStatusResponse
-from didit.types.sessions.upload_kyb_documents_response import SessionsUploadKybDocumentsResponse
 
 if TYPE_CHECKING:
     from didit.resources.sessions.imports import (
@@ -253,7 +202,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsCreateResponse:
+    ) -> _types.SessionsCreateResponse:
         """Create a verification session.
 
         Create a User Verification (KYC) or Business Verification (KYB) session and receive a hosted verification `url` plus a `session_token` to redirect or embed for your end user. The `workflow_id` selects which verification steps run and whether the session is KYC or KYB.
@@ -295,8 +244,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.create_response import SessionsCreateResponse
+
         return cast(
-            "SessionsCreateResponse",
+            "_types.SessionsCreateResponse",
             self._client.request(
                 "post",
                 "/v3/session/",
@@ -339,7 +290,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionDecision:
+    ) -> _types.SessionDecision:
         """Retrieve the full decision for a verification session.
 
         Retrieve the complete decision report for a verification session - the rolled-up session `status` plus one report per verification feature the workflow executed. This is the canonical read endpoint for both User Verification (KYC) and Business Verification (KYB) sessions: the same path serves both, and the top-level `session_kind` discriminator tells you which shape you received (`"user"` or `"business"`).
@@ -364,8 +315,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_decision import SessionDecision
+
         return cast(
-            "SessionDecision",
+            "_types.SessionDecision",
             self._client.request(
                 "get",
                 "/v3/session/{sessionId}/decision/",
@@ -396,7 +349,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsDeleteResponse:
+    ) -> _types.SessionsDeleteResponse:
         """Delete a verification session (KYC or KYB).
 
         Delete a single verification session, User Verification (KYC) or Business Verification (KYB), by its `session_id`. The id is resolved against KYC sessions first, then KYB sessions, so both kinds are deleted through this one URL.
@@ -445,8 +398,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.delete_response import SessionsDeleteResponse
+
         return cast(
-            "SessionsDeleteResponse",
+            "_types.SessionsDeleteResponse",
             self._client.request(
                 "delete",
                 "/v3/session/{sessionId}/delete/",
@@ -569,7 +524,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateStatusResponse:
+    ) -> _types.SessionsUpdateStatusResponse:
         """Approve, decline, or request resubmission for a verification session.
 
         Manually override the final decision of a KYC or KYB verification session. Set `new_status` to `Approved` or `Declined` to record a manual decision, or to `Resubmitted` to clear specific verification steps and let the user redo them through the same verification URL. The endpoint accepts both user (KYC) and business (KYB) session IDs.
@@ -605,8 +560,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_status_response import SessionsUpdateStatusResponse
+
         return cast(
-            "SessionsUpdateStatusResponse",
+            "_types.SessionsUpdateStatusResponse",
             self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/update-status/",
@@ -677,7 +634,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[UserSessionListItem | BusinessSessionListItem]:
+    ) -> SyncPage[_types.UserSessionListItem | _types.BusinessSessionListItem]:
         """List verification sessions (KYC and/or KYB) with filters and pagination.
 
         Returns a paginated list of verification sessions for the application identified by your API key, newest first (descending `session_number`).
@@ -733,8 +690,12 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.business_session_list_item import BusinessSessionListItem
+        from didit.types.components.user_session_list_item import UserSessionListItem
+        from didit.types.sessions.list_response import SessionsListResponse
+
         return cast(
-            "SyncPage[UserSessionListItem | BusinessSessionListItem]",
+            "SyncPage[_types.UserSessionListItem | _types.BusinessSessionListItem]",
             self._client.request_page(
                 "get",
                 "/v3/sessions/",
@@ -785,7 +746,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsShareResponse:
+    ) -> _types.SessionsShareResponse:
         """Mint a share token for a finished verification session.
 
         Mint a short-lived JWT that lets a specific Didit application import this finished session. Pair with `POST /v3/session/import-shared/`.
@@ -802,8 +763,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.share_response import SessionsShareResponse
+
         return cast(
-            "SessionsShareResponse",
+            "_types.SessionsShareResponse",
             self._client.request(
                 "post",
                 "/v3/session/{sessionId}/share/",
@@ -831,7 +794,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionDecision:
+    ) -> _types.SessionDecision:
         """Redeem a share token to clone a verification session into your application.
 
         Redeem a share token to clone a KYC or KYB session into the calling application with a fresh `session_id`. Without an `Idempotency-Key` a token redeems once per receiver; repeat it with the same key to get the first response back.
@@ -849,8 +812,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_decision import SessionDecision
+
         return cast(
-            "SessionDecision",
+            "_types.SessionDecision",
             self._client.request(
                 "post",
                 "/v3/session/import-shared/",
@@ -905,7 +870,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsBatchDeleteResponse | SessionDeletionJob:
+    ) -> _types.SessionsBatchDeleteResponse | _types.SessionDeletionJob:
         """Bulk delete KYC sessions by session_number.
 
         Bulk delete User Verification (KYC) sessions by their numeric `session_number`, or every KYC session in your application with `delete_all: true`.
@@ -976,8 +941,11 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_deletion_job import SessionDeletionJob
+        from didit.types.sessions.batch_delete_response import SessionsBatchDeleteResponse
+
         return cast(
-            "SessionsBatchDeleteResponse | SessionDeletionJob",
+            "_types.SessionsBatchDeleteResponse | _types.SessionDeletionJob",
             self._client.request(
                 "post",
                 "/v3/sessions/delete/",
@@ -1026,7 +994,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionDeletionJob:
+    ) -> _types.SessionDeletionJob:
         """Get a bulk session deletion job.
 
         Progress of a bulk session deletion that `POST /v3/sessions/delete/` answered with `202` (more than 20 matching sessions, selected by `session_numbers` or with `delete_all`). Poll every few seconds while `status` is `PENDING` or `PROCESSING`; stop when it is `COMPLETED` or `FAILED`.
@@ -1044,8 +1012,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_deletion_job import SessionDeletionJob
+
         return cast(
-            "SessionDeletionJob",
+            "_types.SessionDeletionJob",
             self._client.request(
                 "get",
                 "/v3/sessions/delete/{job_id}/",
@@ -1093,7 +1063,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateDataResponse:
+    ) -> _types.SessionsUpdateDataResponse:
         """Update KYC data extracted from the ID document on a verification session.
 
         Correct the identity fields that were extracted (OCR / NFC) from the user's ID document - misread names, dates, document numbers, and so on - after the verification has finished. Typical callers are a compliance analyst working from your own back office, or an automated reconciliation job. Every field in the body is optional: only the keys you send are written, everything else is left untouched (`PATCH` semantics).
@@ -1134,8 +1104,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_data_response import SessionsUpdateDataResponse
+
         return cast(
-            "SessionsUpdateDataResponse",
+            "_types.SessionsUpdateDataResponse",
             self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/update-data/",
@@ -1214,7 +1186,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateFeatureStatusResponse:
+    ) -> _types.SessionsUpdateFeatureStatusResponse:
         """Update an individual feature (step) status.
 
         Set the status of a single verification feature (step) within a session. Target the feature by its workflow graph `nodeId`. On non-graph workflows, whose steps have no node, use `default` and also pass `feature_type` to say which step you mean.
@@ -1246,8 +1218,12 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_feature_status_response import (
+            SessionsUpdateFeatureStatusResponse,
+        )
+
         return cast(
-            "SessionsUpdateFeatureStatusResponse",
+            "_types.SessionsUpdateFeatureStatusResponse",
             self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/features/{nodeId}/update-status/",
@@ -1282,7 +1258,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateAmlHitStatusResponse:
+    ) -> _types.SessionsUpdateAmlHitStatusResponse:
         """Update an AML hit review status.
 
         Set the review status of a **single AML hit** (a potential sanction / PEP / watchlist / adverse-media match) returned by AML screening, without changing the overall session decision. Identify the hit by its `hit_id` (the `id` of an entry in the AML check's `hits` array - see the session decision). A hit id returned in the earlier format is still accepted; the response always names the hit by its current `id`.
@@ -1307,8 +1283,12 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_aml_hit_status_response import (
+            SessionsUpdateAmlHitStatusResponse,
+        )
+
         return cast(
-            "SessionsUpdateAmlHitStatusResponse",
+            "_types.SessionsUpdateAmlHitStatusResponse",
             self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/update-aml-hit-status/",
@@ -1337,7 +1317,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsBulkUpdateAmlHitStatusResponse:
+    ) -> _types.SessionsBulkUpdateAmlHitStatusResponse:
         """Bulk update AML hit review statuses.
 
         Update the review status of **multiple AML hits** in one call. Provide `hit_updates`, a list of `{ hit_id, review_status }` pairs. `review_status` is one of `Unreviewed`, `Confirmed Match`, `False Positive`, or `Inconclusive`.
@@ -1359,8 +1339,12 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.bulk_update_aml_hit_status_response import (
+            SessionsBulkUpdateAmlHitStatusResponse,
+        )
+
         return cast(
-            "SessionsBulkUpdateAmlHitStatusResponse",
+            "_types.SessionsBulkUpdateAmlHitStatusResponse",
             self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/bulk-update-aml-hit-status/",
@@ -1406,7 +1390,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdatePoaDataResponse:
+    ) -> _types.SessionsUpdatePoaDataResponse:
         """Update Proof of Address data extracted from the POA document on a verification session.
 
         Correct the fields extracted from the user's Proof of Address document - utility bill, bank statement, or other address evidence - after the verification has finished: issuer, dates, the printed name, the address itself, and banking details. Every field in the body is optional: only the keys you send are written, everything else is left untouched (`PATCH` semantics).
@@ -1441,8 +1425,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_poa_data_response import SessionsUpdatePoaDataResponse
+
         return cast(
-            "SessionsUpdatePoaDataResponse",
+            "_types.SessionsUpdatePoaDataResponse",
             self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/update-poa-data/",
@@ -1521,7 +1507,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateKybCompanyDataResponse:
+    ) -> _types.SessionsUpdateKybCompanyDataResponse:
         """Update registry-extracted company data on a Business Verification (KYB) session.
 
         Correct the registry-extracted company data on a Business Verification (KYB) session - company name, registration number, addresses, status, contact details - identified by `companyUuid`. Typical callers are a compliance analyst fixing a registry misread, or your back office syncing corrected company data. Every field in the body is optional (`PATCH` semantics); an empty JSON body (`{}`) is a no-op that simply echoes the current company record.
@@ -1569,8 +1555,12 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_kyb_company_data_response import (
+            SessionsUpdateKybCompanyDataResponse,
+        )
+
         return cast(
-            "SessionsUpdateKybCompanyDataResponse",
+            "_types.SessionsUpdateKybCompanyDataResponse",
             self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/kyb/{companyUuid}/update-data/",
@@ -1622,7 +1612,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateKybPartyResponse:
+    ) -> _types.SessionsUpdateKybPartyResponse:
         """Skip (or re-require) a Key People party on a Business Verification (KYB) session.
 
         Exempt a Key People party from verification, or put it back in scope. This is the operator escape hatch for a party that can never finish its own check - most often because the individual KYC session handed to a UBO or director was deleted, which freezes that child's status and leaves the KYB parked in `Awaiting User` with nothing left that could move it.
@@ -1647,8 +1637,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_kyb_party_response import SessionsUpdateKybPartyResponse
+
         return cast(
-            "SessionsUpdateKybPartyResponse",
+            "_types.SessionsUpdateKybPartyResponse",
             self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/kyb/parties/{partyUuid}/",
@@ -1672,7 +1664,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EntityNetworkMembershipList:
+    ) -> _types.EntityNetworkMembershipList:
         """List networks for a session.
 
         List the networks the session's vendor user belongs to. Resolves through the session's vendor_data-linked user.
@@ -1686,8 +1678,12 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.entity_network_membership_list import (
+            EntityNetworkMembershipList,
+        )
+
         return cast(
-            "EntityNetworkMembershipList",
+            "_types.EntityNetworkMembershipList",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/sessions/{session_id}/networks/",
@@ -1715,7 +1711,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsPreviewResubmissionResponse:
+    ) -> _types.SessionsPreviewResubmissionResponse:
         """Preview a resubmission email.
 
         Render the email that would accompany a KYC or KYB resubmission without changing the session, resetting checks, extending its expiry, running checks or sending mail. Requires the `write:sessions` privilege (a scoped API key needs write access to decisions) and a session in `Approved`, `Declined`, `In Review`, `Kyc Expired` or `Abandoned` status. The server validates the selected workflow steps and renders its fixed translated template with the applicable verified white-label sender and branding. The request cannot set a subject, message body or action URL.
@@ -1739,8 +1735,12 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.preview_resubmission_response import (
+            SessionsPreviewResubmissionResponse,
+        )
+
         return cast(
-            "SessionsPreviewResubmissionResponse",
+            "_types.SessionsPreviewResubmissionResponse",
             self._client.request(
                 "post",
                 "/v3/session/{sessionId}/resubmission-preview/",
@@ -1774,7 +1774,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateDocumentAiDataResponse:
+    ) -> _types.SessionsUpdateDocumentAiDataResponse:
         """Update a Document AI document.
 
         Correct the fields Document AI extracted from one uploaded document, set its review status, or both, on a KYC or KYB session. `extracted_data` must be a JSON object and is merged key by key: a key you send replaces the stored value (a key sent as `null` is stored as `null`) and keys you leave out keep their values. The document status feeds the Document AI result of its workflow node in the session decision; the session status itself is not recomputed. Every successful call, including one that changes nothing, sends a `data.updated` [webhook](https://docs.didit.me/integration/webhooks) with trigger `manual_review`. A scoped API key needs `decisions: write`; see [Document AI](https://docs.didit.me/core-technology/document-ai/overview).
@@ -1792,8 +1792,12 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_document_ai_data_response import (
+            SessionsUpdateDocumentAiDataResponse,
+        )
+
         return cast(
-            "SessionsUpdateDocumentAiDataResponse",
+            "_types.SessionsUpdateDocumentAiDataResponse",
             self._client.request(
                 "patch",
                 "/v3/document-ai/{sessionId}/documents/{documentUuid}/",
@@ -1819,7 +1823,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> KYBKeyPeopleParty:
+    ) -> _types.KYBKeyPeopleParty:
         """Regenerate a Key People party's KYC session.
 
         Give a Key People party of a Business Verification (KYB) session a new individual KYC session after its previous one was deleted or expired before the person started it, so the Key People check can finish again; send no request body. It works when the party's KYC session was deleted (`kyc_session_deleted: true`) or expired before the person started it (`Expired`, never started). A session still in progress or one that ended in any other status (`Approved`, `Declined`, `In Review`, `Abandoned`, ...) returns `409` unless it was deleted. A party that never had one or a company party always returns `409`. Didit creates a new hosted KYC session with the workflow the party was verified with (its latest published version) or, when that is no longer known, the workflow your Key People settings assign to the party's role, so its link lasts that KYC workflow's session expiration time; it emails the link to the party when an email is on file, clears `is_skipped`, and recomputes the Key People check and the business session status. It then sends a `data.updated` [webhook](https://docs.didit.me/integration/webhooks) for the business session with trigger `console_key_people_regenerate`; to exempt the party instead, use `PATCH /v3/session/{sessionId}/kyb/parties/{partyUuid}/`. A scoped API key needs `decisions: write`, and without `sessions: write` it receives `kyc_session_url` as `null`. Deleted sessions qualify even if the person had already started or finished verification. Imported sessions do not qualify through expiry; they must have been deleted.
@@ -1835,8 +1839,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.kyb_key_people_party import KYBKeyPeopleParty
+
         return cast(
-            "KYBKeyPeopleParty",
+            "_types.KYBKeyPeopleParty",
             self._client.request(
                 "post",
                 "/v3/session/{sessionId}/kyb/parties/{partyUuid}/regenerate/",
@@ -1862,7 +1868,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[SessionEvent]:
+    ) -> SyncPage[_types.SessionEvent]:
         """List session events.
 
         Read the event timeline of one verification session, newest first by `sent_at`: the screens the user saw, buttons and uploads, failed attempts, status and feature-step changes, and the workflow routing trace. Works for User Verification (KYC) and Business Verification (KYB) session IDs. Events are stored asynchronously, so a new event can take a few seconds to appear. Results are paginated with `limit` and `offset`; follow `next` until it is `null`. A scoped API key needs `sessions: read` and `decisions: read`, and without `media: read` it receives `file_url` as `null`. The routing events are described in [Retrieve session](https://docs.didit.me/sessions-api/retrieve-session).
@@ -1879,8 +1885,11 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_event import SessionEvent
+        from didit.types.sessions.list_events_response import SessionsListEventsResponse
+
         return cast(
-            "SyncPage[SessionEvent]",
+            "SyncPage[_types.SessionEvent]",
             self._client.request_page(
                 "get",
                 "/v3/session/{sessionId}/events/",
@@ -1909,7 +1918,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[AMLScreeningRun]:
+    ) -> SyncPage[_types.AMLScreeningRun]:
         """List AML screening history.
 
         List every completed ongoing-monitoring re-screen of a session's AML check, newest first by `completed_at`, including the runs where nothing changed: alerts, activity entries and webhooks fire only when a result moves, so this history is the record of the re-screens a clean subject had. The daily monitoring date is `last_ongoing_screening_at` on the AML report. Works for KYC and KYB session IDs; pass `node_id` when the session ran more than one AML step. Only ongoing-monitoring re-screens are listed (the first screening is part of the session decision) and runs from before this history existed are not reconstructed, so a session without ongoing monitoring returns an empty list. `count` is exact up to 100 and capped at 100 above that, so follow `next` until it is `null`. Pass `month` to read one calendar month at a time. A scoped API key needs `decisions: read`; see [Continuous AML monitoring](https://docs.didit.me/core-technology/aml-screening/continuous-monitoring-aml-screening).
@@ -1928,8 +1937,13 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.aml_screening_run import AMLScreeningRun
+        from didit.types.sessions.list_aml_screening_history_response import (
+            SessionsListAmlScreeningHistoryResponse,
+        )
+
         return cast(
-            "SyncPage[AMLScreeningRun]",
+            "SyncPage[_types.AMLScreeningRun]",
             self._client.request_page(
                 "get",
                 "/v3/session/{sessionId}/aml-screening-history/",
@@ -2006,7 +2020,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsAddImagesResponse:
+    ) -> _types.SessionsAddImagesResponse:
         """Add an image to a session.
 
         Attach one extra image or PDF to the ID verification (`model_type=kyc`) or Proof of Address (`model_type=poa`) result of a finished User Verification (KYC) session, for example evidence collected outside the flow. The session must be `Approved`, `Declined`, `In Review` or `Kyc Expired` and carry the result named by `model_type`; Business Verification (KYB) sessions are not supported. Each call appends one file (to the most recent result when the step ran more than once), keeps the existing files and records a `FILE_ADDED` entry in the session activity log; the upload sends no webhook and does not change the session status. The file is compressed on upload and is returned in `extra_files` of the session decision. This endpoint is limited to 10 requests per minute per API key. A scoped API key needs `sessions: write`, and without `media: read` it receives the `extra_files` links as `null`.
@@ -2024,8 +2038,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.add_images_response import SessionsAddImagesResponse
+
         return cast(
-            "SessionsAddImagesResponse",
+            "_types.SessionsAddImagesResponse",
             self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/add-images/",
@@ -2056,7 +2072,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateAmlStatusResponse:
+    ) -> _types.SessionsUpdateAmlStatusResponse:
         """Update an AML check status.
 
         Set the status of a session's AML screening check as a whole (the `status` of an `aml_screenings[]` entry in the session decision), for example `Approved` after your team cleared every hit. Works for KYC and KYB session IDs; pass `node_id` (query parameter or body field) when the session ran more than one AML step, otherwise the most recent AML check is updated. When the status actually changes, an `AML_STATUS_UPDATED` activity entry is recorded and a `data.updated` [webhook](https://docs.didit.me/integration/webhooks) is sent; sending the current status returns `200` and changes nothing. The session status is not recomputed: use `PATCH /v3/session/{sessionId}/update-status/` for the session decision and `PATCH /v3/session/{sessionId}/update-aml-hit-status/` for single hits. A scoped API key needs `decisions: write`.
@@ -2074,8 +2090,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_aml_status_response import SessionsUpdateAmlStatusResponse
+
         return cast(
-            "SessionsUpdateAmlStatusResponse",
+            "_types.SessionsUpdateAmlStatusResponse",
             self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/update-aml-status/",
@@ -2109,7 +2127,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SandboxSimulateResponse:
+    ) -> _types.SandboxSimulateResponse:
         """Simulate a sandbox session's status.
 
         Force a terminal status on a sandbox session after the fact, from your backend, without running the flow. Sandbox applications only: a live session returns `404`. Works for User Verification (KYC) and Business Verification (KYB) sessions.
@@ -2136,8 +2154,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.sandbox_simulate_response import SandboxSimulateResponse
+
         return cast(
-            "SandboxSimulateResponse",
+            "_types.SandboxSimulateResponse",
             self._client.request(
                 "post",
                 "/v3/session/{sessionId}/simulate/",
@@ -2168,7 +2188,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsListFeatureOverridesResponse:
+    ) -> _types.SessionsListFeatureOverridesResponse:
         """List a session's check overrides.
 
         Every override of an individual feature (step) status on a User Verification (KYC) or Business Verification (KYB) session, newest first and not paginated: applied ones, ones waiting for the person to finish the flow (`pending_until_flow_finishes`) and cancelled ones, each with who asked, their reason, and whether it applied while the person was still in the flow (`forced`).
@@ -2186,8 +2206,12 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.list_feature_overrides_response import (
+            SessionsListFeatureOverridesResponse,
+        )
+
         return cast(
-            "SessionsListFeatureOverridesResponse",
+            "_types.SessionsListFeatureOverridesResponse",
             self._client.request(
                 "get",
                 "/v3/session/{sessionId}/features/overrides/",
@@ -2211,7 +2235,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> FeatureStatusOverride:
+    ) -> _types.FeatureStatusOverride:
         """Cancel a check override that waits for the flow to finish.
 
         Cancel an override of a feature (step) status that is still `pending_until_flow_finishes`, so it never applies. The check keeps its status, the cancellation is recorded in the session's activity as `FEATURE_OVERRIDE_CANCELLED`, and no webhook is sent. The response is the override with `state: cancelled` and `cancel_reason: cancelled_by_reviewer`.
@@ -2231,8 +2255,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.feature_status_override import FeatureStatusOverride
+
         return cast(
-            "FeatureStatusOverride",
+            "_types.FeatureStatusOverride",
             self._client.request(
                 "post",
                 "/v3/session/{sessionId}/features/overrides/{overrideId}/cancel/",
@@ -2258,7 +2284,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsPreviewDecisionEmailResponse:
+    ) -> _types.SessionsPreviewDecisionEmailResponse:
         """Preview a session's decision email.
 
         Render the email the person receives when you set a session to `Approved` or `Declined` with `send_email: true`, without changing the session or sending anything. The response shows the subject and HTML exactly as they are sent, the recipient, the sender, the language, and whether confirming the change sends the email at all (`will_be_sent`, `not_sent_reason`).
@@ -2281,8 +2307,12 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.preview_decision_email_response import (
+            SessionsPreviewDecisionEmailResponse,
+        )
+
         return cast(
-            "SessionsPreviewDecisionEmailResponse",
+            "_types.SessionsPreviewDecisionEmailResponse",
             self._client.request(
                 "post",
                 "/v3/session/{sessionId}/decision-email-preview/",
@@ -2319,7 +2349,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUploadKybDocumentsResponse:
+    ) -> _types.SessionsUploadKybDocumentsResponse:
         """Upload KYB documents to a session.
 
         Upload one or more corporate documents (articles of incorporation, shareholder register, certificate of incorporation, ...) to the KYB Documents step of a Business Verification session, from your own server instead of the hosted page. Didit runs the hosted pipeline: compression, OCR, tampering and cross-document checks, document grouping, and advances the session when the required document groups are satisfied. The step costs one flat fee however many files you send. The session must be open and on the KYB Documents step, and the company chosen at the registry step must exist. Read the people the documents name with `GET /v3/session/{sessionId}/kyb/extracted-parties/`. Requires `write:businesses`.
@@ -2339,8 +2369,12 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.upload_kyb_documents_response import (
+            SessionsUploadKybDocumentsResponse,
+        )
+
         return cast(
-            "SessionsUploadKybDocumentsResponse",
+            "_types.SessionsUploadKybDocumentsResponse",
             self._client.request(
                 "post",
                 "/v3/session/{sessionId}/kyb/documents/",
@@ -2373,7 +2407,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsListKybExtractedPartiesResponse:
+    ) -> _types.SessionsListKybExtractedPartiesResponse:
         """List the parties named by the uploaded documents.
 
         Return the shareholders and directors that the documents uploaded to this KYB session name, merged per person and attributed to the documents that named them. Show them to your applicant to confirm, then declare them with the party draft endpoints. A range stays a range: `ownership_percent.text` keeps the verbatim figure and `min` / `max` the numbers read from it. Nobody is labelled a UBO here; that is decided when the parties are submitted, from the role settings and ownership thresholds of the workflow. The same list is in the session decision as `document_verifications[].extracted_parties`. Requires `read:businesses` or `read:sessions`.
@@ -2388,8 +2422,12 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.list_kyb_extracted_parties_response import (
+            SessionsListKybExtractedPartiesResponse,
+        )
+
         return cast(
-            "SessionsListKybExtractedPartiesResponse",
+            "_types.SessionsListKybExtractedPartiesResponse",
             self._client.request(
                 "get",
                 "/v3/session/{sessionId}/kyb/extracted-parties/",
@@ -2413,7 +2451,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsListKybPartyDraftsResponse:
+    ) -> _types.SessionsListKybPartyDraftsResponse:
         """List the KYB party drafts.
 
         List the parties you are preparing for this KYB session, oldest first. A draft is not a declared party: it does not appear in the decision or the console and creates no verification session until you submit it with `POST /v3/session/{sessionId}/kyb/parties/submit/`. Requires `write:businesses`.
@@ -2428,8 +2466,12 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.list_kyb_party_drafts_response import (
+            SessionsListKybPartyDraftsResponse,
+        )
+
         return cast(
-            "SessionsListKybPartyDraftsResponse",
+            "_types.SessionsListKybPartyDraftsResponse",
             self._client.request(
                 "get",
                 "/v3/session/{sessionId}/kyb/parties/drafts/",
@@ -2512,7 +2554,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsCreateKybPartyDraftResponse:
+    ) -> _types.SessionsCreateKybPartyDraftResponse:
         """Create a KYB party draft.
 
         Add a party (a person or a company) to the list you are preparing for this KYB session. The same fields and rules as the hosted Key People screen apply: a person needs `full_name` or `first_name` and `last_name`, at least one role and a nationality; a company needs `company_name` and the country of incorporation in `nationality`. Nothing is declared or billed until `POST /v3/session/{sessionId}/kyb/parties/submit/`. Requires `write:businesses`.
@@ -2544,8 +2586,12 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.create_kyb_party_draft_response import (
+            SessionsCreateKybPartyDraftResponse,
+        )
+
         return cast(
-            "SessionsCreateKybPartyDraftResponse",
+            "_types.SessionsCreateKybPartyDraftResponse",
             self._client.request(
                 "post",
                 "/v3/session/{sessionId}/kyb/parties/drafts/",
@@ -2693,7 +2739,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateKybPartyDraftResponse:
+    ) -> _types.SessionsUpdateKybPartyDraftResponse:
         """Edit a KYB party draft.
 
         Change fields of one party draft. The edit is merged into the stored draft and the merged party is validated as a whole, so an edit that would leave the party incomplete is rejected. Changing `first_name` or `last_name` replaces the stored full name. Requires `write:businesses`.
@@ -2726,8 +2772,12 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_kyb_party_draft_response import (
+            SessionsUpdateKybPartyDraftResponse,
+        )
+
         return cast(
-            "SessionsUpdateKybPartyDraftResponse",
+            "_types.SessionsUpdateKybPartyDraftResponse",
             self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/kyb/parties/drafts/{draftId}/",
@@ -2772,7 +2822,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsSubmitKybPartiesResponse:
+    ) -> _types.SessionsSubmitKybPartiesResponse:
         """Submit the KYB party drafts.
 
         Declare the stored drafts as the company's key people. This is the hosted Key People step under your API key: Didit decides from the role settings and ownership thresholds of the workflow which parties must be verified, creates one individual KYC session (or a KYB sub-session for a corporate owner) for each of them, sends the emails the workflow asks for, and advances the session. When email notifications are off, you can submit a verification-required party without an email unless the workflow separately requires the field or distinct addresses are needed to distinguish ambiguous same-name people. A Representative with Require KYC keeps the parent KYB waiting until that child KYC completes, whether or not emails are sent. Cards that share a name and have no email are combined into one party when their roles differ and their first name, last name, nationality and date of birth do not conflict; if they conflict, the submission is rejected as ambiguous with a validation error on `email` asking for a distinct address per person. Each child session is billed like in the hosted flow. The drafts are consumed. Repeating the call after a successful submit changes nothing and answers `200` with `already_submitted: true` and the parties that already exist. The session must be on the Key People step. Send each person's `kyc_session_url` to them, or embed it. Requires `write:businesses`.
@@ -2789,8 +2839,12 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.submit_kyb_parties_response import (
+            SessionsSubmitKybPartiesResponse,
+        )
+
         return cast(
-            "SessionsSubmitKybPartiesResponse",
+            "_types.SessionsSubmitKybPartiesResponse",
             self._client.request(
                 "post",
                 "/v3/session/{sessionId}/kyb/parties/submit/",
@@ -2816,7 +2870,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionFilesExport:
+    ) -> _types.SessionFilesExport:
         """Export every file of a session.
 
         Start preparing one ZIP with every image, video and document of a User Verification (KYC) or Business Verification (KYB) session, in original quality: the files are stored in the ZIP as they were captured, never recompressed. Answers `202` with the export; read it with `GET /v3/session/{sessionId}/files-export/{exportId}/` until `status` is `READY`, then download `download_url`. While an export of the same session is still being prepared, that export is returned instead of a new one.
@@ -2833,8 +2887,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_files_export import SessionFilesExport
+
         return cast(
-            "SessionFilesExport",
+            "_types.SessionFilesExport",
             self._client.request(
                 "post",
                 "/v3/session/{sessionId}/files-export/",
@@ -2858,7 +2914,7 @@ class Sessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionFilesExport:
+    ) -> _types.SessionFilesExport:
         """Get a session files export.
 
         Progress of an export started with `POST /v3/session/{sessionId}/files-export/`. Once `status` is `READY`, `download_url` is a signed URL of the ZIP that stays valid for a short time; read the export again for a new one until `expires_at`. Each read that hands out a download link is written to the session's audit log. An export of a deleted session returns `404`.
@@ -2873,8 +2929,10 @@ class Sessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_files_export import SessionFilesExport
+
         return cast(
-            "SessionFilesExport",
+            "_types.SessionFilesExport",
             self._client.request(
                 "get",
                 "/v3/session/{sessionId}/files-export/{exportId}/",
@@ -3012,7 +3070,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsCreateResponse:
+    ) -> _types.SessionsCreateResponse:
         """Create a verification session.
 
         Create a User Verification (KYC) or Business Verification (KYB) session and receive a hosted verification `url` plus a `session_token` to redirect or embed for your end user. The `workflow_id` selects which verification steps run and whether the session is KYC or KYB.
@@ -3054,8 +3112,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.create_response import SessionsCreateResponse
+
         return cast(
-            "SessionsCreateResponse",
+            "_types.SessionsCreateResponse",
             await self._client.request(
                 "post",
                 "/v3/session/",
@@ -3098,7 +3158,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionDecision:
+    ) -> _types.SessionDecision:
         """Retrieve the full decision for a verification session.
 
         Retrieve the complete decision report for a verification session - the rolled-up session `status` plus one report per verification feature the workflow executed. This is the canonical read endpoint for both User Verification (KYC) and Business Verification (KYB) sessions: the same path serves both, and the top-level `session_kind` discriminator tells you which shape you received (`"user"` or `"business"`).
@@ -3123,8 +3183,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_decision import SessionDecision
+
         return cast(
-            "SessionDecision",
+            "_types.SessionDecision",
             await self._client.request(
                 "get",
                 "/v3/session/{sessionId}/decision/",
@@ -3155,7 +3217,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsDeleteResponse:
+    ) -> _types.SessionsDeleteResponse:
         """Delete a verification session (KYC or KYB).
 
         Delete a single verification session, User Verification (KYC) or Business Verification (KYB), by its `session_id`. The id is resolved against KYC sessions first, then KYB sessions, so both kinds are deleted through this one URL.
@@ -3204,8 +3266,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.delete_response import SessionsDeleteResponse
+
         return cast(
-            "SessionsDeleteResponse",
+            "_types.SessionsDeleteResponse",
             await self._client.request(
                 "delete",
                 "/v3/session/{sessionId}/delete/",
@@ -3328,7 +3392,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateStatusResponse:
+    ) -> _types.SessionsUpdateStatusResponse:
         """Approve, decline, or request resubmission for a verification session.
 
         Manually override the final decision of a KYC or KYB verification session. Set `new_status` to `Approved` or `Declined` to record a manual decision, or to `Resubmitted` to clear specific verification steps and let the user redo them through the same verification URL. The endpoint accepts both user (KYC) and business (KYB) session IDs.
@@ -3364,8 +3428,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_status_response import SessionsUpdateStatusResponse
+
         return cast(
-            "SessionsUpdateStatusResponse",
+            "_types.SessionsUpdateStatusResponse",
             await self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/update-status/",
@@ -3436,7 +3502,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[UserSessionListItem | BusinessSessionListItem]:
+    ) -> AsyncPaginator[_types.UserSessionListItem | _types.BusinessSessionListItem]:
         """List verification sessions (KYC and/or KYB) with filters and pagination.
 
         Returns a paginated list of verification sessions for the application identified by your API key, newest first (descending `session_number`).
@@ -3492,8 +3558,12 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.business_session_list_item import BusinessSessionListItem
+        from didit.types.components.user_session_list_item import UserSessionListItem
+        from didit.types.sessions.list_response import SessionsListResponse
+
         return cast(
-            "AsyncPaginator[UserSessionListItem | BusinessSessionListItem]",
+            "AsyncPaginator[_types.UserSessionListItem | _types.BusinessSessionListItem]",
             self._client.request_page(
                 "get",
                 "/v3/sessions/",
@@ -3544,7 +3614,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsShareResponse:
+    ) -> _types.SessionsShareResponse:
         """Mint a share token for a finished verification session.
 
         Mint a short-lived JWT that lets a specific Didit application import this finished session. Pair with `POST /v3/session/import-shared/`.
@@ -3561,8 +3631,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.share_response import SessionsShareResponse
+
         return cast(
-            "SessionsShareResponse",
+            "_types.SessionsShareResponse",
             await self._client.request(
                 "post",
                 "/v3/session/{sessionId}/share/",
@@ -3590,7 +3662,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionDecision:
+    ) -> _types.SessionDecision:
         """Redeem a share token to clone a verification session into your application.
 
         Redeem a share token to clone a KYC or KYB session into the calling application with a fresh `session_id`. Without an `Idempotency-Key` a token redeems once per receiver; repeat it with the same key to get the first response back.
@@ -3608,8 +3680,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_decision import SessionDecision
+
         return cast(
-            "SessionDecision",
+            "_types.SessionDecision",
             await self._client.request(
                 "post",
                 "/v3/session/import-shared/",
@@ -3664,7 +3738,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsBatchDeleteResponse | SessionDeletionJob:
+    ) -> _types.SessionsBatchDeleteResponse | _types.SessionDeletionJob:
         """Bulk delete KYC sessions by session_number.
 
         Bulk delete User Verification (KYC) sessions by their numeric `session_number`, or every KYC session in your application with `delete_all: true`.
@@ -3735,8 +3809,11 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_deletion_job import SessionDeletionJob
+        from didit.types.sessions.batch_delete_response import SessionsBatchDeleteResponse
+
         return cast(
-            "SessionsBatchDeleteResponse | SessionDeletionJob",
+            "_types.SessionsBatchDeleteResponse | _types.SessionDeletionJob",
             await self._client.request(
                 "post",
                 "/v3/sessions/delete/",
@@ -3785,7 +3862,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionDeletionJob:
+    ) -> _types.SessionDeletionJob:
         """Get a bulk session deletion job.
 
         Progress of a bulk session deletion that `POST /v3/sessions/delete/` answered with `202` (more than 20 matching sessions, selected by `session_numbers` or with `delete_all`). Poll every few seconds while `status` is `PENDING` or `PROCESSING`; stop when it is `COMPLETED` or `FAILED`.
@@ -3803,8 +3880,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_deletion_job import SessionDeletionJob
+
         return cast(
-            "SessionDeletionJob",
+            "_types.SessionDeletionJob",
             await self._client.request(
                 "get",
                 "/v3/sessions/delete/{job_id}/",
@@ -3852,7 +3931,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateDataResponse:
+    ) -> _types.SessionsUpdateDataResponse:
         """Update KYC data extracted from the ID document on a verification session.
 
         Correct the identity fields that were extracted (OCR / NFC) from the user's ID document - misread names, dates, document numbers, and so on - after the verification has finished. Typical callers are a compliance analyst working from your own back office, or an automated reconciliation job. Every field in the body is optional: only the keys you send are written, everything else is left untouched (`PATCH` semantics).
@@ -3893,8 +3972,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_data_response import SessionsUpdateDataResponse
+
         return cast(
-            "SessionsUpdateDataResponse",
+            "_types.SessionsUpdateDataResponse",
             await self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/update-data/",
@@ -3973,7 +4054,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateFeatureStatusResponse:
+    ) -> _types.SessionsUpdateFeatureStatusResponse:
         """Update an individual feature (step) status.
 
         Set the status of a single verification feature (step) within a session. Target the feature by its workflow graph `nodeId`. On non-graph workflows, whose steps have no node, use `default` and also pass `feature_type` to say which step you mean.
@@ -4005,8 +4086,12 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_feature_status_response import (
+            SessionsUpdateFeatureStatusResponse,
+        )
+
         return cast(
-            "SessionsUpdateFeatureStatusResponse",
+            "_types.SessionsUpdateFeatureStatusResponse",
             await self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/features/{nodeId}/update-status/",
@@ -4041,7 +4126,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateAmlHitStatusResponse:
+    ) -> _types.SessionsUpdateAmlHitStatusResponse:
         """Update an AML hit review status.
 
         Set the review status of a **single AML hit** (a potential sanction / PEP / watchlist / adverse-media match) returned by AML screening, without changing the overall session decision. Identify the hit by its `hit_id` (the `id` of an entry in the AML check's `hits` array - see the session decision). A hit id returned in the earlier format is still accepted; the response always names the hit by its current `id`.
@@ -4066,8 +4151,12 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_aml_hit_status_response import (
+            SessionsUpdateAmlHitStatusResponse,
+        )
+
         return cast(
-            "SessionsUpdateAmlHitStatusResponse",
+            "_types.SessionsUpdateAmlHitStatusResponse",
             await self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/update-aml-hit-status/",
@@ -4096,7 +4185,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsBulkUpdateAmlHitStatusResponse:
+    ) -> _types.SessionsBulkUpdateAmlHitStatusResponse:
         """Bulk update AML hit review statuses.
 
         Update the review status of **multiple AML hits** in one call. Provide `hit_updates`, a list of `{ hit_id, review_status }` pairs. `review_status` is one of `Unreviewed`, `Confirmed Match`, `False Positive`, or `Inconclusive`.
@@ -4118,8 +4207,12 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.bulk_update_aml_hit_status_response import (
+            SessionsBulkUpdateAmlHitStatusResponse,
+        )
+
         return cast(
-            "SessionsBulkUpdateAmlHitStatusResponse",
+            "_types.SessionsBulkUpdateAmlHitStatusResponse",
             await self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/bulk-update-aml-hit-status/",
@@ -4165,7 +4258,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdatePoaDataResponse:
+    ) -> _types.SessionsUpdatePoaDataResponse:
         """Update Proof of Address data extracted from the POA document on a verification session.
 
         Correct the fields extracted from the user's Proof of Address document - utility bill, bank statement, or other address evidence - after the verification has finished: issuer, dates, the printed name, the address itself, and banking details. Every field in the body is optional: only the keys you send are written, everything else is left untouched (`PATCH` semantics).
@@ -4200,8 +4293,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_poa_data_response import SessionsUpdatePoaDataResponse
+
         return cast(
-            "SessionsUpdatePoaDataResponse",
+            "_types.SessionsUpdatePoaDataResponse",
             await self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/update-poa-data/",
@@ -4280,7 +4375,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateKybCompanyDataResponse:
+    ) -> _types.SessionsUpdateKybCompanyDataResponse:
         """Update registry-extracted company data on a Business Verification (KYB) session.
 
         Correct the registry-extracted company data on a Business Verification (KYB) session - company name, registration number, addresses, status, contact details - identified by `companyUuid`. Typical callers are a compliance analyst fixing a registry misread, or your back office syncing corrected company data. Every field in the body is optional (`PATCH` semantics); an empty JSON body (`{}`) is a no-op that simply echoes the current company record.
@@ -4328,8 +4423,12 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_kyb_company_data_response import (
+            SessionsUpdateKybCompanyDataResponse,
+        )
+
         return cast(
-            "SessionsUpdateKybCompanyDataResponse",
+            "_types.SessionsUpdateKybCompanyDataResponse",
             await self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/kyb/{companyUuid}/update-data/",
@@ -4381,7 +4480,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateKybPartyResponse:
+    ) -> _types.SessionsUpdateKybPartyResponse:
         """Skip (or re-require) a Key People party on a Business Verification (KYB) session.
 
         Exempt a Key People party from verification, or put it back in scope. This is the operator escape hatch for a party that can never finish its own check - most often because the individual KYC session handed to a UBO or director was deleted, which freezes that child's status and leaves the KYB parked in `Awaiting User` with nothing left that could move it.
@@ -4406,8 +4505,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_kyb_party_response import SessionsUpdateKybPartyResponse
+
         return cast(
-            "SessionsUpdateKybPartyResponse",
+            "_types.SessionsUpdateKybPartyResponse",
             await self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/kyb/parties/{partyUuid}/",
@@ -4431,7 +4532,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EntityNetworkMembershipList:
+    ) -> _types.EntityNetworkMembershipList:
         """List networks for a session.
 
         List the networks the session's vendor user belongs to. Resolves through the session's vendor_data-linked user.
@@ -4445,8 +4546,12 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.entity_network_membership_list import (
+            EntityNetworkMembershipList,
+        )
+
         return cast(
-            "EntityNetworkMembershipList",
+            "_types.EntityNetworkMembershipList",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/sessions/{session_id}/networks/",
@@ -4474,7 +4579,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsPreviewResubmissionResponse:
+    ) -> _types.SessionsPreviewResubmissionResponse:
         """Preview a resubmission email.
 
         Render the email that would accompany a KYC or KYB resubmission without changing the session, resetting checks, extending its expiry, running checks or sending mail. Requires the `write:sessions` privilege (a scoped API key needs write access to decisions) and a session in `Approved`, `Declined`, `In Review`, `Kyc Expired` or `Abandoned` status. The server validates the selected workflow steps and renders its fixed translated template with the applicable verified white-label sender and branding. The request cannot set a subject, message body or action URL.
@@ -4498,8 +4603,12 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.preview_resubmission_response import (
+            SessionsPreviewResubmissionResponse,
+        )
+
         return cast(
-            "SessionsPreviewResubmissionResponse",
+            "_types.SessionsPreviewResubmissionResponse",
             await self._client.request(
                 "post",
                 "/v3/session/{sessionId}/resubmission-preview/",
@@ -4533,7 +4642,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateDocumentAiDataResponse:
+    ) -> _types.SessionsUpdateDocumentAiDataResponse:
         """Update a Document AI document.
 
         Correct the fields Document AI extracted from one uploaded document, set its review status, or both, on a KYC or KYB session. `extracted_data` must be a JSON object and is merged key by key: a key you send replaces the stored value (a key sent as `null` is stored as `null`) and keys you leave out keep their values. The document status feeds the Document AI result of its workflow node in the session decision; the session status itself is not recomputed. Every successful call, including one that changes nothing, sends a `data.updated` [webhook](https://docs.didit.me/integration/webhooks) with trigger `manual_review`. A scoped API key needs `decisions: write`; see [Document AI](https://docs.didit.me/core-technology/document-ai/overview).
@@ -4551,8 +4660,12 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_document_ai_data_response import (
+            SessionsUpdateDocumentAiDataResponse,
+        )
+
         return cast(
-            "SessionsUpdateDocumentAiDataResponse",
+            "_types.SessionsUpdateDocumentAiDataResponse",
             await self._client.request(
                 "patch",
                 "/v3/document-ai/{sessionId}/documents/{documentUuid}/",
@@ -4578,7 +4691,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> KYBKeyPeopleParty:
+    ) -> _types.KYBKeyPeopleParty:
         """Regenerate a Key People party's KYC session.
 
         Give a Key People party of a Business Verification (KYB) session a new individual KYC session after its previous one was deleted or expired before the person started it, so the Key People check can finish again; send no request body. It works when the party's KYC session was deleted (`kyc_session_deleted: true`) or expired before the person started it (`Expired`, never started). A session still in progress or one that ended in any other status (`Approved`, `Declined`, `In Review`, `Abandoned`, ...) returns `409` unless it was deleted. A party that never had one or a company party always returns `409`. Didit creates a new hosted KYC session with the workflow the party was verified with (its latest published version) or, when that is no longer known, the workflow your Key People settings assign to the party's role, so its link lasts that KYC workflow's session expiration time; it emails the link to the party when an email is on file, clears `is_skipped`, and recomputes the Key People check and the business session status. It then sends a `data.updated` [webhook](https://docs.didit.me/integration/webhooks) for the business session with trigger `console_key_people_regenerate`; to exempt the party instead, use `PATCH /v3/session/{sessionId}/kyb/parties/{partyUuid}/`. A scoped API key needs `decisions: write`, and without `sessions: write` it receives `kyc_session_url` as `null`. Deleted sessions qualify even if the person had already started or finished verification. Imported sessions do not qualify through expiry; they must have been deleted.
@@ -4594,8 +4707,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.kyb_key_people_party import KYBKeyPeopleParty
+
         return cast(
-            "KYBKeyPeopleParty",
+            "_types.KYBKeyPeopleParty",
             await self._client.request(
                 "post",
                 "/v3/session/{sessionId}/kyb/parties/{partyUuid}/regenerate/",
@@ -4621,7 +4736,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[SessionEvent]:
+    ) -> AsyncPaginator[_types.SessionEvent]:
         """List session events.
 
         Read the event timeline of one verification session, newest first by `sent_at`: the screens the user saw, buttons and uploads, failed attempts, status and feature-step changes, and the workflow routing trace. Works for User Verification (KYC) and Business Verification (KYB) session IDs. Events are stored asynchronously, so a new event can take a few seconds to appear. Results are paginated with `limit` and `offset`; follow `next` until it is `null`. A scoped API key needs `sessions: read` and `decisions: read`, and without `media: read` it receives `file_url` as `null`. The routing events are described in [Retrieve session](https://docs.didit.me/sessions-api/retrieve-session).
@@ -4638,8 +4753,11 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_event import SessionEvent
+        from didit.types.sessions.list_events_response import SessionsListEventsResponse
+
         return cast(
-            "AsyncPaginator[SessionEvent]",
+            "AsyncPaginator[_types.SessionEvent]",
             self._client.request_page(
                 "get",
                 "/v3/session/{sessionId}/events/",
@@ -4668,7 +4786,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[AMLScreeningRun]:
+    ) -> AsyncPaginator[_types.AMLScreeningRun]:
         """List AML screening history.
 
         List every completed ongoing-monitoring re-screen of a session's AML check, newest first by `completed_at`, including the runs where nothing changed: alerts, activity entries and webhooks fire only when a result moves, so this history is the record of the re-screens a clean subject had. The daily monitoring date is `last_ongoing_screening_at` on the AML report. Works for KYC and KYB session IDs; pass `node_id` when the session ran more than one AML step. Only ongoing-monitoring re-screens are listed (the first screening is part of the session decision) and runs from before this history existed are not reconstructed, so a session without ongoing monitoring returns an empty list. `count` is exact up to 100 and capped at 100 above that, so follow `next` until it is `null`. Pass `month` to read one calendar month at a time. A scoped API key needs `decisions: read`; see [Continuous AML monitoring](https://docs.didit.me/core-technology/aml-screening/continuous-monitoring-aml-screening).
@@ -4687,8 +4805,13 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.aml_screening_run import AMLScreeningRun
+        from didit.types.sessions.list_aml_screening_history_response import (
+            SessionsListAmlScreeningHistoryResponse,
+        )
+
         return cast(
-            "AsyncPaginator[AMLScreeningRun]",
+            "AsyncPaginator[_types.AMLScreeningRun]",
             self._client.request_page(
                 "get",
                 "/v3/session/{sessionId}/aml-screening-history/",
@@ -4765,7 +4888,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsAddImagesResponse:
+    ) -> _types.SessionsAddImagesResponse:
         """Add an image to a session.
 
         Attach one extra image or PDF to the ID verification (`model_type=kyc`) or Proof of Address (`model_type=poa`) result of a finished User Verification (KYC) session, for example evidence collected outside the flow. The session must be `Approved`, `Declined`, `In Review` or `Kyc Expired` and carry the result named by `model_type`; Business Verification (KYB) sessions are not supported. Each call appends one file (to the most recent result when the step ran more than once), keeps the existing files and records a `FILE_ADDED` entry in the session activity log; the upload sends no webhook and does not change the session status. The file is compressed on upload and is returned in `extra_files` of the session decision. This endpoint is limited to 10 requests per minute per API key. A scoped API key needs `sessions: write`, and without `media: read` it receives the `extra_files` links as `null`.
@@ -4783,8 +4906,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.add_images_response import SessionsAddImagesResponse
+
         return cast(
-            "SessionsAddImagesResponse",
+            "_types.SessionsAddImagesResponse",
             await self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/add-images/",
@@ -4815,7 +4940,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateAmlStatusResponse:
+    ) -> _types.SessionsUpdateAmlStatusResponse:
         """Update an AML check status.
 
         Set the status of a session's AML screening check as a whole (the `status` of an `aml_screenings[]` entry in the session decision), for example `Approved` after your team cleared every hit. Works for KYC and KYB session IDs; pass `node_id` (query parameter or body field) when the session ran more than one AML step, otherwise the most recent AML check is updated. When the status actually changes, an `AML_STATUS_UPDATED` activity entry is recorded and a `data.updated` [webhook](https://docs.didit.me/integration/webhooks) is sent; sending the current status returns `200` and changes nothing. The session status is not recomputed: use `PATCH /v3/session/{sessionId}/update-status/` for the session decision and `PATCH /v3/session/{sessionId}/update-aml-hit-status/` for single hits. A scoped API key needs `decisions: write`.
@@ -4833,8 +4958,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_aml_status_response import SessionsUpdateAmlStatusResponse
+
         return cast(
-            "SessionsUpdateAmlStatusResponse",
+            "_types.SessionsUpdateAmlStatusResponse",
             await self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/update-aml-status/",
@@ -4868,7 +4995,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SandboxSimulateResponse:
+    ) -> _types.SandboxSimulateResponse:
         """Simulate a sandbox session's status.
 
         Force a terminal status on a sandbox session after the fact, from your backend, without running the flow. Sandbox applications only: a live session returns `404`. Works for User Verification (KYC) and Business Verification (KYB) sessions.
@@ -4895,8 +5022,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.sandbox_simulate_response import SandboxSimulateResponse
+
         return cast(
-            "SandboxSimulateResponse",
+            "_types.SandboxSimulateResponse",
             await self._client.request(
                 "post",
                 "/v3/session/{sessionId}/simulate/",
@@ -4927,7 +5056,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsListFeatureOverridesResponse:
+    ) -> _types.SessionsListFeatureOverridesResponse:
         """List a session's check overrides.
 
         Every override of an individual feature (step) status on a User Verification (KYC) or Business Verification (KYB) session, newest first and not paginated: applied ones, ones waiting for the person to finish the flow (`pending_until_flow_finishes`) and cancelled ones, each with who asked, their reason, and whether it applied while the person was still in the flow (`forced`).
@@ -4945,8 +5074,12 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.list_feature_overrides_response import (
+            SessionsListFeatureOverridesResponse,
+        )
+
         return cast(
-            "SessionsListFeatureOverridesResponse",
+            "_types.SessionsListFeatureOverridesResponse",
             await self._client.request(
                 "get",
                 "/v3/session/{sessionId}/features/overrides/",
@@ -4970,7 +5103,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> FeatureStatusOverride:
+    ) -> _types.FeatureStatusOverride:
         """Cancel a check override that waits for the flow to finish.
 
         Cancel an override of a feature (step) status that is still `pending_until_flow_finishes`, so it never applies. The check keeps its status, the cancellation is recorded in the session's activity as `FEATURE_OVERRIDE_CANCELLED`, and no webhook is sent. The response is the override with `state: cancelled` and `cancel_reason: cancelled_by_reviewer`.
@@ -4990,8 +5123,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.feature_status_override import FeatureStatusOverride
+
         return cast(
-            "FeatureStatusOverride",
+            "_types.FeatureStatusOverride",
             await self._client.request(
                 "post",
                 "/v3/session/{sessionId}/features/overrides/{overrideId}/cancel/",
@@ -5017,7 +5152,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsPreviewDecisionEmailResponse:
+    ) -> _types.SessionsPreviewDecisionEmailResponse:
         """Preview a session's decision email.
 
         Render the email the person receives when you set a session to `Approved` or `Declined` with `send_email: true`, without changing the session or sending anything. The response shows the subject and HTML exactly as they are sent, the recipient, the sender, the language, and whether confirming the change sends the email at all (`will_be_sent`, `not_sent_reason`).
@@ -5040,8 +5175,12 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.preview_decision_email_response import (
+            SessionsPreviewDecisionEmailResponse,
+        )
+
         return cast(
-            "SessionsPreviewDecisionEmailResponse",
+            "_types.SessionsPreviewDecisionEmailResponse",
             await self._client.request(
                 "post",
                 "/v3/session/{sessionId}/decision-email-preview/",
@@ -5078,7 +5217,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUploadKybDocumentsResponse:
+    ) -> _types.SessionsUploadKybDocumentsResponse:
         """Upload KYB documents to a session.
 
         Upload one or more corporate documents (articles of incorporation, shareholder register, certificate of incorporation, ...) to the KYB Documents step of a Business Verification session, from your own server instead of the hosted page. Didit runs the hosted pipeline: compression, OCR, tampering and cross-document checks, document grouping, and advances the session when the required document groups are satisfied. The step costs one flat fee however many files you send. The session must be open and on the KYB Documents step, and the company chosen at the registry step must exist. Read the people the documents name with `GET /v3/session/{sessionId}/kyb/extracted-parties/`. Requires `write:businesses`.
@@ -5098,8 +5237,12 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.upload_kyb_documents_response import (
+            SessionsUploadKybDocumentsResponse,
+        )
+
         return cast(
-            "SessionsUploadKybDocumentsResponse",
+            "_types.SessionsUploadKybDocumentsResponse",
             await self._client.request(
                 "post",
                 "/v3/session/{sessionId}/kyb/documents/",
@@ -5132,7 +5275,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsListKybExtractedPartiesResponse:
+    ) -> _types.SessionsListKybExtractedPartiesResponse:
         """List the parties named by the uploaded documents.
 
         Return the shareholders and directors that the documents uploaded to this KYB session name, merged per person and attributed to the documents that named them. Show them to your applicant to confirm, then declare them with the party draft endpoints. A range stays a range: `ownership_percent.text` keeps the verbatim figure and `min` / `max` the numbers read from it. Nobody is labelled a UBO here; that is decided when the parties are submitted, from the role settings and ownership thresholds of the workflow. The same list is in the session decision as `document_verifications[].extracted_parties`. Requires `read:businesses` or `read:sessions`.
@@ -5147,8 +5290,12 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.list_kyb_extracted_parties_response import (
+            SessionsListKybExtractedPartiesResponse,
+        )
+
         return cast(
-            "SessionsListKybExtractedPartiesResponse",
+            "_types.SessionsListKybExtractedPartiesResponse",
             await self._client.request(
                 "get",
                 "/v3/session/{sessionId}/kyb/extracted-parties/",
@@ -5172,7 +5319,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsListKybPartyDraftsResponse:
+    ) -> _types.SessionsListKybPartyDraftsResponse:
         """List the KYB party drafts.
 
         List the parties you are preparing for this KYB session, oldest first. A draft is not a declared party: it does not appear in the decision or the console and creates no verification session until you submit it with `POST /v3/session/{sessionId}/kyb/parties/submit/`. Requires `write:businesses`.
@@ -5187,8 +5334,12 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.list_kyb_party_drafts_response import (
+            SessionsListKybPartyDraftsResponse,
+        )
+
         return cast(
-            "SessionsListKybPartyDraftsResponse",
+            "_types.SessionsListKybPartyDraftsResponse",
             await self._client.request(
                 "get",
                 "/v3/session/{sessionId}/kyb/parties/drafts/",
@@ -5271,7 +5422,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsCreateKybPartyDraftResponse:
+    ) -> _types.SessionsCreateKybPartyDraftResponse:
         """Create a KYB party draft.
 
         Add a party (a person or a company) to the list you are preparing for this KYB session. The same fields and rules as the hosted Key People screen apply: a person needs `full_name` or `first_name` and `last_name`, at least one role and a nationality; a company needs `company_name` and the country of incorporation in `nationality`. Nothing is declared or billed until `POST /v3/session/{sessionId}/kyb/parties/submit/`. Requires `write:businesses`.
@@ -5303,8 +5454,12 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.create_kyb_party_draft_response import (
+            SessionsCreateKybPartyDraftResponse,
+        )
+
         return cast(
-            "SessionsCreateKybPartyDraftResponse",
+            "_types.SessionsCreateKybPartyDraftResponse",
             await self._client.request(
                 "post",
                 "/v3/session/{sessionId}/kyb/parties/drafts/",
@@ -5452,7 +5607,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsUpdateKybPartyDraftResponse:
+    ) -> _types.SessionsUpdateKybPartyDraftResponse:
         """Edit a KYB party draft.
 
         Change fields of one party draft. The edit is merged into the stored draft and the merged party is validated as a whole, so an edit that would leave the party incomplete is rejected. Changing `first_name` or `last_name` replaces the stored full name. Requires `write:businesses`.
@@ -5485,8 +5640,12 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.update_kyb_party_draft_response import (
+            SessionsUpdateKybPartyDraftResponse,
+        )
+
         return cast(
-            "SessionsUpdateKybPartyDraftResponse",
+            "_types.SessionsUpdateKybPartyDraftResponse",
             await self._client.request(
                 "patch",
                 "/v3/session/{sessionId}/kyb/parties/drafts/{draftId}/",
@@ -5531,7 +5690,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsSubmitKybPartiesResponse:
+    ) -> _types.SessionsSubmitKybPartiesResponse:
         """Submit the KYB party drafts.
 
         Declare the stored drafts as the company's key people. This is the hosted Key People step under your API key: Didit decides from the role settings and ownership thresholds of the workflow which parties must be verified, creates one individual KYC session (or a KYB sub-session for a corporate owner) for each of them, sends the emails the workflow asks for, and advances the session. When email notifications are off, you can submit a verification-required party without an email unless the workflow separately requires the field or distinct addresses are needed to distinguish ambiguous same-name people. A Representative with Require KYC keeps the parent KYB waiting until that child KYC completes, whether or not emails are sent. Cards that share a name and have no email are combined into one party when their roles differ and their first name, last name, nationality and date of birth do not conflict; if they conflict, the submission is rejected as ambiguous with a validation error on `email` asking for a distinct address per person. Each child session is billed like in the hosted flow. The drafts are consumed. Repeating the call after a successful submit changes nothing and answers `200` with `already_submitted: true` and the parties that already exist. The session must be on the Key People step. Send each person's `kyc_session_url` to them, or embed it. Requires `write:businesses`.
@@ -5548,8 +5707,12 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.submit_kyb_parties_response import (
+            SessionsSubmitKybPartiesResponse,
+        )
+
         return cast(
-            "SessionsSubmitKybPartiesResponse",
+            "_types.SessionsSubmitKybPartiesResponse",
             await self._client.request(
                 "post",
                 "/v3/session/{sessionId}/kyb/parties/submit/",
@@ -5575,7 +5738,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionFilesExport:
+    ) -> _types.SessionFilesExport:
         """Export every file of a session.
 
         Start preparing one ZIP with every image, video and document of a User Verification (KYC) or Business Verification (KYB) session, in original quality: the files are stored in the ZIP as they were captured, never recompressed. Answers `202` with the export; read it with `GET /v3/session/{sessionId}/files-export/{exportId}/` until `status` is `READY`, then download `download_url`. While an export of the same session is still being prepared, that export is returned instead of a new one.
@@ -5592,8 +5755,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_files_export import SessionFilesExport
+
         return cast(
-            "SessionFilesExport",
+            "_types.SessionFilesExport",
             await self._client.request(
                 "post",
                 "/v3/session/{sessionId}/files-export/",
@@ -5617,7 +5782,7 @@ class AsyncSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionFilesExport:
+    ) -> _types.SessionFilesExport:
         """Get a session files export.
 
         Progress of an export started with `POST /v3/session/{sessionId}/files-export/`. Once `status` is `READY`, `download_url` is a signed URL of the ZIP that stays valid for a short time; read the export again for a new one until `expires_at`. Each read that hands out a download link is written to the session's audit log. An export of a deleted session returns `404`.
@@ -5632,8 +5797,10 @@ class AsyncSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_files_export import SessionFilesExport
+
         return cast(
-            "SessionFilesExport",
+            "_types.SessionFilesExport",
             await self._client.request(
                 "get",
                 "/v3/session/{sessionId}/files-export/{exportId}/",

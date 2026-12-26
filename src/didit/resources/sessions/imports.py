@@ -8,6 +8,7 @@ from typing import Literal, Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,24 +18,10 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, FileTypes, Headers, NotGiven, Query
-from didit.types.components.import_limits import ImportLimits
-from didit.types.components.session_import_error import SessionImportError
-from didit.types.components.session_import_job import SessionImportJob
 from didit.types.sessions.imports.check_provider_params import (
     SessionsImportsCheckProviderParamsOptions,
 )
-from didit.types.sessions.imports.check_provider_response import (
-    SessionsImportsCheckProviderResponse,
-)
 from didit.types.sessions.imports.create_params import SessionsImportsCreateParamsOptions
-from didit.types.sessions.imports.list_active_jobs_response import (
-    SessionsImportsListActiveJobsResponse,
-)
-from didit.types.sessions.imports.list_errors_response import SessionsImportsListErrorsResponse
-from didit.types.sessions.imports.list_jobs_response import SessionsImportsListJobsResponse
-from didit.types.sessions.imports.list_providers_response import (
-    SessionsImportsListProvidersResponse,
-)
 
 __all__ = [
     "SessionsImports",
@@ -112,7 +99,7 @@ class SessionsImports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Create a verification import job.
 
         Create an asynchronous import job for historical User Verification sessions, Business Verification sessions, transaction monitoring records, or workflow custom status rules. Set `source=provider` to migrate from another provider: `GET /v3/session/imports/providers/` lists the providers and how each is read: with your read-only key, from the record IDs you upload in `file`, or from an export file in Didit's format. Record IDs are namespaced by provider (`<provider>:<id>`) so a re-run skips everything already in Didit, and a record imported through a file with the provider's bare ID is recognised too, in both directions, so moving between a file import and a provider migration never imports a record twice. An application can run up to 4 import jobs at once; a job interrupted by a deploy or a worker restart continues from its last imported row by itself. Any organization can import without asking Didit first, within a monthly limit that follows what it pays (see `GET /v3/session/imports/limits/`): 2,000 records a month from a provider and 500 from a file or the API until the first paid top-up, then 250,000 and 25,000, and no monthly limit on a contract. A job above the limit writes what fits and then waits (`WAITING`), and continues by itself when the limit goes up; ask for a higher limit with `POST /v3/session/imports/{importId}/request-limit/`. Every source accepts `dry_run`. A job that is not a dry run first checks the whole file or account; for an organization that has never paid, a finding can hold the job (`HELD`) for review by Didit before anything is written. Imported verifications stay in their application: they cannot be shared with another application and never feed cross-organization fraud signals. `POST /v3/session/imports/{importId}/undo/` deletes what an import created.
@@ -141,8 +128,10 @@ class SessionsImports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             self._client.request(
                 "post",
                 "/v3/session/imports/",
@@ -225,7 +214,7 @@ class SessionsImports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Retrieve a verification import job.
 
         Retrieve import progress counters and terminal status for one job. Poll until `status` is `COMPLETED` or `FAILED`; `failed_count` > 0 means some rows were rejected - list them via the errors endpoint.
@@ -239,8 +228,10 @@ class SessionsImports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             self._client.request(
                 "get",
                 "/v3/session/imports/{importId}/",
@@ -264,7 +255,7 @@ class SessionsImports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[SessionImportError]:
+    ) -> SyncPage[_types.SessionImportError]:
         """List verification import row errors.
 
         List row-level errors for a verification import job, ordered by `row_number`. Use this endpoint to produce a corrected retry file containing only failed rows.
@@ -280,8 +271,13 @@ class SessionsImports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_error import SessionImportError
+        from didit.types.sessions.imports.list_errors_response import (
+            SessionsImportsListErrorsResponse,
+        )
+
         return cast(
-            "SyncPage[SessionImportError]",
+            "SyncPage[_types.SessionImportError]",
             self._client.request_page(
                 "get",
                 "/v3/session/imports/{importId}/errors/",
@@ -304,7 +300,7 @@ class SessionsImports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsImportsListProvidersResponse:
+    ) -> _types.SessionsImportsListProvidersResponse:
         """List migration providers.
 
         The 15 providers you can migrate verifications from: what each needs to connect, whether its API can list records, the permissions its key needs and its default status mapping.
@@ -317,8 +313,12 @@ class SessionsImports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.imports.list_providers_response import (
+            SessionsImportsListProvidersResponse,
+        )
+
         return cast(
-            "SessionsImportsListProvidersResponse",
+            "_types.SessionsImportsListProvidersResponse",
             self._client.request(
                 "get",
                 "/v3/session/imports/providers/",
@@ -360,7 +360,7 @@ class SessionsImports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsImportsCheckProviderResponse:
+    ) -> _types.SessionsImportsCheckProviderResponse:
         """Check a provider key.
 
         Read the provider with your key before creating a migration. Nothing is stored.
@@ -378,8 +378,12 @@ class SessionsImports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.imports.check_provider_response import (
+            SessionsImportsCheckProviderResponse,
+        )
+
         return cast(
-            "SessionsImportsCheckProviderResponse",
+            "_types.SessionsImportsCheckProviderResponse",
             self._client.request(
                 "post",
                 "/v3/session/imports/providers/check/",
@@ -418,7 +422,7 @@ class SessionsImports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Start a dry run.
 
         Start an import whose dry run finished (`READY`): the same job imports for real, with the status mapping and face templates choice as sent now. A file or API job runs the checks again over the whole file first.
@@ -438,8 +442,10 @@ class SessionsImports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             self._client.request(
                 "post",
                 "/v3/session/imports/{importId}/start/",
@@ -470,7 +476,7 @@ class SessionsImports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Pause an import job.
 
         Pause a queued or running import.
@@ -485,8 +491,10 @@ class SessionsImports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             self._client.request(
                 "post",
                 "/v3/session/imports/{importId}/pause/",
@@ -510,7 +518,7 @@ class SessionsImports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Resume an import job.
 
         Resume an import you paused. A job paused by the provider's rate limit resumes by itself.
@@ -525,8 +533,10 @@ class SessionsImports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             self._client.request(
                 "post",
                 "/v3/session/imports/{importId}/resume/",
@@ -550,7 +560,7 @@ class SessionsImports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Cancel an import job.
 
         Cancel an import. What was imported stays, unless you undo it with `POST /v3/session/imports/{importId}/undo/`; the uploaded file and the key are erased.
@@ -565,8 +575,10 @@ class SessionsImports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             self._client.request(
                 "post",
                 "/v3/session/imports/{importId}/cancel/",
@@ -595,7 +607,7 @@ class SessionsImports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Retry a migration.
 
         Supply read-only provider credentials again when retrying an API migration. Didit erases credentials when a job ends. Retrying a failed Sumsub migration with the original app token keeps the same job ID and continues its preview or import from the saved position (a legacy Sumsub dry run that hit Didit's legacy importer pagination limit resets and restarts in windowed mode on the same job ID). A mismatched or missing token identity returns HTTP 400 (`source_identity`), and a legacy Sumsub write that hit Didit's legacy importer pagination limit returns HTTP 400 (`status`) requiring a fresh import (records already in Didit are skipped). Other eligible retries create a new job with the original migration settings and skip previously imported records.
@@ -615,8 +627,10 @@ class SessionsImports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             self._client.request(
                 "post",
                 "/v3/session/imports/{importId}/retry/",
@@ -649,7 +663,7 @@ class SessionsImports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsImportsListJobsResponse:
+    ) -> _types.SessionsImportsListJobsResponse:
         """List import jobs.
 
         Every import of the application in one shape: verification imports and migrations, people and businesses. `limit_lane`, `waiting_reason`, `checks`, `review_note`, `limit_request`, `granted_records` and the Undo fields apply to verification imports; they are `null`, empty or `false` for people and company imports.
@@ -664,8 +678,10 @@ class SessionsImports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.imports.list_jobs_response import SessionsImportsListJobsResponse
+
         return cast(
-            "SessionsImportsListJobsResponse",
+            "_types.SessionsImportsListJobsResponse",
             self._client.request(
                 "get",
                 "/v3/import-jobs/",
@@ -686,7 +702,7 @@ class SessionsImports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsImportsListActiveJobsResponse:
+    ) -> _types.SessionsImportsListActiveJobsResponse:
         """List active import jobs.
 
         What is running or waiting, plus what just ended, for a progress indicator.
@@ -699,8 +715,12 @@ class SessionsImports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.imports.list_active_jobs_response import (
+            SessionsImportsListActiveJobsResponse,
+        )
+
         return cast(
-            "SessionsImportsListActiveJobsResponse",
+            "_types.SessionsImportsListActiveJobsResponse",
             self._client.request(
                 "get",
                 "/v3/import-jobs/active/",
@@ -720,7 +740,7 @@ class SessionsImports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ImportLimits:
+    ) -> _types.ImportLimits:
         """Get import limits.
 
         Read how many verifications your organization can still import this month. Limits follow what the organization pays and are counted per organization, across all its live applications, per calendar month in UTC, in records written by imports that are not dry runs: 2,000 from a provider and 500 from a file or the API until the first paid top-up, then 250,000 and 25,000, and no monthly limit (`limit: null`) on a contract or when Didit set the organization to always allowed. Records skipped because they were already in Didit, rejected rows and dry runs do not count, and records you undo are given back. `can_import: false` with `reason: turned_off` or `reason: sandbox` means a create call would be refused. Authenticate with your application's API key, or with a console user token that has `write:sessions`.
@@ -733,8 +753,10 @@ class SessionsImports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.import_limits import ImportLimits
+
         return cast(
-            "ImportLimits",
+            "_types.ImportLimits",
             self._client.request(
                 "get",
                 "/v3/session/imports/limits/",
@@ -757,7 +779,7 @@ class SessionsImports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Request a higher import limit.
 
         Ask Didit to let one import go past the monthly limit. Allowed on a job that is `READY`, `PENDING`, `PROCESSING` or `WAITING` and whose lane has a limit; one request can be pending per job. `requested_records` is not sent: it is computed from the job's dry run or check pass as what the import still has to write beyond what it may write now (one month of the lane when no pass counted the file). An approval lets that job finish and does not change the organization's monthly limit. A declined request leaves the job waiting for the next month or a top-up, and the answer is in `limit_request.staff_note`. The job continues by itself when the limit goes up. A turned-off organization or a sandbox application is refused.
@@ -773,8 +795,10 @@ class SessionsImports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             self._client.request(
                 "post",
                 "/v3/session/imports/{importId}/request-limit/",
@@ -799,7 +823,7 @@ class SessionsImports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Undo an import.
 
         Delete what an import created. Every verification (User Verification, Business Verification) and transaction the job created is deleted with its images and videos, its face templates, and the blocklist entries the job added, exactly as `DELETE /v3/session/{sessionId}/delete/` deletes a session. Records that were already in Didit, and the workflow status rules an import changed, are not affected. The records you undo are given back to the month's import limit. Deletion cannot be reversed.
@@ -816,8 +840,10 @@ class SessionsImports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             self._client.request(
                 "post",
                 "/v3/session/imports/{importId}/undo/",
@@ -899,7 +925,7 @@ class AsyncSessionsImports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Create a verification import job.
 
         Create an asynchronous import job for historical User Verification sessions, Business Verification sessions, transaction monitoring records, or workflow custom status rules. Set `source=provider` to migrate from another provider: `GET /v3/session/imports/providers/` lists the providers and how each is read: with your read-only key, from the record IDs you upload in `file`, or from an export file in Didit's format. Record IDs are namespaced by provider (`<provider>:<id>`) so a re-run skips everything already in Didit, and a record imported through a file with the provider's bare ID is recognised too, in both directions, so moving between a file import and a provider migration never imports a record twice. An application can run up to 4 import jobs at once; a job interrupted by a deploy or a worker restart continues from its last imported row by itself. Any organization can import without asking Didit first, within a monthly limit that follows what it pays (see `GET /v3/session/imports/limits/`): 2,000 records a month from a provider and 500 from a file or the API until the first paid top-up, then 250,000 and 25,000, and no monthly limit on a contract. A job above the limit writes what fits and then waits (`WAITING`), and continues by itself when the limit goes up; ask for a higher limit with `POST /v3/session/imports/{importId}/request-limit/`. Every source accepts `dry_run`. A job that is not a dry run first checks the whole file or account; for an organization that has never paid, a finding can hold the job (`HELD`) for review by Didit before anything is written. Imported verifications stay in their application: they cannot be shared with another application and never feed cross-organization fraud signals. `POST /v3/session/imports/{importId}/undo/` deletes what an import created.
@@ -928,8 +954,10 @@ class AsyncSessionsImports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             await self._client.request(
                 "post",
                 "/v3/session/imports/",
@@ -1012,7 +1040,7 @@ class AsyncSessionsImports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Retrieve a verification import job.
 
         Retrieve import progress counters and terminal status for one job. Poll until `status` is `COMPLETED` or `FAILED`; `failed_count` > 0 means some rows were rejected - list them via the errors endpoint.
@@ -1026,8 +1054,10 @@ class AsyncSessionsImports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             await self._client.request(
                 "get",
                 "/v3/session/imports/{importId}/",
@@ -1051,7 +1081,7 @@ class AsyncSessionsImports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[SessionImportError]:
+    ) -> AsyncPaginator[_types.SessionImportError]:
         """List verification import row errors.
 
         List row-level errors for a verification import job, ordered by `row_number`. Use this endpoint to produce a corrected retry file containing only failed rows.
@@ -1067,8 +1097,13 @@ class AsyncSessionsImports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_error import SessionImportError
+        from didit.types.sessions.imports.list_errors_response import (
+            SessionsImportsListErrorsResponse,
+        )
+
         return cast(
-            "AsyncPaginator[SessionImportError]",
+            "AsyncPaginator[_types.SessionImportError]",
             self._client.request_page(
                 "get",
                 "/v3/session/imports/{importId}/errors/",
@@ -1091,7 +1126,7 @@ class AsyncSessionsImports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsImportsListProvidersResponse:
+    ) -> _types.SessionsImportsListProvidersResponse:
         """List migration providers.
 
         The 15 providers you can migrate verifications from: what each needs to connect, whether its API can list records, the permissions its key needs and its default status mapping.
@@ -1104,8 +1139,12 @@ class AsyncSessionsImports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.imports.list_providers_response import (
+            SessionsImportsListProvidersResponse,
+        )
+
         return cast(
-            "SessionsImportsListProvidersResponse",
+            "_types.SessionsImportsListProvidersResponse",
             await self._client.request(
                 "get",
                 "/v3/session/imports/providers/",
@@ -1147,7 +1186,7 @@ class AsyncSessionsImports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsImportsCheckProviderResponse:
+    ) -> _types.SessionsImportsCheckProviderResponse:
         """Check a provider key.
 
         Read the provider with your key before creating a migration. Nothing is stored.
@@ -1165,8 +1204,12 @@ class AsyncSessionsImports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.imports.check_provider_response import (
+            SessionsImportsCheckProviderResponse,
+        )
+
         return cast(
-            "SessionsImportsCheckProviderResponse",
+            "_types.SessionsImportsCheckProviderResponse",
             await self._client.request(
                 "post",
                 "/v3/session/imports/providers/check/",
@@ -1205,7 +1248,7 @@ class AsyncSessionsImports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Start a dry run.
 
         Start an import whose dry run finished (`READY`): the same job imports for real, with the status mapping and face templates choice as sent now. A file or API job runs the checks again over the whole file first.
@@ -1225,8 +1268,10 @@ class AsyncSessionsImports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             await self._client.request(
                 "post",
                 "/v3/session/imports/{importId}/start/",
@@ -1257,7 +1302,7 @@ class AsyncSessionsImports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Pause an import job.
 
         Pause a queued or running import.
@@ -1272,8 +1317,10 @@ class AsyncSessionsImports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             await self._client.request(
                 "post",
                 "/v3/session/imports/{importId}/pause/",
@@ -1297,7 +1344,7 @@ class AsyncSessionsImports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Resume an import job.
 
         Resume an import you paused. A job paused by the provider's rate limit resumes by itself.
@@ -1312,8 +1359,10 @@ class AsyncSessionsImports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             await self._client.request(
                 "post",
                 "/v3/session/imports/{importId}/resume/",
@@ -1337,7 +1386,7 @@ class AsyncSessionsImports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Cancel an import job.
 
         Cancel an import. What was imported stays, unless you undo it with `POST /v3/session/imports/{importId}/undo/`; the uploaded file and the key are erased.
@@ -1352,8 +1401,10 @@ class AsyncSessionsImports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             await self._client.request(
                 "post",
                 "/v3/session/imports/{importId}/cancel/",
@@ -1382,7 +1433,7 @@ class AsyncSessionsImports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Retry a migration.
 
         Supply read-only provider credentials again when retrying an API migration. Didit erases credentials when a job ends. Retrying a failed Sumsub migration with the original app token keeps the same job ID and continues its preview or import from the saved position (a legacy Sumsub dry run that hit Didit's legacy importer pagination limit resets and restarts in windowed mode on the same job ID). A mismatched or missing token identity returns HTTP 400 (`source_identity`), and a legacy Sumsub write that hit Didit's legacy importer pagination limit returns HTTP 400 (`status`) requiring a fresh import (records already in Didit are skipped). Other eligible retries create a new job with the original migration settings and skip previously imported records.
@@ -1402,8 +1453,10 @@ class AsyncSessionsImports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             await self._client.request(
                 "post",
                 "/v3/session/imports/{importId}/retry/",
@@ -1436,7 +1489,7 @@ class AsyncSessionsImports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsImportsListJobsResponse:
+    ) -> _types.SessionsImportsListJobsResponse:
         """List import jobs.
 
         Every import of the application in one shape: verification imports and migrations, people and businesses. `limit_lane`, `waiting_reason`, `checks`, `review_note`, `limit_request`, `granted_records` and the Undo fields apply to verification imports; they are `null`, empty or `false` for people and company imports.
@@ -1451,8 +1504,10 @@ class AsyncSessionsImports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.imports.list_jobs_response import SessionsImportsListJobsResponse
+
         return cast(
-            "SessionsImportsListJobsResponse",
+            "_types.SessionsImportsListJobsResponse",
             await self._client.request(
                 "get",
                 "/v3/import-jobs/",
@@ -1473,7 +1528,7 @@ class AsyncSessionsImports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionsImportsListActiveJobsResponse:
+    ) -> _types.SessionsImportsListActiveJobsResponse:
         """List active import jobs.
 
         What is running or waiting, plus what just ended, for a progress indicator.
@@ -1486,8 +1541,12 @@ class AsyncSessionsImports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.sessions.imports.list_active_jobs_response import (
+            SessionsImportsListActiveJobsResponse,
+        )
+
         return cast(
-            "SessionsImportsListActiveJobsResponse",
+            "_types.SessionsImportsListActiveJobsResponse",
             await self._client.request(
                 "get",
                 "/v3/import-jobs/active/",
@@ -1507,7 +1566,7 @@ class AsyncSessionsImports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ImportLimits:
+    ) -> _types.ImportLimits:
         """Get import limits.
 
         Read how many verifications your organization can still import this month. Limits follow what the organization pays and are counted per organization, across all its live applications, per calendar month in UTC, in records written by imports that are not dry runs: 2,000 from a provider and 500 from a file or the API until the first paid top-up, then 250,000 and 25,000, and no monthly limit (`limit: null`) on a contract or when Didit set the organization to always allowed. Records skipped because they were already in Didit, rejected rows and dry runs do not count, and records you undo are given back. `can_import: false` with `reason: turned_off` or `reason: sandbox` means a create call would be refused. Authenticate with your application's API key, or with a console user token that has `write:sessions`.
@@ -1520,8 +1579,10 @@ class AsyncSessionsImports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.import_limits import ImportLimits
+
         return cast(
-            "ImportLimits",
+            "_types.ImportLimits",
             await self._client.request(
                 "get",
                 "/v3/session/imports/limits/",
@@ -1544,7 +1605,7 @@ class AsyncSessionsImports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Request a higher import limit.
 
         Ask Didit to let one import go past the monthly limit. Allowed on a job that is `READY`, `PENDING`, `PROCESSING` or `WAITING` and whose lane has a limit; one request can be pending per job. `requested_records` is not sent: it is computed from the job's dry run or check pass as what the import still has to write beyond what it may write now (one month of the lane when no pass counted the file). An approval lets that job finish and does not change the organization's monthly limit. A declined request leaves the job waiting for the next month or a top-up, and the answer is in `limit_request.staff_note`. The job continues by itself when the limit goes up. A turned-off organization or a sandbox application is refused.
@@ -1560,8 +1621,10 @@ class AsyncSessionsImports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             await self._client.request(
                 "post",
                 "/v3/session/imports/{importId}/request-limit/",
@@ -1586,7 +1649,7 @@ class AsyncSessionsImports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SessionImportJob:
+    ) -> _types.SessionImportJob:
         """Undo an import.
 
         Delete what an import created. Every verification (User Verification, Business Verification) and transaction the job created is deleted with its images and videos, its face templates, and the blocklist entries the job added, exactly as `DELETE /v3/session/{sessionId}/delete/` deletes a session. Records that were already in Didit, and the workflow status rules an import changed, are not affected. The records you undo are given back to the month's import limit. Deletion cannot be reversed.
@@ -1603,8 +1666,10 @@ class AsyncSessionsImports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.session_import_job import SessionImportJob
+
         return cast(
-            "SessionImportJob",
+            "_types.SessionImportJob",
             await self._client.request(
                 "post",
                 "/v3/session/imports/{importId}/undo/",

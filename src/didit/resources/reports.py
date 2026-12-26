@@ -9,6 +9,7 @@ from typing import Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,8 +19,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.async_report import AsyncReport
-from didit.types.components.async_report_list import AsyncReportList
 
 __all__ = [
     "Reports",
@@ -59,7 +58,7 @@ class Reports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[AsyncReport]:
+    ) -> SyncPage[_types.AsyncReport]:
         """List async reports.
 
         Requires read permissions for every resource covered by the report. Application/API-key credentials must belong to the application in the path. Member Bearer tokens must have access to the application. Returns readable reports newest first. These async export jobs are separate from the Regulatory Reports API. See [Export verification data](https://docs.didit.me/console/export-pdf-csv).
@@ -77,8 +76,11 @@ class Reports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.async_report import AsyncReport
+        from didit.types.components.async_report_list import AsyncReportList
+
         return cast(
-            "SyncPage[AsyncReport]",
+            "SyncPage[_types.AsyncReport]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/reports/",
@@ -108,7 +110,7 @@ class Reports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncReport:
+    ) -> _types.AsyncReport:
         """Retrieve async report.
 
         Requires read permissions for every resource covered by the report. Application/API-key credentials must belong to the application in the path. Member Bearer tokens must have access to the application. failed_item_ids excludes deleted sessions; failed_count is its length.
@@ -122,8 +124,10 @@ class Reports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.async_report import AsyncReport
+
         return cast(
-            "AsyncReport",
+            "_types.AsyncReport",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/reports/{report_uuid}/",
@@ -151,7 +155,7 @@ class Reports(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncReport:
+    ) -> _types.AsyncReport:
         """Retry async report.
 
         Requires read permissions for every resource covered by the report. Application/API-key credentials must belong to the application in the path. Member Bearer tokens must have access to the application. List exports (sessions, transactions, businesses, people, companies, cases and SLA) need read permissions only; compliance, event and list-entry exports also need write permissions for the resources they cover. Omit item_ids to run the original export again, optionally over a replacement date range. A report created as a failed-item retry requires an explicit item_ids selection for further retries. With item_ids, only the original requester (a non-null requested_by_user_id matching the authenticated user) can retry a READY or FAILED SESSION_EXPORT. An API key or application token without that user identity receives 403 for a selective retry. Select only live failed sessions from the original export; deleted sessions cannot be re-exported. The original report remains unchanged. The first selection creates a new report (201); replaying the identical selected set returns the existing retry report (200). Overlapping or different selections already assigned to another retry return 400. See [Retry failed export items](https://docs.didit.me/console/export-pdf-csv#retry-failed-export-items).
@@ -170,8 +174,10 @@ class Reports(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.async_report import AsyncReport
+
         return cast(
-            "AsyncReport",
+            "_types.AsyncReport",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/reports/{report_uuid}/retry/",
@@ -222,7 +228,7 @@ class AsyncReports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[AsyncReport]:
+    ) -> AsyncPaginator[_types.AsyncReport]:
         """List async reports.
 
         Requires read permissions for every resource covered by the report. Application/API-key credentials must belong to the application in the path. Member Bearer tokens must have access to the application. Returns readable reports newest first. These async export jobs are separate from the Regulatory Reports API. See [Export verification data](https://docs.didit.me/console/export-pdf-csv).
@@ -240,8 +246,11 @@ class AsyncReports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.async_report import AsyncReport
+        from didit.types.components.async_report_list import AsyncReportList
+
         return cast(
-            "AsyncPaginator[AsyncReport]",
+            "AsyncPaginator[_types.AsyncReport]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/reports/",
@@ -271,7 +280,7 @@ class AsyncReports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncReport:
+    ) -> _types.AsyncReport:
         """Retrieve async report.
 
         Requires read permissions for every resource covered by the report. Application/API-key credentials must belong to the application in the path. Member Bearer tokens must have access to the application. failed_item_ids excludes deleted sessions; failed_count is its length.
@@ -285,8 +294,10 @@ class AsyncReports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.async_report import AsyncReport
+
         return cast(
-            "AsyncReport",
+            "_types.AsyncReport",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/reports/{report_uuid}/",
@@ -314,7 +325,7 @@ class AsyncReports(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncReport:
+    ) -> _types.AsyncReport:
         """Retry async report.
 
         Requires read permissions for every resource covered by the report. Application/API-key credentials must belong to the application in the path. Member Bearer tokens must have access to the application. List exports (sessions, transactions, businesses, people, companies, cases and SLA) need read permissions only; compliance, event and list-entry exports also need write permissions for the resources they cover. Omit item_ids to run the original export again, optionally over a replacement date range. A report created as a failed-item retry requires an explicit item_ids selection for further retries. With item_ids, only the original requester (a non-null requested_by_user_id matching the authenticated user) can retry a READY or FAILED SESSION_EXPORT. An API key or application token without that user identity receives 403 for a selective retry. Select only live failed sessions from the original export; deleted sessions cannot be re-exported. The original report remains unchanged. The first selection creates a new report (201); replaying the identical selected set returns the existing retry report (200). Overlapping or different selections already assigned to another retry return 400. See [Retry failed export items](https://docs.didit.me/console/export-pdf-csv#retry-failed-export-items).
@@ -333,8 +344,10 @@ class AsyncReports(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.async_report import AsyncReport
+
         return cast(
-            "AsyncReport",
+            "_types.AsyncReport",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/reports/{report_uuid}/retry/",

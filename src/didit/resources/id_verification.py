@@ -8,6 +8,7 @@ from typing import Literal, Mapping, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -20,7 +21,6 @@ from didit.types.id_verification.verify_params import (
     IdVerificationVerifyParamsBiometricConsent,
     IdVerificationVerifyParamsProcessing,
 )
-from didit.types.id_verification.verify_response import IdVerificationVerifyResponse
 
 __all__ = [
     "IdVerification",
@@ -79,7 +79,7 @@ class IdVerification(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> IdVerificationVerifyResponse:
+    ) -> _types.IdVerificationVerifyResponse:
         """ID Verification (document OCR + fraud checks).
 
         OCR an identity document and run document fraud checks in one call - returns the extracted holder fields, the parsed MRZ, an `Approved`/`Declined`/`In Review` `status`, and a `warnings` list explaining every issue found. Supports 14,000+ document types from 220+ countries and territories.
@@ -126,8 +126,10 @@ class IdVerification(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.id_verification.verify_response import IdVerificationVerifyResponse
+
         return cast(
-            "IdVerificationVerifyResponse",
+            "_types.IdVerificationVerifyResponse",
             self._client.request(
                 "post",
                 "/v3/id-verification/",
@@ -213,7 +215,7 @@ class AsyncIdVerification(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> IdVerificationVerifyResponse:
+    ) -> _types.IdVerificationVerifyResponse:
         """ID Verification (document OCR + fraud checks).
 
         OCR an identity document and run document fraud checks in one call - returns the extracted holder fields, the parsed MRZ, an `Approved`/`Declined`/`In Review` `status`, and a `warnings` list explaining every issue found. Supports 14,000+ document types from 220+ countries and territories.
@@ -260,8 +262,10 @@ class AsyncIdVerification(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.id_verification.verify_response import IdVerificationVerifyResponse
+
         return cast(
-            "IdVerificationVerifyResponse",
+            "_types.IdVerificationVerifyResponse",
             await self._client.request(
                 "post",
                 "/v3/id-verification/",

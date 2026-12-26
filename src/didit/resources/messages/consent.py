@@ -8,6 +8,7 @@ from typing import Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,8 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.message_consent import MessageConsent
-from didit.types.components.message_consent_channels import MessageConsentChannels
 
 __all__ = [
     "MessagesConsent",
@@ -53,7 +52,7 @@ class MessagesConsent(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageConsent:
+    ) -> _types.MessageConsent:
         """Retrieve a recipient's consent.
 
         The recipient's consent for every channel your application has a record on, with where each record came from and when it changed. A channel with no record is not listed, and a `to` that is none of the three recipient types below answers `{"channels": [], "reassigned": false}`.
@@ -73,8 +72,10 @@ class MessagesConsent(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_consent import MessageConsent
+
         return cast(
-            "MessageConsent",
+            "_types.MessageConsent",
             self._client.request(
                 "get",
                 "/v3/messages/contacts/{to}/consent/",
@@ -102,7 +103,7 @@ class MessagesConsent(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageConsentChannels:
+    ) -> _types.MessageConsentChannels:
         """Update a recipient's consent.
 
         Record an opt-in or an opt-out for one channel. The record applies from now on: a send to an opted-out recipient on that channel is refused with `opted_out` and not charged. Each send reads the record of its own channel only, and a record for a channel Didit does not send on yet is kept for when it does. `source` records where the choice came from, `api` when left out.
@@ -124,8 +125,10 @@ class MessagesConsent(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_consent_channels import MessageConsentChannels
+
         return cast(
-            "MessageConsentChannels",
+            "_types.MessageConsentChannels",
             self._client.request(
                 "patch",
                 "/v3/messages/contacts/{to}/consent/",
@@ -166,7 +169,7 @@ class AsyncMessagesConsent(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageConsent:
+    ) -> _types.MessageConsent:
         """Retrieve a recipient's consent.
 
         The recipient's consent for every channel your application has a record on, with where each record came from and when it changed. A channel with no record is not listed, and a `to` that is none of the three recipient types below answers `{"channels": [], "reassigned": false}`.
@@ -186,8 +189,10 @@ class AsyncMessagesConsent(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_consent import MessageConsent
+
         return cast(
-            "MessageConsent",
+            "_types.MessageConsent",
             await self._client.request(
                 "get",
                 "/v3/messages/contacts/{to}/consent/",
@@ -215,7 +220,7 @@ class AsyncMessagesConsent(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageConsentChannels:
+    ) -> _types.MessageConsentChannels:
         """Update a recipient's consent.
 
         Record an opt-in or an opt-out for one channel. The record applies from now on: a send to an opted-out recipient on that channel is refused with `opted_out` and not charged. Each send reads the record of its own channel only, and a record for a channel Didit does not send on yet is kept for when it does. `source` records where the choice came from, `api` when left out.
@@ -237,8 +242,10 @@ class AsyncMessagesConsent(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_consent_channels import MessageConsentChannels
+
         return cast(
-            "MessageConsentChannels",
+            "_types.MessageConsentChannels",
             await self._client.request(
                 "patch",
                 "/v3/messages/contacts/{to}/consent/",

@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -17,7 +18,6 @@ from didit._response import (
 )
 from didit._types import NOT_GIVEN, Body, FileTypes, Headers, NotGiven, Query
 from didit.types.components.branding_appearance_update import BrandingAppearanceUpdate
-from didit.types.components.branding_customization import BrandingCustomization
 
 __all__ = [
     "Customization",
@@ -52,7 +52,7 @@ class Customization(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BrandingCustomization:
+    ) -> _types.BrandingCustomization:
         """Get branding customization.
 
         Returns the white-label branding for the application resolved from the API key: appearance, colors, fonts, border radii, logo URLs and UI/UX options. Custom domain and white-label email settings are managed only in the Business Console and are not part of this response.
@@ -65,8 +65,10 @@ class Customization(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.branding_customization import BrandingCustomization
+
         return cast(
-            "BrandingCustomization",
+            "_types.BrandingCustomization",
             self._client.request(
                 "get",
                 "/v3/customization/",
@@ -119,7 +121,7 @@ class Customization(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BrandingCustomization:
+    ) -> _types.BrandingCustomization:
         """Update branding customization.
 
         Partial update of the application's white-label branding. Send `application/json` to change appearance, colors, fonts, radii and UI options, or `multipart/form-data` to upload logo images. Only the fields you include are changed. Custom domain and white-label email cannot be set through this endpoint - use the Business Console for those.
@@ -165,8 +167,10 @@ class Customization(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.branding_customization import BrandingCustomization
+
         return cast(
-            "BrandingCustomization",
+            "_types.BrandingCustomization",
             self._client.request(
                 "patch",
                 "/v3/customization/",
@@ -245,7 +249,7 @@ class AsyncCustomization(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BrandingCustomization:
+    ) -> _types.BrandingCustomization:
         """Get branding customization.
 
         Returns the white-label branding for the application resolved from the API key: appearance, colors, fonts, border radii, logo URLs and UI/UX options. Custom domain and white-label email settings are managed only in the Business Console and are not part of this response.
@@ -258,8 +262,10 @@ class AsyncCustomization(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.branding_customization import BrandingCustomization
+
         return cast(
-            "BrandingCustomization",
+            "_types.BrandingCustomization",
             await self._client.request(
                 "get",
                 "/v3/customization/",
@@ -312,7 +318,7 @@ class AsyncCustomization(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BrandingCustomization:
+    ) -> _types.BrandingCustomization:
         """Update branding customization.
 
         Partial update of the application's white-label branding. Send `application/json` to change appearance, colors, fonts, radii and UI options, or `multipart/form-data` to upload logo images. Only the fields you include are changed. Custom domain and white-label email cannot be set through this endpoint - use the Business Console for those.
@@ -358,8 +364,10 @@ class AsyncCustomization(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.branding_customization import BrandingCustomization
+
         return cast(
-            "BrandingCustomization",
+            "_types.BrandingCustomization",
             await self._client.request(
                 "patch",
                 "/v3/customization/",

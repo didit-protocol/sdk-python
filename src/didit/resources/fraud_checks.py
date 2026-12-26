@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -20,8 +21,6 @@ from didit.types.components.fraud_check_context_request import FraudCheckContext
 from didit.types.components.fraud_check_module_selection_request import (
     FraudCheckModuleSelectionRequest,
 )
-from didit.types.components.fraud_check_plan import FraudCheckPlan
-from didit.types.components.fraud_check_response import FraudCheckResponse
 from didit.types.components.fraud_check_subject_request import FraudCheckSubjectRequest
 
 __all__ = [
@@ -58,7 +57,7 @@ class FraudChecks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> FraudCheckResponse:
+    ) -> _types.FraudCheckResponse:
         """Retrieve a Fraud Check.
 
         Fetch a previously created check by its `check_id`.
@@ -72,8 +71,10 @@ class FraudChecks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.fraud_check_response import FraudCheckResponse
+
         return cast(
-            "FraudCheckResponse",
+            "_types.FraudCheckResponse",
             self._client.request(
                 "get",
                 "/v3/fraud/checks/{check_id}/",
@@ -103,7 +104,7 @@ class FraudChecks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> FraudCheckResponse:
+    ) -> _types.FraudCheckResponse:
         """Run a Fraud Check.
 
         Submit one or more typed identifiers and receive normalization, fresh enrichment, authoritative validation where the country and identifier type are covered, independent risk dimensions and a recommendation in one response.
@@ -127,8 +128,10 @@ class FraudChecks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.fraud_check_response import FraudCheckResponse
+
         return cast(
-            "FraudCheckResponse",
+            "_types.FraudCheckResponse",
             self._client.request(
                 "post",
                 "/v3/fraud/checks/",
@@ -168,7 +171,7 @@ class FraudChecks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> FraudCheckPlan:
+    ) -> _types.FraudCheckPlan:
         """Plan a Fraud Check.
 
         Validate selected checks and estimate their price without executing, creating a session or billing.
@@ -190,8 +193,10 @@ class FraudChecks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.fraud_check_plan import FraudCheckPlan
+
         return cast(
-            "FraudCheckPlan",
+            "_types.FraudCheckPlan",
             self._client.request(
                 "post",
                 "/v3/fraud/checks/plan/",
@@ -240,7 +245,7 @@ class AsyncFraudChecks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> FraudCheckResponse:
+    ) -> _types.FraudCheckResponse:
         """Retrieve a Fraud Check.
 
         Fetch a previously created check by its `check_id`.
@@ -254,8 +259,10 @@ class AsyncFraudChecks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.fraud_check_response import FraudCheckResponse
+
         return cast(
-            "FraudCheckResponse",
+            "_types.FraudCheckResponse",
             await self._client.request(
                 "get",
                 "/v3/fraud/checks/{check_id}/",
@@ -285,7 +292,7 @@ class AsyncFraudChecks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> FraudCheckResponse:
+    ) -> _types.FraudCheckResponse:
         """Run a Fraud Check.
 
         Submit one or more typed identifiers and receive normalization, fresh enrichment, authoritative validation where the country and identifier type are covered, independent risk dimensions and a recommendation in one response.
@@ -309,8 +316,10 @@ class AsyncFraudChecks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.fraud_check_response import FraudCheckResponse
+
         return cast(
-            "FraudCheckResponse",
+            "_types.FraudCheckResponse",
             await self._client.request(
                 "post",
                 "/v3/fraud/checks/",
@@ -350,7 +359,7 @@ class AsyncFraudChecks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> FraudCheckPlan:
+    ) -> _types.FraudCheckPlan:
         """Plan a Fraud Check.
 
         Validate selected checks and estimate their price without executing, creating a session or billing.
@@ -372,8 +381,10 @@ class AsyncFraudChecks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.fraud_check_plan import FraudCheckPlan
+
         return cast(
-            "FraudCheckPlan",
+            "_types.FraudCheckPlan",
             await self._client.request(
                 "post",
                 "/v3/fraud/checks/plan/",

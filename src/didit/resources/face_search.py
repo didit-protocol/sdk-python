@@ -8,6 +8,7 @@ from typing import Literal, Mapping, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -20,7 +21,6 @@ from didit.types.face_search.search_params import (
     FaceSearchSearchParamsBiometricConsent,
     FaceSearchSearchParamsProcessing,
 )
-from didit.types.face_search.search_response import FaceSearchSearchResponse
 
 __all__ = [
     "FaceSearch",
@@ -66,7 +66,7 @@ class FaceSearch(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> FaceSearchSearchResponse:
+    ) -> _types.FaceSearchSearchResponse:
         """Face Search.
 
         Search a face image (1:N) against your application's face search index - faces enrolled from verification sessions, saved standalone API calls, direct user-profile face uploads, and your block/allow lists - and get back ranked similarity matches plus blocklist and duplicate warnings.
@@ -105,8 +105,10 @@ class FaceSearch(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.face_search.search_response import FaceSearchSearchResponse
+
         return cast(
-            "FaceSearchSearchResponse",
+            "_types.FaceSearchSearchResponse",
             self._client.request(
                 "post",
                 "/v3/face-search/",
@@ -167,7 +169,7 @@ class AsyncFaceSearch(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> FaceSearchSearchResponse:
+    ) -> _types.FaceSearchSearchResponse:
         """Face Search.
 
         Search a face image (1:N) against your application's face search index - faces enrolled from verification sessions, saved standalone API calls, direct user-profile face uploads, and your block/allow lists - and get back ranked similarity matches plus blocklist and duplicate warnings.
@@ -206,8 +208,10 @@ class AsyncFaceSearch(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.face_search.search_response import FaceSearchSearchResponse
+
         return cast(
-            "FaceSearchSearchResponse",
+            "_types.FaceSearchSearchResponse",
             await self._client.request(
                 "post",
                 "/v3/face-search/",

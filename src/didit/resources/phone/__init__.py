@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Literal, Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,11 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, FileTypes, Headers, NotGiven, Query
-from didit.types.components.phone_risk_bulk_job import PhoneRiskBulkJob
-from didit.types.components.phone_risk_response import PhoneRiskResponse
-from didit.types.components.phone_validate_response import PhoneValidateResponse
-from didit.types.components.phone_verification_check_response import PhoneVerificationCheckResponse
-from didit.types.components.phone_verification_send_response import PhoneVerificationSendResponse
 from didit.types.components.risk_signals import RiskSignals
 from didit.types.phone.send_code_params import (
     PhoneSendCodeParamsOptions,
@@ -310,7 +306,7 @@ class Phone(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneRiskResponse:
+    ) -> _types.PhoneRiskResponse:
         """Risk-score a phone number.
 
         Look up a phone number without sending an OTP, at one of three tiers chosen with `tier`. The endpoint creates an API session and returns its id as `request_id`.
@@ -352,8 +348,10 @@ class Phone(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_risk_response import PhoneRiskResponse
+
         return cast(
-            "PhoneRiskResponse",
+            "_types.PhoneRiskResponse",
             self._client.request(
                 "post",
                 "/v3/phone/risk/",
@@ -395,7 +393,7 @@ class Phone(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVerificationSendResponse:
+    ) -> _types.PhoneVerificationSendResponse:
         """Send Phone Code.
 
         Send a one-time passcode (OTP) to a phone number over WhatsApp, SMS, or another supported channel, then verify it with [`POST /v3/phone/check/`](/standalone-apis/phone-check).
@@ -442,8 +440,12 @@ class Phone(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_send_response import (
+            PhoneVerificationSendResponse,
+        )
+
         return cast(
-            "PhoneVerificationSendResponse",
+            "_types.PhoneVerificationSendResponse",
             self._client.request(
                 "post",
                 "/v3/phone/send/",
@@ -498,7 +500,7 @@ class Phone(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVerificationCheckResponse:
+    ) -> _types.PhoneVerificationCheckResponse:
         """Check Phone Code.
 
         Verify the OTP delivered by [`POST /v3/phone/send/`](/standalone-apis/phone-send) and get the final verification result plus phone intelligence: carrier name and line type, virtual (VoIP) and disposable flags, and duplicate usage of the number across your sessions.
@@ -548,8 +550,12 @@ class Phone(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_check_response import (
+            PhoneVerificationCheckResponse,
+        )
+
         return cast(
-            "PhoneVerificationCheckResponse",
+            "_types.PhoneVerificationCheckResponse",
             self._client.request(
                 "post",
                 "/v3/phone/check/",
@@ -604,7 +610,7 @@ class Phone(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneRiskBulkJob:
+    ) -> _types.PhoneRiskBulkJob:
         """Start a bulk lookup.
 
         Look up a CSV of numbers as one job: one number per line, up to 100,000 numbers, with `fields` naming the signals to return for each number. The call answers `202` with the job (`status` `queued`, `processed` 0, `results_url` `null`). Read it with `GET /v3/phone/risk/bulk/{job_id}/`; when it is done, download the CSV from `results_url`. `callback_url`, a public HTTPS URL, receives `{job_id, status, total, results_url}` when the job finishes (described by `PhoneRiskBulkCallback`).
@@ -625,8 +631,10 @@ class Phone(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_risk_bulk_job import PhoneRiskBulkJob
+
         return cast(
-            "PhoneRiskBulkJob",
+            "_types.PhoneRiskBulkJob",
             self._client.request(
                 "post",
                 "/v3/phone/risk/bulk/",
@@ -651,7 +659,7 @@ class Phone(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneRiskBulkJob:
+    ) -> _types.PhoneRiskBulkJob:
         """Get a bulk lookup job.
 
         Read a bulk risk job of your application: its `status`, how many numbers it has `processed` of its `total`, and the `results_url` of the CSV once a result file exists. An unknown job, or one of another application, answers `404`.
@@ -667,8 +675,10 @@ class Phone(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_risk_bulk_job import PhoneRiskBulkJob
+
         return cast(
-            "PhoneRiskBulkJob",
+            "_types.PhoneRiskBulkJob",
             self._client.request(
                 "get",
                 "/v3/phone/risk/bulk/{job_id}/",
@@ -732,7 +742,7 @@ class Phone(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneValidateResponse:
+    ) -> _types.PhoneValidateResponse:
         """Validate and format a phone number.
 
         Check that a number can exist and return it formatted, without looking anything up: `valid`, `format.e164`, `format.national` and `country`. Send the number in international format, or a national number with `country`.
@@ -754,8 +764,10 @@ class Phone(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_validate_response import PhoneValidateResponse
+
         return cast(
-            "PhoneValidateResponse",
+            "_types.PhoneValidateResponse",
             self._client.request(
                 "post",
                 "/v3/phone/validate/",
@@ -906,7 +918,7 @@ class AsyncPhone(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneRiskResponse:
+    ) -> _types.PhoneRiskResponse:
         """Risk-score a phone number.
 
         Look up a phone number without sending an OTP, at one of three tiers chosen with `tier`. The endpoint creates an API session and returns its id as `request_id`.
@@ -948,8 +960,10 @@ class AsyncPhone(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_risk_response import PhoneRiskResponse
+
         return cast(
-            "PhoneRiskResponse",
+            "_types.PhoneRiskResponse",
             await self._client.request(
                 "post",
                 "/v3/phone/risk/",
@@ -991,7 +1005,7 @@ class AsyncPhone(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVerificationSendResponse:
+    ) -> _types.PhoneVerificationSendResponse:
         """Send Phone Code.
 
         Send a one-time passcode (OTP) to a phone number over WhatsApp, SMS, or another supported channel, then verify it with [`POST /v3/phone/check/`](/standalone-apis/phone-check).
@@ -1038,8 +1052,12 @@ class AsyncPhone(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_send_response import (
+            PhoneVerificationSendResponse,
+        )
+
         return cast(
-            "PhoneVerificationSendResponse",
+            "_types.PhoneVerificationSendResponse",
             await self._client.request(
                 "post",
                 "/v3/phone/send/",
@@ -1094,7 +1112,7 @@ class AsyncPhone(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVerificationCheckResponse:
+    ) -> _types.PhoneVerificationCheckResponse:
         """Check Phone Code.
 
         Verify the OTP delivered by [`POST /v3/phone/send/`](/standalone-apis/phone-send) and get the final verification result plus phone intelligence: carrier name and line type, virtual (VoIP) and disposable flags, and duplicate usage of the number across your sessions.
@@ -1144,8 +1162,12 @@ class AsyncPhone(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_check_response import (
+            PhoneVerificationCheckResponse,
+        )
+
         return cast(
-            "PhoneVerificationCheckResponse",
+            "_types.PhoneVerificationCheckResponse",
             await self._client.request(
                 "post",
                 "/v3/phone/check/",
@@ -1200,7 +1222,7 @@ class AsyncPhone(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneRiskBulkJob:
+    ) -> _types.PhoneRiskBulkJob:
         """Start a bulk lookup.
 
         Look up a CSV of numbers as one job: one number per line, up to 100,000 numbers, with `fields` naming the signals to return for each number. The call answers `202` with the job (`status` `queued`, `processed` 0, `results_url` `null`). Read it with `GET /v3/phone/risk/bulk/{job_id}/`; when it is done, download the CSV from `results_url`. `callback_url`, a public HTTPS URL, receives `{job_id, status, total, results_url}` when the job finishes (described by `PhoneRiskBulkCallback`).
@@ -1221,8 +1243,10 @@ class AsyncPhone(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_risk_bulk_job import PhoneRiskBulkJob
+
         return cast(
-            "PhoneRiskBulkJob",
+            "_types.PhoneRiskBulkJob",
             await self._client.request(
                 "post",
                 "/v3/phone/risk/bulk/",
@@ -1247,7 +1271,7 @@ class AsyncPhone(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneRiskBulkJob:
+    ) -> _types.PhoneRiskBulkJob:
         """Get a bulk lookup job.
 
         Read a bulk risk job of your application: its `status`, how many numbers it has `processed` of its `total`, and the `results_url` of the CSV once a result file exists. An unknown job, or one of another application, answers `404`.
@@ -1263,8 +1287,10 @@ class AsyncPhone(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_risk_bulk_job import PhoneRiskBulkJob
+
         return cast(
-            "PhoneRiskBulkJob",
+            "_types.PhoneRiskBulkJob",
             await self._client.request(
                 "get",
                 "/v3/phone/risk/bulk/{job_id}/",
@@ -1328,7 +1354,7 @@ class AsyncPhone(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneValidateResponse:
+    ) -> _types.PhoneValidateResponse:
         """Validate and format a phone number.
 
         Check that a number can exist and return it formatted, without looking anything up: `valid`, `format.e164`, `format.national` and `country`. Send the number in international format, or a national number with `country`.
@@ -1350,8 +1376,10 @@ class AsyncPhone(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_validate_response import PhoneValidateResponse
+
         return cast(
-            "PhoneValidateResponse",
+            "_types.PhoneValidateResponse",
             await self._client.request(
                 "post",
                 "/v3/phone/validate/",

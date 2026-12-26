@@ -8,6 +8,7 @@ from typing import Mapping, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -20,7 +21,6 @@ from didit.types.passive_liveness.check_params import (
     PassiveLivenessCheckParamsBiometricConsent,
     PassiveLivenessCheckParamsProcessing,
 )
-from didit.types.passive_liveness.check_response import PassiveLivenessCheckResponse
 
 __all__ = [
     "PassiveLiveness",
@@ -64,7 +64,7 @@ class PassiveLiveness(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PassiveLivenessCheckResponse:
+    ) -> _types.PassiveLivenessCheckResponse:
         """Passive Liveness.
 
         Detect presentation attacks - printed photos, screen replays, masks, deepfakes - from a single face image. No video, motion, or user interaction required.
@@ -106,8 +106,10 @@ class PassiveLiveness(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.passive_liveness.check_response import PassiveLivenessCheckResponse
+
         return cast(
-            "PassiveLivenessCheckResponse",
+            "_types.PassiveLivenessCheckResponse",
             self._client.request(
                 "post",
                 "/v3/passive-liveness/",
@@ -166,7 +168,7 @@ class AsyncPassiveLiveness(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PassiveLivenessCheckResponse:
+    ) -> _types.PassiveLivenessCheckResponse:
         """Passive Liveness.
 
         Detect presentation attacks - printed photos, screen replays, masks, deepfakes - from a single face image. No video, motion, or user interaction required.
@@ -208,8 +210,10 @@ class AsyncPassiveLiveness(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.passive_liveness.check_response import PassiveLivenessCheckResponse
+
         return cast(
-            "PassiveLivenessCheckResponse",
+            "_types.PassiveLivenessCheckResponse",
             await self._client.request(
                 "post",
                 "/v3/passive-liveness/",

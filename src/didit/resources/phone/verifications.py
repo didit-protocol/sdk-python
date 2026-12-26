@@ -9,6 +9,7 @@ from typing import Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -19,16 +20,6 @@ from didit._response import (
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
 from didit.types.components.phone_channel import PhoneChannel
-from didit.types.components.phone_verification_approve_response import (
-    PhoneVerificationApproveResponse,
-)
-from didit.types.components.phone_verification_cancel_response import (
-    PhoneVerificationCancelResponse,
-)
-from didit.types.components.phone_verification_detail import PhoneVerificationDetail
-from didit.types.components.phone_verification_list import PhoneVerificationList
-from didit.types.components.phone_verification_next_response import PhoneVerificationNextResponse
-from didit.types.components.phone_verification_retry_response import PhoneVerificationRetryResponse
 
 __all__ = [
     "PhoneVerifications",
@@ -75,7 +66,7 @@ class PhoneVerifications(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[PhoneVerificationDetail]:
+    ) -> SyncPage[_types.PhoneVerificationDetail]:
         """List or export verifications.
 
         List your application's verifications, newest first. Filter by status, channel, phone number, reference, tag (`key:value`) or creation time. Use `limit` and `offset` to page through JSON results: `next` and `previous` are offsets, not URLs, so send `next` as `offset` to read the next page. Use `format=csv` to export all matching verifications. The `template` query parameter does not filter these records. Verification history does not return a `template_used` field. A Phone risk lookup is not a verification and is not listed here: read lookups with `GET /v3/phone/lookups/`.
@@ -98,8 +89,11 @@ class PhoneVerifications(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_detail import PhoneVerificationDetail
+        from didit.types.components.phone_verification_list import PhoneVerificationList
+
         return cast(
-            "SyncPage[PhoneVerificationDetail]",
+            "SyncPage[_types.PhoneVerificationDetail]",
             self._client.request_page(
                 "get",
                 "/v3/phone/verifications/",
@@ -133,7 +127,7 @@ class PhoneVerifications(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVerificationDetail:
+    ) -> _types.PhoneVerificationDetail:
         """One verification with every attempt.
 
         Retrieve one verification and its delivery attempts in order. Each attempt includes the channel, status, network, route, delivery timestamps and price. An attempt's `route` is the route of the first message confirmed delivered, or of the latest message sent until a delivery is confirmed: `Route A` or `Route B` when that message went out on one of the country's first two SMS routes, and `null` when it did not (WhatsApp, Telegram, voice or another SMS) or no route is known.
@@ -147,8 +141,10 @@ class PhoneVerifications(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_detail import PhoneVerificationDetail
+
         return cast(
-            "PhoneVerificationDetail",
+            "_types.PhoneVerificationDetail",
             self._client.request(
                 "get",
                 "/v3/phone/verifications/{verification_id}/",
@@ -171,7 +167,7 @@ class PhoneVerifications(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVerificationCancelResponse:
+    ) -> _types.PhoneVerificationCancelResponse:
         """Cancel a verification.
 
         Cancel a verification. The code stops working and unsent steps are not charged. If the code window elapsed but the verification has yet to be finalized, cancellation returns `200` with status `cancelled` even if the verification history shows `expired`. A verification already finalized as verified, blocked, cancelled or expired returns `409 already_final`. Only verifications your application started with `POST /v3/phone/send/` can be changed here: a Phone step of a hosted verification session is read-only and returns `404 not_found`.
@@ -186,8 +182,12 @@ class PhoneVerifications(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_cancel_response import (
+            PhoneVerificationCancelResponse,
+        )
+
         return cast(
-            "PhoneVerificationCancelResponse",
+            "_types.PhoneVerificationCancelResponse",
             self._client.request(
                 "post",
                 "/v3/phone/verifications/{verification_id}/cancel/",
@@ -227,7 +227,7 @@ class PhoneVerifications(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVerificationNextResponse:
+    ) -> _types.PhoneVerificationNextResponse:
         """Move to the next channel now.
 
         Move to the next channel now, without waiting for the current step's timeout, or jump to `channel`. A successful send keeps the same verification ID and expiry, but the new channel may deliver a different code than the earlier sends; only [a same-window retry](/standalone-apis/phone-verifications-retry) promises the same code. The next channel is the one after the current channel in your application's `channel_order`, then Telegram and voice when the order leaves them out. Until you save an order, that is the default order of the number's country: in Uzbekistan (+998), where most sends start on Telegram ([the exceptions](/standalone-apis/phone-settings-update)), a verification on Telegram moves to WhatsApp, then SMS, then voice; elsewhere WhatsApp moves to SMS, then Telegram, then voice. In both default orders, a verification that starts on WhatsApp moves to SMS next. A verification started with your own `code` does not move: the endpoint returns `409 custom_code_not_resendable`. That is the order of the candidates, not a sequence every verification completes: each move is a send, and a verification has three sends, so the move after the third returns `429 max_sends_reached`. When every channel in the order was tried, the endpoint returns `409 no_next_channel`; a verification that already ended returns `409 already_final`. Only verifications your application started with `POST /v3/phone/send/` can be changed here: a Phone step of a hosted verification session is read-only and returns `404 not_found`.
@@ -243,8 +243,12 @@ class PhoneVerifications(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_next_response import (
+            PhoneVerificationNextResponse,
+        )
+
         return cast(
-            "PhoneVerificationNextResponse",
+            "_types.PhoneVerificationNextResponse",
             self._client.request(
                 "post",
                 "/v3/phone/verifications/{verification_id}/next/",
@@ -270,7 +274,7 @@ class PhoneVerifications(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVerificationApproveResponse:
+    ) -> _types.PhoneVerificationApproveResponse:
         """Mark a verification verified.
 
         Mark a verification verified after your own code check. It counts in Verifications, Analytics and the events like any other verification, and `verified_by` is `api`. `reason` defaults to `own_code_check`. A verification that already ended returns `409 already_final`. Only verifications your application started with `POST /v3/phone/send/` can be changed here: a Phone step of a hosted verification session is read-only and returns `404 not_found`.
@@ -286,8 +290,12 @@ class PhoneVerifications(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_approve_response import (
+            PhoneVerificationApproveResponse,
+        )
+
         return cast(
-            "PhoneVerificationApproveResponse",
+            "_types.PhoneVerificationApproveResponse",
             self._client.request(
                 "post",
                 "/v3/phone/verifications/{verification_id}/approve/",
@@ -328,7 +336,7 @@ class PhoneVerifications(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVerificationRetryResponse:
+    ) -> _types.PhoneVerificationRetryResponse:
         """Send the code again in the same window.
 
         Resend the same code on its last delivery channel. The verification ID and expiry stay the same. Wait at least 30 seconds after the last send. A verification allows up to three sends, including the first. To change channels, use [the next-channel endpoint](/standalone-apis/phone-verifications-next). Only verifications your application started with `POST /v3/phone/send/` can be changed here: a Phone step of a hosted verification session is read-only and returns `404 not_found`.
@@ -344,8 +352,12 @@ class PhoneVerifications(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_retry_response import (
+            PhoneVerificationRetryResponse,
+        )
+
         return cast(
-            "PhoneVerificationRetryResponse",
+            "_types.PhoneVerificationRetryResponse",
             self._client.request(
                 "post",
                 "/v3/phone/verifications/{verification_id}/retry/",
@@ -397,7 +409,7 @@ class AsyncPhoneVerifications(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[PhoneVerificationDetail]:
+    ) -> AsyncPaginator[_types.PhoneVerificationDetail]:
         """List or export verifications.
 
         List your application's verifications, newest first. Filter by status, channel, phone number, reference, tag (`key:value`) or creation time. Use `limit` and `offset` to page through JSON results: `next` and `previous` are offsets, not URLs, so send `next` as `offset` to read the next page. Use `format=csv` to export all matching verifications. The `template` query parameter does not filter these records. Verification history does not return a `template_used` field. A Phone risk lookup is not a verification and is not listed here: read lookups with `GET /v3/phone/lookups/`.
@@ -420,8 +432,11 @@ class AsyncPhoneVerifications(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_detail import PhoneVerificationDetail
+        from didit.types.components.phone_verification_list import PhoneVerificationList
+
         return cast(
-            "AsyncPaginator[PhoneVerificationDetail]",
+            "AsyncPaginator[_types.PhoneVerificationDetail]",
             self._client.request_page(
                 "get",
                 "/v3/phone/verifications/",
@@ -455,7 +470,7 @@ class AsyncPhoneVerifications(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVerificationDetail:
+    ) -> _types.PhoneVerificationDetail:
         """One verification with every attempt.
 
         Retrieve one verification and its delivery attempts in order. Each attempt includes the channel, status, network, route, delivery timestamps and price. An attempt's `route` is the route of the first message confirmed delivered, or of the latest message sent until a delivery is confirmed: `Route A` or `Route B` when that message went out on one of the country's first two SMS routes, and `null` when it did not (WhatsApp, Telegram, voice or another SMS) or no route is known.
@@ -469,8 +484,10 @@ class AsyncPhoneVerifications(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_detail import PhoneVerificationDetail
+
         return cast(
-            "PhoneVerificationDetail",
+            "_types.PhoneVerificationDetail",
             await self._client.request(
                 "get",
                 "/v3/phone/verifications/{verification_id}/",
@@ -493,7 +510,7 @@ class AsyncPhoneVerifications(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVerificationCancelResponse:
+    ) -> _types.PhoneVerificationCancelResponse:
         """Cancel a verification.
 
         Cancel a verification. The code stops working and unsent steps are not charged. If the code window elapsed but the verification has yet to be finalized, cancellation returns `200` with status `cancelled` even if the verification history shows `expired`. A verification already finalized as verified, blocked, cancelled or expired returns `409 already_final`. Only verifications your application started with `POST /v3/phone/send/` can be changed here: a Phone step of a hosted verification session is read-only and returns `404 not_found`.
@@ -508,8 +525,12 @@ class AsyncPhoneVerifications(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_cancel_response import (
+            PhoneVerificationCancelResponse,
+        )
+
         return cast(
-            "PhoneVerificationCancelResponse",
+            "_types.PhoneVerificationCancelResponse",
             await self._client.request(
                 "post",
                 "/v3/phone/verifications/{verification_id}/cancel/",
@@ -549,7 +570,7 @@ class AsyncPhoneVerifications(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVerificationNextResponse:
+    ) -> _types.PhoneVerificationNextResponse:
         """Move to the next channel now.
 
         Move to the next channel now, without waiting for the current step's timeout, or jump to `channel`. A successful send keeps the same verification ID and expiry, but the new channel may deliver a different code than the earlier sends; only [a same-window retry](/standalone-apis/phone-verifications-retry) promises the same code. The next channel is the one after the current channel in your application's `channel_order`, then Telegram and voice when the order leaves them out. Until you save an order, that is the default order of the number's country: in Uzbekistan (+998), where most sends start on Telegram ([the exceptions](/standalone-apis/phone-settings-update)), a verification on Telegram moves to WhatsApp, then SMS, then voice; elsewhere WhatsApp moves to SMS, then Telegram, then voice. In both default orders, a verification that starts on WhatsApp moves to SMS next. A verification started with your own `code` does not move: the endpoint returns `409 custom_code_not_resendable`. That is the order of the candidates, not a sequence every verification completes: each move is a send, and a verification has three sends, so the move after the third returns `429 max_sends_reached`. When every channel in the order was tried, the endpoint returns `409 no_next_channel`; a verification that already ended returns `409 already_final`. Only verifications your application started with `POST /v3/phone/send/` can be changed here: a Phone step of a hosted verification session is read-only and returns `404 not_found`.
@@ -565,8 +586,12 @@ class AsyncPhoneVerifications(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_next_response import (
+            PhoneVerificationNextResponse,
+        )
+
         return cast(
-            "PhoneVerificationNextResponse",
+            "_types.PhoneVerificationNextResponse",
             await self._client.request(
                 "post",
                 "/v3/phone/verifications/{verification_id}/next/",
@@ -592,7 +617,7 @@ class AsyncPhoneVerifications(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVerificationApproveResponse:
+    ) -> _types.PhoneVerificationApproveResponse:
         """Mark a verification verified.
 
         Mark a verification verified after your own code check. It counts in Verifications, Analytics and the events like any other verification, and `verified_by` is `api`. `reason` defaults to `own_code_check`. A verification that already ended returns `409 already_final`. Only verifications your application started with `POST /v3/phone/send/` can be changed here: a Phone step of a hosted verification session is read-only and returns `404 not_found`.
@@ -608,8 +633,12 @@ class AsyncPhoneVerifications(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_approve_response import (
+            PhoneVerificationApproveResponse,
+        )
+
         return cast(
-            "PhoneVerificationApproveResponse",
+            "_types.PhoneVerificationApproveResponse",
             await self._client.request(
                 "post",
                 "/v3/phone/verifications/{verification_id}/approve/",
@@ -650,7 +679,7 @@ class AsyncPhoneVerifications(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVerificationRetryResponse:
+    ) -> _types.PhoneVerificationRetryResponse:
         """Send the code again in the same window.
 
         Resend the same code on its last delivery channel. The verification ID and expiry stay the same. Wait at least 30 seconds after the last send. A verification allows up to three sends, including the first. To change channels, use [the next-channel endpoint](/standalone-apis/phone-verifications-next). Only verifications your application started with `POST /v3/phone/send/` can be changed here: a Phone step of a hosted verification session is read-only and returns `404 not_found`.
@@ -666,8 +695,12 @@ class AsyncPhoneVerifications(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_verification_retry_response import (
+            PhoneVerificationRetryResponse,
+        )
+
         return cast(
-            "PhoneVerificationRetryResponse",
+            "_types.PhoneVerificationRetryResponse",
             await self._client.request(
                 "post",
                 "/v3/phone/verifications/{verification_id}/retry/",

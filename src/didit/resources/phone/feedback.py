@@ -9,6 +9,7 @@ from typing import Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -18,8 +19,6 @@ from didit._response import (
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
 from didit.types.components.phone_feedback_batch_item import PhoneFeedbackBatchItem
-from didit.types.components.phone_feedback_batch_response import PhoneFeedbackBatchResponse
-from didit.types.components.phone_feedback_response import PhoneFeedbackResponse
 
 __all__ = [
     "PhoneFeedback",
@@ -63,7 +62,7 @@ class PhoneFeedback(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFeedbackResponse:
+    ) -> _types.PhoneFeedbackResponse:
         """Report fraud, a conversion or an abuse event.
 
         Report fraud, a legitimate user, a conversion or an abuse event. Give the `verification_id`, the `phone_number` or the `email` it concerns. An outcome that names a verification or a phone number counts toward that number's fraud rules from its next send; `confidence` decides how much it weighs. An outcome that names only an `email` is recorded, but does not change any score.
@@ -85,8 +84,10 @@ class PhoneFeedback(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_feedback_response import PhoneFeedbackResponse
+
         return cast(
-            "PhoneFeedbackResponse",
+            "_types.PhoneFeedbackResponse",
             self._client.request(
                 "post",
                 "/v3/phone/feedback/",
@@ -119,7 +120,7 @@ class PhoneFeedback(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFeedbackBatchResponse:
+    ) -> _types.PhoneFeedbackBatchResponse:
         """Report up to 1,000 outcomes at once.
 
         Report up to 1,000 outcomes at once. The answer is `207 Multi-Status`: one result per item, in order, with `accepted` or `rejected` and why. Recorded items are counted in `accepted`. An item that names a verification or a phone number is used by that number's fraud rules from its next send; an `email`-only item changes no score.
@@ -134,8 +135,10 @@ class PhoneFeedback(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_feedback_batch_response import PhoneFeedbackBatchResponse
+
         return cast(
-            "PhoneFeedbackBatchResponse",
+            "_types.PhoneFeedbackBatchResponse",
             self._client.request(
                 "post",
                 "/v3/phone/feedback/batch/",
@@ -183,7 +186,7 @@ class AsyncPhoneFeedback(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFeedbackResponse:
+    ) -> _types.PhoneFeedbackResponse:
         """Report fraud, a conversion or an abuse event.
 
         Report fraud, a legitimate user, a conversion or an abuse event. Give the `verification_id`, the `phone_number` or the `email` it concerns. An outcome that names a verification or a phone number counts toward that number's fraud rules from its next send; `confidence` decides how much it weighs. An outcome that names only an `email` is recorded, but does not change any score.
@@ -205,8 +208,10 @@ class AsyncPhoneFeedback(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_feedback_response import PhoneFeedbackResponse
+
         return cast(
-            "PhoneFeedbackResponse",
+            "_types.PhoneFeedbackResponse",
             await self._client.request(
                 "post",
                 "/v3/phone/feedback/",
@@ -239,7 +244,7 @@ class AsyncPhoneFeedback(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFeedbackBatchResponse:
+    ) -> _types.PhoneFeedbackBatchResponse:
         """Report up to 1,000 outcomes at once.
 
         Report up to 1,000 outcomes at once. The answer is `207 Multi-Status`: one result per item, in order, with `accepted` or `rejected` and why. Recorded items are counted in `accepted`. An item that names a verification or a phone number is used by that number's fraud rules from its next send; an `email`-only item changes no score.
@@ -254,8 +259,10 @@ class AsyncPhoneFeedback(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_feedback_batch_response import PhoneFeedbackBatchResponse
+
         return cast(
-            "PhoneFeedbackBatchResponse",
+            "_types.PhoneFeedbackBatchResponse",
             await self._client.request(
                 "post",
                 "/v3/phone/feedback/batch/",

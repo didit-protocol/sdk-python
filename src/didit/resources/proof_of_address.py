@@ -8,6 +8,7 @@ from typing import Literal, Mapping, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, FileTypes, Headers, NotGiven, Query
-from didit.types.proof_of_address.verify_response import ProofOfAddressVerifyResponse
 
 __all__ = [
     "ProofOfAddress",
@@ -75,7 +75,7 @@ class ProofOfAddress(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ProofOfAddressVerifyResponse:
+    ) -> _types.ProofOfAddressVerifyResponse:
         """Proof of Address (document OCR + address checks).
 
         Extract and validate a Proof of Address document - utility bills, bank statements, and government-issued documents - in one call. Returns the issuer, issue/expiry dates, the holder name, the raw and parsed/geocoded address, an `Approved`/`Declined` `status`, and a `warnings` list explaining every issue found.
@@ -124,8 +124,10 @@ class ProofOfAddress(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.proof_of_address.verify_response import ProofOfAddressVerifyResponse
+
         return cast(
-            "ProofOfAddressVerifyResponse",
+            "_types.ProofOfAddressVerifyResponse",
             self._client.request(
                 "post",
                 "/v3/poa/",
@@ -208,7 +210,7 @@ class AsyncProofOfAddress(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ProofOfAddressVerifyResponse:
+    ) -> _types.ProofOfAddressVerifyResponse:
         """Proof of Address (document OCR + address checks).
 
         Extract and validate a Proof of Address document - utility bills, bank statements, and government-issued documents - in one call. Returns the issuer, issue/expiry dates, the holder name, the raw and parsed/geocoded address, an `Approved`/`Declined` `status`, and a `warnings` list explaining every issue found.
@@ -257,8 +259,10 @@ class AsyncProofOfAddress(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.proof_of_address.verify_response import ProofOfAddressVerifyResponse
+
         return cast(
-            "ProofOfAddressVerifyResponse",
+            "_types.ProofOfAddressVerifyResponse",
             await self._client.request(
                 "post",
                 "/v3/poa/",

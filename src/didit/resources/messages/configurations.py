@@ -8,6 +8,7 @@ from typing import Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,8 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.messaging_configuration import MessagingConfiguration
-from didit.types.components.messaging_configuration_list import MessagingConfigurationList
 from didit.types.messages.configurations.create_params import (
     MessagesConfigurationsCreateParamsOptOut,
 )
@@ -61,7 +60,7 @@ class MessagesConfigurations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[MessagingConfiguration]:
+    ) -> SyncPage[_types.MessagingConfiguration]:
         """List your messaging configurations.
 
         List your messaging configurations. `limit` is 20 by default and 100 at most; `offset` starts another page.
@@ -76,8 +75,11 @@ class MessagesConfigurations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.messaging_configuration import MessagingConfiguration
+        from didit.types.components.messaging_configuration_list import MessagingConfigurationList
+
         return cast(
-            "SyncPage[MessagingConfiguration]",
+            "SyncPage[_types.MessagingConfiguration]",
             self._client.request_page(
                 "get",
                 "/v3/messages/configurations/",
@@ -111,7 +113,7 @@ class MessagesConfigurations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessagingConfiguration:
+    ) -> _types.MessagingConfiguration:
         """Create a messaging configuration.
 
         Save the channel order, status callback URL and SMS opt-out line for a workload. Pass the returned `configuration_id` to send a message with `POST /v3/messages/`. Leave `from`, `inbound_url` and `opt_out` empty for a configuration used to send messages.
@@ -132,8 +134,10 @@ class MessagesConfigurations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.messaging_configuration import MessagingConfiguration
+
         return cast(
-            "MessagingConfiguration",
+            "_types.MessagingConfiguration",
             self._client.request(
                 "post",
                 "/v3/messages/configurations/",
@@ -216,7 +220,7 @@ class MessagesConfigurations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessagingConfiguration:
+    ) -> _types.MessagingConfiguration:
         """Change a messaging configuration.
 
         Change a messaging configuration. Only the fields you send change.
@@ -238,8 +242,10 @@ class MessagesConfigurations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.messaging_configuration import MessagingConfiguration
+
         return cast(
-            "MessagingConfiguration",
+            "_types.MessagingConfiguration",
             self._client.request(
                 "patch",
                 "/v3/messages/configurations/{configuration_id}/",
@@ -289,7 +295,7 @@ class AsyncMessagesConfigurations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[MessagingConfiguration]:
+    ) -> AsyncPaginator[_types.MessagingConfiguration]:
         """List your messaging configurations.
 
         List your messaging configurations. `limit` is 20 by default and 100 at most; `offset` starts another page.
@@ -304,8 +310,11 @@ class AsyncMessagesConfigurations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.messaging_configuration import MessagingConfiguration
+        from didit.types.components.messaging_configuration_list import MessagingConfigurationList
+
         return cast(
-            "AsyncPaginator[MessagingConfiguration]",
+            "AsyncPaginator[_types.MessagingConfiguration]",
             self._client.request_page(
                 "get",
                 "/v3/messages/configurations/",
@@ -339,7 +348,7 @@ class AsyncMessagesConfigurations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessagingConfiguration:
+    ) -> _types.MessagingConfiguration:
         """Create a messaging configuration.
 
         Save the channel order, status callback URL and SMS opt-out line for a workload. Pass the returned `configuration_id` to send a message with `POST /v3/messages/`. Leave `from`, `inbound_url` and `opt_out` empty for a configuration used to send messages.
@@ -360,8 +369,10 @@ class AsyncMessagesConfigurations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.messaging_configuration import MessagingConfiguration
+
         return cast(
-            "MessagingConfiguration",
+            "_types.MessagingConfiguration",
             await self._client.request(
                 "post",
                 "/v3/messages/configurations/",
@@ -444,7 +455,7 @@ class AsyncMessagesConfigurations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessagingConfiguration:
+    ) -> _types.MessagingConfiguration:
         """Change a messaging configuration.
 
         Change a messaging configuration. Only the fields you send change.
@@ -466,8 +477,10 @@ class AsyncMessagesConfigurations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.messaging_configuration import MessagingConfiguration
+
         return cast(
-            "MessagingConfiguration",
+            "_types.MessagingConfiguration",
             await self._client.request(
                 "patch",
                 "/v3/messages/configurations/{configuration_id}/",

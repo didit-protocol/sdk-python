@@ -8,6 +8,7 @@ from typing import Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.phone_countries_update_response import PhoneCountriesUpdateResponse
 from didit.types.components.phone_country_update import PhoneCountryUpdate
 
 __all__ = [
@@ -54,7 +54,7 @@ class PhoneCountries(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneCountriesUpdateResponse:
+    ) -> _types.PhoneCountriesUpdateResponse:
         """Switch countries and routes in bulk.
 
         Update channel settings for multiple countries, the SMS route (`Route A` or `Route B`) and the routing objective (`price`, `balanced` or `conversion`). The `sms`, `voice`, `whatsapp` and `silent` switches apply to delivery for the whole country. Didit checks each `closed_channels` entry on the initial send and every fallback hop. The entry blocks its channel when `signals.device_platform` matches a listed platform (`web`, `ios`, or `android`). Both `ipados` and `tvos` match `ios`. Omit `platforms` or pass `[]` to block the channel for every send. Listing all three platforms also blocks the channel for every send, including a send that omits `signals.device_platform`. A list of one or two platforms applies only when the send matches one of them. A restricted API key needs write access to `applications`.
@@ -69,8 +69,12 @@ class PhoneCountries(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_countries_update_response import (
+            PhoneCountriesUpdateResponse,
+        )
+
         return cast(
-            "PhoneCountriesUpdateResponse",
+            "_types.PhoneCountriesUpdateResponse",
             self._client.request(
                 "patch",
                 "/v3/phone/countries/",
@@ -111,7 +115,7 @@ class AsyncPhoneCountries(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneCountriesUpdateResponse:
+    ) -> _types.PhoneCountriesUpdateResponse:
         """Switch countries and routes in bulk.
 
         Update channel settings for multiple countries, the SMS route (`Route A` or `Route B`) and the routing objective (`price`, `balanced` or `conversion`). The `sms`, `voice`, `whatsapp` and `silent` switches apply to delivery for the whole country. Didit checks each `closed_channels` entry on the initial send and every fallback hop. The entry blocks its channel when `signals.device_platform` matches a listed platform (`web`, `ios`, or `android`). Both `ipados` and `tvos` match `ios`. Omit `platforms` or pass `[]` to block the channel for every send. Listing all three platforms also blocks the channel for every send, including a send that omits `signals.device_platform`. A list of one or two platforms applies only when the send matches one of them. A restricted API key needs write access to `applications`.
@@ -126,8 +130,12 @@ class AsyncPhoneCountries(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_countries_update_response import (
+            PhoneCountriesUpdateResponse,
+        )
+
         return cast(
-            "PhoneCountriesUpdateResponse",
+            "_types.PhoneCountriesUpdateResponse",
             await self._client.request(
                 "patch",
                 "/v3/phone/countries/",

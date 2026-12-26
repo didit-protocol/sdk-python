@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,10 +19,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.message import Message
-from didit.types.components.message_list import MessageList
-from didit.types.components.message_prices import MessagePrices
-from didit.types.components.messages_settings import MessagesSettings
 from didit.types.messages.send_params import MessagesSendParams
 
 if TYPE_CHECKING:
@@ -199,7 +196,7 @@ class Messages(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[Message]:
+    ) -> SyncPage[_types.Message]:
         """List messages.
 
         Your messages, newest first, with every attempt.
@@ -222,8 +219,11 @@ class Messages(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message import Message
+        from didit.types.components.message_list import MessageList
+
         return cast(
-            "SyncPage[Message]",
+            "SyncPage[_types.Message]",
             self._client.request_page(
                 "get",
                 "/v3/messages/",
@@ -256,7 +256,7 @@ class Messages(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> Message:
+    ) -> _types.Message:
         """Send a message.
 
         Send a transactional SMS, WhatsApp, Telegram or email message to a phone number or an email address, now or scheduled, from one of your templates or as free text. Free text goes out on SMS, email and Telegram; WhatsApp delivers only an approved template, except inside a 24-hour reply window (the person wrote to you first), so a message that lists WhatsApp uses `template_id` for it to go out there.
@@ -289,8 +289,10 @@ class Messages(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message import Message
+
         return cast(
-            "Message",
+            "_types.Message",
             self._client.request(
                 "post",
                 "/v3/messages/",
@@ -313,7 +315,7 @@ class Messages(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessagePrices:
+    ) -> _types.MessagePrices:
         """List message prices for a country.
 
         What one message costs your organization on each channel to a country: SMS per segment (carrier price plus Didit's fee), WhatsApp per message (WhatsApp's utility rate plus Didit's fee from Didit's number; from your own connected WhatsApp Business account, `carrier` is `0.0000`: WhatsApp bills its rate to your account directly and Didit charges only its fee), Telegram per message, email flat. Your plan's discount is applied to the fee. The SMS carrier part is an estimate; the billed one is the price the carrier reports.
@@ -331,8 +333,10 @@ class Messages(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_prices import MessagePrices
+
         return cast(
-            "MessagePrices",
+            "_types.MessagePrices",
             self._client.request(
                 "get",
                 "/v3/messages/prices/",
@@ -354,7 +358,7 @@ class Messages(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> Message:
+    ) -> _types.Message:
         """Retrieve a message.
 
         One message with every attempt, by its id or the id of any of its attempts.
@@ -370,8 +374,10 @@ class Messages(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message import Message
+
         return cast(
-            "Message",
+            "_types.Message",
             self._client.request(
                 "get",
                 "/v3/messages/{message_id}/",
@@ -432,7 +438,7 @@ class Messages(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> Message:
+    ) -> _types.Message:
         """Cancel a scheduled message.
 
         Cancel a message scheduled with `schedule_at`, before its time: only a `scheduled` message can be cancelled, and nothing is charged for it. A `queued` or `sending` message is already going out and settles within seconds (`sent`, `delivered` or `failed`): it cannot be cancelled.
@@ -448,8 +454,10 @@ class Messages(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message import Message
+
         return cast(
-            "Message",
+            "_types.Message",
             self._client.request(
                 "post",
                 "/v3/messages/{message_id}/cancel/",
@@ -470,7 +478,7 @@ class Messages(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessagesSettings:
+    ) -> _types.MessagesSettings:
         """Retrieve the Messages API settings.
 
         Your application's Messages API settings: how many days a message keeps its text and recipient.
@@ -485,8 +493,10 @@ class Messages(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.messages_settings import MessagesSettings
+
         return cast(
-            "MessagesSettings",
+            "_types.MessagesSettings",
             self._client.request(
                 "get",
                 "/v3/messages/settings/",
@@ -507,7 +517,7 @@ class Messages(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessagesSettings:
+    ) -> _types.MessagesSettings:
         """Update the Messages API settings.
 
         Set how many days a message keeps its text and recipient, from 2 to 365 (default 30). Shortening the retention erases, within the hour, the text and recipient of every message already past the new one (irreversible); the messages themselves, with their status, channel, country, segments, price and timestamps, stay. Lengthening it applies to the messages whose text and recipient are still held.
@@ -523,8 +533,10 @@ class Messages(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.messages_settings import MessagesSettings
+
         return cast(
-            "MessagesSettings",
+            "_types.MessagesSettings",
             self._client.request(
                 "patch",
                 "/v3/messages/settings/",
@@ -630,7 +642,7 @@ class AsyncMessages(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[Message]:
+    ) -> AsyncPaginator[_types.Message]:
         """List messages.
 
         Your messages, newest first, with every attempt.
@@ -653,8 +665,11 @@ class AsyncMessages(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message import Message
+        from didit.types.components.message_list import MessageList
+
         return cast(
-            "AsyncPaginator[Message]",
+            "AsyncPaginator[_types.Message]",
             self._client.request_page(
                 "get",
                 "/v3/messages/",
@@ -687,7 +702,7 @@ class AsyncMessages(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> Message:
+    ) -> _types.Message:
         """Send a message.
 
         Send a transactional SMS, WhatsApp, Telegram or email message to a phone number or an email address, now or scheduled, from one of your templates or as free text. Free text goes out on SMS, email and Telegram; WhatsApp delivers only an approved template, except inside a 24-hour reply window (the person wrote to you first), so a message that lists WhatsApp uses `template_id` for it to go out there.
@@ -720,8 +735,10 @@ class AsyncMessages(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message import Message
+
         return cast(
-            "Message",
+            "_types.Message",
             await self._client.request(
                 "post",
                 "/v3/messages/",
@@ -744,7 +761,7 @@ class AsyncMessages(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessagePrices:
+    ) -> _types.MessagePrices:
         """List message prices for a country.
 
         What one message costs your organization on each channel to a country: SMS per segment (carrier price plus Didit's fee), WhatsApp per message (WhatsApp's utility rate plus Didit's fee from Didit's number; from your own connected WhatsApp Business account, `carrier` is `0.0000`: WhatsApp bills its rate to your account directly and Didit charges only its fee), Telegram per message, email flat. Your plan's discount is applied to the fee. The SMS carrier part is an estimate; the billed one is the price the carrier reports.
@@ -762,8 +779,10 @@ class AsyncMessages(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_prices import MessagePrices
+
         return cast(
-            "MessagePrices",
+            "_types.MessagePrices",
             await self._client.request(
                 "get",
                 "/v3/messages/prices/",
@@ -785,7 +804,7 @@ class AsyncMessages(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> Message:
+    ) -> _types.Message:
         """Retrieve a message.
 
         One message with every attempt, by its id or the id of any of its attempts.
@@ -801,8 +820,10 @@ class AsyncMessages(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message import Message
+
         return cast(
-            "Message",
+            "_types.Message",
             await self._client.request(
                 "get",
                 "/v3/messages/{message_id}/",
@@ -863,7 +884,7 @@ class AsyncMessages(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> Message:
+    ) -> _types.Message:
         """Cancel a scheduled message.
 
         Cancel a message scheduled with `schedule_at`, before its time: only a `scheduled` message can be cancelled, and nothing is charged for it. A `queued` or `sending` message is already going out and settles within seconds (`sent`, `delivered` or `failed`): it cannot be cancelled.
@@ -879,8 +900,10 @@ class AsyncMessages(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message import Message
+
         return cast(
-            "Message",
+            "_types.Message",
             await self._client.request(
                 "post",
                 "/v3/messages/{message_id}/cancel/",
@@ -901,7 +924,7 @@ class AsyncMessages(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessagesSettings:
+    ) -> _types.MessagesSettings:
         """Retrieve the Messages API settings.
 
         Your application's Messages API settings: how many days a message keeps its text and recipient.
@@ -916,8 +939,10 @@ class AsyncMessages(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.messages_settings import MessagesSettings
+
         return cast(
-            "MessagesSettings",
+            "_types.MessagesSettings",
             await self._client.request(
                 "get",
                 "/v3/messages/settings/",
@@ -938,7 +963,7 @@ class AsyncMessages(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessagesSettings:
+    ) -> _types.MessagesSettings:
         """Update the Messages API settings.
 
         Set how many days a message keeps its text and recipient, from 2 to 365 (default 30). Shortening the retention erases, within the hour, the text and recipient of every message already past the new one (irreversible); the messages themselves, with their status, channel, country, segments, price and timestamps, stay. Lengthening it applies to the messages whose text and recipient are still held.
@@ -954,8 +979,10 @@ class AsyncMessages(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.messages_settings import MessagesSettings
+
         return cast(
-            "MessagesSettings",
+            "_types.MessagesSettings",
             await self._client.request(
                 "patch",
                 "/v3/messages/settings/",

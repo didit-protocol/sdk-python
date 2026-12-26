@@ -8,6 +8,7 @@ from typing import Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -17,7 +18,6 @@ from didit._response import (
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
 from didit.types.messages.rules.create_params import MessagesRulesCreateParamsMatch
-from didit.types.messages.rules.create_response import MessagesRulesCreateResponse
 
 __all__ = [
     "MessagesRules",
@@ -57,7 +57,7 @@ class MessagesRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessagesRulesCreateResponse:
+    ) -> _types.MessagesRulesCreateResponse:
         """Create a messaging rule.
 
         Add a messaging rule that allows or blocks by country, prefix or number. Send exactly one of `match.country` (an ISO country code), `match.prefix` or `match.number`; `direction` is `outbound` (the default) or `inbound`, and `channels` limits the rule to the channels it names.
@@ -77,8 +77,10 @@ class MessagesRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.messages.rules.create_response import MessagesRulesCreateResponse
+
         return cast(
-            "MessagesRulesCreateResponse",
+            "_types.MessagesRulesCreateResponse",
             self._client.request(
                 "post",
                 "/v3/messages/rules/",
@@ -127,7 +129,7 @@ class AsyncMessagesRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessagesRulesCreateResponse:
+    ) -> _types.MessagesRulesCreateResponse:
         """Create a messaging rule.
 
         Add a messaging rule that allows or blocks by country, prefix or number. Send exactly one of `match.country` (an ISO country code), `match.prefix` or `match.number`; `direction` is `outbound` (the default) or `inbound`, and `channels` limits the rule to the channels it names.
@@ -147,8 +149,10 @@ class AsyncMessagesRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.messages.rules.create_response import MessagesRulesCreateResponse
+
         return cast(
-            "MessagesRulesCreateResponse",
+            "_types.MessagesRulesCreateResponse",
             await self._client.request(
                 "post",
                 "/v3/messages/rules/",

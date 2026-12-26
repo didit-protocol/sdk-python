@@ -9,6 +9,7 @@ from typing import Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,16 +19,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.biometric_templates.batch_delete_response import (
-    BiometricTemplatesBatchDeleteResponse,
-)
-from didit.types.biometric_templates.count_response import BiometricTemplatesCountResponse
-from didit.types.biometric_templates.delete_response import BiometricTemplatesDeleteResponse
-from didit.types.biometric_templates.list_response import (
-    BiometricTemplatesListResponse,
-    BiometricTemplatesListResponseResults,
-)
-from didit.types.biometric_templates.retrieve_response import BiometricTemplatesRetrieveResponse
 
 __all__ = [
     "BiometricTemplates",
@@ -79,7 +70,7 @@ class BiometricTemplates(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[BiometricTemplatesListResponseResults]:
+    ) -> SyncPage[_types.BiometricTemplatesListResponseResults]:
         """List retained biometric templates.
 
         An opted-in application keeps one separately managed, image-free face biometric template anchored to the User when a session is deleted (see `DELETE /v3/session/{sessionId}/delete/`). Templates are biometric data with a finite `expires_at`; they never contain images, session data, or identity fields, and they are purged on User deletion, privacy erasure, expiry, or an explicit purge. These endpoints accept application API keys (`x-api-key`) only; Business Console user tokens are rejected with `403`.
@@ -103,8 +94,13 @@ class BiometricTemplates(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.biometric_templates.list_response import (
+            BiometricTemplatesListResponse,
+            BiometricTemplatesListResponseResults,
+        )
+
         return cast(
-            "SyncPage[BiometricTemplatesListResponseResults]",
+            "SyncPage[_types.BiometricTemplatesListResponseResults]",
             self._client.request_page(
                 "get",
                 "/v3/biometric-templates/",
@@ -148,7 +144,7 @@ class BiometricTemplates(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BiometricTemplatesCountResponse:
+    ) -> _types.BiometricTemplatesCountResponse:
         """Count retained biometric templates.
 
         An opted-in application keeps one separately managed, image-free face biometric template anchored to the User when a session is deleted (see `DELETE /v3/session/{sessionId}/delete/`). Templates are biometric data with a finite `expires_at`; they never contain images, session data, or identity fields, and they are purged on User deletion, privacy erasure, expiry, or an explicit purge. These endpoints accept application API keys (`x-api-key`) only; Business Console user tokens are rejected with `403`.
@@ -169,8 +165,10 @@ class BiometricTemplates(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.biometric_templates.count_response import BiometricTemplatesCountResponse
+
         return cast(
-            "BiometricTemplatesCountResponse",
+            "_types.BiometricTemplatesCountResponse",
             self._client.request(
                 "get",
                 "/v3/biometric-templates/count/",
@@ -199,7 +197,7 @@ class BiometricTemplates(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BiometricTemplatesRetrieveResponse:
+    ) -> _types.BiometricTemplatesRetrieveResponse:
         """Get a retained biometric template.
 
         An opted-in application keeps one separately managed, image-free face biometric template anchored to the User when a session is deleted (see `DELETE /v3/session/{sessionId}/delete/`). Templates are biometric data with a finite `expires_at`; they never contain images, session data, or identity fields, and they are purged on User deletion, privacy erasure, expiry, or an explicit purge. These endpoints accept application API keys (`x-api-key`) only; Business Console user tokens are rejected with `403`.
@@ -215,8 +213,12 @@ class BiometricTemplates(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.biometric_templates.retrieve_response import (
+            BiometricTemplatesRetrieveResponse,
+        )
+
         return cast(
-            "BiometricTemplatesRetrieveResponse",
+            "_types.BiometricTemplatesRetrieveResponse",
             self._client.request(
                 "get",
                 "/v3/biometric-templates/{template_uuid}/",
@@ -239,7 +241,7 @@ class BiometricTemplates(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BiometricTemplatesDeleteResponse:
+    ) -> _types.BiometricTemplatesDeleteResponse:
         """Purge a retained biometric template.
 
         An opted-in application keeps one separately managed, image-free face biometric template anchored to the User when a session is deleted (see `DELETE /v3/session/{sessionId}/delete/`). Templates are biometric data with a finite `expires_at`; they never contain images, session data, or identity fields, and they are purged on User deletion, privacy erasure, expiry, or an explicit purge. These endpoints accept application API keys (`x-api-key`) only; Business Console user tokens are rejected with `403`.
@@ -260,8 +262,10 @@ class BiometricTemplates(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.biometric_templates.delete_response import BiometricTemplatesDeleteResponse
+
         return cast(
-            "BiometricTemplatesDeleteResponse",
+            "_types.BiometricTemplatesDeleteResponse",
             self._client.request(
                 "delete",
                 "/v3/biometric-templates/{template_uuid}/",
@@ -298,7 +302,7 @@ class BiometricTemplates(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BiometricTemplatesBatchDeleteResponse:
+    ) -> _types.BiometricTemplatesBatchDeleteResponse:
         """Bulk purge retained biometric templates.
 
         An opted-in application keeps one separately managed, image-free face biometric template anchored to the User when a session is deleted (see `DELETE /v3/session/{sessionId}/delete/`). Templates are biometric data with a finite `expires_at`; they never contain images, session data, or identity fields, and they are purged on User deletion, privacy erasure, expiry, or an explicit purge. These endpoints accept application API keys (`x-api-key`) only; Business Console user tokens are rejected with `403`.
@@ -324,8 +328,12 @@ class BiometricTemplates(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.biometric_templates.batch_delete_response import (
+            BiometricTemplatesBatchDeleteResponse,
+        )
+
         return cast(
-            "BiometricTemplatesBatchDeleteResponse",
+            "_types.BiometricTemplatesBatchDeleteResponse",
             self._client.request(
                 "post",
                 "/v3/biometric-templates/delete/",
@@ -390,7 +398,7 @@ class AsyncBiometricTemplates(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[BiometricTemplatesListResponseResults]:
+    ) -> AsyncPaginator[_types.BiometricTemplatesListResponseResults]:
         """List retained biometric templates.
 
         An opted-in application keeps one separately managed, image-free face biometric template anchored to the User when a session is deleted (see `DELETE /v3/session/{sessionId}/delete/`). Templates are biometric data with a finite `expires_at`; they never contain images, session data, or identity fields, and they are purged on User deletion, privacy erasure, expiry, or an explicit purge. These endpoints accept application API keys (`x-api-key`) only; Business Console user tokens are rejected with `403`.
@@ -414,8 +422,13 @@ class AsyncBiometricTemplates(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.biometric_templates.list_response import (
+            BiometricTemplatesListResponse,
+            BiometricTemplatesListResponseResults,
+        )
+
         return cast(
-            "AsyncPaginator[BiometricTemplatesListResponseResults]",
+            "AsyncPaginator[_types.BiometricTemplatesListResponseResults]",
             self._client.request_page(
                 "get",
                 "/v3/biometric-templates/",
@@ -459,7 +472,7 @@ class AsyncBiometricTemplates(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BiometricTemplatesCountResponse:
+    ) -> _types.BiometricTemplatesCountResponse:
         """Count retained biometric templates.
 
         An opted-in application keeps one separately managed, image-free face biometric template anchored to the User when a session is deleted (see `DELETE /v3/session/{sessionId}/delete/`). Templates are biometric data with a finite `expires_at`; they never contain images, session data, or identity fields, and they are purged on User deletion, privacy erasure, expiry, or an explicit purge. These endpoints accept application API keys (`x-api-key`) only; Business Console user tokens are rejected with `403`.
@@ -480,8 +493,10 @@ class AsyncBiometricTemplates(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.biometric_templates.count_response import BiometricTemplatesCountResponse
+
         return cast(
-            "BiometricTemplatesCountResponse",
+            "_types.BiometricTemplatesCountResponse",
             await self._client.request(
                 "get",
                 "/v3/biometric-templates/count/",
@@ -510,7 +525,7 @@ class AsyncBiometricTemplates(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BiometricTemplatesRetrieveResponse:
+    ) -> _types.BiometricTemplatesRetrieveResponse:
         """Get a retained biometric template.
 
         An opted-in application keeps one separately managed, image-free face biometric template anchored to the User when a session is deleted (see `DELETE /v3/session/{sessionId}/delete/`). Templates are biometric data with a finite `expires_at`; they never contain images, session data, or identity fields, and they are purged on User deletion, privacy erasure, expiry, or an explicit purge. These endpoints accept application API keys (`x-api-key`) only; Business Console user tokens are rejected with `403`.
@@ -526,8 +541,12 @@ class AsyncBiometricTemplates(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.biometric_templates.retrieve_response import (
+            BiometricTemplatesRetrieveResponse,
+        )
+
         return cast(
-            "BiometricTemplatesRetrieveResponse",
+            "_types.BiometricTemplatesRetrieveResponse",
             await self._client.request(
                 "get",
                 "/v3/biometric-templates/{template_uuid}/",
@@ -550,7 +569,7 @@ class AsyncBiometricTemplates(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BiometricTemplatesDeleteResponse:
+    ) -> _types.BiometricTemplatesDeleteResponse:
         """Purge a retained biometric template.
 
         An opted-in application keeps one separately managed, image-free face biometric template anchored to the User when a session is deleted (see `DELETE /v3/session/{sessionId}/delete/`). Templates are biometric data with a finite `expires_at`; they never contain images, session data, or identity fields, and they are purged on User deletion, privacy erasure, expiry, or an explicit purge. These endpoints accept application API keys (`x-api-key`) only; Business Console user tokens are rejected with `403`.
@@ -571,8 +590,10 @@ class AsyncBiometricTemplates(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.biometric_templates.delete_response import BiometricTemplatesDeleteResponse
+
         return cast(
-            "BiometricTemplatesDeleteResponse",
+            "_types.BiometricTemplatesDeleteResponse",
             await self._client.request(
                 "delete",
                 "/v3/biometric-templates/{template_uuid}/",
@@ -609,7 +630,7 @@ class AsyncBiometricTemplates(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BiometricTemplatesBatchDeleteResponse:
+    ) -> _types.BiometricTemplatesBatchDeleteResponse:
         """Bulk purge retained biometric templates.
 
         An opted-in application keeps one separately managed, image-free face biometric template anchored to the User when a session is deleted (see `DELETE /v3/session/{sessionId}/delete/`). Templates are biometric data with a finite `expires_at`; they never contain images, session data, or identity fields, and they are purged on User deletion, privacy erasure, expiry, or an explicit purge. These endpoints accept application API keys (`x-api-key`) only; Business Console user tokens are rejected with `403`.
@@ -635,8 +656,12 @@ class AsyncBiometricTemplates(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.biometric_templates.batch_delete_response import (
+            BiometricTemplatesBatchDeleteResponse,
+        )
+
         return cast(
-            "BiometricTemplatesBatchDeleteResponse",
+            "_types.BiometricTemplatesBatchDeleteResponse",
             await self._client.request(
                 "post",
                 "/v3/biometric-templates/delete/",
