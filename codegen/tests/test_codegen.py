@@ -770,16 +770,6 @@ def test_two_different_types_with_one_name_still_collide(openapi: pathlib.Path) 
         generate(openapi)
 
 
-def test_old_and_new_import_paths_give_the_same_type() -> None:
-    from didit import types as didit_types
-    from didit.types.cases.links.create_params import CasesLinksCreateParams as via_operation
-    from didit.types.components.cases_links_create_params import (
-        CasesLinksCreateParams as via_component,
-    )
-
-    assert via_operation is via_component is didit_types.CasesLinksCreateParams
-
-
 def test_resource_response_imports_are_method_local_and_annotations_lazy() -> None:
     files = generate(REPO / "openapi")
     sessions = files["src/didit/resources/sessions/__init__.py"]

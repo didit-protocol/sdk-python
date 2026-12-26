@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import importlib
 import json
@@ -185,7 +186,7 @@ def test_ci_coverage_step_uses_sysmon_on_python_312(tmp_path: Path) -> None:
     assert "        if: ${{ matrix.coverage }}\n" in cov_step
     assert "        env:\n          COVERAGE_CORE: sysmon\n" in cov_step
     assert (
-        '        run: uv run pytest -m "not live" --cov --cov-report=term-missing --cov-fail-under=90'
+        '        run: uv run pytest tests -m "not live" --cov --cov-report=term-missing --cov-fail-under=90'
         in cov_step
     )
 
@@ -239,3 +240,100 @@ def test_ci_coverage_step_uses_sysmon_on_python_312(tmp_path: Path) -> None:
         assert default_file["missing_lines"] == sysmon_file["missing_lines"], filename
         assert default_file["executed_lines"] == sysmon_file["executed_lines"], filename
     assert reports["default"]["totals"] == reports["sysmon"]["totals"]
+
+
+def _collect_split_test_ids() -> dict[str, list[str]]:
+    probe = (
+        "import contextlib, io, json, pytest\n"
+        "def collect(*args):\n"
+        "    ids = []\n"
+        "    class Collector:\n"
+        "        def pytest_collection_finish(self, session):\n"
+        "            ids.extend(item.nodeid for item in session.items)\n"
+        "    buf = io.StringIO()\n"
+        "    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):\n"
+        "        rc = pytest.main(['--collect-only', '-q', *args], plugins=[Collector()])\n"
+        "    if rc != 0:\n"
+        "        raise SystemExit(buf.getvalue())\n"
+        "    return ids\n"
+        "print(json.dumps({\n"
+        "    'all': collect('-m', 'not live'),\n"
+        "    'sdk': collect('tests', '-m', 'not live'),\n"
+        "    'codegen': collect('codegen/tests'),\n"
+        "}))\n"
+    )
+    env = {k: v for k, v in os.environ.items() if not k.startswith("COVERAGE_")}
+    result = subprocess.run(
+        [sys.executable, "-c", probe],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
+    )
+    collected: dict[str, list[str]] = json.loads(result.stdout)
+    return collected
+
+
+def test_ci_splits_codegen_and_sdk_runtime_tests() -> None:
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text("utf-8")
+
+    codegen_job = ci.split("\n  codegen:\n", 1)[1].split("\n  test:\n", 1)[0]
+    codegen_lines = codegen_job.splitlines()
+    assert "    name: Generated code is up to date" in codegen_lines
+    assert "        run: uv run python codegen/generate.py --check" in codegen_lines
+    assert "        run: uv run pytest codegen/tests" in codegen_lines
+
+    test_job = ci.split("\n  test:\n", 1)[1].split("\n  build:\n", 1)[0]
+    test_lines = test_job.splitlines()
+    assert '        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]' in test_lines
+    assert "          - os: macos-latest" in test_lines
+    assert "          - os: windows-latest" in test_lines
+    steps = {chunk.split("\n", 1)[0]: chunk for chunk in test_job.split("\n      - name: ")[1:]}
+    assert '        run: uv run pytest tests -m "not live"' in steps["pytest"].splitlines()
+    assert (
+        '        run: uv run pytest tests -m "not live" --cov --cov-report=term-missing --cov-fail-under=90'
+        in steps["pytest with the core coverage gate (90 %)"].splitlines()
+    )
+
+    ci_passed_job = ci.split("\n  ci-passed:\n", 1)[1].split("\n  report:\n", 1)[0]
+    assert (
+        "    needs: [lint, typecheck, codegen, test, build, secret-scan]"
+        in ci_passed_job.splitlines()
+    )
+
+    # Generator-only tests must not import the public SDK runtime package.
+    for path in sorted((ROOT / "codegen" / "tests").rglob("*.py")):
+        tree = ast.parse(path.read_text("utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    assert alias.name.split(".", 1)[0] != "didit", path
+            elif isinstance(node, ast.ImportFrom) and node.module is not None:
+                assert node.module.split(".", 1)[0] != "didit", path
+
+    collected = _collect_split_test_ids()
+    all_ids = collected["all"]
+    sdk_ids = collected["sdk"]
+    codegen_ids = collected["codegen"]
+
+    assert len(all_ids) == len(set(all_ids))
+    assert len(sdk_ids) == len(set(sdk_ids))
+    assert len(codegen_ids) == len(set(codegen_ids))
+
+    sdk_set = set(sdk_ids)
+    codegen_set = set(codegen_ids)
+    all_set = set(all_ids)
+
+    assert sdk_set
+    assert codegen_set
+    assert sdk_set.isdisjoint(codegen_set)
+    assert sdk_set | codegen_set == all_set
+    assert all(node_id.startswith("tests/") for node_id in sdk_ids)
+    assert all(node_id.startswith("codegen/tests/") for node_id in codegen_ids)
+    assert "tests/test_types.py::test_old_and_new_import_paths_give_the_same_type" in sdk_set
+    assert all(
+        not node_id.endswith("::test_old_and_new_import_paths_give_the_same_type")
+        for node_id in codegen_ids
+    )
