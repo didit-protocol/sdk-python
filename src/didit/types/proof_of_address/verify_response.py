@@ -24,15 +24,6 @@ __all__ = [
     "ProofOfAddressVerifyResponsePoaExtraFields",
     "ProofOfAddressVerifyResponsePoaPoaParsedAddress",
     "ProofOfAddressVerifyResponsePoaPoaParsedAddressDocumentLocation",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResults",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsAddressComponents",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometry",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryLocation",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewport",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportNortheast",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportSouthwest",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPoints",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPointsLocation",
     "ProofOfAddressVerifyResponsePoaWarnings",
 ]
 
@@ -163,7 +154,7 @@ class ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddress(BaseModel):
     postal_code: str | None = None
 
     is_verified: bool | None = None
-    """Whether geocoding confirmed that the expected address exists."""
+    """Whether geocoding matched the address. `true` does not confirm the street: a partial match can also return `true`, with a `street_1` that differs from the address given."""
 
     document_location: (
         ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddressDocumentLocation | None
@@ -209,88 +200,8 @@ class ProofOfAddressVerifyResponsePoaPoaParsedAddressDocumentLocation(BaseModel)
     longitude: float | None = None
 
 
-class ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsAddressComponents(BaseModel):
-    types: list[str] | None = None
-
-    long_name: str | None = None
-
-    short_name: str | None = None
-
-
-class ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryLocation(BaseModel):
-    lat: float | None = None
-
-    lng: float | None = None
-
-
-class ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportNortheast(BaseModel):
-    lat: float | None = None
-
-    lng: float | None = None
-
-
-class ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportSouthwest(BaseModel):
-    lat: float | None = None
-
-    lng: float | None = None
-
-
-class ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewport(BaseModel):
-    northeast: (
-        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportNortheast | None
-    ) = None
-
-    southwest: (
-        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportSouthwest | None
-    ) = None
-
-
-class ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometry(BaseModel):
-    location: ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryLocation | None = (
-        None
-    )
-
-    viewport: ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewport | None = (
-        None
-    )
-
-    location_type: str | None = None
-
-
-class ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPointsLocation(BaseModel):
-    latitude: float | None = None
-
-    longitude: float | None = None
-
-
-class ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPoints(BaseModel):
-    location: (
-        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPointsLocation | None
-    ) = None
-
-
-class ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResults(BaseModel):
-    """Raw geocoder result for the address, including coordinates. Returned only when `save_api_request` is `true`."""
-
-    types: list[str] | None = None
-
-    geometry: ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometry | None = None
-
-    place_id: str | None = None
-
-    formatted_address: str | None = None
-
-    navigation_points: (
-        list[ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPoints] | None
-    ) = None
-
-    address_components: (
-        list[ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsAddressComponents] | None
-    ) = None
-
-
 class ProofOfAddressVerifyResponsePoaPoaParsedAddress(BaseModel):
-    """Structured, geocoded breakdown of the document address. `null` when the address could not be parsed. When the address was read in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged. `formatted_address` and `raw_results` are returned only when `save_api_request` is `true`."""
+    """Structured, geocoded breakdown of the document address. `null` when the address could not be parsed. When the address was read in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city` and `region` come in Latin script; `postal_code`, `country` and `document_location` are unchanged."""
 
     street_1: str | None = None
 
@@ -307,12 +218,6 @@ class ProofOfAddressVerifyResponsePoaPoaParsedAddress(BaseModel):
 
     document_location: ProofOfAddressVerifyResponsePoaPoaParsedAddressDocumentLocation | None = None
     """Geocoded coordinates of the document address."""
-
-    formatted_address: str | None = None
-    """Canonical geocoded address string. Returned only when `save_api_request` is `true`."""
-
-    raw_results: ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResults | None = None
-    """Raw geocoder result for the address, including coordinates. Returned only when `save_api_request` is `true`."""
 
 
 class ProofOfAddressVerifyResponsePoaWarnings(BaseModel):
@@ -377,7 +282,7 @@ class ProofOfAddressVerifyResponsePoa(BaseModel):
     """Geocoded, normalized version of `poa_address`. In Latin script when the address was read in Latin script and a Latin-script name exists for the place."""
 
     poa_parsed_address: ProofOfAddressVerifyResponsePoaPoaParsedAddress | None = None
-    """Structured, geocoded breakdown of the document address. `null` when the address could not be parsed. When the address was read in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged. `formatted_address` and `raw_results` are returned only when `save_api_request` is `true`."""
+    """Structured, geocoded breakdown of the document address. `null` when the address could not be parsed. When the address was read in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city` and `region` come in Latin script; `postal_code`, `country` and `document_location` are unchanged."""
 
     expected_details_address: str | None = None
     """Echo of the `expected_address` you sent, or `null`."""

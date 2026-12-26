@@ -178,7 +178,7 @@ class IdVerificationVerifyResponseIdVerificationParsedAddress(BaseModel):
     """Which document field the address was read from."""
 
     is_verified: bool | None = None
-    """Whether geocoding confirmed the address exists."""
+    """Whether geocoding matched the address. `true` does not confirm the street: a partial match can also return `true`, with a `street_1` that differs from the address given."""
 
     category: str | None = None
     """Address category (e.g. `Residential`, `Commercial`)."""
