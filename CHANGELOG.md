@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.94.0](https://github.com/didit-protocol/sdk-python/compare/v1.93.0...v1.94.0) (2026-12-26)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-25 ([f19a3d6](https://github.com/didit-protocol/sdk-python/commit/f19a3d6cba24b05b969648b1fd78f37a2252841c))
+* **spec:** sync API spec 2026-12-26 ([7a15160](https://github.com/didit-protocol/sdk-python/commit/7a151600b4bfb21f5fcf9171048772dad0ddb78d))
+
+
+### API changes that can break typed code
+
+* **spec:** `POST /v3/poa/` response `poa.poa_parsed_address.formatted_address`: removed ([7a15160](https://github.com/didit-protocol/sdk-python/commit/7a151600b4bfb21f5fcf9171048772dad0ddb78d))
+* **spec:** `POST /v3/poa/` response `poa.poa_parsed_address.raw_results`: removed ([7a15160](https://github.com/didit-protocol/sdk-python/commit/7a151600b4bfb21f5fcf9171048772dad0ddb78d))
+
 ## [1.93.0](https://github.com/didit-protocol/sdk-python/compare/v1.92.0...v1.93.0) (2026-12-25)
 
 
