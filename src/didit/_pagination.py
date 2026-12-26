@@ -51,14 +51,14 @@ class _BasePage(Generic[ItemT]):
         prepared: PreparedRequest,
         cast_to: Any,
         item_type: Any,
-        _response_bytes: bytes | None = None,
+        _response_body: dict[str, Any] | None = None,
     ) -> None:
         self.results = results
         self.count = count
         self.next = next
         self.previous = previous
         self._response = response
-        self._response_bytes = _response_bytes
+        self._response_body = _response_body
         self._prepared = prepared
         self._cast_to = cast_to
         self._item_type = item_type
@@ -67,17 +67,16 @@ class _BasePage(Generic[ItemT]):
     def response(self) -> BaseModel | None:
         """The whole response body as its generated model, including any fields besides
         ``count``, ``next``, ``previous`` and ``results``."""
-        raw = self._response_bytes
-        if raw is not None:
-            # _fields already checked JSON depth and object shape on these immutable bytes.
-            parsed = validate_response(self._cast_to, json.loads(raw))
+        body = self._response_body
+        if body is not None:
+            parsed = validate_response(self._cast_to, body)
             self._response = parsed if isinstance(parsed, BaseModel) else None
-            self._response_bytes = None
+            self._response_body = None
         return self._response
 
     @response.setter
     def response(self, value: BaseModel | None) -> None:
-        self._response_bytes = None
+        self._response_body = None
         self._response = value
 
     @staticmethod
@@ -105,7 +104,7 @@ class _BasePage(Generic[ItemT]):
             "next": body.get("next") if isinstance(body.get("next"), str) else None,
             "previous": body.get("previous") if isinstance(body.get("previous"), str) else None,
             "response": None,
-            "_response_bytes": bytes(response.content),
+            "_response_body": body,
         }
 
     def has_next_page(self) -> bool:
