@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.97.0](https://github.com/didit-protocol/sdk-python/compare/v1.96.0...v1.97.0) (2026-12-26)
+
+
+### Features
+
+* **webhooks:** type the wallet.alert.triggered event ([e0f99d9](https://github.com/didit-protocol/sdk-python/commit/e0f99d99e8100e9727a318ca48fb301f2daa6efc))
+
 ## [1.96.0](https://github.com/didit-protocol/sdk-python/compare/v1.95.3...v1.96.0) (2026-12-26)
 
 
