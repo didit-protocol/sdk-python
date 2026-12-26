@@ -8,6 +8,7 @@ from typing import Literal, Mapping, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,9 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.email_risk_response import EmailRiskResponse
-from didit.types.components.email_verification_check_response import EmailVerificationCheckResponse
-from didit.types.components.email_verification_send_response import EmailVerificationSendResponse
 from didit.types.components.risk_signals import RiskSignals
 from didit.types.email.send_code_params import (
     EmailSendCodeParamsOptions,
@@ -65,7 +63,7 @@ class Email(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EmailRiskResponse:
+    ) -> _types.EmailRiskResponse:
         """Risk-score an email address.
 
         Return deliverability, disposable-address, breach, cross-session match, and normalized risk-intelligence signals without sending an OTP. The endpoint creates an API session and returns its id as `request_id`.
@@ -99,8 +97,10 @@ class Email(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.email_risk_response import EmailRiskResponse
+
         return cast(
-            "EmailRiskResponse",
+            "_types.EmailRiskResponse",
             self._client.request(
                 "post",
                 "/v3/email/risk/",
@@ -135,7 +135,7 @@ class Email(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EmailVerificationSendResponse:
+    ) -> _types.EmailVerificationSendResponse:
         """Send Email Code.
 
         Send a one-time passcode (OTP) to an email address, then verify it with [`POST /v3/email/check/`](/standalone-apis/email-check).
@@ -170,8 +170,12 @@ class Email(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.email_verification_send_response import (
+            EmailVerificationSendResponse,
+        )
+
         return cast(
-            "EmailVerificationSendResponse",
+            "_types.EmailVerificationSendResponse",
             self._client.request(
                 "post",
                 "/v3/email/send/",
@@ -215,7 +219,7 @@ class Email(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EmailVerificationCheckResponse:
+    ) -> _types.EmailVerificationCheckResponse:
         """Check Email Code.
 
         Verify the OTP delivered by [`POST /v3/email/send/`](/standalone-apis/email-send) and get the final verification result plus email intelligence: deliverability, breach exposure (`is_breached` and the `breaches` list from a breach-intelligence database), disposable-provider detection, and duplicate usage of the address across your sessions.
@@ -260,8 +264,12 @@ class Email(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.email_verification_check_response import (
+            EmailVerificationCheckResponse,
+        )
+
         return cast(
-            "EmailVerificationCheckResponse",
+            "_types.EmailVerificationCheckResponse",
             self._client.request(
                 "post",
                 "/v3/email/check/",
@@ -319,7 +327,7 @@ class AsyncEmail(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EmailRiskResponse:
+    ) -> _types.EmailRiskResponse:
         """Risk-score an email address.
 
         Return deliverability, disposable-address, breach, cross-session match, and normalized risk-intelligence signals without sending an OTP. The endpoint creates an API session and returns its id as `request_id`.
@@ -353,8 +361,10 @@ class AsyncEmail(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.email_risk_response import EmailRiskResponse
+
         return cast(
-            "EmailRiskResponse",
+            "_types.EmailRiskResponse",
             await self._client.request(
                 "post",
                 "/v3/email/risk/",
@@ -389,7 +399,7 @@ class AsyncEmail(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EmailVerificationSendResponse:
+    ) -> _types.EmailVerificationSendResponse:
         """Send Email Code.
 
         Send a one-time passcode (OTP) to an email address, then verify it with [`POST /v3/email/check/`](/standalone-apis/email-check).
@@ -424,8 +434,12 @@ class AsyncEmail(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.email_verification_send_response import (
+            EmailVerificationSendResponse,
+        )
+
         return cast(
-            "EmailVerificationSendResponse",
+            "_types.EmailVerificationSendResponse",
             await self._client.request(
                 "post",
                 "/v3/email/send/",
@@ -469,7 +483,7 @@ class AsyncEmail(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EmailVerificationCheckResponse:
+    ) -> _types.EmailVerificationCheckResponse:
         """Check Email Code.
 
         Verify the OTP delivered by [`POST /v3/email/send/`](/standalone-apis/email-send) and get the final verification result plus email intelligence: deliverability, breach exposure (`is_breached` and the `breaches` list from a breach-intelligence database), disposable-provider detection, and duplicate usage of the address across your sessions.
@@ -514,8 +528,12 @@ class AsyncEmail(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.email_verification_check_response import (
+            EmailVerificationCheckResponse,
+        )
+
         return cast(
-            "EmailVerificationCheckResponse",
+            "_types.EmailVerificationCheckResponse",
             await self._client.request(
                 "post",
                 "/v3/email/check/",

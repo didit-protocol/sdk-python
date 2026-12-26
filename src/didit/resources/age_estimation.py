@@ -8,6 +8,7 @@ from typing import Mapping, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -20,7 +21,6 @@ from didit.types.age_estimation.estimate_params import (
     AgeEstimationEstimateParamsBiometricConsent,
     AgeEstimationEstimateParamsProcessing,
 )
-from didit.types.age_estimation.estimate_response import AgeEstimationEstimateResponse
 
 __all__ = [
     "AgeEstimation",
@@ -65,7 +65,7 @@ class AgeEstimation(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AgeEstimationEstimateResponse:
+    ) -> _types.AgeEstimationEstimateResponse:
         """Age Estimation (face age + passive liveness).
 
         Estimate a person's age from a single face photo and run a passive liveness check in the same call - returns the model-predicted `age_estimation` (in years), a liveness `score` (0–100), and an `Approved`/`Declined` `status`. The age is **model-predicted from the face, not verified against a document** - use it for age gates and low-friction checks, not as legal proof of age.
@@ -102,8 +102,10 @@ class AgeEstimation(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.age_estimation.estimate_response import AgeEstimationEstimateResponse
+
         return cast(
-            "AgeEstimationEstimateResponse",
+            "_types.AgeEstimationEstimateResponse",
             self._client.request(
                 "post",
                 "/v3/age-estimation/",
@@ -164,7 +166,7 @@ class AsyncAgeEstimation(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AgeEstimationEstimateResponse:
+    ) -> _types.AgeEstimationEstimateResponse:
         """Age Estimation (face age + passive liveness).
 
         Estimate a person's age from a single face photo and run a passive liveness check in the same call - returns the model-predicted `age_estimation` (in years), a liveness `score` (0–100), and an `Approved`/`Declined` `status`. The age is **model-predicted from the face, not verified against a document** - use it for age gates and low-friction checks, not as legal proof of age.
@@ -201,8 +203,10 @@ class AsyncAgeEstimation(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.age_estimation.estimate_response import AgeEstimationEstimateResponse
+
         return cast(
-            "AgeEstimationEstimateResponse",
+            "_types.AgeEstimationEstimateResponse",
             await self._client.request(
                 "post",
                 "/v3/age-estimation/",

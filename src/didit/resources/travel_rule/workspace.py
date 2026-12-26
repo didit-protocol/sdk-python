@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,10 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.travel_rule_workspace import TravelRuleWorkspace
-from didit.types.components.travel_rule_workspace_domain_code_response import (
-    TravelRuleWorkspaceDomainCodeResponse,
-)
 
 __all__ = [
     "TravelRuleWorkspaceResource",
@@ -54,7 +51,7 @@ class TravelRuleWorkspaceResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWorkspace:
+    ) -> _types.TravelRuleWorkspace:
         """Get the free Travel Rule workspace.
 
         Returns the claim, domain proof, billing status, directory listing and outbound price for an application that joined free. The quote can show the organization's own rate even when billing is disabled. Check `billing_enabled` separately.
@@ -67,8 +64,10 @@ class TravelRuleWorkspaceResource(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_workspace import TravelRuleWorkspace
+
         return cast(
-            "TravelRuleWorkspace",
+            "_types.TravelRuleWorkspace",
             self._client.request(
                 "get",
                 "/v3/travel-rule/workspace/",
@@ -91,7 +90,7 @@ class TravelRuleWorkspaceResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWorkspace:
+    ) -> _types.TravelRuleWorkspace:
         """Claim a directory entry.
 
         Claims the directory entry this workspace is. When the work email is at a domain the entry lists, the claim is proved and applies at once: the VASP profile and Travel Rule settings are filled from the entry and Travel Rule is turned on, so the next transfer to it routes over the Didit network. Otherwise the claim waits for review (`pending_review`).
@@ -107,8 +106,10 @@ class TravelRuleWorkspaceResource(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_workspace import TravelRuleWorkspace
+
         return cast(
-            "TravelRuleWorkspace",
+            "_types.TravelRuleWorkspace",
             self._client.request(
                 "post",
                 "/v3/travel-rule/workspace/claim/",
@@ -131,7 +132,7 @@ class TravelRuleWorkspaceResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWorkspaceDomainCodeResponse:
+    ) -> _types.TravelRuleWorkspaceDomainCodeResponse:
         """Email a domain verification code.
 
         Emails a single-use code to the workspace's work address to prove it controls the email domain. Throttled, and a limited number of wrong attempts is accepted per code. Also returns the TXT record for the DNS alternative.
@@ -145,8 +146,12 @@ class TravelRuleWorkspaceResource(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_workspace_domain_code_response import (
+            TravelRuleWorkspaceDomainCodeResponse,
+        )
+
         return cast(
-            "TravelRuleWorkspaceDomainCodeResponse",
+            "_types.TravelRuleWorkspaceDomainCodeResponse",
             self._client.request(
                 "post",
                 "/v3/travel-rule/workspace/domain/code/",
@@ -169,7 +174,7 @@ class TravelRuleWorkspaceResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWorkspace:
+    ) -> _types.TravelRuleWorkspace:
         """Confirm the domain verification code.
 
         Spends the emailed code and marks the email domain verified.
@@ -184,8 +189,10 @@ class TravelRuleWorkspaceResource(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_workspace import TravelRuleWorkspace
+
         return cast(
-            "TravelRuleWorkspace",
+            "_types.TravelRuleWorkspace",
             self._client.request(
                 "post",
                 "/v3/travel-rule/workspace/domain/confirm/",
@@ -208,7 +215,7 @@ class TravelRuleWorkspaceResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWorkspace:
+    ) -> _types.TravelRuleWorkspace:
         """Verify the domain from its TXT record.
 
         Checks for the `didit-tr-verify.<domain>` TXT record returned by the code endpoint and marks the domain verified when it matches. One of the two proofs, the emailed code or the TXT record, is enough.
@@ -222,8 +229,10 @@ class TravelRuleWorkspaceResource(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_workspace import TravelRuleWorkspace
+
         return cast(
-            "TravelRuleWorkspace",
+            "_types.TravelRuleWorkspace",
             self._client.request(
                 "post",
                 "/v3/travel-rule/workspace/domain/dns/",
@@ -246,7 +255,7 @@ class TravelRuleWorkspaceResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWorkspace:
+    ) -> _types.TravelRuleWorkspace:
         """Enable outbound billing.
 
         Enable billing on a free workspace. The public exchange price stays zero. If your organization has its own outbound rate, it applies to each exchange that starts. Outbound records below the threshold or with Travel Rule off count toward Transaction Monitoring and can incur charges beyond the allowance. Receiving stays free. Wallet and counterparty screening can have separate charges. Only Didit support can turn billing off again.
@@ -261,8 +270,10 @@ class TravelRuleWorkspaceResource(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_workspace import TravelRuleWorkspace
+
         return cast(
-            "TravelRuleWorkspace",
+            "_types.TravelRuleWorkspace",
             self._client.request(
                 "post",
                 "/v3/travel-rule/workspace/billing/",
@@ -301,7 +312,7 @@ class AsyncTravelRuleWorkspaceResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWorkspace:
+    ) -> _types.TravelRuleWorkspace:
         """Get the free Travel Rule workspace.
 
         Returns the claim, domain proof, billing status, directory listing and outbound price for an application that joined free. The quote can show the organization's own rate even when billing is disabled. Check `billing_enabled` separately.
@@ -314,8 +325,10 @@ class AsyncTravelRuleWorkspaceResource(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_workspace import TravelRuleWorkspace
+
         return cast(
-            "TravelRuleWorkspace",
+            "_types.TravelRuleWorkspace",
             await self._client.request(
                 "get",
                 "/v3/travel-rule/workspace/",
@@ -338,7 +351,7 @@ class AsyncTravelRuleWorkspaceResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWorkspace:
+    ) -> _types.TravelRuleWorkspace:
         """Claim a directory entry.
 
         Claims the directory entry this workspace is. When the work email is at a domain the entry lists, the claim is proved and applies at once: the VASP profile and Travel Rule settings are filled from the entry and Travel Rule is turned on, so the next transfer to it routes over the Didit network. Otherwise the claim waits for review (`pending_review`).
@@ -354,8 +367,10 @@ class AsyncTravelRuleWorkspaceResource(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_workspace import TravelRuleWorkspace
+
         return cast(
-            "TravelRuleWorkspace",
+            "_types.TravelRuleWorkspace",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/workspace/claim/",
@@ -378,7 +393,7 @@ class AsyncTravelRuleWorkspaceResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWorkspaceDomainCodeResponse:
+    ) -> _types.TravelRuleWorkspaceDomainCodeResponse:
         """Email a domain verification code.
 
         Emails a single-use code to the workspace's work address to prove it controls the email domain. Throttled, and a limited number of wrong attempts is accepted per code. Also returns the TXT record for the DNS alternative.
@@ -392,8 +407,12 @@ class AsyncTravelRuleWorkspaceResource(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_workspace_domain_code_response import (
+            TravelRuleWorkspaceDomainCodeResponse,
+        )
+
         return cast(
-            "TravelRuleWorkspaceDomainCodeResponse",
+            "_types.TravelRuleWorkspaceDomainCodeResponse",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/workspace/domain/code/",
@@ -416,7 +435,7 @@ class AsyncTravelRuleWorkspaceResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWorkspace:
+    ) -> _types.TravelRuleWorkspace:
         """Confirm the domain verification code.
 
         Spends the emailed code and marks the email domain verified.
@@ -431,8 +450,10 @@ class AsyncTravelRuleWorkspaceResource(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_workspace import TravelRuleWorkspace
+
         return cast(
-            "TravelRuleWorkspace",
+            "_types.TravelRuleWorkspace",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/workspace/domain/confirm/",
@@ -455,7 +476,7 @@ class AsyncTravelRuleWorkspaceResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWorkspace:
+    ) -> _types.TravelRuleWorkspace:
         """Verify the domain from its TXT record.
 
         Checks for the `didit-tr-verify.<domain>` TXT record returned by the code endpoint and marks the domain verified when it matches. One of the two proofs, the emailed code or the TXT record, is enough.
@@ -469,8 +490,10 @@ class AsyncTravelRuleWorkspaceResource(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_workspace import TravelRuleWorkspace
+
         return cast(
-            "TravelRuleWorkspace",
+            "_types.TravelRuleWorkspace",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/workspace/domain/dns/",
@@ -493,7 +516,7 @@ class AsyncTravelRuleWorkspaceResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWorkspace:
+    ) -> _types.TravelRuleWorkspace:
         """Enable outbound billing.
 
         Enable billing on a free workspace. The public exchange price stays zero. If your organization has its own outbound rate, it applies to each exchange that starts. Outbound records below the threshold or with Travel Rule off count toward Transaction Monitoring and can incur charges beyond the allowance. Receiving stays free. Wallet and counterparty screening can have separate charges. Only Didit support can turn billing off again.
@@ -508,8 +531,10 @@ class AsyncTravelRuleWorkspaceResource(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_workspace import TravelRuleWorkspace
+
         return cast(
-            "TravelRuleWorkspace",
+            "_types.TravelRuleWorkspace",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/workspace/billing/",

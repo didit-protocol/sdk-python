@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,16 +19,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, FileTypes, Headers, NotGiven, Query
-from didit.types.components.network_detail_response import NetworkDetailResponse
-from didit.types.components.network_graph import NetworkGraph
-from didit.types.components.network_list_item import NetworkListItem
-from didit.types.components.network_map import NetworkMap
-from didit.types.components.network_signal_search_response import NetworkSignalSearchResponse
-from didit.types.components.network_timeline import NetworkTimeline
-from didit.types.components.network_timeline_page import NetworkTimelinePage
-from didit.types.networks.list_members_response import NetworksListMembersResponse
-from didit.types.networks.list_response import NetworksListResponse
-from didit.types.networks.list_signals_response import NetworksListSignalsResponse
 
 if TYPE_CHECKING:
     from didit.resources.networks.notes import (
@@ -98,7 +89,7 @@ class Networks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[NetworkListItem]:
+    ) -> SyncPage[_types.NetworkListItem]:
         """List networks.
 
         List fraud networks detected within this application's organization, highest risk first by default. By default dismissed networks are excluded; pass status to include them. Sandbox applications never have networks: clustering excludes sandbox data entirely. Every response carries the organization's `sharing_mode` and whether cross-organization signals apply to it (`cross_org_available`, `cross_org_unavailable_reason`). `kpis` aggregate the networks that match your filters and `counts` aggregate every network the application can see; pass `summary=false` to skip both when you only need the page. Requires a full-access API key, or `list:networks` for a console member.
@@ -129,8 +120,11 @@ class Networks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_list_item import NetworkListItem
+        from didit.types.networks.list_response import NetworksListResponse
+
         return cast(
-            "SyncPage[NetworkListItem]",
+            "SyncPage[_types.NetworkListItem]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/",
@@ -189,7 +183,7 @@ class Networks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworkSignalSearchResponse:
+    ) -> _types.NetworkSignalSearchResponse:
         """Search signals.
 
         Check one value against every network of your organization before you open an investigation. Choose a `signal_type` and send its value: an address, a phone number, an email, a device fingerprint, a document number with its issuing state and type, or a face image. A `wallet_address` search takes the address and optionally its destination tag or memo in `tag`, and answers with the `wallet` object: accounts, payouts, the amount paid out and the payout dates. A wallet many accounts use is a shared service: it answers `match_count: 0` and no matches, with `is_shared_service: true`.
@@ -211,8 +205,12 @@ class Networks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_signal_search_response import (
+            NetworkSignalSearchResponse,
+        )
+
         return cast(
-            "NetworkSignalSearchResponse",
+            "_types.NetworkSignalSearchResponse",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/signals/search/",
@@ -243,7 +241,7 @@ class Networks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworkDetailResponse:
+    ) -> _types.NetworkDetailResponse:
         """Get network.
 
         Retrieve a single network's full detail: stats, fraud tags and risk signals, plus the organization's `sharing_mode` and cross-organization availability, your application's `tags` on the network, member `outcomes` and pattern scores (`patterns`). Requires a full-access API key, or `read:networks` for a console member.
@@ -257,8 +255,10 @@ class Networks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_detail_response import NetworkDetailResponse
+
         return cast(
-            "NetworkDetailResponse",
+            "_types.NetworkDetailResponse",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/",
@@ -286,7 +286,7 @@ class Networks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworkGraph:
+    ) -> _types.NetworkGraph:
         """Get network graph.
 
         Retrieve the network as a graph of subject nodes (vendor users, vendor businesses, transaction parties) and signal nodes (the shared device/IP/face/document/phone/email/address values linking them), with edges representing memberships.
@@ -303,8 +303,10 @@ class Networks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_graph import NetworkGraph
+
         return cast(
-            "NetworkGraph",
+            "_types.NetworkGraph",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/graph/",
@@ -328,7 +330,7 @@ class Networks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworksListMembersResponse:
+    ) -> _types.NetworksListMembersResponse:
         """List network members.
 
         List the subjects (vendor users, vendor businesses, or transaction parties) that belong to this network.
@@ -342,8 +344,10 @@ class Networks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.networks.list_members_response import NetworksListMembersResponse
+
         return cast(
-            "NetworksListMembersResponse",
+            "_types.NetworksListMembersResponse",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/members/",
@@ -366,7 +370,7 @@ class Networks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworksListSignalsResponse:
+    ) -> _types.NetworksListSignalsResponse:
         """List network signals.
 
         List the signals (shared device, IP, face, document number, phone, email, or address values) that link this network's members.
@@ -380,8 +384,10 @@ class Networks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.networks.list_signals_response import NetworksListSignalsResponse
+
         return cast(
-            "NetworksListSignalsResponse",
+            "_types.NetworksListSignalsResponse",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/signals/",
@@ -425,7 +431,7 @@ class Networks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworkTimeline | NetworkTimelinePage:
+    ) -> _types.NetworkTimeline | _types.NetworkTimelinePage:
         """Get network timeline.
 
         Without `contract`: the network's own events (detection, each signal's latest observation and its review), oldest first and not paginated. `limit`, `cursor` and `event_type` are ignored. With `contract=2`: the typed timeline, newest first and paginated by cursor. It adds what the member accounts did (verification attempts, transactions, sign-ins you post through the events API and the live rules they hit) and the cases opened for the network. `note_added` events are returned to console members only, never to an API key. Requires a full-access API key, or `read:networks` for a console member.
@@ -443,8 +449,11 @@ class Networks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_timeline import NetworkTimeline
+        from didit.types.components.network_timeline_page import NetworkTimelinePage
+
         return cast(
-            "NetworkTimeline | NetworkTimelinePage",
+            "_types.NetworkTimeline | _types.NetworkTimelinePage",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/timeline/",
@@ -473,7 +482,7 @@ class Networks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworkMap:
+    ) -> _types.NetworkMap:
         """Get network map.
 
         Geographic points where this network's members' addresses/locations converge, sourced from the sessions, business sessions, and transactions backing its memberships.
@@ -487,8 +496,10 @@ class Networks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_map import NetworkMap
+
         return cast(
-            "NetworkMap",
+            "_types.NetworkMap",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/map/",
@@ -552,7 +563,7 @@ class Networks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworkDetailResponse:
+    ) -> _types.NetworkDetailResponse:
         """Add a tag to a network.
 
         Put one of your application's tags on the network. Returns the network detail, whose `tags` lists your application's tags on the network, with `201` when the tag was added and `200` when it was already on the network. A tag that belongs to another application, or does not exist, returns 404 `Tag not found.`. Requires a full-access API key, or `write:networks` for a console member.
@@ -568,8 +579,10 @@ class Networks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_detail_response import NetworkDetailResponse
+
         return cast(
-            "NetworkDetailResponse",
+            "_types.NetworkDetailResponse",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/tags/add/",
@@ -596,7 +609,7 @@ class Networks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworkDetailResponse:
+    ) -> _types.NetworkDetailResponse:
         """Remove a tag from a network.
 
         Remove one of your application's tags from the network. Returns the network detail. 404 when the tag is not on the network, or does not belong to your application. Requires a full-access API key, or `write:networks` for a console member.
@@ -612,8 +625,10 @@ class Networks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_detail_response import NetworkDetailResponse
+
         return cast(
-            "NetworkDetailResponse",
+            "_types.NetworkDetailResponse",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/tags/remove/",
@@ -680,7 +695,7 @@ class AsyncNetworks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[NetworkListItem]:
+    ) -> AsyncPaginator[_types.NetworkListItem]:
         """List networks.
 
         List fraud networks detected within this application's organization, highest risk first by default. By default dismissed networks are excluded; pass status to include them. Sandbox applications never have networks: clustering excludes sandbox data entirely. Every response carries the organization's `sharing_mode` and whether cross-organization signals apply to it (`cross_org_available`, `cross_org_unavailable_reason`). `kpis` aggregate the networks that match your filters and `counts` aggregate every network the application can see; pass `summary=false` to skip both when you only need the page. Requires a full-access API key, or `list:networks` for a console member.
@@ -711,8 +726,11 @@ class AsyncNetworks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_list_item import NetworkListItem
+        from didit.types.networks.list_response import NetworksListResponse
+
         return cast(
-            "AsyncPaginator[NetworkListItem]",
+            "AsyncPaginator[_types.NetworkListItem]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/",
@@ -771,7 +789,7 @@ class AsyncNetworks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworkSignalSearchResponse:
+    ) -> _types.NetworkSignalSearchResponse:
         """Search signals.
 
         Check one value against every network of your organization before you open an investigation. Choose a `signal_type` and send its value: an address, a phone number, an email, a device fingerprint, a document number with its issuing state and type, or a face image. A `wallet_address` search takes the address and optionally its destination tag or memo in `tag`, and answers with the `wallet` object: accounts, payouts, the amount paid out and the payout dates. A wallet many accounts use is a shared service: it answers `match_count: 0` and no matches, with `is_shared_service: true`.
@@ -793,8 +811,12 @@ class AsyncNetworks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_signal_search_response import (
+            NetworkSignalSearchResponse,
+        )
+
         return cast(
-            "NetworkSignalSearchResponse",
+            "_types.NetworkSignalSearchResponse",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/signals/search/",
@@ -825,7 +847,7 @@ class AsyncNetworks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworkDetailResponse:
+    ) -> _types.NetworkDetailResponse:
         """Get network.
 
         Retrieve a single network's full detail: stats, fraud tags and risk signals, plus the organization's `sharing_mode` and cross-organization availability, your application's `tags` on the network, member `outcomes` and pattern scores (`patterns`). Requires a full-access API key, or `read:networks` for a console member.
@@ -839,8 +861,10 @@ class AsyncNetworks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_detail_response import NetworkDetailResponse
+
         return cast(
-            "NetworkDetailResponse",
+            "_types.NetworkDetailResponse",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/",
@@ -868,7 +892,7 @@ class AsyncNetworks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworkGraph:
+    ) -> _types.NetworkGraph:
         """Get network graph.
 
         Retrieve the network as a graph of subject nodes (vendor users, vendor businesses, transaction parties) and signal nodes (the shared device/IP/face/document/phone/email/address values linking them), with edges representing memberships.
@@ -885,8 +909,10 @@ class AsyncNetworks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_graph import NetworkGraph
+
         return cast(
-            "NetworkGraph",
+            "_types.NetworkGraph",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/graph/",
@@ -910,7 +936,7 @@ class AsyncNetworks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworksListMembersResponse:
+    ) -> _types.NetworksListMembersResponse:
         """List network members.
 
         List the subjects (vendor users, vendor businesses, or transaction parties) that belong to this network.
@@ -924,8 +950,10 @@ class AsyncNetworks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.networks.list_members_response import NetworksListMembersResponse
+
         return cast(
-            "NetworksListMembersResponse",
+            "_types.NetworksListMembersResponse",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/members/",
@@ -948,7 +976,7 @@ class AsyncNetworks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworksListSignalsResponse:
+    ) -> _types.NetworksListSignalsResponse:
         """List network signals.
 
         List the signals (shared device, IP, face, document number, phone, email, or address values) that link this network's members.
@@ -962,8 +990,10 @@ class AsyncNetworks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.networks.list_signals_response import NetworksListSignalsResponse
+
         return cast(
-            "NetworksListSignalsResponse",
+            "_types.NetworksListSignalsResponse",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/signals/",
@@ -1007,7 +1037,7 @@ class AsyncNetworks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworkTimeline | NetworkTimelinePage:
+    ) -> _types.NetworkTimeline | _types.NetworkTimelinePage:
         """Get network timeline.
 
         Without `contract`: the network's own events (detection, each signal's latest observation and its review), oldest first and not paginated. `limit`, `cursor` and `event_type` are ignored. With `contract=2`: the typed timeline, newest first and paginated by cursor. It adds what the member accounts did (verification attempts, transactions, sign-ins you post through the events API and the live rules they hit) and the cases opened for the network. `note_added` events are returned to console members only, never to an API key. Requires a full-access API key, or `read:networks` for a console member.
@@ -1025,8 +1055,11 @@ class AsyncNetworks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_timeline import NetworkTimeline
+        from didit.types.components.network_timeline_page import NetworkTimelinePage
+
         return cast(
-            "NetworkTimeline | NetworkTimelinePage",
+            "_types.NetworkTimeline | _types.NetworkTimelinePage",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/timeline/",
@@ -1055,7 +1088,7 @@ class AsyncNetworks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworkMap:
+    ) -> _types.NetworkMap:
         """Get network map.
 
         Geographic points where this network's members' addresses/locations converge, sourced from the sessions, business sessions, and transactions backing its memberships.
@@ -1069,8 +1102,10 @@ class AsyncNetworks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_map import NetworkMap
+
         return cast(
-            "NetworkMap",
+            "_types.NetworkMap",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/map/",
@@ -1134,7 +1169,7 @@ class AsyncNetworks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworkDetailResponse:
+    ) -> _types.NetworkDetailResponse:
         """Add a tag to a network.
 
         Put one of your application's tags on the network. Returns the network detail, whose `tags` lists your application's tags on the network, with `201` when the tag was added and `200` when it was already on the network. A tag that belongs to another application, or does not exist, returns 404 `Tag not found.`. Requires a full-access API key, or `write:networks` for a console member.
@@ -1150,8 +1185,10 @@ class AsyncNetworks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_detail_response import NetworkDetailResponse
+
         return cast(
-            "NetworkDetailResponse",
+            "_types.NetworkDetailResponse",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/tags/add/",
@@ -1178,7 +1215,7 @@ class AsyncNetworks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworkDetailResponse:
+    ) -> _types.NetworkDetailResponse:
         """Remove a tag from a network.
 
         Remove one of your application's tags from the network. Returns the network detail. 404 when the tag is not on the network, or does not belong to your application. Requires a full-access API key, or `write:networks` for a console member.
@@ -1194,8 +1231,10 @@ class AsyncNetworks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_detail_response import NetworkDetailResponse
+
         return cast(
-            "NetworkDetailResponse",
+            "_types.NetworkDetailResponse",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/tags/remove/",

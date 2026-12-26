@@ -8,6 +8,7 @@ from typing import Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,9 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.travel_rule_network_participant import TravelRuleNetworkParticipant
-from didit.types.components.travel_rule_network_questionnaire import TravelRuleNetworkQuestionnaire
-from didit.types.components.travel_rule_networks_overview import TravelRuleNetworksOverview
 from didit.types.travel_rule.networks.update_questionnaire_params import (
     TravelRuleNetworksUpdateQuestionnaireParamsLicences,
 )
@@ -56,7 +54,7 @@ class TravelRuleNetworks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleNetworksOverview:
+    ) -> _types.TravelRuleNetworksOverview:
         """Get Travel Rule networks.
 
         Read, for this application, every network's true state: whether it sends through your own membership or through Didit's, and why it cannot yet. Also returns the due-diligence questionnaire and your participants. Reading creates nothing.
@@ -69,8 +67,10 @@ class TravelRuleNetworks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_networks_overview import TravelRuleNetworksOverview
+
         return cast(
-            "TravelRuleNetworksOverview",
+            "_types.TravelRuleNetworksOverview",
             self._client.request(
                 "get",
                 "/v3/travel-rule/networks/",
@@ -90,7 +90,7 @@ class TravelRuleNetworks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleNetworkQuestionnaire:
+    ) -> _types.TravelRuleNetworkQuestionnaire:
         """Get the network questionnaire.
 
         Read Didit's network due-diligence questionnaire for this application, its status and Didit's review note. An application that never saved one reads an empty draft.
@@ -103,8 +103,12 @@ class TravelRuleNetworks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_network_questionnaire import (
+            TravelRuleNetworkQuestionnaire,
+        )
+
         return cast(
-            "TravelRuleNetworkQuestionnaire",
+            "_types.TravelRuleNetworkQuestionnaire",
             self._client.request(
                 "get",
                 "/v3/travel-rule/networks/questionnaire/",
@@ -143,7 +147,7 @@ class TravelRuleNetworks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleNetworkQuestionnaire:
+    ) -> _types.TravelRuleNetworkQuestionnaire:
         """Save network questionnaire answers.
 
         Save answers to the questionnaire while it is draft or changes_requested. Saves are partial: answers you do not send are kept.
@@ -174,8 +178,12 @@ class TravelRuleNetworks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_network_questionnaire import (
+            TravelRuleNetworkQuestionnaire,
+        )
+
         return cast(
-            "TravelRuleNetworkQuestionnaire",
+            "_types.TravelRuleNetworkQuestionnaire",
             self._client.request(
                 "put",
                 "/v3/travel-rule/networks/questionnaire/",
@@ -216,7 +224,7 @@ class TravelRuleNetworks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleNetworkQuestionnaire:
+    ) -> _types.TravelRuleNetworkQuestionnaire:
         """Submit the network questionnaire.
 
         Send the saved questionnaire to Didit's review. The saved answers must be complete: every field except lei and data_protection_contact_email, with the three attestations true. Didit approves it, asks for changes (edit and submit again) or rejects it. Networks you requested while it was pending are handed to their onboarding when it is approved.
@@ -230,8 +238,12 @@ class TravelRuleNetworks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_network_questionnaire import (
+            TravelRuleNetworkQuestionnaire,
+        )
+
         return cast(
-            "TravelRuleNetworkQuestionnaire",
+            "_types.TravelRuleNetworkQuestionnaire",
             self._client.request(
                 "post",
                 "/v3/travel-rule/networks/questionnaire/submit/",
@@ -254,7 +266,7 @@ class TravelRuleNetworks(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleNetworkParticipant:
+    ) -> _types.TravelRuleNetworkParticipant:
         """Request a Travel Rule network.
 
         Ask for this application's own participant on a network Didit's membership carries (GTR or Sygna). Without an approved questionnaire the participant waits for it (questionnaire_pending); with one it goes to the network's onboarding (submitted_to_network) and becomes active once the network gives it a code. Idempotent: a pending, onboarding or live participant is returned unchanged. If the network refused the registration (last_error is set), requesting again retries. TRUST and VerifyVASP are reachable only through your own membership: TRUST admits members per VASP, and a VerifyVASP Enclave serves one VASP id.
@@ -269,8 +281,12 @@ class TravelRuleNetworks(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_network_participant import (
+            TravelRuleNetworkParticipant,
+        )
+
         return cast(
-            "TravelRuleNetworkParticipant",
+            "_types.TravelRuleNetworkParticipant",
             self._client.request(
                 "post",
                 "/v3/travel-rule/networks/{network}/request/",
@@ -309,7 +325,7 @@ class AsyncTravelRuleNetworks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleNetworksOverview:
+    ) -> _types.TravelRuleNetworksOverview:
         """Get Travel Rule networks.
 
         Read, for this application, every network's true state: whether it sends through your own membership or through Didit's, and why it cannot yet. Also returns the due-diligence questionnaire and your participants. Reading creates nothing.
@@ -322,8 +338,10 @@ class AsyncTravelRuleNetworks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_networks_overview import TravelRuleNetworksOverview
+
         return cast(
-            "TravelRuleNetworksOverview",
+            "_types.TravelRuleNetworksOverview",
             await self._client.request(
                 "get",
                 "/v3/travel-rule/networks/",
@@ -343,7 +361,7 @@ class AsyncTravelRuleNetworks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleNetworkQuestionnaire:
+    ) -> _types.TravelRuleNetworkQuestionnaire:
         """Get the network questionnaire.
 
         Read Didit's network due-diligence questionnaire for this application, its status and Didit's review note. An application that never saved one reads an empty draft.
@@ -356,8 +374,12 @@ class AsyncTravelRuleNetworks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_network_questionnaire import (
+            TravelRuleNetworkQuestionnaire,
+        )
+
         return cast(
-            "TravelRuleNetworkQuestionnaire",
+            "_types.TravelRuleNetworkQuestionnaire",
             await self._client.request(
                 "get",
                 "/v3/travel-rule/networks/questionnaire/",
@@ -396,7 +418,7 @@ class AsyncTravelRuleNetworks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleNetworkQuestionnaire:
+    ) -> _types.TravelRuleNetworkQuestionnaire:
         """Save network questionnaire answers.
 
         Save answers to the questionnaire while it is draft or changes_requested. Saves are partial: answers you do not send are kept.
@@ -427,8 +449,12 @@ class AsyncTravelRuleNetworks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_network_questionnaire import (
+            TravelRuleNetworkQuestionnaire,
+        )
+
         return cast(
-            "TravelRuleNetworkQuestionnaire",
+            "_types.TravelRuleNetworkQuestionnaire",
             await self._client.request(
                 "put",
                 "/v3/travel-rule/networks/questionnaire/",
@@ -469,7 +495,7 @@ class AsyncTravelRuleNetworks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleNetworkQuestionnaire:
+    ) -> _types.TravelRuleNetworkQuestionnaire:
         """Submit the network questionnaire.
 
         Send the saved questionnaire to Didit's review. The saved answers must be complete: every field except lei and data_protection_contact_email, with the three attestations true. Didit approves it, asks for changes (edit and submit again) or rejects it. Networks you requested while it was pending are handed to their onboarding when it is approved.
@@ -483,8 +509,12 @@ class AsyncTravelRuleNetworks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_network_questionnaire import (
+            TravelRuleNetworkQuestionnaire,
+        )
+
         return cast(
-            "TravelRuleNetworkQuestionnaire",
+            "_types.TravelRuleNetworkQuestionnaire",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/networks/questionnaire/submit/",
@@ -507,7 +537,7 @@ class AsyncTravelRuleNetworks(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleNetworkParticipant:
+    ) -> _types.TravelRuleNetworkParticipant:
         """Request a Travel Rule network.
 
         Ask for this application's own participant on a network Didit's membership carries (GTR or Sygna). Without an approved questionnaire the participant waits for it (questionnaire_pending); with one it goes to the network's onboarding (submitted_to_network) and becomes active once the network gives it a code. Idempotent: a pending, onboarding or live participant is returned unchanged. If the network refused the registration (last_error is set), requesting again retries. TRUST and VerifyVASP are reachable only through your own membership: TRUST admits members per VASP, and a VerifyVASP Enclave serves one VASP id.
@@ -522,8 +552,12 @@ class AsyncTravelRuleNetworks(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_network_participant import (
+            TravelRuleNetworkParticipant,
+        )
+
         return cast(
-            "TravelRuleNetworkParticipant",
+            "_types.TravelRuleNetworkParticipant",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/networks/{network}/request/",

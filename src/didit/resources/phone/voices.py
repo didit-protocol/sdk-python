@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.phone_voice_list_response import PhoneVoiceListResponse
 
 __all__ = [
     "PhoneVoices",
@@ -52,7 +52,7 @@ class PhoneVoices(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVoiceListResponse:
+    ) -> _types.PhoneVoiceListResponse:
         """List the voices that read codes aloud, per language.
 
         List the voices that read verification codes aloud. Each locale has one default voice. Every voice includes `sample_url`, which is currently `null` because no recordings are published. No operation takes a `voice_id` yet.
@@ -68,8 +68,10 @@ class PhoneVoices(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_voice_list_response import PhoneVoiceListResponse
+
         return cast(
-            "PhoneVoiceListResponse",
+            "_types.PhoneVoiceListResponse",
             self._client.request(
                 "get",
                 "/v3/phone/voices/",
@@ -108,7 +110,7 @@ class AsyncPhoneVoices(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneVoiceListResponse:
+    ) -> _types.PhoneVoiceListResponse:
         """List the voices that read codes aloud, per language.
 
         List the voices that read verification codes aloud. Each locale has one default voice. Every voice includes `sample_url`, which is currently `null` because no recordings are published. No operation takes a `voice_id` yet.
@@ -124,8 +126,10 @@ class AsyncPhoneVoices(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_voice_list_response import PhoneVoiceListResponse
+
         return cast(
-            "PhoneVoiceListResponse",
+            "_types.PhoneVoiceListResponse",
             await self._client.request(
                 "get",
                 "/v3/phone/voices/",

@@ -8,6 +8,7 @@ from typing import Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,8 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.phone_settings import PhoneSettings
-from didit.types.components.phone_settings_update_response import PhoneSettingsUpdateResponse
 from didit.types.phone.settings.update_params import (
     PhoneSettingsUpdateParamsMessages,
     PhoneSettingsUpdateParamsVerification,
@@ -56,7 +55,7 @@ class PhoneSettingsResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSettings:
+    ) -> _types.PhoneSettings:
         """Retrieve the Phone settings.
 
         Read your application's verification settings, message retention period and saved data region preference.
@@ -69,8 +68,10 @@ class PhoneSettingsResource(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_settings import PhoneSettings
+
         return cast(
-            "PhoneSettings",
+            "_types.PhoneSettings",
             self._client.request(
                 "get",
                 "/v3/phone/settings/",
@@ -94,7 +95,7 @@ class PhoneSettingsResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSettingsUpdateResponse:
+    ) -> _types.PhoneSettingsUpdateResponse:
         """Change the Phone settings.
 
         Update verification options, the message retention period (`messages.retention_days`) and the data region preference (`data_region`). Send only what you want to change: each property you send under `verification` replaces its saved value, and `cancel_on_resend` is accepted here too. A value out of range answers `400 invalid_setting` (`code_length` 4 to 10, `valid_minutes` 1 to 15, `max_attempts` 3 to 10, `resend_limit` 1 to 10, `routing` `fixed` or `conversion`, `channel_order` a list of Phone channels, `messages.retention_days` 7, 30, 90 or 365). A restricted API key needs write access to `applications`.
@@ -111,8 +112,12 @@ class PhoneSettingsResource(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_settings_update_response import (
+            PhoneSettingsUpdateResponse,
+        )
+
         return cast(
-            "PhoneSettingsUpdateResponse",
+            "_types.PhoneSettingsUpdateResponse",
             self._client.request(
                 "patch",
                 "/v3/phone/settings/",
@@ -155,7 +160,7 @@ class AsyncPhoneSettingsResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSettings:
+    ) -> _types.PhoneSettings:
         """Retrieve the Phone settings.
 
         Read your application's verification settings, message retention period and saved data region preference.
@@ -168,8 +173,10 @@ class AsyncPhoneSettingsResource(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_settings import PhoneSettings
+
         return cast(
-            "PhoneSettings",
+            "_types.PhoneSettings",
             await self._client.request(
                 "get",
                 "/v3/phone/settings/",
@@ -193,7 +200,7 @@ class AsyncPhoneSettingsResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSettingsUpdateResponse:
+    ) -> _types.PhoneSettingsUpdateResponse:
         """Change the Phone settings.
 
         Update verification options, the message retention period (`messages.retention_days`) and the data region preference (`data_region`). Send only what you want to change: each property you send under `verification` replaces its saved value, and `cancel_on_resend` is accepted here too. A value out of range answers `400 invalid_setting` (`code_length` 4 to 10, `valid_minutes` 1 to 15, `max_attempts` 3 to 10, `resend_limit` 1 to 10, `routing` `fixed` or `conversion`, `channel_order` a list of Phone channels, `messages.retention_days` 7, 30, 90 or 365). A restricted API key needs write access to `applications`.
@@ -210,8 +217,12 @@ class AsyncPhoneSettingsResource(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_settings_update_response import (
+            PhoneSettingsUpdateResponse,
+        )
+
         return cast(
-            "PhoneSettingsUpdateResponse",
+            "_types.PhoneSettingsUpdateResponse",
             await self._client.request(
                 "patch",
                 "/v3/phone/settings/",

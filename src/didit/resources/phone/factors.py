@@ -8,6 +8,7 @@ from typing import Literal, Mapping, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,9 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.phone_factor import PhoneFactor
-from didit.types.components.phone_factor_enrollment import PhoneFactorEnrollment
-from didit.types.components.phone_factors_page import PhoneFactorsPage
 
 __all__ = [
     "PhoneFactors",
@@ -60,7 +58,7 @@ class PhoneFactors(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[PhoneFactor]:
+    ) -> SyncPage[_types.PhoneFactor]:
         """List a user's enrolled factors.
 
         List the factors enrolled for one of your users, newest first, so your app can show them and let the user pick the one to check with. `user_id` is required; `type` and `status` narrow the list.
@@ -91,8 +89,11 @@ class PhoneFactors(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_factor import PhoneFactor
+        from didit.types.components.phone_factors_page import PhoneFactorsPage
+
         return cast(
-            "SyncPage[PhoneFactor]",
+            "SyncPage[_types.PhoneFactor]",
             self._client.request_page(
                 "get",
                 "/v3/phone/factors/",
@@ -126,7 +127,7 @@ class PhoneFactors(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFactorEnrollment:
+    ) -> _types.PhoneFactorEnrollment:
         """Enroll a TOTP factor.
 
         Enroll a TOTP factor for one of your users, so they confirm a verification with the code of an authenticator app instead of a phone code: `type` is `totp` and `user_id` is your id for the user.
@@ -154,8 +155,10 @@ class PhoneFactors(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_factor_enrollment import PhoneFactorEnrollment
+
         return cast(
-            "PhoneFactorEnrollment",
+            "_types.PhoneFactorEnrollment",
             self._client.request(
                 "post",
                 "/v3/phone/factors/",
@@ -183,7 +186,7 @@ class PhoneFactors(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFactor:
+    ) -> _types.PhoneFactor:
         """Retrieve one enrolled factor.
 
         One enrolled factor: its type, state, user, name, metadata and when it was last used. Read it to show a factor's state after a check changed it, or after it was disabled, without reading the whole list.
@@ -201,8 +204,10 @@ class PhoneFactors(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_factor import PhoneFactor
+
         return cast(
-            "PhoneFactor",
+            "_types.PhoneFactor",
             self._client.request(
                 "get",
                 "/v3/phone/factors/{factor_id}/",
@@ -274,7 +279,7 @@ class PhoneFactors(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFactor:
+    ) -> _types.PhoneFactor:
         """Change a factor's name, metadata or state.
 
         Change a factor without enrolling it again: rename it (`friendly_name`), replace your `metadata`, disable it or turn it back on (`status`). The answer is the factor as it now stands.
@@ -300,8 +305,10 @@ class PhoneFactors(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_factor import PhoneFactor
+
         return cast(
-            "PhoneFactor",
+            "_types.PhoneFactor",
             self._client.request(
                 "patch",
                 "/v3/phone/factors/{factor_id}/",
@@ -347,7 +354,7 @@ class AsyncPhoneFactors(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[PhoneFactor]:
+    ) -> AsyncPaginator[_types.PhoneFactor]:
         """List a user's enrolled factors.
 
         List the factors enrolled for one of your users, newest first, so your app can show them and let the user pick the one to check with. `user_id` is required; `type` and `status` narrow the list.
@@ -378,8 +385,11 @@ class AsyncPhoneFactors(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_factor import PhoneFactor
+        from didit.types.components.phone_factors_page import PhoneFactorsPage
+
         return cast(
-            "AsyncPaginator[PhoneFactor]",
+            "AsyncPaginator[_types.PhoneFactor]",
             self._client.request_page(
                 "get",
                 "/v3/phone/factors/",
@@ -413,7 +423,7 @@ class AsyncPhoneFactors(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFactorEnrollment:
+    ) -> _types.PhoneFactorEnrollment:
         """Enroll a TOTP factor.
 
         Enroll a TOTP factor for one of your users, so they confirm a verification with the code of an authenticator app instead of a phone code: `type` is `totp` and `user_id` is your id for the user.
@@ -441,8 +451,10 @@ class AsyncPhoneFactors(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_factor_enrollment import PhoneFactorEnrollment
+
         return cast(
-            "PhoneFactorEnrollment",
+            "_types.PhoneFactorEnrollment",
             await self._client.request(
                 "post",
                 "/v3/phone/factors/",
@@ -470,7 +482,7 @@ class AsyncPhoneFactors(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFactor:
+    ) -> _types.PhoneFactor:
         """Retrieve one enrolled factor.
 
         One enrolled factor: its type, state, user, name, metadata and when it was last used. Read it to show a factor's state after a check changed it, or after it was disabled, without reading the whole list.
@@ -488,8 +500,10 @@ class AsyncPhoneFactors(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_factor import PhoneFactor
+
         return cast(
-            "PhoneFactor",
+            "_types.PhoneFactor",
             await self._client.request(
                 "get",
                 "/v3/phone/factors/{factor_id}/",
@@ -561,7 +575,7 @@ class AsyncPhoneFactors(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFactor:
+    ) -> _types.PhoneFactor:
         """Change a factor's name, metadata or state.
 
         Change a factor without enrolling it again: rename it (`friendly_name`), replace your `metadata`, disable it or turn it back on (`status`). The answer is the factor as it now stands.
@@ -587,8 +601,10 @@ class AsyncPhoneFactors(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_factor import PhoneFactor
+
         return cast(
-            "PhoneFactor",
+            "_types.PhoneFactor",
             await self._client.request(
                 "patch",
                 "/v3/phone/factors/{factor_id}/",

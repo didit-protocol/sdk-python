@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.phone_balance_response import PhoneBalanceResponse
 
 __all__ = [
     "PhoneBalance",
@@ -51,7 +51,7 @@ class PhoneBalance(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneBalanceResponse:
+    ) -> _types.PhoneBalanceResponse:
         """Read the balance and auto top-up.
 
         The account's Phone balance in USD, and the auto top-up that keeps it funded: whether it is on, the amount added each time, and the balance that triggers it. See [Phone pricing](/getting-started/phone-verification-pricing) for what a code or a lookup costs.
@@ -66,8 +66,10 @@ class PhoneBalance(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_balance_response import PhoneBalanceResponse
+
         return cast(
-            "PhoneBalanceResponse",
+            "_types.PhoneBalanceResponse",
             self._client.request(
                 "get",
                 "/v3/phone/balance/",
@@ -104,7 +106,7 @@ class AsyncPhoneBalance(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneBalanceResponse:
+    ) -> _types.PhoneBalanceResponse:
         """Read the balance and auto top-up.
 
         The account's Phone balance in USD, and the auto top-up that keeps it funded: whether it is on, the amount added each time, and the balance that triggers it. See [Phone pricing](/getting-started/phone-verification-pricing) for what a code or a lookup costs.
@@ -119,8 +121,10 @@ class AsyncPhoneBalance(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_balance_response import PhoneBalanceResponse
+
         return cast(
-            "PhoneBalanceResponse",
+            "_types.PhoneBalanceResponse",
             await self._client.request(
                 "get",
                 "/v3/phone/balance/",

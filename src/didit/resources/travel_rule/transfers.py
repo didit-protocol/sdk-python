@@ -9,6 +9,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,8 +19,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.travel_rule_transfer_row import TravelRuleTransferRow
-from didit.types.travel_rule.transfers.list_response import TravelRuleTransfersListResponse
 
 __all__ = [
     "TravelRuleTransfers",
@@ -65,7 +64,7 @@ class TravelRuleTransfers(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[TravelRuleTransferRow]:
+    ) -> SyncPage[_types.TravelRuleTransferRow]:
         """List Travel Rule transfers.
 
         Your application's Travel Rule transfers, newest first, paginated with `limit` (default 50) and `offset`. Rows carry VASP names, wallets, memos, the transaction's review decision, your own end user's name (masked exactly as the transaction detail masks it), the counterparty VASP's jurisdiction, the chain and the fiat amount; they never carry the counterparty's person data. Comma-separated values select several. An unknown value answers 400 naming the parameter, for example `{"direction": ["Unknown value(s): inbound."]}`.
@@ -89,8 +88,11 @@ class TravelRuleTransfers(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_transfer_row import TravelRuleTransferRow
+        from didit.types.travel_rule.transfers.list_response import TravelRuleTransfersListResponse
+
         return cast(
-            "SyncPage[TravelRuleTransferRow]",
+            "SyncPage[_types.TravelRuleTransferRow]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/transfers/",
@@ -152,7 +154,7 @@ class AsyncTravelRuleTransfers(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[TravelRuleTransferRow]:
+    ) -> AsyncPaginator[_types.TravelRuleTransferRow]:
         """List Travel Rule transfers.
 
         Your application's Travel Rule transfers, newest first, paginated with `limit` (default 50) and `offset`. Rows carry VASP names, wallets, memos, the transaction's review decision, your own end user's name (masked exactly as the transaction detail masks it), the counterparty VASP's jurisdiction, the chain and the fiat amount; they never carry the counterparty's person data. Comma-separated values select several. An unknown value answers 400 naming the parameter, for example `{"direction": ["Unknown value(s): inbound."]}`.
@@ -176,8 +178,11 @@ class AsyncTravelRuleTransfers(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_transfer_row import TravelRuleTransferRow
+        from didit.types.travel_rule.transfers.list_response import TravelRuleTransfersListResponse
+
         return cast(
-            "AsyncPaginator[TravelRuleTransferRow]",
+            "AsyncPaginator[_types.TravelRuleTransferRow]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/transfers/",

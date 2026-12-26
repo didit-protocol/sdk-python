@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.address_validation_response import AddressValidationResponse
 
 __all__ = [
     "AddressValidation",
@@ -59,7 +59,7 @@ class AddressValidation(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AddressValidationResponse:
+    ) -> _types.AddressValidationResponse:
         """Validate an address.
 
         Confirm that an address exists and get it back normalised: its delivery lines, components and coordinates. It confirms the address only; it never links the address to a person.
@@ -92,8 +92,10 @@ class AddressValidation(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.address_validation_response import AddressValidationResponse
+
         return cast(
-            "AddressValidationResponse",
+            "_types.AddressValidationResponse",
             self._client.request(
                 "post",
                 "/v3/address-validation/",
@@ -148,7 +150,7 @@ class AsyncAddressValidation(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AddressValidationResponse:
+    ) -> _types.AddressValidationResponse:
         """Validate an address.
 
         Confirm that an address exists and get it back normalised: its delivery lines, components and coordinates. It confirms the address only; it never links the address to a person.
@@ -181,8 +183,10 @@ class AsyncAddressValidation(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.address_validation_response import AddressValidationResponse
+
         return cast(
-            "AddressValidationResponse",
+            "_types.AddressValidationResponse",
             await self._client.request(
                 "post",
                 "/v3/address-validation/",

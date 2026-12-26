@@ -8,6 +8,7 @@ from typing import Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,16 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, FileTypes, Headers, NotGiven, Query
-from didit.types.cases.notes.create_attachment_upload_response import (
-    CasesNotesCreateAttachmentUploadResponse,
-)
-from didit.types.cases.notes.retrieve_attachment_url_response import (
-    CasesNotesRetrieveAttachmentUrlResponse,
-)
-from didit.types.components.case_collaboration_case_note import CaseCollaborationCaseNote
-from didit.types.components.case_collaboration_paginated_case_note_list import (
-    CaseCollaborationPaginatedCaseNoteList,
-)
 
 __all__ = [
     "CasesNotes",
@@ -65,7 +56,7 @@ class CasesNotes(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[CaseCollaborationCaseNote]:
+    ) -> SyncPage[_types.CaseCollaborationCaseNote]:
         """``GET /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/notes/``
 
         Args:
@@ -78,8 +69,13 @@ class CasesNotes(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_collaboration_case_note import CaseCollaborationCaseNote
+        from didit.types.components.case_collaboration_paginated_case_note_list import (
+            CaseCollaborationPaginatedCaseNoteList,
+        )
+
         return cast(
-            "SyncPage[CaseCollaborationCaseNote]",
+            "SyncPage[_types.CaseCollaborationCaseNote]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/notes/",
@@ -112,7 +108,7 @@ class CasesNotes(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseCollaborationCaseNote:
+    ) -> _types.CaseCollaborationCaseNote:
         """Add a case-scoped note. An optional client_reference makes an unchanged retry return the same note without duplicate activity or notifications. reply_to must identify a live note in this case. The response includes a bounded parent excerpt without copying that excerpt into the saved reply.
 
         ``POST /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/notes/``
@@ -132,8 +128,10 @@ class CasesNotes(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_collaboration_case_note import CaseCollaborationCaseNote
+
         return cast(
-            "CaseCollaborationCaseNote",
+            "_types.CaseCollaborationCaseNote",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/notes/",
@@ -208,7 +206,7 @@ class CasesNotes(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseCollaborationCaseNote:
+    ) -> _types.CaseCollaborationCaseNote:
         """Pin or unpin an existing note. Pinned notes appear first. Pin changes are recorded in case activity and do not change evidence or source decisions.
 
         ``PATCH /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/notes/{note_uuid}/``
@@ -223,8 +221,10 @@ class CasesNotes(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_collaboration_case_note import CaseCollaborationCaseNote
+
         return cast(
-            "CaseCollaborationCaseNote",
+            "_types.CaseCollaborationCaseNote",
             self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/notes/{note_uuid}/",
@@ -250,7 +250,7 @@ class CasesNotes(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasesNotesRetrieveAttachmentUrlResponse:
+    ) -> _types.CasesNotesRetrieveAttachmentUrlResponse:
         """Get note attachment URL.
 
         Mint a fresh presigned download URL for an attachment already stored on one of the case's notes.
@@ -265,8 +265,12 @@ class CasesNotes(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.notes.retrieve_attachment_url_response import (
+            CasesNotesRetrieveAttachmentUrlResponse,
+        )
+
         return cast(
-            "CasesNotesRetrieveAttachmentUrlResponse",
+            "_types.CasesNotesRetrieveAttachmentUrlResponse",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/notes/presign/",
@@ -292,7 +296,7 @@ class CasesNotes(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasesNotesCreateAttachmentUploadResponse:
+    ) -> _types.CasesNotesCreateAttachmentUploadResponse:
         """Upload note attachment.
 
         Upload a file (JPEG, PNG, WebP, PDF, plain text, or CSV; max 5 MB) to attach to a note. Returns the s3_key to pass in the note's attachments array.
@@ -308,8 +312,12 @@ class CasesNotes(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.notes.create_attachment_upload_response import (
+            CasesNotesCreateAttachmentUploadResponse,
+        )
+
         return cast(
-            "CasesNotesCreateAttachmentUploadResponse",
+            "_types.CasesNotesCreateAttachmentUploadResponse",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/notes/presign/",
@@ -356,7 +364,7 @@ class AsyncCasesNotes(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[CaseCollaborationCaseNote]:
+    ) -> AsyncPaginator[_types.CaseCollaborationCaseNote]:
         """``GET /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/notes/``
 
         Args:
@@ -369,8 +377,13 @@ class AsyncCasesNotes(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_collaboration_case_note import CaseCollaborationCaseNote
+        from didit.types.components.case_collaboration_paginated_case_note_list import (
+            CaseCollaborationPaginatedCaseNoteList,
+        )
+
         return cast(
-            "AsyncPaginator[CaseCollaborationCaseNote]",
+            "AsyncPaginator[_types.CaseCollaborationCaseNote]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/notes/",
@@ -403,7 +416,7 @@ class AsyncCasesNotes(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseCollaborationCaseNote:
+    ) -> _types.CaseCollaborationCaseNote:
         """Add a case-scoped note. An optional client_reference makes an unchanged retry return the same note without duplicate activity or notifications. reply_to must identify a live note in this case. The response includes a bounded parent excerpt without copying that excerpt into the saved reply.
 
         ``POST /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/notes/``
@@ -423,8 +436,10 @@ class AsyncCasesNotes(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_collaboration_case_note import CaseCollaborationCaseNote
+
         return cast(
-            "CaseCollaborationCaseNote",
+            "_types.CaseCollaborationCaseNote",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/notes/",
@@ -499,7 +514,7 @@ class AsyncCasesNotes(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseCollaborationCaseNote:
+    ) -> _types.CaseCollaborationCaseNote:
         """Pin or unpin an existing note. Pinned notes appear first. Pin changes are recorded in case activity and do not change evidence or source decisions.
 
         ``PATCH /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/notes/{note_uuid}/``
@@ -514,8 +529,10 @@ class AsyncCasesNotes(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_collaboration_case_note import CaseCollaborationCaseNote
+
         return cast(
-            "CaseCollaborationCaseNote",
+            "_types.CaseCollaborationCaseNote",
             await self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/notes/{note_uuid}/",
@@ -541,7 +558,7 @@ class AsyncCasesNotes(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasesNotesRetrieveAttachmentUrlResponse:
+    ) -> _types.CasesNotesRetrieveAttachmentUrlResponse:
         """Get note attachment URL.
 
         Mint a fresh presigned download URL for an attachment already stored on one of the case's notes.
@@ -556,8 +573,12 @@ class AsyncCasesNotes(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.notes.retrieve_attachment_url_response import (
+            CasesNotesRetrieveAttachmentUrlResponse,
+        )
+
         return cast(
-            "CasesNotesRetrieveAttachmentUrlResponse",
+            "_types.CasesNotesRetrieveAttachmentUrlResponse",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/notes/presign/",
@@ -583,7 +604,7 @@ class AsyncCasesNotes(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasesNotesCreateAttachmentUploadResponse:
+    ) -> _types.CasesNotesCreateAttachmentUploadResponse:
         """Upload note attachment.
 
         Upload a file (JPEG, PNG, WebP, PDF, plain text, or CSV; max 5 MB) to attach to a note. Returns the s3_key to pass in the note's attachments array.
@@ -599,8 +620,12 @@ class AsyncCasesNotes(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.notes.create_attachment_upload_response import (
+            CasesNotesCreateAttachmentUploadResponse,
+        )
+
         return cast(
-            "CasesNotesCreateAttachmentUploadResponse",
+            "_types.CasesNotesCreateAttachmentUploadResponse",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/notes/presign/",

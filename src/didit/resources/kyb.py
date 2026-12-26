@@ -8,6 +8,7 @@ from typing import Literal, Mapping, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,13 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.kyb.list_shareholders_response import (
-    KybListShareholdersResponse,
-    KybListShareholdersResponse202,
-)
-from didit.types.kyb.list_ubos_response import KybListUbosResponse, KybListUbosResponse202
-from didit.types.kyb.search_response import KybSearchResponse
-from didit.types.kyb.select_response import KybSelectResponse
 
 __all__ = [
     "Kyb",
@@ -66,7 +60,7 @@ class Kyb(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> KybSearchResponse:
+    ) -> _types.KybSearchResponse:
         """KYB registry company search (standalone).
 
         Search official company registries for candidate companies by name and/or registration number. This is step 1 of the two-step registry flow: **search** returns lightweight candidates, then `POST /v3/kyb/select/` retrieves the full profile of one candidate.
@@ -104,8 +98,10 @@ class Kyb(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.kyb.search_response import KybSearchResponse
+
         return cast(
-            "KybSearchResponse",
+            "_types.KybSearchResponse",
             self._client.request(
                 "post",
                 "/v3/kyb/search/",
@@ -141,7 +137,7 @@ class Kyb(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> KybSelectResponse:
+    ) -> _types.KybSelectResponse:
         """KYB registry company select - Lite tier (standalone).
 
         Retrieve the **Lite** registry profile of one candidate returned by `POST /v3/kyb/search/` - company details, registered address, identifiers, status, activity and the officers, plus the raw registry payload. Shareholders and ultimate beneficial owners are sold by `POST /v3/kyb/shareholders/` and `POST /v3/kyb/ubo/`.
@@ -165,8 +161,10 @@ class Kyb(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.kyb.select_response import KybSelectResponse
+
         return cast(
-            "KybSelectResponse",
+            "_types.KybSelectResponse",
             self._client.request(
                 "post",
                 "/v3/kyb/select/",
@@ -198,7 +196,7 @@ class Kyb(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> KybListShareholdersResponse | KybListShareholdersResponse202:
+    ) -> _types.KybListShareholdersResponse | _types.KybListShareholdersResponse202:
         """KYB registry company with shareholders (standalone).
 
         Retrieve the Lite profile **plus the direct shareholders** (natural persons and corporate entities, with their ownership bands) of one candidate returned by `POST /v3/kyb/search/`.
@@ -224,8 +222,13 @@ class Kyb(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.kyb.list_shareholders_response import (
+            KybListShareholdersResponse,
+            KybListShareholdersResponse202,
+        )
+
         return cast(
-            "KybListShareholdersResponse | KybListShareholdersResponse202",
+            "_types.KybListShareholdersResponse | _types.KybListShareholdersResponse202",
             self._client.request(
                 "post",
                 "/v3/kyb/shareholders/",
@@ -257,7 +260,7 @@ class Kyb(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> KybListUbosResponse | KybListUbosResponse202:
+    ) -> _types.KybListUbosResponse | _types.KybListUbosResponse202:
         """KYB registry company with ultimate beneficial owners (standalone).
 
         Retrieve the Lite profile, the direct shareholders **and the ultimate beneficial owners** resolved through the ownership chain (`registry_data.ubo_resolution` carries the corporate parent chain) of one candidate returned by `POST /v3/kyb/search/`.
@@ -283,8 +286,10 @@ class Kyb(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.kyb.list_ubos_response import KybListUbosResponse, KybListUbosResponse202
+
         return cast(
-            "KybListUbosResponse | KybListUbosResponse202",
+            "_types.KybListUbosResponse | _types.KybListUbosResponse202",
             self._client.request(
                 "post",
                 "/v3/kyb/ubo/",
@@ -337,7 +342,7 @@ class AsyncKyb(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> KybSearchResponse:
+    ) -> _types.KybSearchResponse:
         """KYB registry company search (standalone).
 
         Search official company registries for candidate companies by name and/or registration number. This is step 1 of the two-step registry flow: **search** returns lightweight candidates, then `POST /v3/kyb/select/` retrieves the full profile of one candidate.
@@ -375,8 +380,10 @@ class AsyncKyb(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.kyb.search_response import KybSearchResponse
+
         return cast(
-            "KybSearchResponse",
+            "_types.KybSearchResponse",
             await self._client.request(
                 "post",
                 "/v3/kyb/search/",
@@ -412,7 +419,7 @@ class AsyncKyb(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> KybSelectResponse:
+    ) -> _types.KybSelectResponse:
         """KYB registry company select - Lite tier (standalone).
 
         Retrieve the **Lite** registry profile of one candidate returned by `POST /v3/kyb/search/` - company details, registered address, identifiers, status, activity and the officers, plus the raw registry payload. Shareholders and ultimate beneficial owners are sold by `POST /v3/kyb/shareholders/` and `POST /v3/kyb/ubo/`.
@@ -436,8 +443,10 @@ class AsyncKyb(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.kyb.select_response import KybSelectResponse
+
         return cast(
-            "KybSelectResponse",
+            "_types.KybSelectResponse",
             await self._client.request(
                 "post",
                 "/v3/kyb/select/",
@@ -469,7 +478,7 @@ class AsyncKyb(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> KybListShareholdersResponse | KybListShareholdersResponse202:
+    ) -> _types.KybListShareholdersResponse | _types.KybListShareholdersResponse202:
         """KYB registry company with shareholders (standalone).
 
         Retrieve the Lite profile **plus the direct shareholders** (natural persons and corporate entities, with their ownership bands) of one candidate returned by `POST /v3/kyb/search/`.
@@ -495,8 +504,13 @@ class AsyncKyb(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.kyb.list_shareholders_response import (
+            KybListShareholdersResponse,
+            KybListShareholdersResponse202,
+        )
+
         return cast(
-            "KybListShareholdersResponse | KybListShareholdersResponse202",
+            "_types.KybListShareholdersResponse | _types.KybListShareholdersResponse202",
             await self._client.request(
                 "post",
                 "/v3/kyb/shareholders/",
@@ -528,7 +542,7 @@ class AsyncKyb(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> KybListUbosResponse | KybListUbosResponse202:
+    ) -> _types.KybListUbosResponse | _types.KybListUbosResponse202:
         """KYB registry company with ultimate beneficial owners (standalone).
 
         Retrieve the Lite profile, the direct shareholders **and the ultimate beneficial owners** resolved through the ownership chain (`registry_data.ubo_resolution` carries the corporate parent chain) of one candidate returned by `POST /v3/kyb/search/`.
@@ -554,8 +568,10 @@ class AsyncKyb(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.kyb.list_ubos_response import KybListUbosResponse, KybListUbosResponse202
+
         return cast(
-            "KybListUbosResponse | KybListUbosResponse202",
+            "_types.KybListUbosResponse | _types.KybListUbosResponse202",
             await self._client.request(
                 "post",
                 "/v3/kyb/ubo/",

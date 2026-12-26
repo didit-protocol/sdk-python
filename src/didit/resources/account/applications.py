@@ -8,6 +8,7 @@ from typing import Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,10 +18,8 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.application import Application
 from didit.types.components.application_data_location import ApplicationDataLocation
 from didit.types.components.application_initiate_login_uri import ApplicationInitiateLoginURI
-from didit.types.components.paginated_application_list import PaginatedApplicationList
 
 __all__ = [
     "AccountApplications",
@@ -58,7 +57,7 @@ class AccountApplications(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[Application]:
+    ) -> SyncPage[_types.Application]:
         """List the organization's applications.
 
         List the organization's applications, 50 per page by default. Use this to discover `app_id` values when recovering credentials from a new machine, then call `GET /organizations/me/{org_id}/applications/{app_id}/` for the API key. Requires an owner or admin Bearer token. An MCP token (a "Log in with Didit" grant, `token_use` `mcp`) also needs the `didit:management` scope, which carries the `applications` resource; a grant limited to `didit:verification` is refused with 403 before any application is listed.
@@ -74,8 +73,11 @@ class AccountApplications(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.application import Application
+        from didit.types.components.paginated_application_list import PaginatedApplicationList
+
         return cast(
-            "SyncPage[Application]",
+            "SyncPage[_types.Application]",
             self._client.request_page(
                 "get",
                 "/organizations/me/{org_id}/applications/",
@@ -108,7 +110,7 @@ class AccountApplications(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> Application:
+    ) -> _types.Application:
         """Create Application.
 
         Create an application inside an organization, in the data location you choose (`data_location`, the European Union by default; it can't be changed afterwards). The response includes `api_key`; persist it now (recoverable via GET). A connected app receives a short-lived key in `api_key` instead, which it must not store (see the `Application` schema). If a request from a connected app contains rotate_secret, rotate_secret_key or revoke_previous_secret, with any value, the API returns 403 and makes no changes. Requires owner/admin JWT.
@@ -132,8 +134,10 @@ class AccountApplications(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.application import Application
+
         return cast(
-            "Application",
+            "_types.Application",
             self._client.request(
                 "post",
                 "/organizations/me/{org_id}/applications/",
@@ -167,7 +171,7 @@ class AccountApplications(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> Application:
+    ) -> _types.Application:
         """Get Application Credentials.
 
         Read one application's full record including `client_id` and `api_key`. Use this to recover a lost `api_key`. A connected app reads a short-lived key here: read it each time it needs one and never store it. An MCP token (a "Log in with Didit" grant, `token_use` `mcp`) also needs the `didit:management` scope, which carries the `applications` resource; a grant limited to `didit:verification` is refused with 403 before the application is read.
@@ -182,8 +186,10 @@ class AccountApplications(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.application import Application
+
         return cast(
-            "Application",
+            "_types.Application",
             self._client.request(
                 "get",
                 "/organizations/me/{org_id}/applications/{app_id}/",
@@ -215,7 +221,7 @@ class AccountApplications(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> Application:
+    ) -> _types.Application:
         """Update Application.
 
         Update application metadata (name, URLs, redirect URIs). The application's own `api_key` and `client_id` are never rotated. A connected app receives a short-lived key in `api_key` instead, which it must not store (see the `Application` schema). If a request from a connected app contains rotate_secret, rotate_secret_key or revoke_previous_secret, with any value, the API returns 403 and makes no changes. `products` is read-only: a `products` key in the body is ignored. `data_location` can't be changed after the application is created, except once on the live application created with your organization, while it is unused (see the request body). Requires owner/admin JWT.
@@ -240,8 +246,10 @@ class AccountApplications(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.application import Application
+
         return cast(
-            "Application",
+            "_types.Application",
             self._client.request(
                 "patch",
                 "/organizations/me/{org_id}/applications/{app_id}/",
@@ -293,7 +301,7 @@ class AsyncAccountApplications(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[Application]:
+    ) -> AsyncPaginator[_types.Application]:
         """List the organization's applications.
 
         List the organization's applications, 50 per page by default. Use this to discover `app_id` values when recovering credentials from a new machine, then call `GET /organizations/me/{org_id}/applications/{app_id}/` for the API key. Requires an owner or admin Bearer token. An MCP token (a "Log in with Didit" grant, `token_use` `mcp`) also needs the `didit:management` scope, which carries the `applications` resource; a grant limited to `didit:verification` is refused with 403 before any application is listed.
@@ -309,8 +317,11 @@ class AsyncAccountApplications(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.application import Application
+        from didit.types.components.paginated_application_list import PaginatedApplicationList
+
         return cast(
-            "AsyncPaginator[Application]",
+            "AsyncPaginator[_types.Application]",
             self._client.request_page(
                 "get",
                 "/organizations/me/{org_id}/applications/",
@@ -343,7 +354,7 @@ class AsyncAccountApplications(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> Application:
+    ) -> _types.Application:
         """Create Application.
 
         Create an application inside an organization, in the data location you choose (`data_location`, the European Union by default; it can't be changed afterwards). The response includes `api_key`; persist it now (recoverable via GET). A connected app receives a short-lived key in `api_key` instead, which it must not store (see the `Application` schema). If a request from a connected app contains rotate_secret, rotate_secret_key or revoke_previous_secret, with any value, the API returns 403 and makes no changes. Requires owner/admin JWT.
@@ -367,8 +378,10 @@ class AsyncAccountApplications(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.application import Application
+
         return cast(
-            "Application",
+            "_types.Application",
             await self._client.request(
                 "post",
                 "/organizations/me/{org_id}/applications/",
@@ -402,7 +415,7 @@ class AsyncAccountApplications(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> Application:
+    ) -> _types.Application:
         """Get Application Credentials.
 
         Read one application's full record including `client_id` and `api_key`. Use this to recover a lost `api_key`. A connected app reads a short-lived key here: read it each time it needs one and never store it. An MCP token (a "Log in with Didit" grant, `token_use` `mcp`) also needs the `didit:management` scope, which carries the `applications` resource; a grant limited to `didit:verification` is refused with 403 before the application is read.
@@ -417,8 +430,10 @@ class AsyncAccountApplications(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.application import Application
+
         return cast(
-            "Application",
+            "_types.Application",
             await self._client.request(
                 "get",
                 "/organizations/me/{org_id}/applications/{app_id}/",
@@ -450,7 +465,7 @@ class AsyncAccountApplications(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> Application:
+    ) -> _types.Application:
         """Update Application.
 
         Update application metadata (name, URLs, redirect URIs). The application's own `api_key` and `client_id` are never rotated. A connected app receives a short-lived key in `api_key` instead, which it must not store (see the `Application` schema). If a request from a connected app contains rotate_secret, rotate_secret_key or revoke_previous_secret, with any value, the API returns 403 and makes no changes. `products` is read-only: a `products` key in the body is ignored. `data_location` can't be changed after the application is created, except once on the live application created with your organization, while it is unused (see the request body). Requires owner/admin JWT.
@@ -475,8 +490,10 @@ class AsyncAccountApplications(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.application import Application
+
         return cast(
-            "Application",
+            "_types.Application",
             await self._client.request(
                 "patch",
                 "/organizations/me/{org_id}/applications/{app_id}/",

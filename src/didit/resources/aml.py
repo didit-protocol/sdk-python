@@ -9,6 +9,7 @@ from typing import Literal, Mapping, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -17,8 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.aml.retrieve_dataset_freshness_response import AmlRetrieveDatasetFreshnessResponse
-from didit.types.aml.screen_response import AmlScreenResponse
 
 __all__ = [
     "Aml",
@@ -71,7 +70,7 @@ class Aml(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AmlScreenResponse:
+    ) -> _types.AmlScreenResponse:
         """AML screening (standalone).
 
         Screen a person or company against PEP, sanctions, warning/watchlist, and adverse-media datasets in one call.
@@ -116,8 +115,10 @@ class Aml(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.aml.screen_response import AmlScreenResponse
+
         return cast(
-            "AmlScreenResponse",
+            "_types.AmlScreenResponse",
             self._client.request(
                 "post",
                 "/v3/aml/",
@@ -157,7 +158,7 @@ class Aml(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AmlRetrieveDatasetFreshnessResponse:
+    ) -> _types.AmlRetrieveDatasetFreshnessResponse:
         """Get AML dataset freshness.
 
         Report how current the datasets behind AML screening are, per source family (`sanctions`, `pep`, `warnings`, `adverse_media`), as audit evidence for [ongoing AML monitoring](https://docs.didit.me/core-technology/aml-screening/continuous-monitoring-aml-screening#proving-that-monitoring-ran). The answer is platform-wide: no session in the path, no customer data in the body, the same answer for every application.
@@ -174,8 +175,12 @@ class Aml(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.aml.retrieve_dataset_freshness_response import (
+            AmlRetrieveDatasetFreshnessResponse,
+        )
+
         return cast(
-            "AmlRetrieveDatasetFreshnessResponse",
+            "_types.AmlRetrieveDatasetFreshnessResponse",
             self._client.request(
                 "get",
                 "/v3/aml/dataset-freshness/",
@@ -230,7 +235,7 @@ class AsyncAml(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AmlScreenResponse:
+    ) -> _types.AmlScreenResponse:
         """AML screening (standalone).
 
         Screen a person or company against PEP, sanctions, warning/watchlist, and adverse-media datasets in one call.
@@ -275,8 +280,10 @@ class AsyncAml(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.aml.screen_response import AmlScreenResponse
+
         return cast(
-            "AmlScreenResponse",
+            "_types.AmlScreenResponse",
             await self._client.request(
                 "post",
                 "/v3/aml/",
@@ -316,7 +323,7 @@ class AsyncAml(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AmlRetrieveDatasetFreshnessResponse:
+    ) -> _types.AmlRetrieveDatasetFreshnessResponse:
         """Get AML dataset freshness.
 
         Report how current the datasets behind AML screening are, per source family (`sanctions`, `pep`, `warnings`, `adverse_media`), as audit evidence for [ongoing AML monitoring](https://docs.didit.me/core-technology/aml-screening/continuous-monitoring-aml-screening#proving-that-monitoring-ran). The answer is platform-wide: no session in the path, no customer data in the body, the same answer for every application.
@@ -333,8 +340,12 @@ class AsyncAml(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.aml.retrieve_dataset_freshness_response import (
+            AmlRetrieveDatasetFreshnessResponse,
+        )
+
         return cast(
-            "AmlRetrieveDatasetFreshnessResponse",
+            "_types.AmlRetrieveDatasetFreshnessResponse",
             await self._client.request(
                 "get",
                 "/v3/aml/dataset-freshness/",

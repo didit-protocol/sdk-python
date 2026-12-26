@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,10 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.travel_rule_counterparty_contact import TravelRuleCounterpartyContact
-from didit.types.travel_rule.counterparty_contacts.list_response import (
-    TravelRuleCounterpartyContactsListResponse,
-)
 
 __all__ = [
     "TravelRuleCounterpartyContacts",
@@ -58,7 +55,7 @@ class TravelRuleCounterpartyContacts(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[TravelRuleCounterpartyContact]:
+    ) -> SyncPage[_types.TravelRuleCounterpartyContact]:
         """List counterparty contacts.
 
         The compliance addresses the EMAIL rail may write to for your application: Didit's platform contacts plus your application's own private ones, bounced ones included, newest first. Paginated with `limit` (default 50) and `offset`; `count` stops at 100, so 100 means 100 or more.
@@ -74,8 +71,15 @@ class TravelRuleCounterpartyContacts(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_contact import (
+            TravelRuleCounterpartyContact,
+        )
+        from didit.types.travel_rule.counterparty_contacts.list_response import (
+            TravelRuleCounterpartyContactsListResponse,
+        )
+
         return cast(
-            "SyncPage[TravelRuleCounterpartyContact]",
+            "SyncPage[_types.TravelRuleCounterpartyContact]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/counterparty-contacts/",
@@ -104,7 +108,7 @@ class TravelRuleCounterpartyContacts(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyContact:
+    ) -> _types.TravelRuleCounterpartyContact:
         """Add a counterparty contact.
 
         Adds a private compliance address for one directory entry. Only your application sees and uses it, and the EMAIL rail writes to it before any platform contact. Adding an address the entry already has among your own contacts returns that contact.
@@ -124,8 +128,12 @@ class TravelRuleCounterpartyContacts(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_contact import (
+            TravelRuleCounterpartyContact,
+        )
+
         return cast(
-            "TravelRuleCounterpartyContact",
+            "_types.TravelRuleCounterpartyContact",
             self._client.request(
                 "post",
                 "/v3/travel-rule/counterparty-contacts/",
@@ -201,7 +209,7 @@ class TravelRuleCounterpartyContacts(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyContact:
+    ) -> _types.TravelRuleCounterpartyContact:
         """Edit a counterparty contact.
 
         Edits one of your application's own contacts. Changing the email address clears its verification and invalid state. Platform contacts cannot be edited.
@@ -221,8 +229,12 @@ class TravelRuleCounterpartyContacts(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_contact import (
+            TravelRuleCounterpartyContact,
+        )
+
         return cast(
-            "TravelRuleCounterpartyContact",
+            "_types.TravelRuleCounterpartyContact",
             self._client.request(
                 "patch",
                 "/v3/travel-rule/counterparty-contacts/{contact_uuid}/",
@@ -271,7 +283,7 @@ class AsyncTravelRuleCounterpartyContacts(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[TravelRuleCounterpartyContact]:
+    ) -> AsyncPaginator[_types.TravelRuleCounterpartyContact]:
         """List counterparty contacts.
 
         The compliance addresses the EMAIL rail may write to for your application: Didit's platform contacts plus your application's own private ones, bounced ones included, newest first. Paginated with `limit` (default 50) and `offset`; `count` stops at 100, so 100 means 100 or more.
@@ -287,8 +299,15 @@ class AsyncTravelRuleCounterpartyContacts(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_contact import (
+            TravelRuleCounterpartyContact,
+        )
+        from didit.types.travel_rule.counterparty_contacts.list_response import (
+            TravelRuleCounterpartyContactsListResponse,
+        )
+
         return cast(
-            "AsyncPaginator[TravelRuleCounterpartyContact]",
+            "AsyncPaginator[_types.TravelRuleCounterpartyContact]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/counterparty-contacts/",
@@ -317,7 +336,7 @@ class AsyncTravelRuleCounterpartyContacts(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyContact:
+    ) -> _types.TravelRuleCounterpartyContact:
         """Add a counterparty contact.
 
         Adds a private compliance address for one directory entry. Only your application sees and uses it, and the EMAIL rail writes to it before any platform contact. Adding an address the entry already has among your own contacts returns that contact.
@@ -337,8 +356,12 @@ class AsyncTravelRuleCounterpartyContacts(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_contact import (
+            TravelRuleCounterpartyContact,
+        )
+
         return cast(
-            "TravelRuleCounterpartyContact",
+            "_types.TravelRuleCounterpartyContact",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/counterparty-contacts/",
@@ -414,7 +437,7 @@ class AsyncTravelRuleCounterpartyContacts(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleCounterpartyContact:
+    ) -> _types.TravelRuleCounterpartyContact:
         """Edit a counterparty contact.
 
         Edits one of your application's own contacts. Changing the email address clears its verification and invalid state. Platform contacts cannot be edited.
@@ -434,8 +457,12 @@ class AsyncTravelRuleCounterpartyContacts(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_counterparty_contact import (
+            TravelRuleCounterpartyContact,
+        )
+
         return cast(
-            "TravelRuleCounterpartyContact",
+            "_types.TravelRuleCounterpartyContact",
             await self._client.request(
                 "patch",
                 "/v3/travel-rule/counterparty-contacts/{contact_uuid}/",
