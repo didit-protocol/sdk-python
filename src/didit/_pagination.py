@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import AsyncIterator, Awaitable, Callable, Generator, Iterator
 from typing import (
     TYPE_CHECKING,
@@ -39,9 +40,6 @@ class _BasePage(Generic[ItemT]):
     """URL of the previous page, or ``None`` on the first page."""
     results: list[ItemT]
     """The items on this page."""
-    response: BaseModel | None
-    """The whole response body as its generated model, including any fields besides
-    ``count``, ``next``, ``previous`` and ``results``."""
 
     def __init__(
         self,
@@ -54,18 +52,37 @@ class _BasePage(Generic[ItemT]):
         prepared: PreparedRequest,
         cast_to: Any,
         item_type: Any,
+        _response_bytes: bytes | None = None,
     ) -> None:
         self.results = results
         self.count = count
         self.next = next
         self.previous = previous
-        self.response = response
+        self._response = response
+        self._response_bytes = _response_bytes
         self._prepared = prepared
         self._cast_to = cast_to
         self._item_type = item_type
 
+    @property
+    def response(self) -> BaseModel | None:
+        """The whole response body as its generated model, including any fields besides
+        ``count``, ``next``, ``previous`` and ``results``."""
+        raw = self._response_bytes
+        if raw is not None:
+            # _fields already checked JSON depth and object shape on these immutable bytes.
+            parsed = validate_response(self._cast_to, json.loads(raw))
+            self._response = parsed if isinstance(parsed, BaseModel) else None
+            self._response_bytes = None
+        return self._response
+
+    @response.setter
+    def response(self, value: BaseModel | None) -> None:
+        self._response_bytes = None
+        self._response = value
+
     @staticmethod
-    def _fields(response: httpx.Response, cast_to: Any, item_type: Any) -> dict[str, Any]:
+    def _fields(response: httpx.Response, item_type: Any) -> dict[str, Any]:
         try:
             data: object = decode_json_bytes(response.content) if response.content else None
         except (ValueError, RecursionError):
@@ -80,7 +97,6 @@ class _BasePage(Generic[ItemT]):
                 ),
             )
         body = cast("dict[str, Any]", data)
-        parsed = validate_response(cast_to, body)
         raw_results = body.get("results")
         results = cast("list[Any]", validate_response(list[item_type], raw_results or []))
         count = body.get("count")
@@ -89,7 +105,8 @@ class _BasePage(Generic[ItemT]):
             "count": count if isinstance(count, int) else None,
             "next": body.get("next") if isinstance(body.get("next"), str) else None,
             "previous": body.get("previous") if isinstance(body.get("previous"), str) else None,
-            "response": parsed if isinstance(parsed, BaseModel) else None,
+            "response": None,
+            "_response_bytes": bytes(response.content),
         }
 
     def has_next_page(self) -> bool:
@@ -127,7 +144,7 @@ class SyncPage(_BasePage[ItemT]):
         item_type: Any,
     ) -> SyncPage[Any]:
         page: SyncPage[Any] = cls(
-            **cls._fields(response, cast_to, item_type),
+            **cls._fields(response, item_type),
             prepared=prepared,
             cast_to=cast_to,
             item_type=item_type,
@@ -183,7 +200,7 @@ class AsyncPage(_BasePage[ItemT]):
         item_type: Any,
     ) -> AsyncPage[Any]:
         page: AsyncPage[Any] = cls(
-            **cls._fields(response, cast_to, item_type),
+            **cls._fields(response, item_type),
             prepared=prepared,
             cast_to=cast_to,
             item_type=item_type,
