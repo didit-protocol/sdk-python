@@ -9,6 +9,7 @@ from typing import Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -17,7 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.message_feedback_response import MessageFeedbackResponse
 
 __all__ = [
     "MessagesFeedback",
@@ -56,7 +56,7 @@ class MessagesFeedback(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageFeedbackResponse:
+    ) -> _types.MessageFeedbackResponse:
         """Report what the recipient did after a message.
 
         Record what the recipient did after a message: `converted` or `not_converted`, and when. Analytics groups outcomes by channel and template. It measures time to the action from delivery, or from send time when there is no delivery receipt. One outcome per message: a second one answers `409 feedback_exists`.
@@ -77,8 +77,10 @@ class MessagesFeedback(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_feedback_response import MessageFeedbackResponse
+
         return cast(
-            "MessageFeedbackResponse",
+            "_types.MessageFeedbackResponse",
             self._client.request(
                 "post",
                 "/v3/messages/{message_id}/feedback/",
@@ -122,7 +124,7 @@ class AsyncMessagesFeedback(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageFeedbackResponse:
+    ) -> _types.MessageFeedbackResponse:
         """Report what the recipient did after a message.
 
         Record what the recipient did after a message: `converted` or `not_converted`, and when. Analytics groups outcomes by channel and template. It measures time to the action from delivery, or from send time when there is no delivery receipt. One outcome per message: a second one answers `409 feedback_exists`.
@@ -143,8 +145,10 @@ class AsyncMessagesFeedback(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_feedback_response import MessageFeedbackResponse
+
         return cast(
-            "MessageFeedbackResponse",
+            "_types.MessageFeedbackResponse",
             await self._client.request(
                 "post",
                 "/v3/messages/{message_id}/feedback/",

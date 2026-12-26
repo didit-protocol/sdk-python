@@ -8,6 +8,7 @@ from typing import Literal, Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.wallet_screening_result import WalletScreeningResult
 from didit.types.wallet_screening.screen_pdf_params import (
     WalletScreeningScreenPdfParamsCounterpartyConnections,
     WalletScreeningScreenPdfParamsDestinationOfFunds,
@@ -89,7 +89,7 @@ class WalletScreening(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WalletScreeningResult:
+    ) -> _types.WalletScreeningResult:
         """Screen a wallet address.
 
         Run on-demand AML screening for a single crypto wallet/address without creating a transaction. Resolves your application's configured blockchain analytics provider, screens the address synchronously, and returns the normalised risk result. LIGHTNING is available only with an Elliptic or Chainalysis BYOK connection added through Marketplace. Nothing is written to the transactions table. One AML monitoring usage is billed per successful screening (sandbox applications are not billed).
@@ -106,8 +106,10 @@ class WalletScreening(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.wallet_screening_result import WalletScreeningResult
+
         return cast(
-            "WalletScreeningResult",
+            "_types.WalletScreeningResult",
             self._client.request(
                 "post",
                 "/v3/wallet-screening/",
@@ -309,7 +311,7 @@ class AsyncWalletScreening(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WalletScreeningResult:
+    ) -> _types.WalletScreeningResult:
         """Screen a wallet address.
 
         Run on-demand AML screening for a single crypto wallet/address without creating a transaction. Resolves your application's configured blockchain analytics provider, screens the address synchronously, and returns the normalised risk result. LIGHTNING is available only with an Elliptic or Chainalysis BYOK connection added through Marketplace. Nothing is written to the transactions table. One AML monitoring usage is billed per successful screening (sandbox applications are not billed).
@@ -326,8 +328,10 @@ class AsyncWalletScreening(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.wallet_screening_result import WalletScreeningResult
+
         return cast(
-            "WalletScreeningResult",
+            "_types.WalletScreeningResult",
             await self._client.request(
                 "post",
                 "/v3/wallet-screening/",

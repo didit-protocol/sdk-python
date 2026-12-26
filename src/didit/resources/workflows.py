@@ -8,6 +8,7 @@ from typing import Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,9 +19,6 @@ from didit._response import (
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
 from didit.types.components.simple_workflow_feature import SimpleWorkflowFeature
-from didit.types.components.workflow_detail import WorkflowDetail
-from didit.types.components.workflow_list_item import WorkflowListItem
-from didit.types.workflows.list_response import WorkflowsListResponse
 
 __all__ = [
     "Workflows",
@@ -57,7 +55,7 @@ class Workflows(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[WorkflowListItem]:
+    ) -> SyncPage[_types.WorkflowListItem]:
         """List workflows.
 
         List your workflows, newest first, in a limit/offset pagination envelope (`{count, next, previous, results}`, default page size 50). Each row is one version; `workflow_id` is the stable group ID and new sessions use the latest `published` version.
@@ -72,8 +70,11 @@ class Workflows(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.workflow_list_item import WorkflowListItem
+        from didit.types.workflows.list_response import WorkflowsListResponse
+
         return cast(
-            "SyncPage[WorkflowListItem]",
+            "SyncPage[_types.WorkflowListItem]",
             self._client.request_page(
                 "get",
                 "/v3/workflows/",
@@ -109,7 +110,7 @@ class Workflows(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WorkflowDetail:
+    ) -> _types.WorkflowDetail:
         """Create workflow.
 
         Create a simple workflow. Send `features` in execution order (ordering rules apply); defaults to `published` v1. The body accepts ONLY the fields listed in `SimpleWorkflowRequest` - any other key (including `workflow_type`) is rejected with a 400. Without an `Idempotency-Key` each call creates a new workflow. Maximum 50 workflows per application.
@@ -136,8 +137,10 @@ class Workflows(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.workflow_detail import WorkflowDetail
+
         return cast(
-            "WorkflowDetail",
+            "_types.WorkflowDetail",
             self._client.request(
                 "post",
                 "/v3/workflows/",
@@ -174,7 +177,7 @@ class Workflows(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WorkflowDetail:
+    ) -> _types.WorkflowDetail:
         """Get workflow.
 
         Fetch full configuration for one workflow version by `settings_uuid`: feature toggles, thresholds, allowed documents, graph, retry policy, callbacks, and pricing.
@@ -188,8 +191,10 @@ class Workflows(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.workflow_detail import WorkflowDetail
+
         return cast(
-            "WorkflowDetail",
+            "_types.WorkflowDetail",
             self._client.request(
                 "get",
                 "/v3/workflows/{settings_uuid}/",
@@ -265,7 +270,7 @@ class Workflows(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WorkflowDetail:
+    ) -> _types.WorkflowDetail:
         """Update workflow.
 
         Update a workflow. Versioning depends on the `status` field you send and the current state of the version: (1) no `status` on a **published** version → the published version is updated in place (same `uuid`, same `version`); (2) no `status` on a **draft** → the draft is updated and immediately published; (3) `status: "published"` on a **published** version → a NEW published version is created under the same `workflow_id` (new `uuid`, `version` + 1) and returned, and any existing draft in the group is deleted; (4) `status: "draft"` keeps a draft as a draft (autosave) but is rejected with 400 on a published version (`"Cannot revert a published version to draft."`). The body accepts the same strict field whitelist as create - unknown keys are rejected with 400.
@@ -293,8 +298,10 @@ class Workflows(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.workflow_detail import WorkflowDetail
+
         return cast(
-            "WorkflowDetail",
+            "_types.WorkflowDetail",
             self._client.request(
                 "patch",
                 "/v3/workflows/{settings_uuid}/",
@@ -350,7 +357,7 @@ class AsyncWorkflows(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[WorkflowListItem]:
+    ) -> AsyncPaginator[_types.WorkflowListItem]:
         """List workflows.
 
         List your workflows, newest first, in a limit/offset pagination envelope (`{count, next, previous, results}`, default page size 50). Each row is one version; `workflow_id` is the stable group ID and new sessions use the latest `published` version.
@@ -365,8 +372,11 @@ class AsyncWorkflows(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.workflow_list_item import WorkflowListItem
+        from didit.types.workflows.list_response import WorkflowsListResponse
+
         return cast(
-            "AsyncPaginator[WorkflowListItem]",
+            "AsyncPaginator[_types.WorkflowListItem]",
             self._client.request_page(
                 "get",
                 "/v3/workflows/",
@@ -402,7 +412,7 @@ class AsyncWorkflows(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WorkflowDetail:
+    ) -> _types.WorkflowDetail:
         """Create workflow.
 
         Create a simple workflow. Send `features` in execution order (ordering rules apply); defaults to `published` v1. The body accepts ONLY the fields listed in `SimpleWorkflowRequest` - any other key (including `workflow_type`) is rejected with a 400. Without an `Idempotency-Key` each call creates a new workflow. Maximum 50 workflows per application.
@@ -429,8 +439,10 @@ class AsyncWorkflows(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.workflow_detail import WorkflowDetail
+
         return cast(
-            "WorkflowDetail",
+            "_types.WorkflowDetail",
             await self._client.request(
                 "post",
                 "/v3/workflows/",
@@ -467,7 +479,7 @@ class AsyncWorkflows(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WorkflowDetail:
+    ) -> _types.WorkflowDetail:
         """Get workflow.
 
         Fetch full configuration for one workflow version by `settings_uuid`: feature toggles, thresholds, allowed documents, graph, retry policy, callbacks, and pricing.
@@ -481,8 +493,10 @@ class AsyncWorkflows(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.workflow_detail import WorkflowDetail
+
         return cast(
-            "WorkflowDetail",
+            "_types.WorkflowDetail",
             await self._client.request(
                 "get",
                 "/v3/workflows/{settings_uuid}/",
@@ -558,7 +572,7 @@ class AsyncWorkflows(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WorkflowDetail:
+    ) -> _types.WorkflowDetail:
         """Update workflow.
 
         Update a workflow. Versioning depends on the `status` field you send and the current state of the version: (1) no `status` on a **published** version → the published version is updated in place (same `uuid`, same `version`); (2) no `status` on a **draft** → the draft is updated and immediately published; (3) `status: "published"` on a **published** version → a NEW published version is created under the same `workflow_id` (new `uuid`, `version` + 1) and returned, and any existing draft in the group is deleted; (4) `status: "draft"` keeps a draft as a draft (autosave) but is rejected with 400 on a published version (`"Cannot revert a published version to draft."`). The body accepts the same strict field whitelist as create - unknown keys are rejected with 400.
@@ -586,8 +600,10 @@ class AsyncWorkflows(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.workflow_detail import WorkflowDetail
+
         return cast(
-            "WorkflowDetail",
+            "_types.WorkflowDetail",
             await self._client.request(
                 "patch",
                 "/v3/workflows/{settings_uuid}/",

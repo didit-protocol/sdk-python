@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.entity_network_membership_list import EntityNetworkMembershipList
 
 __all__ = [
     "BusinessSessions",
@@ -52,7 +52,7 @@ class BusinessSessions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EntityNetworkMembershipList:
+    ) -> _types.EntityNetworkMembershipList:
         """List networks for a business session.
 
         List the networks the business session's vendor business belongs to.
@@ -66,8 +66,12 @@ class BusinessSessions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.entity_network_membership_list import (
+            EntityNetworkMembershipList,
+        )
+
         return cast(
-            "EntityNetworkMembershipList",
+            "_types.EntityNetworkMembershipList",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/business-sessions/{business_session_id}/networks/",
@@ -107,7 +111,7 @@ class AsyncBusinessSessions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EntityNetworkMembershipList:
+    ) -> _types.EntityNetworkMembershipList:
         """List networks for a business session.
 
         List the networks the business session's vendor business belongs to.
@@ -121,8 +125,12 @@ class AsyncBusinessSessions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.entity_network_membership_list import (
+            EntityNetworkMembershipList,
+        )
+
         return cast(
-            "EntityNetworkMembershipList",
+            "_types.EntityNetworkMembershipList",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/business-sessions/{business_session_id}/networks/",

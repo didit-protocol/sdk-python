@@ -8,6 +8,7 @@ from typing import Literal, Mapping, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,8 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.report_template_detail import ReportTemplateDetail
-from didit.types.report_templates.list_response import ReportTemplatesListResponse
 
 __all__ = [
     "ReportTemplates",
@@ -55,7 +54,7 @@ class ReportTemplates(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[ReportTemplateDetail]:
+    ) -> SyncPage[_types.ReportTemplateDetail]:
         """List report templates.
 
         List FIU report templates for the application.
@@ -70,8 +69,11 @@ class ReportTemplates(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.report_template_detail import ReportTemplateDetail
+        from didit.types.report_templates.list_response import ReportTemplatesListResponse
+
         return cast(
-            "SyncPage[ReportTemplateDetail]",
+            "SyncPage[_types.ReportTemplateDetail]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/report-templates/",
@@ -100,7 +102,7 @@ class ReportTemplates(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ReportTemplateDetail:
+    ) -> _types.ReportTemplateDetail:
         """Create report template.
 
         Create a reusable per-jurisdiction, per-report-type goAML header template. Rejected with 400 if any of the template-level obligatory fields (rentity_id, submission_code, currency_code_local) is missing from field_config; an invalid template cannot be saved or used to create a report. Per-filing header fields (action, submission_date, transactions) are enforced at report validate/finalize time instead.
@@ -118,8 +120,10 @@ class ReportTemplates(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.report_template_detail import ReportTemplateDetail
+
         return cast(
-            "ReportTemplateDetail",
+            "_types.ReportTemplateDetail",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/report-templates/",
@@ -148,7 +152,7 @@ class ReportTemplates(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ReportTemplateDetail:
+    ) -> _types.ReportTemplateDetail:
         """Get report template.
 
         Retrieve a report template.
@@ -162,8 +166,10 @@ class ReportTemplates(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.report_template_detail import ReportTemplateDetail
+
         return cast(
-            "ReportTemplateDetail",
+            "_types.ReportTemplateDetail",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/report-templates/{template_uuid}/",
@@ -234,7 +240,7 @@ class ReportTemplates(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ReportTemplateDetail:
+    ) -> _types.ReportTemplateDetail:
         """Update report template.
 
         Partially update a report template. Re-validates obligatory goAML fields on save.
@@ -253,8 +259,10 @@ class ReportTemplates(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.report_template_detail import ReportTemplateDetail
+
         return cast(
-            "ReportTemplateDetail",
+            "_types.ReportTemplateDetail",
             self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/report-templates/{template_uuid}/",
@@ -302,7 +310,7 @@ class AsyncReportTemplates(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[ReportTemplateDetail]:
+    ) -> AsyncPaginator[_types.ReportTemplateDetail]:
         """List report templates.
 
         List FIU report templates for the application.
@@ -317,8 +325,11 @@ class AsyncReportTemplates(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.report_template_detail import ReportTemplateDetail
+        from didit.types.report_templates.list_response import ReportTemplatesListResponse
+
         return cast(
-            "AsyncPaginator[ReportTemplateDetail]",
+            "AsyncPaginator[_types.ReportTemplateDetail]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/report-templates/",
@@ -347,7 +358,7 @@ class AsyncReportTemplates(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ReportTemplateDetail:
+    ) -> _types.ReportTemplateDetail:
         """Create report template.
 
         Create a reusable per-jurisdiction, per-report-type goAML header template. Rejected with 400 if any of the template-level obligatory fields (rentity_id, submission_code, currency_code_local) is missing from field_config; an invalid template cannot be saved or used to create a report. Per-filing header fields (action, submission_date, transactions) are enforced at report validate/finalize time instead.
@@ -365,8 +376,10 @@ class AsyncReportTemplates(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.report_template_detail import ReportTemplateDetail
+
         return cast(
-            "ReportTemplateDetail",
+            "_types.ReportTemplateDetail",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/report-templates/",
@@ -395,7 +408,7 @@ class AsyncReportTemplates(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ReportTemplateDetail:
+    ) -> _types.ReportTemplateDetail:
         """Get report template.
 
         Retrieve a report template.
@@ -409,8 +422,10 @@ class AsyncReportTemplates(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.report_template_detail import ReportTemplateDetail
+
         return cast(
-            "ReportTemplateDetail",
+            "_types.ReportTemplateDetail",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/report-templates/{template_uuid}/",
@@ -481,7 +496,7 @@ class AsyncReportTemplates(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ReportTemplateDetail:
+    ) -> _types.ReportTemplateDetail:
         """Update report template.
 
         Partially update a report template. Re-validates obligatory goAML fields on save.
@@ -500,8 +515,10 @@ class AsyncReportTemplates(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.report_template_detail import ReportTemplateDetail
+
         return cast(
-            "ReportTemplateDetail",
+            "_types.ReportTemplateDetail",
             await self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/report-templates/{template_uuid}/",

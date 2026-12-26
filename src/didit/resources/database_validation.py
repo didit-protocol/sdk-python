@@ -9,6 +9,7 @@ from typing import Literal, Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -20,7 +21,6 @@ from didit._types import NOT_GIVEN, Body, FileTypes, Headers, NotGiven, Query
 from didit.types.database_validation.validate_params import (
     DatabaseValidationValidateParamsAddressVariant1,
 )
-from didit.types.database_validation.validate_response import DatabaseValidationValidateResponse
 
 __all__ = [
     "DatabaseValidation",
@@ -144,7 +144,7 @@ class DatabaseValidation(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DatabaseValidationValidateResponse:
+    ) -> _types.DatabaseValidationValidateResponse:
         """Database Validation (standalone).
 
         Validate a person's identity data against official government and registry sources - CPF in Brazil, RENAPER in Argentina, DNI registries in Spain and Peru, INE in Mexico, and 100+ more live services across 41 countries plus a Global group of multi-country sources (more countries are activated on demand).
@@ -258,8 +258,12 @@ class DatabaseValidation(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.database_validation.validate_response import (
+            DatabaseValidationValidateResponse,
+        )
+
         return cast(
-            "DatabaseValidationValidateResponse",
+            "_types.DatabaseValidationValidateResponse",
             self._client.request(
                 "post",
                 "/v3/database-validation/",
@@ -474,7 +478,7 @@ class AsyncDatabaseValidation(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> DatabaseValidationValidateResponse:
+    ) -> _types.DatabaseValidationValidateResponse:
         """Database Validation (standalone).
 
         Validate a person's identity data against official government and registry sources - CPF in Brazil, RENAPER in Argentina, DNI registries in Spain and Peru, INE in Mexico, and 100+ more live services across 41 countries plus a Global group of multi-country sources (more countries are activated on demand).
@@ -588,8 +592,12 @@ class AsyncDatabaseValidation(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.database_validation.validate_response import (
+            DatabaseValidationValidateResponse,
+        )
+
         return cast(
-            "DatabaseValidationValidateResponse",
+            "_types.DatabaseValidationValidateResponse",
             await self._client.request(
                 "post",
                 "/v3/database-validation/",

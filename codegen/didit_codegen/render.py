@@ -484,15 +484,72 @@ def _call(method: Method, is_async: bool) -> str:
     )
 
 
+def _response_type_deps(method: Method) -> set[str]:
+    """Generated type names needed at runtime by ``cast_to`` and ``item_type``."""
+    deps = {d for d in method.response.annotation.deps if not d.startswith("@")}
+    if method.response.item is not None:
+        deps |= {d for d in method.response.item.deps if not d.startswith("@")}
+    return deps
+
+
+def _return_type_deps(method: Method) -> set[str]:
+    """Generated type names referenced in the method's return annotation."""
+    ann = method.response.item if method.response.kind == "page" else method.response.annotation
+    assert ann is not None
+    return {d for d in ann.deps if not d.startswith("@")}
+
+
+def _param_deps(method: Method) -> set[str]:
+    """All dependency markers and generated type names used in parameter annotations."""
+    deps: set[str] = set()
+    for arg in [*method.kwargs, *([method.whole_body] if method.whole_body else [])]:
+        deps |= set(arg.annotation.deps)
+    return deps
+
+
+def _qualify_types(expr: str, names: set[str]) -> str:
+    """Qualify generated type names with ``_types.`` so runtime ``typing.get_type_hints``
+    resolves them lazily via ``didit.types.__getattr__`` without eager top-level imports."""
+    if not names:
+        return expr
+    alts = "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True))
+    pattern = re.compile(rf'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|(?<![\w.])(?:{alts})(?![\w])')
+    return pattern.sub(
+        lambda m: m.group(0) if m.group(0)[0] in ('"', "'") else f"_types.{m.group(0)}",
+        expr,
+    )
+
+
+def _method_imports(method: Method, registry: Registry) -> str:
+    deps = _response_type_deps(method)
+    if not deps:
+        return ""
+    by_module: dict[str, list[str]] = defaultdict(list)
+    for dep in sorted(deps):
+        by_module[registry.defs[dep].module].append(dep)
+    lines = [
+        f"        from didit.types.{mod} import {', '.join(sorted(by_module[mod]))}\n"
+        for mod in sorted(by_module)
+    ]
+    return "".join(lines) + "\n"
+
+
 def _return_type(method: Method, is_async: bool) -> str:
     if method.response.kind == "page":
         assert method.response.item is not None
         wrapper = "AsyncPaginator" if is_async else "SyncPage"
-        return f"{wrapper}[{builtin_safe(method.response.item.expr)}]"
-    return builtin_safe(method.response.annotation.expr)
+        inner = _qualify_types(
+            builtin_safe(method.response.item.expr),
+            _return_type_deps(method),
+        )
+        return f"{wrapper}[{inner}]"
+    return _qualify_types(
+        builtin_safe(method.response.annotation.expr),
+        _return_type_deps(method),
+    )
 
 
-def _render_method(method: Method, is_async: bool) -> str:
+def _render_method(method: Method, is_async: bool, registry: Registry) -> str:
     page = method.response.kind == "page"
     kw = "async def" if is_async and not page else "def"
     out: list[str] = []
@@ -504,14 +561,20 @@ def _render_method(method: Method, is_async: bool) -> str:
         f"    {kw} {method.name}(\n        {args},\n    ) -> {_return_type(method, is_async)}:\n"
     )
     out.append(docstring(_method_doc(method), "        "))
+    out.append(_method_imports(method, registry))
     out.append(_call(method, is_async))
     return "".join(out)
 
 
 def _render_resource(node: ResourceNode, registry: Registry) -> str:
     deps: set[str] = set()
+    param_type_deps: set[str] = set()
+    has_return_types = False
     for method in node.methods:
         deps |= method.deps
+        param_type_deps |= {d for d in _param_deps(method) if not d.startswith("@")}
+        if _return_type_deps(method):
+            has_return_types = True
     has_page = any(m.response.kind == "page" for m in node.methods)
     has_deprecated = any(m.op.deprecated for m in node.methods)
     out: list[str] = [HEADER]
@@ -543,6 +606,8 @@ def _render_resource(node: ResourceNode, registry: Registry) -> str:
     if has_methods or has_deprecated:
         out.append("\n")
     first = []
+    if has_return_types:
+        first.append("from didit import types as _types")
     if has_page:
         first.append("from didit._pagination import AsyncPaginator, SyncPage")
     first.append("from didit._resource import AsyncAPIResource, SyncAPIResource")
@@ -565,9 +630,7 @@ def _render_resource(node: ResourceNode, registry: Registry) -> str:
     if mixin:
         first.append(f"from {mixin[0]} import {mixin[1]}")
     by_module: dict[str, list[str]] = defaultdict(list)
-    for dep in sorted(deps):
-        if dep.startswith("@"):
-            continue
+    for dep in sorted(param_type_deps):
         by_module[registry.defs[dep].module].append(dep)
     for mod in sorted(by_module):
         first.append(f"from didit.types.{mod} import {', '.join(sorted(by_module[mod]))}")
@@ -617,7 +680,7 @@ def _render_resource(node: ResourceNode, registry: Registry) -> str:
             out.append(f"        return {prefix}{cls}With{kind}(self)\n")
         for method in node.methods:
             out.append("\n")
-            out.append(_render_method(method, is_async))
+            out.append(_render_method(method, is_async, registry))
         out.append("\n")
 
     for kind in ("RawResponse", "StreamingResponse"):

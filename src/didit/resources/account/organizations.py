@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,8 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.organization import Organization
-from didit.types.components.paginated_organization_list import PaginatedOrganizationList
 
 __all__ = [
     "AccountOrganizations",
@@ -55,7 +54,7 @@ class AccountOrganizations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[Organization]:
+    ) -> SyncPage[_types.Organization]:
         """List My Organizations.
 
         List organizations the authenticated user belongs to. Each entry's `uuid` is the `org_id` used on the application endpoints.
@@ -70,8 +69,11 @@ class AccountOrganizations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.organization import Organization
+        from didit.types.components.paginated_organization_list import PaginatedOrganizationList
+
         return cast(
-            "SyncPage[Organization]",
+            "SyncPage[_types.Organization]",
             self._client.request_page(
                 "get",
                 "/organizations/me/",
@@ -113,7 +115,7 @@ class AsyncAccountOrganizations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[Organization]:
+    ) -> AsyncPaginator[_types.Organization]:
         """List My Organizations.
 
         List organizations the authenticated user belongs to. Each entry's `uuid` is the `org_id` used on the application endpoints.
@@ -128,8 +130,11 @@ class AsyncAccountOrganizations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.organization import Organization
+        from didit.types.components.paginated_organization_list import PaginatedOrganizationList
+
         return cast(
-            "AsyncPaginator[Organization]",
+            "AsyncPaginator[_types.Organization]",
             self._client.request_page(
                 "get",
                 "/organizations/me/",

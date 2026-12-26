@@ -10,6 +10,7 @@ from typing import Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -19,23 +20,7 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.webhook_destination_activity import WebhookDestinationActivity
-from didit.types.components.webhook_destination_activity_list import WebhookDestinationActivityList
-from didit.types.components.webhook_destination_delivery import WebhookDestinationDelivery
-from didit.types.components.webhook_destination_delivery_detail import (
-    WebhookDestinationDeliveryDetail,
-)
 from didit.types.components.webhook_subscribed_events import WebhookSubscribedEventsParam
-from didit.types.webhooks.destinations.create_response import WebhooksDestinationsCreateResponse
-from didit.types.webhooks.destinations.list_deliveries_response import (
-    WebhooksDestinationsListDeliveriesResponse,
-)
-from didit.types.webhooks.destinations.list_response import WebhooksDestinationsListResponseItem
-from didit.types.webhooks.destinations.retrieve_analytics_response import (
-    WebhooksDestinationsRetrieveAnalyticsResponse,
-)
-from didit.types.webhooks.destinations.retrieve_response import WebhooksDestinationsRetrieveResponse
-from didit.types.webhooks.destinations.update_response import WebhooksDestinationsUpdateResponse
 
 __all__ = [
     "WebhooksDestinations",
@@ -70,7 +55,7 @@ class WebhooksDestinations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> builtins.list[WebhooksDestinationsListResponseItem]:
+    ) -> builtins.list[_types.WebhooksDestinationsListResponseItem]:
         """List webhook destinations.
 
         List all webhook destinations (unpaginated array, oldest first). Each item carries the destination's configuration, its delivery metrics for the last 30 days (`metrics_window_days`) with one `daily_points` entry per day, and its health (`health_status`, `failing_streak`, `failing_since`, `last_success_at`). The list has no `summary` object and never includes the signing secret: each item shows only `secret_last4`. Fetch a single destination (`GET /v3/webhook/destinations/{destination_uuid}/`) to read `secret_shared_key`.
@@ -83,8 +68,12 @@ class WebhooksDestinations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.webhooks.destinations.list_response import (
+            WebhooksDestinationsListResponseItem,
+        )
+
         return cast(
-            "builtins.list[WebhooksDestinationsListResponseItem]",
+            "builtins.list[_types.WebhooksDestinationsListResponseItem]",
             self._client.request(
                 "get",
                 "/v3/webhook/destinations/",
@@ -110,7 +99,7 @@ class WebhooksDestinations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhooksDestinationsCreateResponse:
+    ) -> _types.WebhooksDestinationsCreateResponse:
         """Create webhook destination.
 
         Create a webhook destination. The response includes the auto-generated `secret_shared_key` HMAC signing secret (also readable later via `GET /v3/webhook/destinations/{destination_uuid}/`). Always send `subscribed_events` with at least one event (no wildcards): an explicit empty list is rejected with 400, and omitting the field creates a destination subscribed to nothing, which never receives a webhook. The `(application, url)` pair must be unique among the application's destinations.
@@ -129,8 +118,12 @@ class WebhooksDestinations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.webhooks.destinations.create_response import (
+            WebhooksDestinationsCreateResponse,
+        )
+
         return cast(
-            "WebhooksDestinationsCreateResponse",
+            "_types.WebhooksDestinationsCreateResponse",
             self._client.request(
                 "post",
                 "/v3/webhook/destinations/",
@@ -159,7 +152,7 @@ class WebhooksDestinations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhooksDestinationsRetrieveResponse:
+    ) -> _types.WebhooksDestinationsRetrieveResponse:
         """Get webhook destination.
 
         Retrieve one webhook destination with its `secret_shared_key` signing secret, its health (`health_status`, `failing_streak`, `failing_since`, `last_success_at`) and a delivery `summary` for the last 30 days. API-key callers always receive the secret in full; Console users without `read:webhooks` see an empty string.
@@ -173,8 +166,12 @@ class WebhooksDestinations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.webhooks.destinations.retrieve_response import (
+            WebhooksDestinationsRetrieveResponse,
+        )
+
         return cast(
-            "WebhooksDestinationsRetrieveResponse",
+            "_types.WebhooksDestinationsRetrieveResponse",
             self._client.request(
                 "get",
                 "/v3/webhook/destinations/{destination_uuid}/",
@@ -242,7 +239,7 @@ class WebhooksDestinations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhooksDestinationsUpdateResponse:
+    ) -> _types.WebhooksDestinationsUpdateResponse:
         """Update webhook destination.
 
         Update a webhook destination. **`subscribed_events` is REPLACED wholesale, not merged**: fetch first, append, resend. Secret is not rotated. A `uuid` in the body is ignored: the path names the destination.
@@ -262,8 +259,12 @@ class WebhooksDestinations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.webhooks.destinations.update_response import (
+            WebhooksDestinationsUpdateResponse,
+        )
+
         return cast(
-            "WebhooksDestinationsUpdateResponse",
+            "_types.WebhooksDestinationsUpdateResponse",
             self._client.request(
                 "patch",
                 "/v3/webhook/destinations/{destination_uuid}/",
@@ -295,7 +296,7 @@ class WebhooksDestinations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhooksDestinationsRetrieveAnalyticsResponse:
+    ) -> _types.WebhooksDestinationsRetrieveAnalyticsResponse:
         """Get webhook destination analytics.
 
         Delivery totals, failure rate and response times for one webhook destination, over the whole range (`summary`) and per UTC day (`points`). Every attempt counts as a delivery: the first send of an event, each automatic [retry](https://docs.didit.me/integration/webhooks#retry-policy) and each resend. A delivery is failed when its recorded HTTP status is 400 or above, so timeouts (recorded as `504`) and connection failures (`503`) count as failed; a delivery still queued counts in `total_deliveries` only. Delivery records are available for about 30 days. A scoped API key needs `webhooks: read`.
@@ -311,8 +312,12 @@ class WebhooksDestinations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.webhooks.destinations.retrieve_analytics_response import (
+            WebhooksDestinationsRetrieveAnalyticsResponse,
+        )
+
         return cast(
-            "WebhooksDestinationsRetrieveAnalyticsResponse",
+            "_types.WebhooksDestinationsRetrieveAnalyticsResponse",
             self._client.request(
                 "get",
                 "/v3/webhook/destinations/{destination_uuid}/analytics/",
@@ -339,7 +344,7 @@ class WebhooksDestinations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[WebhookDestinationDelivery]:
+    ) -> SyncPage[_types.WebhookDestinationDelivery]:
         """List webhook destination deliveries.
 
         Page through every delivery attempt to one webhook destination, newest first. The first send of each event, each automatic [retry](https://docs.didit.me/integration/webhooks#retry-policy) and each resend are separate entries. Entries carry the HTTP status and response time but not the payload: fetch one delivery to read its headers and body. `count` is exact up to 100 and reads 100 above that, so follow `next` until it is `null`. Delivery records are available for about 30 days. A scoped API key needs `webhooks: read` and `decisions: read`; a key limited to some workflows or to approved sessions cannot use this endpoint.
@@ -357,8 +362,13 @@ class WebhooksDestinations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.webhook_destination_delivery import WebhookDestinationDelivery
+        from didit.types.webhooks.destinations.list_deliveries_response import (
+            WebhooksDestinationsListDeliveriesResponse,
+        )
+
         return cast(
-            "SyncPage[WebhookDestinationDelivery]",
+            "SyncPage[_types.WebhookDestinationDelivery]",
             self._client.request_page(
                 "get",
                 "/v3/webhook/destinations/{destination_uuid}/deliveries/",
@@ -388,7 +398,7 @@ class WebhooksDestinations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhookDestinationDeliveryDetail:
+    ) -> _types.WebhookDestinationDeliveryDetail:
         """Get webhook destination delivery.
 
         Retrieve one delivery attempt to a webhook destination with the request headers and JSON body recorded for it, the HTTP status your endpoint returned and the response time. `request_header` and `request_body` are JSON text: parse them to read the signature headers and the payload, for example to debug a recorded attempt. To authenticate an incoming request, verify the raw bytes your endpoint received, never this copy; see [signature verification](https://docs.didit.me/integration/webhooks#signature-verification). Recompute `X-Signature-V2` from the body with the destination's `secret_shared_key` only when `request_body_as_sent` is `true`. A delivery never contains the signing secret, and Didit does not record your endpoint's response body. A scoped API key needs `webhooks: read` and `decisions: read`; a key limited to some workflows or to approved sessions cannot use this endpoint.
@@ -403,8 +413,12 @@ class WebhooksDestinations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.webhook_destination_delivery_detail import (
+            WebhookDestinationDeliveryDetail,
+        )
+
         return cast(
-            "WebhookDestinationDeliveryDetail",
+            "_types.WebhookDestinationDeliveryDetail",
             self._client.request(
                 "get",
                 "/v3/webhook/destinations/{destination_uuid}/deliveries/{delivery_uuid}/",
@@ -428,7 +442,7 @@ class WebhooksDestinations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhookDestinationDeliveryDetail:
+    ) -> _types.WebhookDestinationDeliveryDetail:
         """Resend webhook destination delivery.
 
         Send a past delivery again, for example after your endpoint was down. Didit takes the stored payload, sets a fresh `timestamp`, signs it again with the destination's current `secret_shared_key` (`X-Signature`, `X-Signature-V2`, `X-Signature-Simple` and `X-Timestamp`) and posts it to the delivery's `request_url`, even if the destination's URL has changed since or the destination is disabled. `event_id` and the rest of the payload are unchanged, so deduplicate on `event_id`. The call waits up to 5 seconds for your endpoint and returns the new delivery with `200` whatever your endpoint answered: read `response_status`. A resend is not retried automatically, every call sends again and creates a new delivery, and the request has no body. The one exception is a delivery of the sandbox's example data (the example records every sandbox starts with): it is never resent, nothing is recorded, and the call answers `409` with `code` `example_delivery`. A scoped API key needs `webhooks: write` and `decisions: read`; a key limited to some workflows or to approved sessions cannot use this endpoint.
@@ -444,8 +458,12 @@ class WebhooksDestinations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.webhook_destination_delivery_detail import (
+            WebhookDestinationDeliveryDetail,
+        )
+
         return cast(
-            "WebhookDestinationDeliveryDetail",
+            "_types.WebhookDestinationDeliveryDetail",
             self._client.request(
                 "post",
                 "/v3/webhook/destinations/{destination_uuid}/deliveries/{delivery_uuid}/resend/",
@@ -470,7 +488,7 @@ class WebhooksDestinations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[WebhookDestinationActivity]:
+    ) -> SyncPage[_types.WebhookDestinationActivity]:
         """List webhook destination activity.
 
         Lists recorded failure alerts for one destination, newest first. Requires read:webhooks. Application/API-key credentials must belong to the application in the path; member Bearer tokens must have access to that application. These are failure alert events, not individual delivery attempts or outbound webhook event types. See [Webhooks](https://docs.didit.me/integration/webhooks#retry-policy).
@@ -486,8 +504,13 @@ class WebhooksDestinations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.webhook_destination_activity import WebhookDestinationActivity
+        from didit.types.components.webhook_destination_activity_list import (
+            WebhookDestinationActivityList,
+        )
+
         return cast(
-            "SyncPage[WebhookDestinationActivity]",
+            "SyncPage[_types.WebhookDestinationActivity]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/webhook/destinations/{destination_uuid}/activity/",
@@ -528,7 +551,7 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> builtins.list[WebhooksDestinationsListResponseItem]:
+    ) -> builtins.list[_types.WebhooksDestinationsListResponseItem]:
         """List webhook destinations.
 
         List all webhook destinations (unpaginated array, oldest first). Each item carries the destination's configuration, its delivery metrics for the last 30 days (`metrics_window_days`) with one `daily_points` entry per day, and its health (`health_status`, `failing_streak`, `failing_since`, `last_success_at`). The list has no `summary` object and never includes the signing secret: each item shows only `secret_last4`. Fetch a single destination (`GET /v3/webhook/destinations/{destination_uuid}/`) to read `secret_shared_key`.
@@ -541,8 +564,12 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.webhooks.destinations.list_response import (
+            WebhooksDestinationsListResponseItem,
+        )
+
         return cast(
-            "builtins.list[WebhooksDestinationsListResponseItem]",
+            "builtins.list[_types.WebhooksDestinationsListResponseItem]",
             await self._client.request(
                 "get",
                 "/v3/webhook/destinations/",
@@ -568,7 +595,7 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhooksDestinationsCreateResponse:
+    ) -> _types.WebhooksDestinationsCreateResponse:
         """Create webhook destination.
 
         Create a webhook destination. The response includes the auto-generated `secret_shared_key` HMAC signing secret (also readable later via `GET /v3/webhook/destinations/{destination_uuid}/`). Always send `subscribed_events` with at least one event (no wildcards): an explicit empty list is rejected with 400, and omitting the field creates a destination subscribed to nothing, which never receives a webhook. The `(application, url)` pair must be unique among the application's destinations.
@@ -587,8 +614,12 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.webhooks.destinations.create_response import (
+            WebhooksDestinationsCreateResponse,
+        )
+
         return cast(
-            "WebhooksDestinationsCreateResponse",
+            "_types.WebhooksDestinationsCreateResponse",
             await self._client.request(
                 "post",
                 "/v3/webhook/destinations/",
@@ -617,7 +648,7 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhooksDestinationsRetrieveResponse:
+    ) -> _types.WebhooksDestinationsRetrieveResponse:
         """Get webhook destination.
 
         Retrieve one webhook destination with its `secret_shared_key` signing secret, its health (`health_status`, `failing_streak`, `failing_since`, `last_success_at`) and a delivery `summary` for the last 30 days. API-key callers always receive the secret in full; Console users without `read:webhooks` see an empty string.
@@ -631,8 +662,12 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.webhooks.destinations.retrieve_response import (
+            WebhooksDestinationsRetrieveResponse,
+        )
+
         return cast(
-            "WebhooksDestinationsRetrieveResponse",
+            "_types.WebhooksDestinationsRetrieveResponse",
             await self._client.request(
                 "get",
                 "/v3/webhook/destinations/{destination_uuid}/",
@@ -700,7 +735,7 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhooksDestinationsUpdateResponse:
+    ) -> _types.WebhooksDestinationsUpdateResponse:
         """Update webhook destination.
 
         Update a webhook destination. **`subscribed_events` is REPLACED wholesale, not merged**: fetch first, append, resend. Secret is not rotated. A `uuid` in the body is ignored: the path names the destination.
@@ -720,8 +755,12 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.webhooks.destinations.update_response import (
+            WebhooksDestinationsUpdateResponse,
+        )
+
         return cast(
-            "WebhooksDestinationsUpdateResponse",
+            "_types.WebhooksDestinationsUpdateResponse",
             await self._client.request(
                 "patch",
                 "/v3/webhook/destinations/{destination_uuid}/",
@@ -753,7 +792,7 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhooksDestinationsRetrieveAnalyticsResponse:
+    ) -> _types.WebhooksDestinationsRetrieveAnalyticsResponse:
         """Get webhook destination analytics.
 
         Delivery totals, failure rate and response times for one webhook destination, over the whole range (`summary`) and per UTC day (`points`). Every attempt counts as a delivery: the first send of an event, each automatic [retry](https://docs.didit.me/integration/webhooks#retry-policy) and each resend. A delivery is failed when its recorded HTTP status is 400 or above, so timeouts (recorded as `504`) and connection failures (`503`) count as failed; a delivery still queued counts in `total_deliveries` only. Delivery records are available for about 30 days. A scoped API key needs `webhooks: read`.
@@ -769,8 +808,12 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.webhooks.destinations.retrieve_analytics_response import (
+            WebhooksDestinationsRetrieveAnalyticsResponse,
+        )
+
         return cast(
-            "WebhooksDestinationsRetrieveAnalyticsResponse",
+            "_types.WebhooksDestinationsRetrieveAnalyticsResponse",
             await self._client.request(
                 "get",
                 "/v3/webhook/destinations/{destination_uuid}/analytics/",
@@ -797,7 +840,7 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[WebhookDestinationDelivery]:
+    ) -> AsyncPaginator[_types.WebhookDestinationDelivery]:
         """List webhook destination deliveries.
 
         Page through every delivery attempt to one webhook destination, newest first. The first send of each event, each automatic [retry](https://docs.didit.me/integration/webhooks#retry-policy) and each resend are separate entries. Entries carry the HTTP status and response time but not the payload: fetch one delivery to read its headers and body. `count` is exact up to 100 and reads 100 above that, so follow `next` until it is `null`. Delivery records are available for about 30 days. A scoped API key needs `webhooks: read` and `decisions: read`; a key limited to some workflows or to approved sessions cannot use this endpoint.
@@ -815,8 +858,13 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.webhook_destination_delivery import WebhookDestinationDelivery
+        from didit.types.webhooks.destinations.list_deliveries_response import (
+            WebhooksDestinationsListDeliveriesResponse,
+        )
+
         return cast(
-            "AsyncPaginator[WebhookDestinationDelivery]",
+            "AsyncPaginator[_types.WebhookDestinationDelivery]",
             self._client.request_page(
                 "get",
                 "/v3/webhook/destinations/{destination_uuid}/deliveries/",
@@ -846,7 +894,7 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhookDestinationDeliveryDetail:
+    ) -> _types.WebhookDestinationDeliveryDetail:
         """Get webhook destination delivery.
 
         Retrieve one delivery attempt to a webhook destination with the request headers and JSON body recorded for it, the HTTP status your endpoint returned and the response time. `request_header` and `request_body` are JSON text: parse them to read the signature headers and the payload, for example to debug a recorded attempt. To authenticate an incoming request, verify the raw bytes your endpoint received, never this copy; see [signature verification](https://docs.didit.me/integration/webhooks#signature-verification). Recompute `X-Signature-V2` from the body with the destination's `secret_shared_key` only when `request_body_as_sent` is `true`. A delivery never contains the signing secret, and Didit does not record your endpoint's response body. A scoped API key needs `webhooks: read` and `decisions: read`; a key limited to some workflows or to approved sessions cannot use this endpoint.
@@ -861,8 +909,12 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.webhook_destination_delivery_detail import (
+            WebhookDestinationDeliveryDetail,
+        )
+
         return cast(
-            "WebhookDestinationDeliveryDetail",
+            "_types.WebhookDestinationDeliveryDetail",
             await self._client.request(
                 "get",
                 "/v3/webhook/destinations/{destination_uuid}/deliveries/{delivery_uuid}/",
@@ -886,7 +938,7 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhookDestinationDeliveryDetail:
+    ) -> _types.WebhookDestinationDeliveryDetail:
         """Resend webhook destination delivery.
 
         Send a past delivery again, for example after your endpoint was down. Didit takes the stored payload, sets a fresh `timestamp`, signs it again with the destination's current `secret_shared_key` (`X-Signature`, `X-Signature-V2`, `X-Signature-Simple` and `X-Timestamp`) and posts it to the delivery's `request_url`, even if the destination's URL has changed since or the destination is disabled. `event_id` and the rest of the payload are unchanged, so deduplicate on `event_id`. The call waits up to 5 seconds for your endpoint and returns the new delivery with `200` whatever your endpoint answered: read `response_status`. A resend is not retried automatically, every call sends again and creates a new delivery, and the request has no body. The one exception is a delivery of the sandbox's example data (the example records every sandbox starts with): it is never resent, nothing is recorded, and the call answers `409` with `code` `example_delivery`. A scoped API key needs `webhooks: write` and `decisions: read`; a key limited to some workflows or to approved sessions cannot use this endpoint.
@@ -902,8 +954,12 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.webhook_destination_delivery_detail import (
+            WebhookDestinationDeliveryDetail,
+        )
+
         return cast(
-            "WebhookDestinationDeliveryDetail",
+            "_types.WebhookDestinationDeliveryDetail",
             await self._client.request(
                 "post",
                 "/v3/webhook/destinations/{destination_uuid}/deliveries/{delivery_uuid}/resend/",
@@ -928,7 +984,7 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[WebhookDestinationActivity]:
+    ) -> AsyncPaginator[_types.WebhookDestinationActivity]:
         """List webhook destination activity.
 
         Lists recorded failure alerts for one destination, newest first. Requires read:webhooks. Application/API-key credentials must belong to the application in the path; member Bearer tokens must have access to that application. These are failure alert events, not individual delivery attempts or outbound webhook event types. See [Webhooks](https://docs.didit.me/integration/webhooks#retry-policy).
@@ -944,8 +1000,13 @@ class AsyncWebhooksDestinations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.webhook_destination_activity import WebhookDestinationActivity
+        from didit.types.components.webhook_destination_activity_list import (
+            WebhookDestinationActivityList,
+        )
+
         return cast(
-            "AsyncPaginator[WebhookDestinationActivity]",
+            "AsyncPaginator[_types.WebhookDestinationActivity]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/webhook/destinations/{destination_uuid}/activity/",

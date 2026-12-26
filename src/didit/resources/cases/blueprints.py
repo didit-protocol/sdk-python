@@ -8,6 +8,7 @@ from typing import Literal, Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,25 +18,8 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.cases.blueprints.list_presets_response import CasesBlueprintsListPresetsResponse
-from didit.types.cases.blueprints.list_response import CasesBlueprintsListResponse
-from didit.types.components.case_blueprint_ai_draft_response import CaseBlueprintAiDraftResponse
 from didit.types.components.case_blueprint_applies_to import CaseBlueprintAppliesToParam
-from didit.types.components.case_blueprint_detail import CaseBlueprintDetail
-from didit.types.components.case_blueprint_list_item import CaseBlueprintListItem
-from didit.types.components.case_blueprint_preset_install_result import (
-    CaseBlueprintPresetInstallResult,
-)
 from didit.types.components.case_content_config import CaseContentConfigParam
-from didit.types.components.case_publication_case_blueprint import CasePublicationCaseBlueprint
-from didit.types.components.case_publication_paginated_policy_revision_list import (
-    CasePublicationPaginatedPolicyRevisionList,
-)
-from didit.types.components.case_publication_policy_draft import CasePublicationPolicyDraft
-from didit.types.components.case_publication_policy_draft_response import (
-    CasePublicationPolicyDraftResponse,
-)
-from didit.types.components.case_publication_policy_revision import CasePublicationPolicyRevision
 
 __all__ = [
     "CasesBlueprints",
@@ -72,7 +56,7 @@ class CasesBlueprints(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[CaseBlueprintListItem]:
+    ) -> SyncPage[_types.CaseBlueprintListItem]:
         """List blueprints.
 
         List case blueprints for the application.
@@ -87,8 +71,11 @@ class CasesBlueprints(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.blueprints.list_response import CasesBlueprintsListResponse
+        from didit.types.components.case_blueprint_list_item import CaseBlueprintListItem
+
         return cast(
-            "SyncPage[CaseBlueprintListItem]",
+            "SyncPage[_types.CaseBlueprintListItem]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/",
@@ -127,7 +114,7 @@ class CasesBlueprints(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseBlueprintDetail:
+    ) -> _types.CaseBlueprintDetail:
         """Create blueprint.
 
         Create a case blueprint: general settings (assignment, escalation, transfer, 4-eyes pairing) plus content_config, the six sections that drive the case page. Set publish=false to create an unpublished draft; Publish creates its first live version. Discarding a never-published draft deletes it. applies_to accepts the six case-type values. content_config.stages.items[].worked_by is an optional active review-team UUID from this application. These settings are preserved in case policy snapshots; later edits do not change existing snapshots.
@@ -156,8 +143,10 @@ class CasesBlueprints(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_blueprint_detail import CaseBlueprintDetail
+
         return cast(
-            "CaseBlueprintDetail",
+            "_types.CaseBlueprintDetail",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/",
@@ -197,7 +186,7 @@ class CasesBlueprints(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseBlueprintDetail:
+    ) -> _types.CaseBlueprintDetail:
         """Get blueprint.
 
         Retrieve a blueprint, including its connected creation sources (AML config, transaction rules, workflow nodes) and which blueprints escalate to it.
@@ -211,8 +200,10 @@ class CasesBlueprints(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_blueprint_detail import CaseBlueprintDetail
+
         return cast(
-            "CaseBlueprintDetail",
+            "_types.CaseBlueprintDetail",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/",
@@ -292,7 +283,7 @@ class CasesBlueprints(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseBlueprintDetail:
+    ) -> _types.CaseBlueprintDetail:
         """Update blueprint.
 
         Partially update a blueprint's general settings or content_config. applies_to accepts the six case-type values. content_config.stages.items[].worked_by is an optional active review-team UUID from this application. These settings are preserved in case policy snapshots; later edits do not change existing snapshots.
@@ -322,8 +313,10 @@ class CasesBlueprints(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_blueprint_detail import CaseBlueprintDetail
+
         return cast(
-            "CaseBlueprintDetail",
+            "_types.CaseBlueprintDetail",
             self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/",
@@ -363,7 +356,7 @@ class CasesBlueprints(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasesBlueprintsListPresetsResponse:
+    ) -> _types.CasesBlueprintsListPresetsResponse:
         """List blueprint presets.
 
         List the four built-in presets (Screening hit, AML investigation, Suspicious activity, KYC review) with their content_config and whether each is already installed on this application.
@@ -376,8 +369,12 @@ class CasesBlueprints(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.blueprints.list_presets_response import (
+            CasesBlueprintsListPresetsResponse,
+        )
+
         return cast(
-            "CasesBlueprintsListPresetsResponse",
+            "_types.CasesBlueprintsListPresetsResponse",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/presets/",
@@ -400,7 +397,7 @@ class CasesBlueprints(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseBlueprintPresetInstallResult:
+    ) -> _types.CaseBlueprintPresetInstallResult:
         """Install blueprint presets.
 
         Copy one or more presets into the application as editable blueprints. Idempotent per preset_key; omit preset_keys to install every preset not yet installed.
@@ -415,8 +412,12 @@ class CasesBlueprints(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_blueprint_preset_install_result import (
+            CaseBlueprintPresetInstallResult,
+        )
+
         return cast(
-            "CaseBlueprintPresetInstallResult",
+            "_types.CaseBlueprintPresetInstallResult",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/presets/install/",
@@ -443,7 +444,7 @@ class CasesBlueprints(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasePublicationCaseBlueprint:
+    ) -> _types.CasePublicationCaseBlueprint:
         """``POST /v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/publish/``
 
         Args:
@@ -456,8 +457,12 @@ class CasesBlueprints(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_publication_case_blueprint import (
+            CasePublicationCaseBlueprint,
+        )
+
         return cast(
-            "CasePublicationCaseBlueprint",
+            "_types.CasePublicationCaseBlueprint",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/publish/",
@@ -482,7 +487,7 @@ class CasesBlueprints(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasePublicationPolicyDraftResponse:
+    ) -> _types.CasePublicationPolicyDraftResponse:
         """``GET /v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/draft/``
 
         Args:
@@ -492,8 +497,12 @@ class CasesBlueprints(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_publication_policy_draft_response import (
+            CasePublicationPolicyDraftResponse,
+        )
+
         return cast(
-            "CasePublicationPolicyDraftResponse",
+            "_types.CasePublicationPolicyDraftResponse",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/draft/",
@@ -520,7 +529,7 @@ class CasesBlueprints(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasePublicationPolicyDraft:
+    ) -> _types.CasePublicationPolicyDraft:
         """``PUT /v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/draft/``
 
         Args:
@@ -534,8 +543,10 @@ class CasesBlueprints(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_publication_policy_draft import CasePublicationPolicyDraft
+
         return cast(
-            "CasePublicationPolicyDraft",
+            "_types.CasePublicationPolicyDraft",
             self._client.request(
                 "put",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/draft/",
@@ -609,7 +620,7 @@ class CasesBlueprints(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[CasePublicationPolicyRevision]:
+    ) -> SyncPage[_types.CasePublicationPolicyRevision]:
         """``GET /v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/history/``
 
         Args:
@@ -622,8 +633,15 @@ class CasesBlueprints(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_publication_paginated_policy_revision_list import (
+            CasePublicationPaginatedPolicyRevisionList,
+        )
+        from didit.types.components.case_publication_policy_revision import (
+            CasePublicationPolicyRevision,
+        )
+
         return cast(
-            "SyncPage[CasePublicationPolicyRevision]",
+            "SyncPage[_types.CasePublicationPolicyRevision]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/history/",
@@ -649,7 +667,7 @@ class CasesBlueprints(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseBlueprintAiDraftResponse:
+    ) -> _types.CaseBlueprintAiDraftResponse:
         """Draft case blueprint with AI.
 
         Generate an unsaved blueprint proposal. Requires write:cases. Returns a draft object, not a blueprint UUID; no blueprint or saved policy draft is created. Review the proposal, choose assignees and any teams, approvals or routing, then create or update a blueprint separately. Invalid generated content or generation failure returns 503. See [blueprint AI drafts](/management-api/case-blueprints/ai-draft).
@@ -664,8 +682,12 @@ class CasesBlueprints(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_blueprint_ai_draft_response import (
+            CaseBlueprintAiDraftResponse,
+        )
+
         return cast(
-            "CaseBlueprintAiDraftResponse",
+            "_types.CaseBlueprintAiDraftResponse",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/ai-draft/",
@@ -707,7 +729,7 @@ class AsyncCasesBlueprints(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[CaseBlueprintListItem]:
+    ) -> AsyncPaginator[_types.CaseBlueprintListItem]:
         """List blueprints.
 
         List case blueprints for the application.
@@ -722,8 +744,11 @@ class AsyncCasesBlueprints(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.blueprints.list_response import CasesBlueprintsListResponse
+        from didit.types.components.case_blueprint_list_item import CaseBlueprintListItem
+
         return cast(
-            "AsyncPaginator[CaseBlueprintListItem]",
+            "AsyncPaginator[_types.CaseBlueprintListItem]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/",
@@ -762,7 +787,7 @@ class AsyncCasesBlueprints(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseBlueprintDetail:
+    ) -> _types.CaseBlueprintDetail:
         """Create blueprint.
 
         Create a case blueprint: general settings (assignment, escalation, transfer, 4-eyes pairing) plus content_config, the six sections that drive the case page. Set publish=false to create an unpublished draft; Publish creates its first live version. Discarding a never-published draft deletes it. applies_to accepts the six case-type values. content_config.stages.items[].worked_by is an optional active review-team UUID from this application. These settings are preserved in case policy snapshots; later edits do not change existing snapshots.
@@ -791,8 +816,10 @@ class AsyncCasesBlueprints(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_blueprint_detail import CaseBlueprintDetail
+
         return cast(
-            "CaseBlueprintDetail",
+            "_types.CaseBlueprintDetail",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/",
@@ -832,7 +859,7 @@ class AsyncCasesBlueprints(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseBlueprintDetail:
+    ) -> _types.CaseBlueprintDetail:
         """Get blueprint.
 
         Retrieve a blueprint, including its connected creation sources (AML config, transaction rules, workflow nodes) and which blueprints escalate to it.
@@ -846,8 +873,10 @@ class AsyncCasesBlueprints(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_blueprint_detail import CaseBlueprintDetail
+
         return cast(
-            "CaseBlueprintDetail",
+            "_types.CaseBlueprintDetail",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/",
@@ -927,7 +956,7 @@ class AsyncCasesBlueprints(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseBlueprintDetail:
+    ) -> _types.CaseBlueprintDetail:
         """Update blueprint.
 
         Partially update a blueprint's general settings or content_config. applies_to accepts the six case-type values. content_config.stages.items[].worked_by is an optional active review-team UUID from this application. These settings are preserved in case policy snapshots; later edits do not change existing snapshots.
@@ -957,8 +986,10 @@ class AsyncCasesBlueprints(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_blueprint_detail import CaseBlueprintDetail
+
         return cast(
-            "CaseBlueprintDetail",
+            "_types.CaseBlueprintDetail",
             await self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/",
@@ -998,7 +1029,7 @@ class AsyncCasesBlueprints(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasesBlueprintsListPresetsResponse:
+    ) -> _types.CasesBlueprintsListPresetsResponse:
         """List blueprint presets.
 
         List the four built-in presets (Screening hit, AML investigation, Suspicious activity, KYC review) with their content_config and whether each is already installed on this application.
@@ -1011,8 +1042,12 @@ class AsyncCasesBlueprints(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.blueprints.list_presets_response import (
+            CasesBlueprintsListPresetsResponse,
+        )
+
         return cast(
-            "CasesBlueprintsListPresetsResponse",
+            "_types.CasesBlueprintsListPresetsResponse",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/presets/",
@@ -1035,7 +1070,7 @@ class AsyncCasesBlueprints(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseBlueprintPresetInstallResult:
+    ) -> _types.CaseBlueprintPresetInstallResult:
         """Install blueprint presets.
 
         Copy one or more presets into the application as editable blueprints. Idempotent per preset_key; omit preset_keys to install every preset not yet installed.
@@ -1050,8 +1085,12 @@ class AsyncCasesBlueprints(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_blueprint_preset_install_result import (
+            CaseBlueprintPresetInstallResult,
+        )
+
         return cast(
-            "CaseBlueprintPresetInstallResult",
+            "_types.CaseBlueprintPresetInstallResult",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/presets/install/",
@@ -1078,7 +1117,7 @@ class AsyncCasesBlueprints(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasePublicationCaseBlueprint:
+    ) -> _types.CasePublicationCaseBlueprint:
         """``POST /v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/publish/``
 
         Args:
@@ -1091,8 +1130,12 @@ class AsyncCasesBlueprints(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_publication_case_blueprint import (
+            CasePublicationCaseBlueprint,
+        )
+
         return cast(
-            "CasePublicationCaseBlueprint",
+            "_types.CasePublicationCaseBlueprint",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/publish/",
@@ -1117,7 +1160,7 @@ class AsyncCasesBlueprints(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasePublicationPolicyDraftResponse:
+    ) -> _types.CasePublicationPolicyDraftResponse:
         """``GET /v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/draft/``
 
         Args:
@@ -1127,8 +1170,12 @@ class AsyncCasesBlueprints(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_publication_policy_draft_response import (
+            CasePublicationPolicyDraftResponse,
+        )
+
         return cast(
-            "CasePublicationPolicyDraftResponse",
+            "_types.CasePublicationPolicyDraftResponse",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/draft/",
@@ -1155,7 +1202,7 @@ class AsyncCasesBlueprints(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasePublicationPolicyDraft:
+    ) -> _types.CasePublicationPolicyDraft:
         """``PUT /v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/draft/``
 
         Args:
@@ -1169,8 +1216,10 @@ class AsyncCasesBlueprints(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_publication_policy_draft import CasePublicationPolicyDraft
+
         return cast(
-            "CasePublicationPolicyDraft",
+            "_types.CasePublicationPolicyDraft",
             await self._client.request(
                 "put",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/draft/",
@@ -1244,7 +1293,7 @@ class AsyncCasesBlueprints(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[CasePublicationPolicyRevision]:
+    ) -> AsyncPaginator[_types.CasePublicationPolicyRevision]:
         """``GET /v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/history/``
 
         Args:
@@ -1257,8 +1306,15 @@ class AsyncCasesBlueprints(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_publication_paginated_policy_revision_list import (
+            CasePublicationPaginatedPolicyRevisionList,
+        )
+        from didit.types.components.case_publication_policy_revision import (
+            CasePublicationPolicyRevision,
+        )
+
         return cast(
-            "AsyncPaginator[CasePublicationPolicyRevision]",
+            "AsyncPaginator[_types.CasePublicationPolicyRevision]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/{blueprint_uuid}/history/",
@@ -1284,7 +1340,7 @@ class AsyncCasesBlueprints(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseBlueprintAiDraftResponse:
+    ) -> _types.CaseBlueprintAiDraftResponse:
         """Draft case blueprint with AI.
 
         Generate an unsaved blueprint proposal. Requires write:cases. Returns a draft object, not a blueprint UUID; no blueprint or saved policy draft is created. Review the proposal, choose assignees and any teams, approvals or routing, then create or update a blueprint separately. Invalid generated content or generation failure returns 503. See [blueprint AI drafts](/management-api/case-blueprints/ai-draft).
@@ -1299,8 +1355,12 @@ class AsyncCasesBlueprints(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_blueprint_ai_draft_response import (
+            CaseBlueprintAiDraftResponse,
+        )
+
         return cast(
-            "CaseBlueprintAiDraftResponse",
+            "_types.CaseBlueprintAiDraftResponse",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/blueprints/ai-draft/",

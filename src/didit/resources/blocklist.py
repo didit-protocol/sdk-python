@@ -8,6 +8,7 @@ from typing import Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,10 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.blocklist.add_response import BlocklistAddResponse
-from didit.types.blocklist.list_response import BlocklistListResponse
-from didit.types.blocklist.remove_response import BlocklistRemoveResponse
-from didit.types.components.blocklisted_item import BlocklistedItem
 
 __all__ = [
     "Blocklist",
@@ -58,7 +55,7 @@ class Blocklist(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[BlocklistedItem]:
+    ) -> SyncPage[_types.BlocklistedItem]:
         """List blocklisted items.
 
         Returns one paginated feed of the faces, identity documents, phone numbers and email addresses of the application's verification sessions that are currently blocklisted, newest `blocklisted_at` first; filter with `item_type`. Items of deleted sessions are not included. The feed covers records blocklisted from a session (with [Add session items to the blocklist](https://docs.didit.me/management-api/blocklist/add), from the console, or by a list entry created from a session); values added to a list by hand, uploaded faces, faces from a document-capture selfie and the other entry types are read with [List list entries](https://docs.didit.me/management-api/lists/list-entries). `face_image` and `front_image` are short-lived signed URLs, and a scoped API key without `media: read` receives `null`. A scoped API key needs `workflows: read`.
@@ -74,8 +71,11 @@ class Blocklist(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.blocklist.list_response import BlocklistListResponse
+        from didit.types.components.blocklisted_item import BlocklistedItem
+
         return cast(
-            "SyncPage[BlocklistedItem]",
+            "SyncPage[_types.BlocklistedItem]",
             self._client.request_page(
                 "get",
                 "/v3/blocklist/",
@@ -103,7 +103,7 @@ class Blocklist(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BlocklistAddResponse:
+    ) -> _types.BlocklistAddResponse:
         """Add session items to the blocklist.
 
         Blocklists the face, identity document, phone number or email address of one person verification session of the application. For each selected type, Didit takes the session's most recent record, flags it as blocklisted and adds an entry linked to the session to the matching system blocklist (`added_by: "api"`), so new sessions with a matching face, document number, phone number or email address are declined. A face is banned through the face template the session stored. If you select the face and the session's face record has no searchable template, the call returns `400` with a `blocklist_face` reason and nothing is blocklisted, including the other types in the same call. A request that does not select the face is not affected, and a session with no face record returns `400` with a `non_field_errors` reason instead. To block a person whose face record has no searchable template, add a photo of their face to the face blocklist: that uploaded face is an entry of its own, listed and removed with the list entry endpoints, not with `/v3/blocklist/` or `/v3/blocklist/remove/`. While the template is still being written, the call returns `503`: repeat the same request. Every selected item is checked first, so if one is missing nothing is blocklisted; repeating the call for an item already listed keeps its single entry and refreshes `blocklisted_at`. The session itself and sessions that already finished are not changed. A scoped API key needs `workflows: write`.
@@ -122,8 +122,10 @@ class Blocklist(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.blocklist.add_response import BlocklistAddResponse
+
         return cast(
-            "BlocklistAddResponse",
+            "_types.BlocklistAddResponse",
             self._client.request(
                 "post",
                 "/v3/blocklist/add/",
@@ -157,7 +159,7 @@ class Blocklist(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BlocklistRemoveResponse:
+    ) -> _types.BlocklistRemoveResponse:
         """Remove session items from the blocklist.
 
         Lifts the block on the face, identity document, phone number or email address of one person verification session of the application. For each selected type, Didit takes the session's most recent record, clears its blocklisted flag and deletes the system blocklist entries created from that record, so it no longer declines new sessions. Entries added to a list by value are not touched: find them with [List list entries](https://docs.didit.me/management-api/lists/list-entries) and delete them with [Delete a list entry](https://docs.didit.me/management-api/lists/delete-entry). Unblocking a record that is not blocklisted succeeds and changes nothing, and sessions that already finished are not changed. A scoped API key needs `workflows: write`.
@@ -176,8 +178,10 @@ class Blocklist(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.blocklist.remove_response import BlocklistRemoveResponse
+
         return cast(
-            "BlocklistRemoveResponse",
+            "_types.BlocklistRemoveResponse",
             self._client.request(
                 "post",
                 "/v3/blocklist/remove/",
@@ -225,7 +229,7 @@ class AsyncBlocklist(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[BlocklistedItem]:
+    ) -> AsyncPaginator[_types.BlocklistedItem]:
         """List blocklisted items.
 
         Returns one paginated feed of the faces, identity documents, phone numbers and email addresses of the application's verification sessions that are currently blocklisted, newest `blocklisted_at` first; filter with `item_type`. Items of deleted sessions are not included. The feed covers records blocklisted from a session (with [Add session items to the blocklist](https://docs.didit.me/management-api/blocklist/add), from the console, or by a list entry created from a session); values added to a list by hand, uploaded faces, faces from a document-capture selfie and the other entry types are read with [List list entries](https://docs.didit.me/management-api/lists/list-entries). `face_image` and `front_image` are short-lived signed URLs, and a scoped API key without `media: read` receives `null`. A scoped API key needs `workflows: read`.
@@ -241,8 +245,11 @@ class AsyncBlocklist(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.blocklist.list_response import BlocklistListResponse
+        from didit.types.components.blocklisted_item import BlocklistedItem
+
         return cast(
-            "AsyncPaginator[BlocklistedItem]",
+            "AsyncPaginator[_types.BlocklistedItem]",
             self._client.request_page(
                 "get",
                 "/v3/blocklist/",
@@ -270,7 +277,7 @@ class AsyncBlocklist(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BlocklistAddResponse:
+    ) -> _types.BlocklistAddResponse:
         """Add session items to the blocklist.
 
         Blocklists the face, identity document, phone number or email address of one person verification session of the application. For each selected type, Didit takes the session's most recent record, flags it as blocklisted and adds an entry linked to the session to the matching system blocklist (`added_by: "api"`), so new sessions with a matching face, document number, phone number or email address are declined. A face is banned through the face template the session stored. If you select the face and the session's face record has no searchable template, the call returns `400` with a `blocklist_face` reason and nothing is blocklisted, including the other types in the same call. A request that does not select the face is not affected, and a session with no face record returns `400` with a `non_field_errors` reason instead. To block a person whose face record has no searchable template, add a photo of their face to the face blocklist: that uploaded face is an entry of its own, listed and removed with the list entry endpoints, not with `/v3/blocklist/` or `/v3/blocklist/remove/`. While the template is still being written, the call returns `503`: repeat the same request. Every selected item is checked first, so if one is missing nothing is blocklisted; repeating the call for an item already listed keeps its single entry and refreshes `blocklisted_at`. The session itself and sessions that already finished are not changed. A scoped API key needs `workflows: write`.
@@ -289,8 +296,10 @@ class AsyncBlocklist(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.blocklist.add_response import BlocklistAddResponse
+
         return cast(
-            "BlocklistAddResponse",
+            "_types.BlocklistAddResponse",
             await self._client.request(
                 "post",
                 "/v3/blocklist/add/",
@@ -324,7 +333,7 @@ class AsyncBlocklist(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BlocklistRemoveResponse:
+    ) -> _types.BlocklistRemoveResponse:
         """Remove session items from the blocklist.
 
         Lifts the block on the face, identity document, phone number or email address of one person verification session of the application. For each selected type, Didit takes the session's most recent record, clears its blocklisted flag and deletes the system blocklist entries created from that record, so it no longer declines new sessions. Entries added to a list by value are not touched: find them with [List list entries](https://docs.didit.me/management-api/lists/list-entries) and delete them with [Delete a list entry](https://docs.didit.me/management-api/lists/delete-entry). Unblocking a record that is not blocklisted succeeds and changes nothing, and sessions that already finished are not changed. A scoped API key needs `workflows: write`.
@@ -343,8 +352,10 @@ class AsyncBlocklist(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.blocklist.remove_response import BlocklistRemoveResponse
+
         return cast(
-            "BlocklistRemoveResponse",
+            "_types.BlocklistRemoveResponse",
             await self._client.request(
                 "post",
                 "/v3/blocklist/remove/",

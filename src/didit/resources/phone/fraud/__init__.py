@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -17,9 +18,7 @@ from didit._response import (
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
 from didit.types.phone.fraud.evaluate_params import PhoneFraudEvaluateParams
-from didit.types.phone.fraud.evaluate_response import PhoneFraudEvaluateResponse
 from didit.types.phone.fraud.update_params import PhoneFraudUpdateParamsRules
-from didit.types.phone.fraud.update_response import PhoneFraudUpdateResponse
 
 if TYPE_CHECKING:
     from didit.resources.phone.fraud.events import (
@@ -107,7 +106,7 @@ class PhoneFraud(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFraudUpdateResponse:
+    ) -> _types.PhoneFraudUpdateResponse:
         """Update fraud settings.
 
         Change the application's fraud protection: the level, the rules and where each rule applies. `level` is `standard` or `strict`, or `custom` when your own rules decide.
@@ -132,8 +131,10 @@ class PhoneFraud(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.phone.fraud.update_response import PhoneFraudUpdateResponse
+
         return cast(
-            "PhoneFraudUpdateResponse",
+            "_types.PhoneFraudUpdateResponse",
             self._client.request(
                 "patch",
                 "/v3/phone/fraud/",
@@ -163,7 +164,7 @@ class PhoneFraud(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFraudEvaluateResponse:
+    ) -> _types.PhoneFraudEvaluateResponse:
         """Score a number, an email address or both against your fraud rules.
 
         Score a request before a code is sent: the number, the email address or both are evaluated against your fraud rules and the weighted policy of the flow in `action` (`signup`, `login`, `payment` or a flow of your own). Send `phone_number`, `email`, or both; a request with neither answers `400 target_required`.
@@ -184,8 +185,10 @@ class PhoneFraud(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.phone.fraud.evaluate_response import PhoneFraudEvaluateResponse
+
         return cast(
-            "PhoneFraudEvaluateResponse",
+            "_types.PhoneFraudEvaluateResponse",
             self._client.request(
                 "post",
                 "/v3/phone/fraud/evaluate/",
@@ -259,7 +262,7 @@ class AsyncPhoneFraud(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFraudUpdateResponse:
+    ) -> _types.PhoneFraudUpdateResponse:
         """Update fraud settings.
 
         Change the application's fraud protection: the level, the rules and where each rule applies. `level` is `standard` or `strict`, or `custom` when your own rules decide.
@@ -284,8 +287,10 @@ class AsyncPhoneFraud(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.phone.fraud.update_response import PhoneFraudUpdateResponse
+
         return cast(
-            "PhoneFraudUpdateResponse",
+            "_types.PhoneFraudUpdateResponse",
             await self._client.request(
                 "patch",
                 "/v3/phone/fraud/",
@@ -315,7 +320,7 @@ class AsyncPhoneFraud(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFraudEvaluateResponse:
+    ) -> _types.PhoneFraudEvaluateResponse:
         """Score a number, an email address or both against your fraud rules.
 
         Score a request before a code is sent: the number, the email address or both are evaluated against your fraud rules and the weighted policy of the flow in `action` (`signup`, `login`, `payment` or a flow of your own). Send `phone_number`, `email`, or both; a request with neither answers `400 target_required`.
@@ -336,8 +341,10 @@ class AsyncPhoneFraud(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.phone.fraud.evaluate_response import PhoneFraudEvaluateResponse
+
         return cast(
-            "PhoneFraudEvaluateResponse",
+            "_types.PhoneFraudEvaluateResponse",
             await self._client.request(
                 "post",
                 "/v3/phone/fraud/evaluate/",

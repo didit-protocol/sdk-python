@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -20,23 +21,7 @@ from didit._response import (
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
 from didit.types.cases.create_params import CasesCreateParamsSubject
-from didit.types.cases.list_events_response import CasesListEventsResponse
-from didit.types.cases.list_response import CasesListResponse
-from didit.types.cases.list_reviewers_response import CasesListReviewersResponse
-from didit.types.cases.print_response import CasesPrintResponse
-from didit.types.cases.retrieve_statistics_response import CasesRetrieveStatisticsResponse
-from didit.types.components.aml_screening import AMLScreening
 from didit.types.components.case_action_action_enum import CaseActionActionEnum
-from didit.types.components.case_action_case_action_receipt import CaseActionCaseActionReceipt
-from didit.types.components.case_action_case_action_receipt_page import (
-    CaseActionCaseActionReceiptPage,
-)
-from didit.types.components.case_action_case_entity_action_result import (
-    CaseActionCaseEntityActionResult,
-)
-from didit.types.components.case_bulk_update_result import CaseBulkUpdateResult
-from didit.types.components.case_detail import CaseDetail
-from didit.types.components.case_duplicate_case_duplicate_page import CaseDuplicateCaseDuplicatePage
 from didit.types.components.case_duplicate_case_fraud_source_context_request import (
     CaseDuplicateCaseFraudSourceContextRequest,
 )
@@ -46,8 +31,6 @@ from didit.types.components.case_duplicate_case_link_create_request import (
 from didit.types.components.case_duplicate_case_subject_input_request import (
     CaseDuplicateCaseSubjectInputRequest,
 )
-from didit.types.components.case_event import CaseEvent
-from didit.types.components.case_list_item import CaseListItem
 from didit.types.components.cases_links_create_params import CasesLinksCreateParams
 
 if TYPE_CHECKING:
@@ -216,7 +199,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[CaseListItem]:
+    ) -> SyncPage[_types.CaseListItem]:
         """List cases.
 
         List cases for the application, newest first. Supports filtering, search, and sorting; see query parameters. Paginated with `limit`/`offset`.
@@ -244,8 +227,11 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.list_response import CasesListResponse
+        from didit.types.components.case_list_item import CaseListItem
+
         return cast(
-            "SyncPage[CaseListItem]",
+            "SyncPage[_types.CaseListItem]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/",
@@ -296,7 +282,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Create case.
 
         Create a case anchored to exactly one subject (a user or a business), directly or by deriving the subject from an attached session/transaction link. Source is always `MANUAL` for API-created cases. Network links require write:cases plus read:networks, Networks access and investigation access for the network scope. The network must be visible and contain the case subject. Manually adding links to network-generated cases is not allowed. An explicit subject is required whenever links includes a network. Every linked session, business session and transaction must belong to this application and not be deleted, whether or not review_duplicates is set; otherwise the request answers 404 and no case is created.
@@ -321,8 +307,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/",
@@ -358,7 +346,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Get case.
 
         Retrieve a case with its subject, blueprint, notes, events, links, and checklist.
@@ -372,8 +360,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/",
@@ -445,7 +435,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Update case.
 
         Update the case's title, priority, due date, tags, or owning review team. Send only the fields you want to change; fields you omit keep their value. `tags` replaces the whole tag list. `team` takes the uuid of an active review team of this application (list them with `GET .../cases/teams/`), or null to clear the team. Requires a full-access API key, or `write:cases` for a console member: a key with restricted access gets 403. Logs PRIORITY_CHANGED, DUE_DATE_CHANGED, TAG_ADDED, TAG_REMOVED and TEAM_CHANGED events as applicable; a title change is saved without a timeline event. Returns the updated case.
@@ -465,8 +455,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/",
@@ -501,7 +493,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Assign or unassign case.
 
         Assign the case to a user, or unassign it by sending assignee_user_id: null. assignee_email/assignee_name auto-provision a User row when the assignee does not exist yet.
@@ -519,8 +511,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/assign/",
@@ -560,7 +554,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Resolve case.
 
         Resolve the case with one of five resolutions: FALSE_POSITIVE (no concern found), VALID_THREAT (concern confirmed), INCONCLUSIVE, REQUIREMENTS_NOT_MET or REQUIREMENTS_SATISFIED. Blocked with 400 if the blueprint's checklist is not optional and items remain incomplete, or if the blueprint requires a resolution note and none is given. When the case's blueprint has a four-eyes checker step (four_eyes_checker_blueprint), the resolution is staged (case.pending_resolution) and the case moves to the checker blueprint instead of resolving immediately; a different officer must call approve or reject-approval. Submit a four-eyes resolution as a console member: a resolution an API key submits has no recorded maker, so approve and reject-approval return 403 for every caller. On a four-eyes blueprint you can name the member who must approve with `checker`: then only that member can approve or reject the resolution, and the response's `checker` names them. Without `checker`, the resolution waits on the checker blueprint's queue. Sending `checker` for a blueprint without a checker step returns 400.
@@ -578,8 +572,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/resolve/",
@@ -605,7 +601,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Reopen case.
 
         Move an awaiting-user or resolved case back to open, clearing resolution, resolution_notes, resolved_at, and resolved_by_email.
@@ -620,8 +616,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/reopen/",
@@ -646,7 +644,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Request info (awaiting user).
 
         Move an open case to awaiting_user while more information is collected from the verified user. Fails with 400 if a resolution is currently pending 4-eyes approval.
@@ -661,8 +659,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/request-info/",
@@ -687,7 +687,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Escalate case.
 
         Move the case to its blueprint's configured escalation_blueprint. Requires the current blueprint to have escalation_enabled and an escalation_blueprint set, otherwise 400.
@@ -702,8 +702,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/escalate/",
@@ -729,7 +731,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Transfer case.
 
         Move the case to a different, active blueprint of the same application. Requires the current blueprint to have transfer_enabled, otherwise 400.
@@ -745,8 +747,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/transfer/",
@@ -772,7 +776,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Approve staged resolution (4-eyes).
 
         Apply a resolution staged by resolve on a four-eyes blueprint. Only a different signed-in person can approve: the officer who submitted the resolution gets 403, and an API key or MCP token acting as the application always gets 403 with code `human_approver_required`, leaving the case unchanged. When the resolution names a checker (the case's `checker`), only that member can approve it. A successful approval records the approver's email and name on the case's APPROVAL_GRANTED event.
@@ -789,8 +793,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/approve/",
@@ -816,7 +822,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Reject staged resolution (4-eyes).
 
         Reject a resolution staged by resolve and return the case to its maker blueprint. The caller must be a different officer than the one who submitted it, otherwise 403. When the resolution names a checker (the case's `checker`), only that member can reject it: any other caller, including an API key, gets 403.
@@ -832,8 +838,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/reject-approval/",
@@ -865,7 +873,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseActionCaseEntityActionResult:
+    ) -> _types.CaseActionCaseEntityActionResult:
         """Apply one explicit action to the case subject. Supply a unique client_reference to obtain an action receipt and make retries idempotent. Reusing that reference with a different payload returns 409. With a reference, inspect receipt.status even when HTTP status is 200: FAILED means no action was applied. Repeating a failed request does not execute it again unless retry is true. Omitting client_reference preserves the legacy response.
 
         ``POST /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/entity-actions/``
@@ -884,8 +892,12 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_action_case_entity_action_result import (
+            CaseActionCaseEntityActionResult,
+        )
+
         return cast(
-            "CaseActionCaseEntityActionResult",
+            "_types.CaseActionCaseEntityActionResult",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/entity-actions/",
@@ -917,7 +929,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasesPrintResponse:
+    ) -> _types.CasesPrintResponse:
         """Print case (PDF).
 
         Render the full case (summary, subject, checklist state, notes, attached sessions/transactions, events, FIU report list) as a PDF and return a presigned download URL.
@@ -931,8 +943,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.print_response import CasesPrintResponse
+
         return cast(
-            "CasesPrintResponse",
+            "_types.CasesPrintResponse",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/print/",
@@ -957,7 +971,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[CaseEvent]:
+    ) -> SyncPage[_types.CaseEvent]:
         """List case events.
 
         Read-only audit timeline of the case (created, status changes, assignment, resolution, escalation, transfers, tag/priority/due-date changes, entity actions, and more).
@@ -973,8 +987,11 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.list_events_response import CasesListEventsResponse
+        from didit.types.components.case_event import CaseEvent
+
         return cast(
-            "SyncPage[CaseEvent]",
+            "SyncPage[_types.CaseEvent]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/events/",
@@ -999,7 +1016,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> builtins.list[AMLScreening]:
+    ) -> builtins.list[_types.AMLScreening]:
         """List case AML hits.
 
         List AML screening hits for the case's subject. Same shape as the hits returned by POST /v3/aml/.
@@ -1013,8 +1030,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.aml_screening import AMLScreening
+
         return cast(
-            "builtins.list[AMLScreening]",
+            "builtins.list[_types.AMLScreening]",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/aml/",
@@ -1045,7 +1064,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasesRetrieveStatisticsResponse:
+    ) -> _types.CasesRetrieveStatisticsResponse:
         """Case analytics.
 
         Aggregate case analytics for the date range (defaults to the last 30 days; max 731 days). Charts, tables, totals, assignment events, and current queue counts use the same application-scoped filters. Filters use current case values. Dates apply to each metric event, so older cases assigned or resolved during the period remain included. Queue depth is independent of the date range. Invalid filters return 400; an unknown blueprint or assignee returns an empty result.
@@ -1065,8 +1084,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.retrieve_statistics_response import CasesRetrieveStatisticsResponse
+
         return cast(
-            "CasesRetrieveStatisticsResponse",
+            "_types.CasesRetrieveStatisticsResponse",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/statistics/",
@@ -1109,7 +1130,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseBulkUpdateResult:
+    ) -> _types.CaseBulkUpdateResult:
         """Bulk update case status.
 
         Apply the same status transition to several cases in one call: OPEN reopens, AWAITING_USER requests info, RESOLVED resolves (resolution required). Each case is evaluated independently; gate failures (incomplete checklist, missing required note) are reported per case without aborting the batch.
@@ -1127,8 +1148,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_bulk_update_result import CaseBulkUpdateResult
+
         return cast(
-            "CaseBulkUpdateResult",
+            "_types.CaseBulkUpdateResult",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/bulk/status/",
@@ -1161,7 +1184,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseBulkUpdateResult:
+    ) -> _types.CaseBulkUpdateResult:
         """Bulk assign cases.
 
         Assign (or unassign, with assignee_user_id: null) several cases at once. All cases must share the same blueprint; mismatches are reported per case without aborting the batch.
@@ -1179,8 +1202,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_bulk_update_result import CaseBulkUpdateResult
+
         return cast(
-            "CaseBulkUpdateResult",
+            "_types.CaseBulkUpdateResult",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/bulk/assign/",
@@ -1210,7 +1235,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseActionCaseActionReceiptPage:
+    ) -> _types.CaseActionCaseActionReceiptPage:
         """List subject-action receipts, newest first, with at most 20 results per page. Use next_offset for the next page. Input note text is not exposed in the history.
 
         ``GET /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/action-receipts/``
@@ -1223,8 +1248,12 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_action_case_action_receipt_page import (
+            CaseActionCaseActionReceiptPage,
+        )
+
         return cast(
-            "CaseActionCaseActionReceiptPage",
+            "_types.CaseActionCaseActionReceiptPage",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/action-receipts/",
@@ -1250,7 +1279,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseActionCaseActionReceipt:
+    ) -> _types.CaseActionCaseActionReceipt:
         """Retry only this failed subject action using its saved inputs. Current write permission is checked. Applied actions return their receipt without executing again. Case closure is independent.
 
         ``POST /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/action-receipts/{receipt_uuid}/retry/``
@@ -1264,8 +1293,12 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_action_case_action_receipt import (
+            CaseActionCaseActionReceipt,
+        )
+
         return cast(
-            "CaseActionCaseActionReceipt",
+            "_types.CaseActionCaseActionReceipt",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/action-receipts/{receipt_uuid}/retry/",
@@ -1292,7 +1325,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDuplicateCaseDuplicatePage:
+    ) -> _types.CaseDuplicateCaseDuplicatePage:
         """Review existing cases for a subject or owned source record before manual case creation. Both open and resolved investigations are returned. Each page contains at most 20 cases; use next_offset to request another page.
 
         ``POST /v3/organization/{organization_id}/application/{application_id}/cases/duplicates/``
@@ -1307,8 +1340,12 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_duplicate_case_duplicate_page import (
+            CaseDuplicateCaseDuplicatePage,
+        )
+
         return cast(
-            "CaseDuplicateCaseDuplicatePage",
+            "_types.CaseDuplicateCaseDuplicatePage",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/duplicates/",
@@ -1331,7 +1368,7 @@ class Cases(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasesListReviewersResponse:
+    ) -> _types.CasesListReviewersResponse:
         """List eligible case reviewers.
 
         Requires `list:cases` for the requested application.
@@ -1344,8 +1381,10 @@ class Cases(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.list_reviewers_response import CasesListReviewersResponse
+
         return cast(
-            "CasesListReviewersResponse",
+            "_types.CasesListReviewersResponse",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/reviewers/",
@@ -1450,7 +1489,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[CaseListItem]:
+    ) -> AsyncPaginator[_types.CaseListItem]:
         """List cases.
 
         List cases for the application, newest first. Supports filtering, search, and sorting; see query parameters. Paginated with `limit`/`offset`.
@@ -1478,8 +1517,11 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.list_response import CasesListResponse
+        from didit.types.components.case_list_item import CaseListItem
+
         return cast(
-            "AsyncPaginator[CaseListItem]",
+            "AsyncPaginator[_types.CaseListItem]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/",
@@ -1530,7 +1572,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Create case.
 
         Create a case anchored to exactly one subject (a user or a business), directly or by deriving the subject from an attached session/transaction link. Source is always `MANUAL` for API-created cases. Network links require write:cases plus read:networks, Networks access and investigation access for the network scope. The network must be visible and contain the case subject. Manually adding links to network-generated cases is not allowed. An explicit subject is required whenever links includes a network. Every linked session, business session and transaction must belong to this application and not be deleted, whether or not review_duplicates is set; otherwise the request answers 404 and no case is created.
@@ -1555,8 +1597,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/",
@@ -1592,7 +1636,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Get case.
 
         Retrieve a case with its subject, blueprint, notes, events, links, and checklist.
@@ -1606,8 +1650,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/",
@@ -1679,7 +1725,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Update case.
 
         Update the case's title, priority, due date, tags, or owning review team. Send only the fields you want to change; fields you omit keep their value. `tags` replaces the whole tag list. `team` takes the uuid of an active review team of this application (list them with `GET .../cases/teams/`), or null to clear the team. Requires a full-access API key, or `write:cases` for a console member: a key with restricted access gets 403. Logs PRIORITY_CHANGED, DUE_DATE_CHANGED, TAG_ADDED, TAG_REMOVED and TEAM_CHANGED events as applicable; a title change is saved without a timeline event. Returns the updated case.
@@ -1699,8 +1745,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             await self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/",
@@ -1735,7 +1783,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Assign or unassign case.
 
         Assign the case to a user, or unassign it by sending assignee_user_id: null. assignee_email/assignee_name auto-provision a User row when the assignee does not exist yet.
@@ -1753,8 +1801,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/assign/",
@@ -1794,7 +1844,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Resolve case.
 
         Resolve the case with one of five resolutions: FALSE_POSITIVE (no concern found), VALID_THREAT (concern confirmed), INCONCLUSIVE, REQUIREMENTS_NOT_MET or REQUIREMENTS_SATISFIED. Blocked with 400 if the blueprint's checklist is not optional and items remain incomplete, or if the blueprint requires a resolution note and none is given. When the case's blueprint has a four-eyes checker step (four_eyes_checker_blueprint), the resolution is staged (case.pending_resolution) and the case moves to the checker blueprint instead of resolving immediately; a different officer must call approve or reject-approval. Submit a four-eyes resolution as a console member: a resolution an API key submits has no recorded maker, so approve and reject-approval return 403 for every caller. On a four-eyes blueprint you can name the member who must approve with `checker`: then only that member can approve or reject the resolution, and the response's `checker` names them. Without `checker`, the resolution waits on the checker blueprint's queue. Sending `checker` for a blueprint without a checker step returns 400.
@@ -1812,8 +1862,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/resolve/",
@@ -1839,7 +1891,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Reopen case.
 
         Move an awaiting-user or resolved case back to open, clearing resolution, resolution_notes, resolved_at, and resolved_by_email.
@@ -1854,8 +1906,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/reopen/",
@@ -1880,7 +1934,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Request info (awaiting user).
 
         Move an open case to awaiting_user while more information is collected from the verified user. Fails with 400 if a resolution is currently pending 4-eyes approval.
@@ -1895,8 +1949,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/request-info/",
@@ -1921,7 +1977,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Escalate case.
 
         Move the case to its blueprint's configured escalation_blueprint. Requires the current blueprint to have escalation_enabled and an escalation_blueprint set, otherwise 400.
@@ -1936,8 +1992,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/escalate/",
@@ -1963,7 +2021,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Transfer case.
 
         Move the case to a different, active blueprint of the same application. Requires the current blueprint to have transfer_enabled, otherwise 400.
@@ -1979,8 +2037,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/transfer/",
@@ -2006,7 +2066,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Approve staged resolution (4-eyes).
 
         Apply a resolution staged by resolve on a four-eyes blueprint. Only a different signed-in person can approve: the officer who submitted the resolution gets 403, and an API key or MCP token acting as the application always gets 403 with code `human_approver_required`, leaving the case unchanged. When the resolution names a checker (the case's `checker`), only that member can approve it. A successful approval records the approver's email and name on the case's APPROVAL_GRANTED event.
@@ -2023,8 +2083,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/approve/",
@@ -2050,7 +2112,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDetail:
+    ) -> _types.CaseDetail:
         """Reject staged resolution (4-eyes).
 
         Reject a resolution staged by resolve and return the case to its maker blueprint. The caller must be a different officer than the one who submitted it, otherwise 403. When the resolution names a checker (the case's `checker`), only that member can reject it: any other caller, including an API key, gets 403.
@@ -2066,8 +2128,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_detail import CaseDetail
+
         return cast(
-            "CaseDetail",
+            "_types.CaseDetail",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/reject-approval/",
@@ -2099,7 +2163,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseActionCaseEntityActionResult:
+    ) -> _types.CaseActionCaseEntityActionResult:
         """Apply one explicit action to the case subject. Supply a unique client_reference to obtain an action receipt and make retries idempotent. Reusing that reference with a different payload returns 409. With a reference, inspect receipt.status even when HTTP status is 200: FAILED means no action was applied. Repeating a failed request does not execute it again unless retry is true. Omitting client_reference preserves the legacy response.
 
         ``POST /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/entity-actions/``
@@ -2118,8 +2182,12 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_action_case_entity_action_result import (
+            CaseActionCaseEntityActionResult,
+        )
+
         return cast(
-            "CaseActionCaseEntityActionResult",
+            "_types.CaseActionCaseEntityActionResult",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/entity-actions/",
@@ -2151,7 +2219,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasesPrintResponse:
+    ) -> _types.CasesPrintResponse:
         """Print case (PDF).
 
         Render the full case (summary, subject, checklist state, notes, attached sessions/transactions, events, FIU report list) as a PDF and return a presigned download URL.
@@ -2165,8 +2233,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.print_response import CasesPrintResponse
+
         return cast(
-            "CasesPrintResponse",
+            "_types.CasesPrintResponse",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/print/",
@@ -2191,7 +2261,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[CaseEvent]:
+    ) -> AsyncPaginator[_types.CaseEvent]:
         """List case events.
 
         Read-only audit timeline of the case (created, status changes, assignment, resolution, escalation, transfers, tag/priority/due-date changes, entity actions, and more).
@@ -2207,8 +2277,11 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.list_events_response import CasesListEventsResponse
+        from didit.types.components.case_event import CaseEvent
+
         return cast(
-            "AsyncPaginator[CaseEvent]",
+            "AsyncPaginator[_types.CaseEvent]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/events/",
@@ -2233,7 +2306,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> builtins.list[AMLScreening]:
+    ) -> builtins.list[_types.AMLScreening]:
         """List case AML hits.
 
         List AML screening hits for the case's subject. Same shape as the hits returned by POST /v3/aml/.
@@ -2247,8 +2320,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.aml_screening import AMLScreening
+
         return cast(
-            "builtins.list[AMLScreening]",
+            "builtins.list[_types.AMLScreening]",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/aml/",
@@ -2279,7 +2354,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasesRetrieveStatisticsResponse:
+    ) -> _types.CasesRetrieveStatisticsResponse:
         """Case analytics.
 
         Aggregate case analytics for the date range (defaults to the last 30 days; max 731 days). Charts, tables, totals, assignment events, and current queue counts use the same application-scoped filters. Filters use current case values. Dates apply to each metric event, so older cases assigned or resolved during the period remain included. Queue depth is independent of the date range. Invalid filters return 400; an unknown blueprint or assignee returns an empty result.
@@ -2299,8 +2374,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.retrieve_statistics_response import CasesRetrieveStatisticsResponse
+
         return cast(
-            "CasesRetrieveStatisticsResponse",
+            "_types.CasesRetrieveStatisticsResponse",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/statistics/",
@@ -2343,7 +2420,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseBulkUpdateResult:
+    ) -> _types.CaseBulkUpdateResult:
         """Bulk update case status.
 
         Apply the same status transition to several cases in one call: OPEN reopens, AWAITING_USER requests info, RESOLVED resolves (resolution required). Each case is evaluated independently; gate failures (incomplete checklist, missing required note) are reported per case without aborting the batch.
@@ -2361,8 +2438,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_bulk_update_result import CaseBulkUpdateResult
+
         return cast(
-            "CaseBulkUpdateResult",
+            "_types.CaseBulkUpdateResult",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/bulk/status/",
@@ -2395,7 +2474,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseBulkUpdateResult:
+    ) -> _types.CaseBulkUpdateResult:
         """Bulk assign cases.
 
         Assign (or unassign, with assignee_user_id: null) several cases at once. All cases must share the same blueprint; mismatches are reported per case without aborting the batch.
@@ -2413,8 +2492,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_bulk_update_result import CaseBulkUpdateResult
+
         return cast(
-            "CaseBulkUpdateResult",
+            "_types.CaseBulkUpdateResult",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/bulk/assign/",
@@ -2444,7 +2525,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseActionCaseActionReceiptPage:
+    ) -> _types.CaseActionCaseActionReceiptPage:
         """List subject-action receipts, newest first, with at most 20 results per page. Use next_offset for the next page. Input note text is not exposed in the history.
 
         ``GET /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/action-receipts/``
@@ -2457,8 +2538,12 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_action_case_action_receipt_page import (
+            CaseActionCaseActionReceiptPage,
+        )
+
         return cast(
-            "CaseActionCaseActionReceiptPage",
+            "_types.CaseActionCaseActionReceiptPage",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/action-receipts/",
@@ -2484,7 +2569,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseActionCaseActionReceipt:
+    ) -> _types.CaseActionCaseActionReceipt:
         """Retry only this failed subject action using its saved inputs. Current write permission is checked. Applied actions return their receipt without executing again. Case closure is independent.
 
         ``POST /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/action-receipts/{receipt_uuid}/retry/``
@@ -2498,8 +2583,12 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_action_case_action_receipt import (
+            CaseActionCaseActionReceipt,
+        )
+
         return cast(
-            "CaseActionCaseActionReceipt",
+            "_types.CaseActionCaseActionReceipt",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/action-receipts/{receipt_uuid}/retry/",
@@ -2526,7 +2615,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseDuplicateCaseDuplicatePage:
+    ) -> _types.CaseDuplicateCaseDuplicatePage:
         """Review existing cases for a subject or owned source record before manual case creation. Both open and resolved investigations are returned. Each page contains at most 20 cases; use next_offset to request another page.
 
         ``POST /v3/organization/{organization_id}/application/{application_id}/cases/duplicates/``
@@ -2541,8 +2630,12 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_duplicate_case_duplicate_page import (
+            CaseDuplicateCaseDuplicatePage,
+        )
+
         return cast(
-            "CaseDuplicateCaseDuplicatePage",
+            "_types.CaseDuplicateCaseDuplicatePage",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/duplicates/",
@@ -2565,7 +2658,7 @@ class AsyncCases(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasesListReviewersResponse:
+    ) -> _types.CasesListReviewersResponse:
         """List eligible case reviewers.
 
         Requires `list:cases` for the requested application.
@@ -2578,8 +2671,10 @@ class AsyncCases(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.list_reviewers_response import CasesListReviewersResponse
+
         return cast(
-            "CasesListReviewersResponse",
+            "_types.CasesListReviewersResponse",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/reviewers/",

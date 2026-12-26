@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,9 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.compliance_list import ComplianceList
-from didit.types.lists.list_response import ListsListResponse
-from didit.types.lists.update_response import ListsUpdateResponse
 
 if TYPE_CHECKING:
     from didit.resources.lists.entries import (
@@ -92,7 +90,7 @@ class Lists(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[ComplianceList]:
+    ) -> SyncPage[_types.ComplianceList]:
         """List lists.
 
         Returns the application's lists, newest first: the system lists Didit provisions (one blocklist per entry type, the **High Risk Countries** custom list, and any system allowlist) and the allowlists and custom lists you created. Filter with `list_type` and `entry_type`; deleted lists never appear. Results are paginated with `limit` and `offset`. A scoped API key needs `workflows: read`. See [Lists](https://docs.didit.me/management-api/lists/overview) for what each list type does.
@@ -110,8 +108,11 @@ class Lists(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.compliance_list import ComplianceList
+        from didit.types.lists.list_response import ListsListResponse
+
         return cast(
-            "SyncPage[ComplianceList]",
+            "SyncPage[_types.ComplianceList]",
             self._client.request_page(
                 "get",
                 "/v3/lists/",
@@ -158,7 +159,7 @@ class Lists(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ComplianceList:
+    ) -> _types.ComplianceList:
         """Create a list.
 
         Creates an allowlist or a custom list in the application the API key belongs to. Blocklists cannot be created: Didit provisions one system blocklist per entry type, and you add to it with [Create a list entry](https://docs.didit.me/management-api/lists/create-entry). `entry_type` cannot change after creation and decides how entry values are validated and matched. Allowlist entries mark matching items as trusted (for example, a face allowlist skips the duplicated-face action) and never override a blocklist match; reference any list from a workflow or transaction rule condition with `value_type: "list"`. A scoped API key needs `workflows: write`.
@@ -176,8 +177,10 @@ class Lists(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.compliance_list import ComplianceList
+
         return cast(
-            "ComplianceList",
+            "_types.ComplianceList",
             self._client.request(
                 "post",
                 "/v3/lists/",
@@ -205,7 +208,7 @@ class Lists(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ComplianceList:
+    ) -> _types.ComplianceList:
         """Get a list.
 
         Returns one list of the application with its entry count and when its newest entry was added. A list of another application, or one that was deleted, returns `404`. This returns the list only: read its values with [List list entries](https://docs.didit.me/management-api/lists/list-entries). A scoped API key needs `workflows: read`.
@@ -219,8 +222,10 @@ class Lists(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.compliance_list import ComplianceList
+
         return cast(
-            "ComplianceList",
+            "_types.ComplianceList",
             self._client.request(
                 "get",
                 "/v3/lists/{list_uuid}/",
@@ -285,7 +290,7 @@ class Lists(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ListsUpdateResponse:
+    ) -> _types.ListsUpdateResponse:
         """Update a list.
 
         Renames a list or changes its description. Only `name` and `description` are read; any other field is ignored, so `list_type` and `entry_type` keep the values they were created with. System lists cannot be modified and return `400`. The response contains only `name` and `description`: call [Get a list](https://docs.didit.me/management-api/lists/get) for the full list. A scoped API key needs `workflows: write`.
@@ -302,8 +307,10 @@ class Lists(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.lists.update_response import ListsUpdateResponse
+
         return cast(
-            "ListsUpdateResponse",
+            "_types.ListsUpdateResponse",
             self._client.request(
                 "patch",
                 "/v3/lists/{list_uuid}/",
@@ -371,7 +378,7 @@ class AsyncLists(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[ComplianceList]:
+    ) -> AsyncPaginator[_types.ComplianceList]:
         """List lists.
 
         Returns the application's lists, newest first: the system lists Didit provisions (one blocklist per entry type, the **High Risk Countries** custom list, and any system allowlist) and the allowlists and custom lists you created. Filter with `list_type` and `entry_type`; deleted lists never appear. Results are paginated with `limit` and `offset`. A scoped API key needs `workflows: read`. See [Lists](https://docs.didit.me/management-api/lists/overview) for what each list type does.
@@ -389,8 +396,11 @@ class AsyncLists(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.compliance_list import ComplianceList
+        from didit.types.lists.list_response import ListsListResponse
+
         return cast(
-            "AsyncPaginator[ComplianceList]",
+            "AsyncPaginator[_types.ComplianceList]",
             self._client.request_page(
                 "get",
                 "/v3/lists/",
@@ -437,7 +447,7 @@ class AsyncLists(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ComplianceList:
+    ) -> _types.ComplianceList:
         """Create a list.
 
         Creates an allowlist or a custom list in the application the API key belongs to. Blocklists cannot be created: Didit provisions one system blocklist per entry type, and you add to it with [Create a list entry](https://docs.didit.me/management-api/lists/create-entry). `entry_type` cannot change after creation and decides how entry values are validated and matched. Allowlist entries mark matching items as trusted (for example, a face allowlist skips the duplicated-face action) and never override a blocklist match; reference any list from a workflow or transaction rule condition with `value_type: "list"`. A scoped API key needs `workflows: write`.
@@ -455,8 +465,10 @@ class AsyncLists(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.compliance_list import ComplianceList
+
         return cast(
-            "ComplianceList",
+            "_types.ComplianceList",
             await self._client.request(
                 "post",
                 "/v3/lists/",
@@ -484,7 +496,7 @@ class AsyncLists(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ComplianceList:
+    ) -> _types.ComplianceList:
         """Get a list.
 
         Returns one list of the application with its entry count and when its newest entry was added. A list of another application, or one that was deleted, returns `404`. This returns the list only: read its values with [List list entries](https://docs.didit.me/management-api/lists/list-entries). A scoped API key needs `workflows: read`.
@@ -498,8 +510,10 @@ class AsyncLists(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.compliance_list import ComplianceList
+
         return cast(
-            "ComplianceList",
+            "_types.ComplianceList",
             await self._client.request(
                 "get",
                 "/v3/lists/{list_uuid}/",
@@ -564,7 +578,7 @@ class AsyncLists(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ListsUpdateResponse:
+    ) -> _types.ListsUpdateResponse:
         """Update a list.
 
         Renames a list or changes its description. Only `name` and `description` are read; any other field is ignored, so `list_type` and `entry_type` keep the values they were created with. System lists cannot be modified and return `400`. The response contains only `name` and `description`: call [Get a list](https://docs.didit.me/management-api/lists/get) for the full list. A scoped API key needs `workflows: write`.
@@ -581,8 +595,10 @@ class AsyncLists(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.lists.update_response import ListsUpdateResponse
+
         return cast(
-            "ListsUpdateResponse",
+            "_types.ListsUpdateResponse",
             await self._client.request(
                 "patch",
                 "/v3/lists/{list_uuid}/",

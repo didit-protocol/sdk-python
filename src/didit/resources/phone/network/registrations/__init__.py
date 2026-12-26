@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,11 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.phone_network_registration import PhoneNetworkRegistration
-from didit.types.components.phone_network_registration_summary import (
-    PhoneNetworkRegistrationSummary,
-)
-from didit.types.components.phone_network_registrations_page import PhoneNetworkRegistrationsPage
 
 if TYPE_CHECKING:
     from didit.resources.phone.network.registrations.test_numbers import (
@@ -86,7 +82,7 @@ class PhoneNetworkRegistrations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[PhoneNetworkRegistrationSummary]:
+    ) -> SyncPage[_types.PhoneNetworkRegistrationSummary]:
         """List your network feature registrations.
 
         List your network feature registrations, newest first, with each one's feature, country, use case and status. `feature`, `country` and `status` narrow the list, and `format: csv` exports every row that matches the filters instead of a page. Read one in full with `GET /v3/phone/network/registrations/{registration_id}/`.
@@ -111,8 +107,15 @@ class PhoneNetworkRegistrations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_network_registration_summary import (
+            PhoneNetworkRegistrationSummary,
+        )
+        from didit.types.components.phone_network_registrations_page import (
+            PhoneNetworkRegistrationsPage,
+        )
+
         return cast(
-            "SyncPage[PhoneNetworkRegistrationSummary]",
+            "SyncPage[_types.PhoneNetworkRegistrationSummary]",
             self._client.request_page(
                 "get",
                 "/v3/phone/network/registrations/",
@@ -150,7 +153,7 @@ class PhoneNetworkRegistrations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneNetworkRegistration:
+    ) -> _types.PhoneNetworkRegistration:
         """Ask the networks to approve a network feature.
 
         Ask the mobile networks to approve a network feature for one country, so your application can use it for production traffic there: `feature` (`silent_verification`, `sim_swap` or `number_verification`), `country`, `use_case`, `company_name` and the `website` where the flow runs, plus optionally the `networks` to ask, a `purpose` shown to them and your expected `monthly_volume`.
@@ -182,8 +185,10 @@ class PhoneNetworkRegistrations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_network_registration import PhoneNetworkRegistration
+
         return cast(
-            "PhoneNetworkRegistration",
+            "_types.PhoneNetworkRegistration",
             self._client.request(
                 "post",
                 "/v3/phone/network/registrations/",
@@ -215,7 +220,7 @@ class PhoneNetworkRegistrations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneNetworkRegistration:
+    ) -> _types.PhoneNetworkRegistration:
         """Track a feature approval, network by network.
 
         Track one feature approval, network by network: the feature, country and use case you submitted, the overall `status`, each mobile network's decision (`status`, `decided_at` and, when it rejected the request, `reason`), `live_at` once the feature is live for you in the country, and the `test_numbers` that answer it while `test_access` is `on`.
@@ -233,8 +238,10 @@ class PhoneNetworkRegistrations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_network_registration import PhoneNetworkRegistration
+
         return cast(
-            "PhoneNetworkRegistration",
+            "_types.PhoneNetworkRegistration",
             self._client.request(
                 "get",
                 "/v3/phone/network/registrations/{registration_id}/",
@@ -292,7 +299,7 @@ class AsyncPhoneNetworkRegistrations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[PhoneNetworkRegistrationSummary]:
+    ) -> AsyncPaginator[_types.PhoneNetworkRegistrationSummary]:
         """List your network feature registrations.
 
         List your network feature registrations, newest first, with each one's feature, country, use case and status. `feature`, `country` and `status` narrow the list, and `format: csv` exports every row that matches the filters instead of a page. Read one in full with `GET /v3/phone/network/registrations/{registration_id}/`.
@@ -317,8 +324,15 @@ class AsyncPhoneNetworkRegistrations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_network_registration_summary import (
+            PhoneNetworkRegistrationSummary,
+        )
+        from didit.types.components.phone_network_registrations_page import (
+            PhoneNetworkRegistrationsPage,
+        )
+
         return cast(
-            "AsyncPaginator[PhoneNetworkRegistrationSummary]",
+            "AsyncPaginator[_types.PhoneNetworkRegistrationSummary]",
             self._client.request_page(
                 "get",
                 "/v3/phone/network/registrations/",
@@ -356,7 +370,7 @@ class AsyncPhoneNetworkRegistrations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneNetworkRegistration:
+    ) -> _types.PhoneNetworkRegistration:
         """Ask the networks to approve a network feature.
 
         Ask the mobile networks to approve a network feature for one country, so your application can use it for production traffic there: `feature` (`silent_verification`, `sim_swap` or `number_verification`), `country`, `use_case`, `company_name` and the `website` where the flow runs, plus optionally the `networks` to ask, a `purpose` shown to them and your expected `monthly_volume`.
@@ -388,8 +402,10 @@ class AsyncPhoneNetworkRegistrations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_network_registration import PhoneNetworkRegistration
+
         return cast(
-            "PhoneNetworkRegistration",
+            "_types.PhoneNetworkRegistration",
             await self._client.request(
                 "post",
                 "/v3/phone/network/registrations/",
@@ -421,7 +437,7 @@ class AsyncPhoneNetworkRegistrations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneNetworkRegistration:
+    ) -> _types.PhoneNetworkRegistration:
         """Track a feature approval, network by network.
 
         Track one feature approval, network by network: the feature, country and use case you submitted, the overall `status`, each mobile network's decision (`status`, `decided_at` and, when it rejected the request, `reason`), `live_at` once the feature is live for you in the country, and the `test_numbers` that answer it while `test_access` is `on`.
@@ -439,8 +455,10 @@ class AsyncPhoneNetworkRegistrations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_network_registration import PhoneNetworkRegistration
+
         return cast(
-            "PhoneNetworkRegistration",
+            "_types.PhoneNetworkRegistration",
             await self._client.request(
                 "get",
                 "/v3/phone/network/registrations/{registration_id}/",

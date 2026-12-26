@@ -8,6 +8,7 @@ from typing import Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,9 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.phone.line_type_overrides.create_response import (
-    PhoneLineTypeOverridesCreateResponse,
-)
 
 __all__ = [
     "PhoneLineTypeOverrides",
@@ -60,7 +58,7 @@ class PhoneLineTypeOverrides(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneLineTypeOverridesCreateResponse:
+    ) -> _types.PhoneLineTypeOverridesCreateResponse:
         """Correct the line type of a number.
 
         Correct the line type of a number for your future lookups: later lookups of that number report the corrected type (`mobile`, `landline`, `fixed_voip`, `non_fixed_voip`, `toll_free`, `premium` or `pager`) instead of the one the network gives, A second correction for the same number replaces the first and answers `201` too.
@@ -79,8 +77,12 @@ class PhoneLineTypeOverrides(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.phone.line_type_overrides.create_response import (
+            PhoneLineTypeOverridesCreateResponse,
+        )
+
         return cast(
-            "PhoneLineTypeOverridesCreateResponse",
+            "_types.PhoneLineTypeOverridesCreateResponse",
             self._client.request(
                 "post",
                 "/v3/phone/line-type-overrides/",
@@ -168,7 +170,7 @@ class AsyncPhoneLineTypeOverrides(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneLineTypeOverridesCreateResponse:
+    ) -> _types.PhoneLineTypeOverridesCreateResponse:
         """Correct the line type of a number.
 
         Correct the line type of a number for your future lookups: later lookups of that number report the corrected type (`mobile`, `landline`, `fixed_voip`, `non_fixed_voip`, `toll_free`, `premium` or `pager`) instead of the one the network gives, A second correction for the same number replaces the first and answers `201` too.
@@ -187,8 +189,12 @@ class AsyncPhoneLineTypeOverrides(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.phone.line_type_overrides.create_response import (
+            PhoneLineTypeOverridesCreateResponse,
+        )
+
         return cast(
-            "PhoneLineTypeOverridesCreateResponse",
+            "_types.PhoneLineTypeOverridesCreateResponse",
             await self._client.request(
                 "post",
                 "/v3/phone/line-type-overrides/",

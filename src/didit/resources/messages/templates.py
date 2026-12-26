@@ -8,6 +8,7 @@ from typing import Literal, Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,9 +18,7 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.message_template import MessageTemplate
 from didit.types.components.message_template_content_input import MessageTemplateContentInput
-from didit.types.components.message_template_list import MessageTemplateList
 
 __all__ = [
     "MessagesTemplates",
@@ -61,7 +60,7 @@ class MessagesTemplates(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[MessageTemplate]:
+    ) -> SyncPage[_types.MessageTemplate]:
         """List message templates.
 
         The templates you created through the API, newest first, each with its texts and the state of WhatsApp's review of its WhatsApp texts.
@@ -83,8 +82,11 @@ class MessagesTemplates(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_template import MessageTemplate
+        from didit.types.components.message_template_list import MessageTemplateList
+
         return cast(
-            "SyncPage[MessageTemplate]",
+            "SyncPage[_types.MessageTemplate]",
             self._client.request_page(
                 "get",
                 "/v3/messages/templates/",
@@ -117,7 +119,7 @@ class MessagesTemplates(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageTemplate:
+    ) -> _types.MessageTemplate:
         """Create a message template.
 
         One message, written once, with a text per channel (SMS, WhatsApp, email) and language. Name your own `{{variables}}` (letters, digits and `_`) and give an example of each in `variable_examples`: WhatsApp reviews each WhatsApp text with them, so a WhatsApp text cannot be sent until it is approved (see `whatsapp.status`). Send a message from the template with `template_id` and `variables` on `POST /v3/messages/`.
@@ -139,8 +141,10 @@ class MessagesTemplates(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_template import MessageTemplate
+
         return cast(
-            "MessageTemplate",
+            "_types.MessageTemplate",
             self._client.request(
                 "post",
                 "/v3/messages/templates/",
@@ -168,7 +172,7 @@ class MessagesTemplates(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageTemplate:
+    ) -> _types.MessageTemplate:
         """Retrieve a message template.
 
         One template with its texts and the state of WhatsApp's review of each WhatsApp text.
@@ -184,8 +188,10 @@ class MessagesTemplates(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_template import MessageTemplate
+
         return cast(
-            "MessageTemplate",
+            "_types.MessageTemplate",
             self._client.request(
                 "get",
                 "/v3/messages/templates/{template_id}/",
@@ -254,7 +260,7 @@ class MessagesTemplates(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageTemplate:
+    ) -> _types.MessageTemplate:
         """Update a message template.
 
         Change the name, the description, the examples or the texts. The texts you send replace all of the template's texts. A change makes a new version and WhatsApp reviews the new WhatsApp texts again: until they are approved a message cannot go out on WhatsApp from this template. Messages already accepted keep the text they were accepted with, a scheduled WhatsApp message included.
@@ -275,8 +281,10 @@ class MessagesTemplates(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_template import MessageTemplate
+
         return cast(
-            "MessageTemplate",
+            "_types.MessageTemplate",
             self._client.request(
                 "patch",
                 "/v3/messages/templates/{template_id}/",
@@ -328,7 +336,7 @@ class AsyncMessagesTemplates(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[MessageTemplate]:
+    ) -> AsyncPaginator[_types.MessageTemplate]:
         """List message templates.
 
         The templates you created through the API, newest first, each with its texts and the state of WhatsApp's review of its WhatsApp texts.
@@ -350,8 +358,11 @@ class AsyncMessagesTemplates(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_template import MessageTemplate
+        from didit.types.components.message_template_list import MessageTemplateList
+
         return cast(
-            "AsyncPaginator[MessageTemplate]",
+            "AsyncPaginator[_types.MessageTemplate]",
             self._client.request_page(
                 "get",
                 "/v3/messages/templates/",
@@ -384,7 +395,7 @@ class AsyncMessagesTemplates(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageTemplate:
+    ) -> _types.MessageTemplate:
         """Create a message template.
 
         One message, written once, with a text per channel (SMS, WhatsApp, email) and language. Name your own `{{variables}}` (letters, digits and `_`) and give an example of each in `variable_examples`: WhatsApp reviews each WhatsApp text with them, so a WhatsApp text cannot be sent until it is approved (see `whatsapp.status`). Send a message from the template with `template_id` and `variables` on `POST /v3/messages/`.
@@ -406,8 +417,10 @@ class AsyncMessagesTemplates(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_template import MessageTemplate
+
         return cast(
-            "MessageTemplate",
+            "_types.MessageTemplate",
             await self._client.request(
                 "post",
                 "/v3/messages/templates/",
@@ -435,7 +448,7 @@ class AsyncMessagesTemplates(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageTemplate:
+    ) -> _types.MessageTemplate:
         """Retrieve a message template.
 
         One template with its texts and the state of WhatsApp's review of each WhatsApp text.
@@ -451,8 +464,10 @@ class AsyncMessagesTemplates(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_template import MessageTemplate
+
         return cast(
-            "MessageTemplate",
+            "_types.MessageTemplate",
             await self._client.request(
                 "get",
                 "/v3/messages/templates/{template_id}/",
@@ -521,7 +536,7 @@ class AsyncMessagesTemplates(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageTemplate:
+    ) -> _types.MessageTemplate:
         """Update a message template.
 
         Change the name, the description, the examples or the texts. The texts you send replace all of the template's texts. A change makes a new version and WhatsApp reviews the new WhatsApp texts again: until they are approved a message cannot go out on WhatsApp from this template. Messages already accepted keep the text they were accepted with, a scheduled WhatsApp message included.
@@ -542,8 +557,10 @@ class AsyncMessagesTemplates(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_template import MessageTemplate
+
         return cast(
-            "MessageTemplate",
+            "_types.MessageTemplate",
             await self._client.request(
                 "patch",
                 "/v3/messages/templates/{template_id}/",

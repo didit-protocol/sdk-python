@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,8 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.network_note import NetworkNote
-from didit.types.networks.notes.list_response import NetworksNotesListResponse
 
 __all__ = [
     "NetworksNotes",
@@ -99,7 +98,7 @@ class NetworksNotes(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[NetworkNote]:
+    ) -> SyncPage[_types.NetworkNote]:
         """List private network notes.
 
         Console users with read:networks can read notes on a network visible to the application. Notes stay within the organization and are not contributed to shared intelligence. Newest notes appear first.
@@ -115,8 +114,11 @@ class NetworksNotes(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_note import NetworkNote
+        from didit.types.networks.notes.list_response import NetworksNotesListResponse
+
         return cast(
-            "SyncPage[NetworkNote]",
+            "SyncPage[_types.NetworkNote]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/notes/",
@@ -144,7 +146,7 @@ class NetworksNotes(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworkNote:
+    ) -> _types.NetworkNote:
         """Add a private network note.
 
         Requires a console user with write:networks. The author is assigned from the authenticated user. Supply a new random UUID client_reference for each note; retry the same body and reference after an uncertain response to avoid duplicates. Reusing a reference for another body, author or network returns 409. Notes follow the surviving investigation when networks merge.
@@ -161,8 +163,10 @@ class NetworksNotes(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_note import NetworkNote
+
         return cast(
-            "NetworkNote",
+            "_types.NetworkNote",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/notes/",
@@ -249,7 +253,7 @@ class AsyncNetworksNotes(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[NetworkNote]:
+    ) -> AsyncPaginator[_types.NetworkNote]:
         """List private network notes.
 
         Console users with read:networks can read notes on a network visible to the application. Notes stay within the organization and are not contributed to shared intelligence. Newest notes appear first.
@@ -265,8 +269,11 @@ class AsyncNetworksNotes(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_note import NetworkNote
+        from didit.types.networks.notes.list_response import NetworksNotesListResponse
+
         return cast(
-            "AsyncPaginator[NetworkNote]",
+            "AsyncPaginator[_types.NetworkNote]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/notes/",
@@ -294,7 +301,7 @@ class AsyncNetworksNotes(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> NetworkNote:
+    ) -> _types.NetworkNote:
         """Add a private network note.
 
         Requires a console user with write:networks. The author is assigned from the authenticated user. Supply a new random UUID client_reference for each note; retry the same body and reference after an uncertain response to avoid duplicates. Reusing a reference for another body, author or network returns 409. Notes follow the surviving investigation when networks merge.
@@ -311,8 +318,10 @@ class AsyncNetworksNotes(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.network_note import NetworkNote
+
         return cast(
-            "NetworkNote",
+            "_types.NetworkNote",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/networks/{network_uuid}/notes/",
