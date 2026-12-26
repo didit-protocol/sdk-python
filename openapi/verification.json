@@ -17351,7 +17351,7 @@
                     "properties": {
                       "ip": {
                         "type": "string",
-                        "description": "IP address of the end user's device. IPv4 or IPv6.",
+                        "description": "Optional. You can send the IP address of your user's device if your own legal basis allows it. It helps detect automated abuse. IPv4 or IPv6.",
                         "example": "192.0.2.1"
                       },
                       "device_id": {
