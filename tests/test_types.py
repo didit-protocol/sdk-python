@@ -40,6 +40,16 @@ def test_every_generated_module_imports() -> None:
             importlib.import_module(info.name)
 
 
+def test_old_and_new_import_paths_give_the_same_type() -> None:
+    from didit import types as didit_types
+    from didit.types.cases.links.create_params import CasesLinksCreateParams as via_operation
+    from didit.types.components.cases_links_create_params import (
+        CasesLinksCreateParams as via_component,
+    )
+
+    assert via_operation is via_component is didit_types.CasesLinksCreateParams
+
+
 def test_import_is_light() -> None:
     code = (
         "import sys, didit; "

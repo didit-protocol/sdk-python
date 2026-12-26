@@ -94,6 +94,8 @@ jobs:
         # Fails when src/didit/types, src/didit/resources or tests/generated differ from
         # what codegen/ produces from openapi/. Fix: uv run python codegen/generate.py
         run: uv run python codegen/generate.py --check
+      - name: Code generator tests
+        run: uv run pytest codegen/tests
 
   test:
     name: Test (Python ${{ matrix.python-version }}, ${{ matrix.os }})
@@ -128,12 +130,12 @@ jobs:
         run: uv sync --frozen
       - name: pytest
         if: ${{ !matrix.coverage }}
-        run: uv run pytest -m "not live"
+        run: uv run pytest tests -m "not live"
       - name: pytest with the core coverage gate (90 %)
         if: ${{ matrix.coverage }}
         env:
           COVERAGE_CORE: sysmon
-        run: uv run pytest -m "not live" --cov --cov-report=term-missing --cov-fail-under=90
+        run: uv run pytest tests -m "not live" --cov --cov-report=term-missing --cov-fail-under=90
 
   build:
     name: Build and install the wheel
