@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import email.utils
+import subprocess
+import sys
 import time
 from collections.abc import AsyncIterator, Iterator
 from typing import Any
@@ -29,7 +31,7 @@ def no_sleep(monkeypatch: pytest.MonkeyPatch) -> list[float]:
     async def fake_async_sleep(delay: float) -> None:
         delays.append(delay)
 
-    monkeypatch.setattr("didit._base_client.asyncio.sleep", fake_async_sleep)
+    monkeypatch.setattr("asyncio.sleep", fake_async_sleep)
     return delays
 
 
@@ -436,6 +438,51 @@ def test_async_retry_policy(no_sleep: list[float]) -> None:
     assert len(api.requests) == 3
     assert len(post.requests) == 1
     assert len(no_sleep) == 3
+
+
+def test_sync_request_leaves_asyncio_unloaded_and_async_retries_use_patched_sleep(
+    no_sleep: list[float],
+) -> None:
+    code = (
+        "import sys, httpx, didit\n"
+        "assert 'asyncio' not in sys.modules\n"
+        "transport = httpx.MockTransport(\n"
+        "    lambda _req: httpx.Response(200, json={'session_id': 's'})\n"
+        ")\n"
+        "with didit.Didit(api_key='test-key', http_client=httpx.Client(transport=transport)) as client:\n"
+        "    res = client.sessions.retrieve_decision('s')\n"
+        "assert res.session_id == 's'\n"
+        "print('asyncio' in sys.modules)\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "False"
+
+    async def run() -> None:
+        exc_api = MockAPI().add(httpx.ConnectError("refused")).json(200, {"session_id": "s1"})
+        res1 = await exc_api.async_client().sessions.retrieve_decision("s1")
+        assert res1.session_id == "s1"
+        assert len(exc_api.requests) == 2
+
+        status_api = (
+            MockAPI()
+            .add(httpx.Response(503, headers={"Retry-After": "2"}))
+            .json(200, {"session_id": "s2"})
+        )
+        res2 = await status_api.async_client().sessions.retrieve_decision("s2")
+        assert res2.session_id == "s2"
+        assert len(status_api.requests) == 2
+
+    asyncio.run(run())
+    assert len(no_sleep) == 2
+    assert 0 <= no_sleep[0] <= 0.5
+    assert no_sleep[1] == 2.0
 
 
 # Idempotency key option (DESIGN 6 and 7) ------------------------------------------------
