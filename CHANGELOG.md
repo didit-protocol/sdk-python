@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.95.3](https://github.com/didit-protocol/sdk-python/compare/v1.95.2...v1.95.3) (2026-12-26)
+
+
+### Documentation
+
+* the step-up example checks the rule, amount and currency ([9a33e5d](https://github.com/didit-protocol/sdk-python/commit/9a33e5db11ca33b8f2030360b43ecda84dfda552))
+* the step-up example checks the rule, amount and currency ([0584263](https://github.com/didit-protocol/sdk-python/commit/0584263b63b2a3eb6975e4806545264f78518ec9))
+
 ## [1.95.2](https://github.com/didit-protocol/sdk-python/compare/v1.95.1...v1.95.2) (2026-12-26)
 
 

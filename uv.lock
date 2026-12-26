@@ -431,7 +431,7 @@ wheels = [
 
 [[package]]
 name = "didit-sdk"
-version = "1.95.2"
+version = "1.95.3"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
