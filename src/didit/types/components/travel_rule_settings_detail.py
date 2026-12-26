@@ -170,7 +170,7 @@ class TravelRuleSettingsDetail(BaseModel):
     """What an expired transfer does to its transaction when the counterparty is a directory entry whose responsiveness is UNRESPONSIVE: HOLD, REJECT or PROCEED, as for timeout_outcome. Empty (the default) follows timeout_outcome. sunrise_policy applies first when both fit."""
 
     travel_address: str | None = None
-    """Your VASP's read-only travel address. Empty while Travel Rule is off. Incoming TRP requests are unavailable."""
+    """Your VASP's read-only travel address. Empty while Travel Rule is off. Other VASPs send TRP requests to it. Receiving them is implemented, but no exchange with a VASP outside Didit has completed yet."""
 
     disabled_networks: list[Literal["GTR", "TRUST", "VERIFYVASP", "SYGNA"] | str] | None = None
     """Networks opted out of platform membership. Does not disable your connected own memberships or provision unavailable networks."""
