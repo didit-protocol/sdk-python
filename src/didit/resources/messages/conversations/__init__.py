@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,8 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.message_conversation import MessageConversation
-from didit.types.components.message_conversation_list import MessageConversationList
 
 if TYPE_CHECKING:
     from didit.resources.messages.conversations.webhooks import (
@@ -75,7 +74,7 @@ class MessagesConversations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[MessageConversation]:
+    ) -> SyncPage[_types.MessageConversation]:
         """List conversations.
 
         Your application's conversations: the member who owns each thread and how many replies arrived since the conversation was last read. A conversation groups every message exchanged with one person, on every channel.
@@ -96,8 +95,11 @@ class MessagesConversations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_conversation import MessageConversation
+        from didit.types.components.message_conversation_list import MessageConversationList
+
         return cast(
-            "SyncPage[MessageConversation]",
+            "SyncPage[_types.MessageConversation]",
             self._client.request_page(
                 "get",
                 "/v3/messages/conversations/",
@@ -124,7 +126,7 @@ class MessagesConversations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageConversation:
+    ) -> _types.MessageConversation:
         """Update a conversation.
 
         Assign the conversation to a member or unassign it, open or close it, and mark it read up to a message. A field left out keeps its value; closing only takes the thread out of the open list, and opening it puts it back.
@@ -146,8 +148,10 @@ class MessagesConversations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_conversation import MessageConversation
+
         return cast(
-            "MessageConversation",
+            "_types.MessageConversation",
             self._client.request(
                 "patch",
                 "/v3/messages/conversations/{conversation_id}/",
@@ -201,7 +205,7 @@ class AsyncMessagesConversations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[MessageConversation]:
+    ) -> AsyncPaginator[_types.MessageConversation]:
         """List conversations.
 
         Your application's conversations: the member who owns each thread and how many replies arrived since the conversation was last read. A conversation groups every message exchanged with one person, on every channel.
@@ -222,8 +226,11 @@ class AsyncMessagesConversations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_conversation import MessageConversation
+        from didit.types.components.message_conversation_list import MessageConversationList
+
         return cast(
-            "AsyncPaginator[MessageConversation]",
+            "AsyncPaginator[_types.MessageConversation]",
             self._client.request_page(
                 "get",
                 "/v3/messages/conversations/",
@@ -250,7 +257,7 @@ class AsyncMessagesConversations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageConversation:
+    ) -> _types.MessageConversation:
         """Update a conversation.
 
         Assign the conversation to a member or unassign it, open or close it, and mark it read up to a message. A field left out keeps its value; closing only takes the thread out of the open list, and opening it puts it back.
@@ -272,8 +279,10 @@ class AsyncMessagesConversations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_conversation import MessageConversation
+
         return cast(
-            "MessageConversation",
+            "_types.MessageConversation",
             await self._client.request(
                 "patch",
                 "/v3/messages/conversations/{conversation_id}/",

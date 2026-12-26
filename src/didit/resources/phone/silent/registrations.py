@@ -8,6 +8,7 @@ from typing import Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.phone_silent_registration import PhoneSilentRegistration
 
 __all__ = [
     "PhoneSilentRegistrations",
@@ -59,7 +59,7 @@ class PhoneSilentRegistrations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSilentRegistration:
+    ) -> _types.PhoneSilentRegistration:
         """Submit a country for carrier approval of silent verification.
 
         Submit a country for carrier approval of silent verification, so silent checks run for your application's production traffic there: `country`, the `use_case` it runs in, your `company_name` and the `website` where the flow runs. Optionally name the `networks` to ask, your expected `monthly_volume` and links to `flow_screenshots`.
@@ -88,8 +88,10 @@ class PhoneSilentRegistrations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_silent_registration import PhoneSilentRegistration
+
         return cast(
-            "PhoneSilentRegistration",
+            "_types.PhoneSilentRegistration",
             self._client.request(
                 "post",
                 "/v3/phone/silent/registrations/",
@@ -120,7 +122,7 @@ class PhoneSilentRegistrations(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSilentRegistration:
+    ) -> _types.PhoneSilentRegistration:
         """Track a carrier approval, network by network.
 
         Track a carrier approval, network by network: the registration's `status`, each mobile network's decision (`status`, `decided_at` and, when it rejected the request, `reason`), and `live_at` once silent verification is live for you in the country.
@@ -140,8 +142,10 @@ class PhoneSilentRegistrations(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_silent_registration import PhoneSilentRegistration
+
         return cast(
-            "PhoneSilentRegistration",
+            "_types.PhoneSilentRegistration",
             self._client.request(
                 "get",
                 "/v3/phone/silent/registrations/{registration_id}/",
@@ -187,7 +191,7 @@ class AsyncPhoneSilentRegistrations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSilentRegistration:
+    ) -> _types.PhoneSilentRegistration:
         """Submit a country for carrier approval of silent verification.
 
         Submit a country for carrier approval of silent verification, so silent checks run for your application's production traffic there: `country`, the `use_case` it runs in, your `company_name` and the `website` where the flow runs. Optionally name the `networks` to ask, your expected `monthly_volume` and links to `flow_screenshots`.
@@ -216,8 +220,10 @@ class AsyncPhoneSilentRegistrations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_silent_registration import PhoneSilentRegistration
+
         return cast(
-            "PhoneSilentRegistration",
+            "_types.PhoneSilentRegistration",
             await self._client.request(
                 "post",
                 "/v3/phone/silent/registrations/",
@@ -248,7 +254,7 @@ class AsyncPhoneSilentRegistrations(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSilentRegistration:
+    ) -> _types.PhoneSilentRegistration:
         """Track a carrier approval, network by network.
 
         Track a carrier approval, network by network: the registration's `status`, each mobile network's decision (`status`, `decided_at` and, when it rejected the request, `reason`), and `live_at` once silent verification is live for you in the country.
@@ -268,8 +274,10 @@ class AsyncPhoneSilentRegistrations(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_silent_registration import PhoneSilentRegistration
+
         return cast(
-            "PhoneSilentRegistration",
+            "_types.PhoneSilentRegistration",
             await self._client.request(
                 "get",
                 "/v3/phone/silent/registrations/{registration_id}/",

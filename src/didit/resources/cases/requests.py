@@ -9,6 +9,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,18 +19,7 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.cases.requests.remind_response import CasesRequestsRemindResponse
-from didit.types.components.customer_messaging_case_request import CustomerMessagingCaseRequest
-from didit.types.components.customer_messaging_case_request_options import (
-    CustomerMessagingCaseRequestOptions,
-)
-from didit.types.components.customer_messaging_case_request_preview_response import (
-    CustomerMessagingCaseRequestPreviewResponse,
-)
 from didit.types.components.customer_messaging_language_enum import CustomerMessagingLanguageEnum
-from didit.types.components.customer_messaging_paginated_case_request_list import (
-    CustomerMessagingPaginatedCaseRequestList,
-)
 from didit.types.components.customer_messaging_purpose_enum import CustomerMessagingPurposeEnum
 
 __all__ = [
@@ -69,7 +59,7 @@ class CasesRequests(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[CustomerMessagingCaseRequest]:
+    ) -> SyncPage[_types.CustomerMessagingCaseRequest]:
         """``GET /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/``
 
         Args:
@@ -82,8 +72,15 @@ class CasesRequests(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.customer_messaging_case_request import (
+            CustomerMessagingCaseRequest,
+        )
+        from didit.types.components.customer_messaging_paginated_case_request_list import (
+            CustomerMessagingPaginatedCaseRequestList,
+        )
+
         return cast(
-            "SyncPage[CustomerMessagingCaseRequest]",
+            "SyncPage[_types.CustomerMessagingCaseRequest]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/",
@@ -115,7 +112,7 @@ class CasesRequests(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CustomerMessagingCaseRequest:
+    ) -> _types.CustomerMessagingCaseRequest:
         """Confirm the exact signed preview within 15 minutes. Only fixed templates and an OTP-verified contact belonging to the case subject are accepted. The request ID makes retries idempotent. Delivery is queued; SENT, SIMULATED and UNKNOWN are distinct outcomes. An actionable request sets the case to Awaiting user. A review update leaves its status unchanged.
 
         ``POST /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/``
@@ -134,8 +131,12 @@ class CasesRequests(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.customer_messaging_case_request import (
+            CustomerMessagingCaseRequest,
+        )
+
         return cast(
-            "CustomerMessagingCaseRequest",
+            "_types.CustomerMessagingCaseRequest",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/",
@@ -169,7 +170,7 @@ class CasesRequests(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CustomerMessagingCaseRequest:
+    ) -> _types.CustomerMessagingCaseRequest:
         """``POST /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/{request_uuid}/cancel/``
 
         Args:
@@ -181,8 +182,12 @@ class CasesRequests(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.customer_messaging_case_request import (
+            CustomerMessagingCaseRequest,
+        )
+
         return cast(
-            "CustomerMessagingCaseRequest",
+            "_types.CustomerMessagingCaseRequest",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/{request_uuid}/cancel/",
@@ -206,7 +211,7 @@ class CasesRequests(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CustomerMessagingCaseRequestOptions:
+    ) -> _types.CustomerMessagingCaseRequestOptions:
         """``GET /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/options/``
 
         Args:
@@ -216,8 +221,12 @@ class CasesRequests(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.customer_messaging_case_request_options import (
+            CustomerMessagingCaseRequestOptions,
+        )
+
         return cast(
-            "CustomerMessagingCaseRequestOptions",
+            "_types.CustomerMessagingCaseRequestOptions",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/options/",
@@ -281,7 +290,7 @@ class CasesRequests(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CustomerMessagingCaseRequestPreviewResponse:
+    ) -> _types.CustomerMessagingCaseRequestPreviewResponse:
         """Render the production email without sending or changing the case. Returns the exact recipient, sender, subject, body and a signed preview_token. Send the same contact_id, purpose, language, request_id, expires_at and preview_token to confirm within 15 minutes.
 
         ``POST /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/preview/``
@@ -297,8 +306,12 @@ class CasesRequests(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.customer_messaging_case_request_preview_response import (
+            CustomerMessagingCaseRequestPreviewResponse,
+        )
+
         return cast(
-            "CustomerMessagingCaseRequestPreviewResponse",
+            "_types.CustomerMessagingCaseRequestPreviewResponse",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/preview/",
@@ -325,7 +338,7 @@ class CasesRequests(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasesRequestsRemindResponse:
+    ) -> _types.CasesRequestsRemindResponse:
         """Remind the customer of a request.
 
         Send a waiting customer request's email again, to the same verified recipient, with the same content. You can remind a request at most once every 24 hours. A reminder changes nothing else: the request keeps its deadline and the case keeps its status. Each reminder is logged on the case as a CUSTOMER_REQUEST event with action `reminded`. The response's `delivery_status` is how this reminder's delivery ended: SENT, SIMULATED (the email was not sent), or UNKNOWN (the email might have been accepted; it is not sent again automatically). `next_reminder_at` is when you can remind this request again. Returns 409 with a `reason` when the customer no longer has the request to answer, and 429 with `retry_at` and a `Retry-After` header when the request was reminded in the last 24 hours. Requires `write:cases`.
@@ -341,8 +354,10 @@ class CasesRequests(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.requests.remind_response import CasesRequestsRemindResponse
+
         return cast(
-            "CasesRequestsRemindResponse",
+            "_types.CasesRequestsRemindResponse",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/{request_uuid}/remind/",
@@ -386,7 +401,7 @@ class AsyncCasesRequests(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[CustomerMessagingCaseRequest]:
+    ) -> AsyncPaginator[_types.CustomerMessagingCaseRequest]:
         """``GET /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/``
 
         Args:
@@ -399,8 +414,15 @@ class AsyncCasesRequests(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.customer_messaging_case_request import (
+            CustomerMessagingCaseRequest,
+        )
+        from didit.types.components.customer_messaging_paginated_case_request_list import (
+            CustomerMessagingPaginatedCaseRequestList,
+        )
+
         return cast(
-            "AsyncPaginator[CustomerMessagingCaseRequest]",
+            "AsyncPaginator[_types.CustomerMessagingCaseRequest]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/",
@@ -432,7 +454,7 @@ class AsyncCasesRequests(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CustomerMessagingCaseRequest:
+    ) -> _types.CustomerMessagingCaseRequest:
         """Confirm the exact signed preview within 15 minutes. Only fixed templates and an OTP-verified contact belonging to the case subject are accepted. The request ID makes retries idempotent. Delivery is queued; SENT, SIMULATED and UNKNOWN are distinct outcomes. An actionable request sets the case to Awaiting user. A review update leaves its status unchanged.
 
         ``POST /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/``
@@ -451,8 +473,12 @@ class AsyncCasesRequests(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.customer_messaging_case_request import (
+            CustomerMessagingCaseRequest,
+        )
+
         return cast(
-            "CustomerMessagingCaseRequest",
+            "_types.CustomerMessagingCaseRequest",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/",
@@ -486,7 +512,7 @@ class AsyncCasesRequests(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CustomerMessagingCaseRequest:
+    ) -> _types.CustomerMessagingCaseRequest:
         """``POST /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/{request_uuid}/cancel/``
 
         Args:
@@ -498,8 +524,12 @@ class AsyncCasesRequests(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.customer_messaging_case_request import (
+            CustomerMessagingCaseRequest,
+        )
+
         return cast(
-            "CustomerMessagingCaseRequest",
+            "_types.CustomerMessagingCaseRequest",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/{request_uuid}/cancel/",
@@ -523,7 +553,7 @@ class AsyncCasesRequests(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CustomerMessagingCaseRequestOptions:
+    ) -> _types.CustomerMessagingCaseRequestOptions:
         """``GET /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/options/``
 
         Args:
@@ -533,8 +563,12 @@ class AsyncCasesRequests(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.customer_messaging_case_request_options import (
+            CustomerMessagingCaseRequestOptions,
+        )
+
         return cast(
-            "CustomerMessagingCaseRequestOptions",
+            "_types.CustomerMessagingCaseRequestOptions",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/options/",
@@ -598,7 +632,7 @@ class AsyncCasesRequests(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CustomerMessagingCaseRequestPreviewResponse:
+    ) -> _types.CustomerMessagingCaseRequestPreviewResponse:
         """Render the production email without sending or changing the case. Returns the exact recipient, sender, subject, body and a signed preview_token. Send the same contact_id, purpose, language, request_id, expires_at and preview_token to confirm within 15 minutes.
 
         ``POST /v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/preview/``
@@ -614,8 +648,12 @@ class AsyncCasesRequests(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.customer_messaging_case_request_preview_response import (
+            CustomerMessagingCaseRequestPreviewResponse,
+        )
+
         return cast(
-            "CustomerMessagingCaseRequestPreviewResponse",
+            "_types.CustomerMessagingCaseRequestPreviewResponse",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/preview/",
@@ -642,7 +680,7 @@ class AsyncCasesRequests(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CasesRequestsRemindResponse:
+    ) -> _types.CasesRequestsRemindResponse:
         """Remind the customer of a request.
 
         Send a waiting customer request's email again, to the same verified recipient, with the same content. You can remind a request at most once every 24 hours. A reminder changes nothing else: the request keeps its deadline and the case keeps its status. Each reminder is logged on the case as a CUSTOMER_REQUEST event with action `reminded`. The response's `delivery_status` is how this reminder's delivery ended: SENT, SIMULATED (the email was not sent), or UNKNOWN (the email might have been accepted; it is not sent again automatically). `next_reminder_at` is when you can remind this request again. Returns 409 with a `reason` when the customer no longer has the request to answer, and 429 with `retry_at` and a `Retry-After` header when the request was reminded in the last 24 hours. Requires `write:cases`.
@@ -658,8 +696,10 @@ class AsyncCasesRequests(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.requests.remind_response import CasesRequestsRemindResponse
+
         return cast(
-            "CasesRequestsRemindResponse",
+            "_types.CasesRequestsRemindResponse",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/{case_uuid}/requests/{request_uuid}/remind/",

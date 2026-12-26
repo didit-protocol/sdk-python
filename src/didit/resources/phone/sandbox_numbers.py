@@ -8,6 +8,7 @@ from typing import Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.phone_sandbox_number_response import PhoneSandboxNumberResponse
 
 __all__ = [
     "PhoneSandboxNumbers",
@@ -65,7 +65,7 @@ class PhoneSandboxNumbers(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSandboxNumberResponse:
+    ) -> _types.PhoneSandboxNumberResponse:
         """Add your own test number, its code and outcome.
 
         Define a test number in the sandbox: what it answers when a code is sent to it, and what it accepts. `outcome` plays the result: `verified`, `not_delivered`, `blocked`, `expired`, `silent_match`, `silent_mismatch` or `silent_fallback`. To set a fixed code for `/v3/phone/check/`, send `code` as a string of 4 to 8 digits. An invalid format returns `400` at registration.
@@ -89,8 +89,10 @@ class PhoneSandboxNumbers(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_sandbox_number_response import PhoneSandboxNumberResponse
+
         return cast(
-            "PhoneSandboxNumberResponse",
+            "_types.PhoneSandboxNumberResponse",
             self._client.request(
                 "post",
                 "/v3/phone/sandbox/numbers/",
@@ -148,7 +150,7 @@ class AsyncPhoneSandboxNumbers(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneSandboxNumberResponse:
+    ) -> _types.PhoneSandboxNumberResponse:
         """Add your own test number, its code and outcome.
 
         Define a test number in the sandbox: what it answers when a code is sent to it, and what it accepts. `outcome` plays the result: `verified`, `not_delivered`, `blocked`, `expired`, `silent_match`, `silent_mismatch` or `silent_fallback`. To set a fixed code for `/v3/phone/check/`, send `code` as a string of 4 to 8 digits. An invalid format returns `400` at registration.
@@ -172,8 +174,10 @@ class AsyncPhoneSandboxNumbers(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_sandbox_number_response import PhoneSandboxNumberResponse
+
         return cast(
-            "PhoneSandboxNumberResponse",
+            "_types.PhoneSandboxNumberResponse",
             await self._client.request(
                 "post",
                 "/v3/phone/sandbox/numbers/",

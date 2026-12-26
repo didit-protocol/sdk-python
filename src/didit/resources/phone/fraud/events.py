@@ -8,6 +8,7 @@ from typing import Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -19,7 +20,6 @@ from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
 from didit.types.phone.fraud.events.create_batch_params import (
     PhoneFraudEventsCreateBatchParamsEvents,
 )
-from didit.types.phone.fraud.events.create_batch_response import PhoneFraudEventsCreateBatchResponse
 
 __all__ = [
     "PhoneFraudEvents",
@@ -56,7 +56,7 @@ class PhoneFraudEvents(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFraudEventsCreateBatchResponse:
+    ) -> _types.PhoneFraudEventsCreateBatchResponse:
         """Send fraud events in a batch.
 
         Send up to 1,000 of your own events - a `signup`, a `login`, a `payment`, a `password_reset`, an `account_change` or a type of your own - to the fraud scoring, with the number, the email address, the IP address and the device signals of each one.
@@ -75,8 +75,12 @@ class PhoneFraudEvents(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.phone.fraud.events.create_batch_response import (
+            PhoneFraudEventsCreateBatchResponse,
+        )
+
         return cast(
-            "PhoneFraudEventsCreateBatchResponse",
+            "_types.PhoneFraudEventsCreateBatchResponse",
             self._client.request(
                 "post",
                 "/v3/phone/fraud/events/batch/",
@@ -117,7 +121,7 @@ class AsyncPhoneFraudEvents(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFraudEventsCreateBatchResponse:
+    ) -> _types.PhoneFraudEventsCreateBatchResponse:
         """Send fraud events in a batch.
 
         Send up to 1,000 of your own events - a `signup`, a `login`, a `payment`, a `password_reset`, an `account_change` or a type of your own - to the fraud scoring, with the number, the email address, the IP address and the device signals of each one.
@@ -136,8 +140,12 @@ class AsyncPhoneFraudEvents(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.phone.fraud.events.create_batch_response import (
+            PhoneFraudEventsCreateBatchResponse,
+        )
+
         return cast(
-            "PhoneFraudEventsCreateBatchResponse",
+            "_types.PhoneFraudEventsCreateBatchResponse",
             await self._client.request(
                 "post",
                 "/v3/phone/fraud/events/batch/",

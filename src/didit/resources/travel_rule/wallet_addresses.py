@@ -8,6 +8,7 @@ from typing import Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,22 +18,9 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.travel_rule_wallet_lookup import TravelRuleWalletLookup
-from didit.types.components.travel_rule_wallet_transfer import TravelRuleWalletTransfer
-from didit.types.components.wallet_address_entry import WalletAddressEntry
-from didit.types.components.wallet_address_entry_update_response import (
-    WalletAddressEntryUpdateResponse,
-)
-from didit.types.components.wallet_address_import_report import WalletAddressImportReport
 from didit.types.components.wallet_address_import_row import WalletAddressImportRow
 from didit.types.travel_rule.wallet_addresses.bulk_import_params import (
     TravelRuleWalletAddressesBulkImportParamsVariant1,
-)
-from didit.types.travel_rule.wallet_addresses.list_response import (
-    TravelRuleWalletAddressesListResponse,
-)
-from didit.types.travel_rule.wallet_addresses.list_transfers_response import (
-    TravelRuleWalletAddressesListTransfersResponse,
 )
 
 __all__ = [
@@ -70,7 +58,7 @@ class TravelRuleWalletAddresses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[WalletAddressEntry]:
+    ) -> SyncPage[_types.WalletAddressEntry]:
         """List wallet address book entries.
 
         Paginated list of your application's Travel Rule wallet address book, newest first.
@@ -85,8 +73,13 @@ class TravelRuleWalletAddresses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.wallet_address_entry import WalletAddressEntry
+        from didit.types.travel_rule.wallet_addresses.list_response import (
+            TravelRuleWalletAddressesListResponse,
+        )
+
         return cast(
-            "SyncPage[WalletAddressEntry]",
+            "SyncPage[_types.WalletAddressEntry]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/wallet-addresses/",
@@ -117,7 +110,7 @@ class TravelRuleWalletAddresses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WalletAddressEntry:
+    ) -> _types.WalletAddressEntry:
         """Register a wallet address.
 
         Add an entry to your Travel Rule wallet address book so inbound INTERNAL-rail transfers can resolve against it.
@@ -139,8 +132,10 @@ class TravelRuleWalletAddresses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.wallet_address_entry import WalletAddressEntry
+
         return cast(
-            "WalletAddressEntry",
+            "_types.WalletAddressEntry",
             self._client.request(
                 "post",
                 "/v3/travel-rule/wallet-addresses/",
@@ -217,7 +212,7 @@ class TravelRuleWalletAddresses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WalletAddressEntryUpdateResponse:
+    ) -> _types.WalletAddressEntryUpdateResponse:
         """Update wallet address holder metadata.
 
         Partial update of holder_name, holder_vendor_data, entity_type, and travel_address. Setting travel_address attaches a TRP routing address to the entry; invalid values are rejected with 400. The response returns the updated entry: its label, owner type, receiving travel address and ownership proof summary, with the writable fields.
@@ -236,8 +231,12 @@ class TravelRuleWalletAddresses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.wallet_address_entry_update_response import (
+            WalletAddressEntryUpdateResponse,
+        )
+
         return cast(
-            "WalletAddressEntryUpdateResponse",
+            "_types.WalletAddressEntryUpdateResponse",
             self._client.request(
                 "patch",
                 "/v3/travel-rule/wallet-addresses/{entry_uuid}/",
@@ -267,7 +266,7 @@ class TravelRuleWalletAddresses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WalletAddressImportReport:
+    ) -> _types.WalletAddressImportReport:
         """Import wallet addresses in bulk.
 
         Add up to 10,000 wallets to your Travel Rule address book in one call, as JSON or as a CSV file. A wallet can be sent by its address, by the SHA-256 of its lowercased address (`address_hash`) to keep the address private, or both. The import is idempotent: a wallet already in the book is reported as `existing` and left untouched, so the same file can be sent again. Each row is validated on its own, so one bad row never fails the others. A wallet imported by its hash only matches transfers to that address and can be proven with the wallet-ownership widget like any other entry.
@@ -282,8 +281,10 @@ class TravelRuleWalletAddresses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.wallet_address_import_report import WalletAddressImportReport
+
         return cast(
-            "WalletAddressImportReport",
+            "_types.WalletAddressImportReport",
             self._client.request(
                 "post",
                 "/v3/travel-rule/wallet-addresses/import/",
@@ -310,7 +311,7 @@ class TravelRuleWalletAddresses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWalletLookup:
+    ) -> _types.TravelRuleWalletLookup:
         """Look up a wallet address.
 
         Checks one exact address, chain and memo against your own wallet address book and then against wallets proven by other Didit Travel Rule participants. It never screens the wallet, never sends a message and never returns holder data from another application. `directory_checked` is always `false`: the lookup does not search a public directory, so `none` means the wallet is neither in your book nor proven on Didit, not that it is unknown elsewhere.
@@ -326,8 +327,10 @@ class TravelRuleWalletAddresses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_wallet_lookup import TravelRuleWalletLookup
+
         return cast(
-            "TravelRuleWalletLookup",
+            "_types.TravelRuleWalletLookup",
             self._client.request(
                 "get",
                 "/v3/travel-rule/wallet-addresses/lookup/",
@@ -351,7 +354,7 @@ class TravelRuleWalletAddresses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[TravelRuleWalletTransfer]:
+    ) -> SyncPage[_types.TravelRuleWalletTransfer]:
         """List the transfers that used a wallet address.
 
         Paginated list of your Travel Rule transfers whose originator or beneficiary wallet is this address book entry, newest first. The endpoint answers 404 once the entry is deleted.
@@ -367,8 +370,13 @@ class TravelRuleWalletAddresses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_wallet_transfer import TravelRuleWalletTransfer
+        from didit.types.travel_rule.wallet_addresses.list_transfers_response import (
+            TravelRuleWalletAddressesListTransfersResponse,
+        )
+
         return cast(
-            "SyncPage[TravelRuleWalletTransfer]",
+            "SyncPage[_types.TravelRuleWalletTransfer]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/wallet-addresses/{entry_uuid}/transfers/",
@@ -410,7 +418,7 @@ class AsyncTravelRuleWalletAddresses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[WalletAddressEntry]:
+    ) -> AsyncPaginator[_types.WalletAddressEntry]:
         """List wallet address book entries.
 
         Paginated list of your application's Travel Rule wallet address book, newest first.
@@ -425,8 +433,13 @@ class AsyncTravelRuleWalletAddresses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.wallet_address_entry import WalletAddressEntry
+        from didit.types.travel_rule.wallet_addresses.list_response import (
+            TravelRuleWalletAddressesListResponse,
+        )
+
         return cast(
-            "AsyncPaginator[WalletAddressEntry]",
+            "AsyncPaginator[_types.WalletAddressEntry]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/wallet-addresses/",
@@ -457,7 +470,7 @@ class AsyncTravelRuleWalletAddresses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WalletAddressEntry:
+    ) -> _types.WalletAddressEntry:
         """Register a wallet address.
 
         Add an entry to your Travel Rule wallet address book so inbound INTERNAL-rail transfers can resolve against it.
@@ -479,8 +492,10 @@ class AsyncTravelRuleWalletAddresses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.wallet_address_entry import WalletAddressEntry
+
         return cast(
-            "WalletAddressEntry",
+            "_types.WalletAddressEntry",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/wallet-addresses/",
@@ -557,7 +572,7 @@ class AsyncTravelRuleWalletAddresses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WalletAddressEntryUpdateResponse:
+    ) -> _types.WalletAddressEntryUpdateResponse:
         """Update wallet address holder metadata.
 
         Partial update of holder_name, holder_vendor_data, entity_type, and travel_address. Setting travel_address attaches a TRP routing address to the entry; invalid values are rejected with 400. The response returns the updated entry: its label, owner type, receiving travel address and ownership proof summary, with the writable fields.
@@ -576,8 +591,12 @@ class AsyncTravelRuleWalletAddresses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.wallet_address_entry_update_response import (
+            WalletAddressEntryUpdateResponse,
+        )
+
         return cast(
-            "WalletAddressEntryUpdateResponse",
+            "_types.WalletAddressEntryUpdateResponse",
             await self._client.request(
                 "patch",
                 "/v3/travel-rule/wallet-addresses/{entry_uuid}/",
@@ -607,7 +626,7 @@ class AsyncTravelRuleWalletAddresses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WalletAddressImportReport:
+    ) -> _types.WalletAddressImportReport:
         """Import wallet addresses in bulk.
 
         Add up to 10,000 wallets to your Travel Rule address book in one call, as JSON or as a CSV file. A wallet can be sent by its address, by the SHA-256 of its lowercased address (`address_hash`) to keep the address private, or both. The import is idempotent: a wallet already in the book is reported as `existing` and left untouched, so the same file can be sent again. Each row is validated on its own, so one bad row never fails the others. A wallet imported by its hash only matches transfers to that address and can be proven with the wallet-ownership widget like any other entry.
@@ -622,8 +641,10 @@ class AsyncTravelRuleWalletAddresses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.wallet_address_import_report import WalletAddressImportReport
+
         return cast(
-            "WalletAddressImportReport",
+            "_types.WalletAddressImportReport",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/wallet-addresses/import/",
@@ -650,7 +671,7 @@ class AsyncTravelRuleWalletAddresses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWalletLookup:
+    ) -> _types.TravelRuleWalletLookup:
         """Look up a wallet address.
 
         Checks one exact address, chain and memo against your own wallet address book and then against wallets proven by other Didit Travel Rule participants. It never screens the wallet, never sends a message and never returns holder data from another application. `directory_checked` is always `false`: the lookup does not search a public directory, so `none` means the wallet is neither in your book nor proven on Didit, not that it is unknown elsewhere.
@@ -666,8 +687,10 @@ class AsyncTravelRuleWalletAddresses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_wallet_lookup import TravelRuleWalletLookup
+
         return cast(
-            "TravelRuleWalletLookup",
+            "_types.TravelRuleWalletLookup",
             await self._client.request(
                 "get",
                 "/v3/travel-rule/wallet-addresses/lookup/",
@@ -691,7 +714,7 @@ class AsyncTravelRuleWalletAddresses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[TravelRuleWalletTransfer]:
+    ) -> AsyncPaginator[_types.TravelRuleWalletTransfer]:
         """List the transfers that used a wallet address.
 
         Paginated list of your Travel Rule transfers whose originator or beneficiary wallet is this address book entry, newest first. The endpoint answers 404 once the entry is deleted.
@@ -707,8 +730,13 @@ class AsyncTravelRuleWalletAddresses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_wallet_transfer import TravelRuleWalletTransfer
+        from didit.types.travel_rule.wallet_addresses.list_transfers_response import (
+            TravelRuleWalletAddressesListTransfersResponse,
+        )
+
         return cast(
-            "AsyncPaginator[TravelRuleWalletTransfer]",
+            "AsyncPaginator[_types.TravelRuleWalletTransfer]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/wallet-addresses/{entry_uuid}/transfers/",

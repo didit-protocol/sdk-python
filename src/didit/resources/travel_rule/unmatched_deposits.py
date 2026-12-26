@@ -9,6 +9,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,11 +19,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.travel_rule_manual_match_response import TravelRuleManualMatchResponse
-from didit.types.components.travel_rule_transfer_row import TravelRuleTransferRow
-from didit.types.travel_rule.unmatched_deposits.list_response import (
-    TravelRuleUnmatchedDepositsListResponse,
-)
 
 __all__ = [
     "TravelRuleUnmatchedDeposits",
@@ -67,7 +63,7 @@ class TravelRuleUnmatchedDeposits(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[TravelRuleTransferRow]:
+    ) -> SyncPage[_types.TravelRuleTransferRow]:
         """List unmatched Travel Rule deposits.
 
         Inbound deposits that are still waiting for the originating VASP's Travel Rule data: their transfer is `AWAITING_COUNTERPARTY`, `NOT_ENOUGH_COUNTERPARTY_DATA` or `COUNTERPARTY_VASP_NOT_FOUND`, no received message is paired with them, and nobody matched them by hand. The rows and the filters are the same as in `GET /v3/travel-rule/transfers/`, newest first, paginated with `limit` (default 50) and `offset`. Pair a deposit with the message the originating VASP sent with `POST /v3/travel-rule/unmatched/{transaction_uuid}/match/`.
@@ -90,8 +86,13 @@ class TravelRuleUnmatchedDeposits(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_transfer_row import TravelRuleTransferRow
+        from didit.types.travel_rule.unmatched_deposits.list_response import (
+            TravelRuleUnmatchedDepositsListResponse,
+        )
+
         return cast(
-            "SyncPage[TravelRuleTransferRow]",
+            "SyncPage[_types.TravelRuleTransferRow]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/unmatched/",
@@ -127,7 +128,7 @@ class TravelRuleUnmatchedDeposits(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleManualMatchResponse:
+    ) -> _types.TravelRuleManualMatchResponse:
         """Match a Travel Rule deposit to a received message.
 
         Pair an inbound deposit that is still waiting for originator data with the Travel Rule message the originating VASP sent for it. The deposit takes the message's originator data, counterparty VASP and rail, and both transfers record the match on their timelines. `transaction_uuid` is the deposit's `transaction_id` from `GET /v3/travel-rule/unmatched/`. `transaction_id` in the body is the received message's `transaction_id`, from a row of `GET /v3/travel-rule/transfers/?kind=message`; the transfer's own `id` is not found. The message must be for the same asset as the deposit. A deposit or message deleted from the Console answers `404`; one that has already moved on (matched, or no longer waiting) answers `409`.
@@ -143,8 +144,12 @@ class TravelRuleUnmatchedDeposits(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_manual_match_response import (
+            TravelRuleManualMatchResponse,
+        )
+
         return cast(
-            "TravelRuleManualMatchResponse",
+            "_types.TravelRuleManualMatchResponse",
             self._client.request(
                 "post",
                 "/v3/travel-rule/unmatched/{transaction_uuid}/match/",
@@ -194,7 +199,7 @@ class AsyncTravelRuleUnmatchedDeposits(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[TravelRuleTransferRow]:
+    ) -> AsyncPaginator[_types.TravelRuleTransferRow]:
         """List unmatched Travel Rule deposits.
 
         Inbound deposits that are still waiting for the originating VASP's Travel Rule data: their transfer is `AWAITING_COUNTERPARTY`, `NOT_ENOUGH_COUNTERPARTY_DATA` or `COUNTERPARTY_VASP_NOT_FOUND`, no received message is paired with them, and nobody matched them by hand. The rows and the filters are the same as in `GET /v3/travel-rule/transfers/`, newest first, paginated with `limit` (default 50) and `offset`. Pair a deposit with the message the originating VASP sent with `POST /v3/travel-rule/unmatched/{transaction_uuid}/match/`.
@@ -217,8 +222,13 @@ class AsyncTravelRuleUnmatchedDeposits(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_transfer_row import TravelRuleTransferRow
+        from didit.types.travel_rule.unmatched_deposits.list_response import (
+            TravelRuleUnmatchedDepositsListResponse,
+        )
+
         return cast(
-            "AsyncPaginator[TravelRuleTransferRow]",
+            "AsyncPaginator[_types.TravelRuleTransferRow]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/unmatched/",
@@ -254,7 +264,7 @@ class AsyncTravelRuleUnmatchedDeposits(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleManualMatchResponse:
+    ) -> _types.TravelRuleManualMatchResponse:
         """Match a Travel Rule deposit to a received message.
 
         Pair an inbound deposit that is still waiting for originator data with the Travel Rule message the originating VASP sent for it. The deposit takes the message's originator data, counterparty VASP and rail, and both transfers record the match on their timelines. `transaction_uuid` is the deposit's `transaction_id` from `GET /v3/travel-rule/unmatched/`. `transaction_id` in the body is the received message's `transaction_id`, from a row of `GET /v3/travel-rule/transfers/?kind=message`; the transfer's own `id` is not found. The message must be for the same asset as the deposit. A deposit or message deleted from the Console answers `404`; one that has already moved on (matched, or no longer waiting) answers `409`.
@@ -270,8 +280,12 @@ class AsyncTravelRuleUnmatchedDeposits(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_manual_match_response import (
+            TravelRuleManualMatchResponse,
+        )
+
         return cast(
-            "TravelRuleManualMatchResponse",
+            "_types.TravelRuleManualMatchResponse",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/unmatched/{transaction_uuid}/match/",

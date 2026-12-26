@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,8 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.webhook_config import WebhookConfig
-from didit.types.components.webhook_create_response import WebhookCreateResponse
 from didit.types.components.webhook_event import WebhookEvent
 from didit.webhooks._mixin import WebhooksMixin
 
@@ -72,7 +71,7 @@ class Webhooks(WebhooksMixin, SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhookConfig:
+    ) -> _types.WebhookConfig:
         """Get webhook configuration.
 
         Return the application's webhook settings in one call: every [webhook destination](https://docs.didit.me/management-api/webhook/list-destinations) with its signing secret, the event types a destination can subscribe to, the application-level (legacy) webhook URL, version and secret, the data and biometric-template retention policy, and the Digital ID wallet return hosts. Didit delivers webhooks to destinations, each signed with its own `secret_shared_key`; the top-level `webhook_url`, `webhook_version` and `secret_shared_key` are used only while no destination is enabled, and then only for `status.updated` and `data.updated`. The response contains signing secrets, so keep it out of logs and client-side code. A scoped API key needs `webhooks: read`.
@@ -85,8 +84,10 @@ class Webhooks(WebhooksMixin, SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.webhook_config import WebhookConfig
+
         return cast(
-            "WebhookConfig",
+            "_types.WebhookConfig",
             self._client.request(
                 "get",
                 "/v3/webhook/",
@@ -119,7 +120,7 @@ class Webhooks(WebhooksMixin, SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhookConfig:
+    ) -> _types.WebhookConfig:
         """Update webhook configuration.
 
         Partially update application-level settings: the legacy webhook URL, version and secret, the data and biometric-template retention policy, and the Digital ID wallet return hosts. Send only the fields to change; the response is the full configuration, the same shape as `GET /v3/webhook/`. Destinations are not managed here: create, update and delete them with the `/v3/webhook/destinations/` endpoints, and do not send an `endpoints` field to this endpoint. A `data_retention_months` change also applies to existing sessions, and sessions it deletes cannot be restored; read [Data retention](https://docs.didit.me/console/data-retention) first. A scoped API key needs `webhooks: write`.
@@ -143,8 +144,10 @@ class Webhooks(WebhooksMixin, SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.webhook_config import WebhookConfig
+
         return cast(
-            "WebhookConfig",
+            "_types.WebhookConfig",
             self._client.request(
                 "patch",
                 "/v3/webhook/",
@@ -181,7 +184,7 @@ class Webhooks(WebhooksMixin, SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhookCreateResponse:
+    ) -> _types.WebhookCreateResponse:
         """Add a webhook endpoint.
 
         Create a webhook endpoint: an HTTPS endpoint that receives the events in `events`. Send the event types to deliver, or `["*"]` for every event Didit lists: `*` is expanded when the endpoint is created and the answer lists the event names it now carries. An event Didit does not know answers `400 invalid_events`.
@@ -206,8 +209,10 @@ class Webhooks(WebhooksMixin, SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.webhook_create_response import WebhookCreateResponse
+
         return cast(
-            "WebhookCreateResponse",
+            "_types.WebhookCreateResponse",
             self._client.request(
                 "post",
                 "/v3/webhooks/",
@@ -254,7 +259,7 @@ class AsyncWebhooks(WebhooksMixin, AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhookConfig:
+    ) -> _types.WebhookConfig:
         """Get webhook configuration.
 
         Return the application's webhook settings in one call: every [webhook destination](https://docs.didit.me/management-api/webhook/list-destinations) with its signing secret, the event types a destination can subscribe to, the application-level (legacy) webhook URL, version and secret, the data and biometric-template retention policy, and the Digital ID wallet return hosts. Didit delivers webhooks to destinations, each signed with its own `secret_shared_key`; the top-level `webhook_url`, `webhook_version` and `secret_shared_key` are used only while no destination is enabled, and then only for `status.updated` and `data.updated`. The response contains signing secrets, so keep it out of logs and client-side code. A scoped API key needs `webhooks: read`.
@@ -267,8 +272,10 @@ class AsyncWebhooks(WebhooksMixin, AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.webhook_config import WebhookConfig
+
         return cast(
-            "WebhookConfig",
+            "_types.WebhookConfig",
             await self._client.request(
                 "get",
                 "/v3/webhook/",
@@ -301,7 +308,7 @@ class AsyncWebhooks(WebhooksMixin, AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhookConfig:
+    ) -> _types.WebhookConfig:
         """Update webhook configuration.
 
         Partially update application-level settings: the legacy webhook URL, version and secret, the data and biometric-template retention policy, and the Digital ID wallet return hosts. Send only the fields to change; the response is the full configuration, the same shape as `GET /v3/webhook/`. Destinations are not managed here: create, update and delete them with the `/v3/webhook/destinations/` endpoints, and do not send an `endpoints` field to this endpoint. A `data_retention_months` change also applies to existing sessions, and sessions it deletes cannot be restored; read [Data retention](https://docs.didit.me/console/data-retention) first. A scoped API key needs `webhooks: write`.
@@ -325,8 +332,10 @@ class AsyncWebhooks(WebhooksMixin, AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.webhook_config import WebhookConfig
+
         return cast(
-            "WebhookConfig",
+            "_types.WebhookConfig",
             await self._client.request(
                 "patch",
                 "/v3/webhook/",
@@ -363,7 +372,7 @@ class AsyncWebhooks(WebhooksMixin, AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> WebhookCreateResponse:
+    ) -> _types.WebhookCreateResponse:
         """Add a webhook endpoint.
 
         Create a webhook endpoint: an HTTPS endpoint that receives the events in `events`. Send the event types to deliver, or `["*"]` for every event Didit lists: `*` is expanded when the endpoint is created and the answer lists the event names it now carries. An event Didit does not know answers `400 invalid_events`.
@@ -388,8 +397,10 @@ class AsyncWebhooks(WebhooksMixin, AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.webhook_create_response import WebhookCreateResponse
+
         return cast(
-            "WebhookCreateResponse",
+            "_types.WebhookCreateResponse",
             await self._client.request(
                 "post",
                 "/v3/webhooks/",

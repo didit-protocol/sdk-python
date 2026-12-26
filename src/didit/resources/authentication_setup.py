@@ -8,6 +8,7 @@ from typing import Literal, Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -21,19 +22,8 @@ from didit.types.authentication_setup.update_verified_params import (
     AuthenticationSetupUpdateVerifiedParamsWorkflows,
 )
 from didit.types.components.setup_android_app import SetupAndroidAppParam
-from didit.types.components.setup_branding import SetupBranding
 from didit.types.components.setup_branding_texts import SetupBrandingTextsParam
-from didit.types.components.setup_configuration import SetupConfiguration
-from didit.types.components.setup_domain import SetupDomain
-from didit.types.components.setup_email import SetupEmail
-from didit.types.components.setup_emails import SetupEmails
-from didit.types.components.setup_method_result import SetupMethodResult
-from didit.types.components.setup_native_apps import SetupNativeApps
-from didit.types.components.setup_onboarding import SetupOnboarding
-from didit.types.components.setup_protection import SetupProtection
 from didit.types.components.setup_provider_credentials import SetupProviderCredentials
-from didit.types.components.setup_settings import SetupSettings
-from didit.types.components.setup_verified import SetupVerified
 
 __all__ = [
     "AuthenticationSetup",
@@ -70,7 +60,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupConfiguration:
+    ) -> _types.SetupConfiguration:
         """Get the Authentication setup.
 
         Returns the application's Authentication configuration and every sign-in method with its `enabled` state and `credential_source`, which is how an agent verifies the setup it made. Disabled methods are listed too, and `credential_source` is `null` for a method that holds no social credentials. The top-level `enabled` is `false` when Authentication is disabled for the application.
@@ -85,8 +75,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_configuration import SetupConfiguration
+
         return cast(
-            "SetupConfiguration",
+            "_types.SetupConfiguration",
             self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/",
@@ -121,7 +113,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupConfiguration:
+    ) -> _types.SetupConfiguration:
         """Update the Authentication setup.
 
         Changes the settings in the body: callback URLs, allowed origins, session lifetime, idle timeout, password rules and the sign-up policy. Send only the fields you change. `enabled` is refused with `{"enabled": "follows_product"}` because the product's state decides it, and an unknown field with `{"<field>": "unknown_field"}`.
@@ -147,8 +139,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_configuration import SetupConfiguration
+
         return cast(
-            "SetupConfiguration",
+            "_types.SetupConfiguration",
             self._client.request(
                 "patch",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/",
@@ -190,7 +184,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupMethodResult:
+    ) -> _types.SetupMethodResult:
         """Enable or disable a sign-in method.
 
         Enables or disables one method; `enabled` is required. A social method (`google`, `microsoft`, `apple`, `github`) takes either your own `credentials` or `credential_source: "didit_test"`, which uses Didit's own sandbox app and is refused on a live application with `{"credential_source": "sandbox_only"}`; a test app the application cannot use answers `{"credential_source": "unavailable"}`. `phone` takes the `workflow_id` of a phone verification workflow. `credentials`, `workflow_id` or `credential_source` on a method that does not use them answer `not_supported`, turning off a method that is always on answers `{"enabled": "always_on"}`, and an unknown method answers `{"name": "method_unavailable"}`.
@@ -210,8 +204,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_method_result import SetupMethodResult
+
         return cast(
-            "SetupMethodResult",
+            "_types.SetupMethodResult",
             self._client.request(
                 "put",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/methods/{name}/",
@@ -245,7 +241,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupOnboarding:
+    ) -> _types.SetupOnboarding:
         """Get the onboarding progress.
 
         Returns which setup steps are done, whether the application is ready and how people sign in. A grant or a key gets progress only: the console session's sample sign-in details, which name an end user, are left out.
@@ -260,8 +256,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_onboarding import SetupOnboarding
+
         return cast(
-            "SetupOnboarding",
+            "_types.SetupOnboarding",
             self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/onboarding/",
@@ -288,7 +286,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupOnboarding:
+    ) -> _types.SetupOnboarding:
         """Update the onboarding progress.
 
         Records a setup step: skip the test sign-in, skip the user import, or choose the hosted sign-in page or your own screens. An empty body answers `{"non_field_errors": ["empty_update"]}`.
@@ -306,8 +304,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_onboarding import SetupOnboarding
+
         return cast(
-            "SetupOnboarding",
+            "_types.SetupOnboarding",
             self._client.request(
                 "patch",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/onboarding/",
@@ -336,7 +336,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupSettings:
+    ) -> _types.SetupSettings:
         """Get the application settings.
 
         Returns agent access, organizations, the MFA policy, the default member role and the webhook events switched off.
@@ -351,8 +351,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_settings import SetupSettings
+
         return cast(
-            "SetupSettings",
+            "_types.SetupSettings",
             self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/settings/",
@@ -389,7 +391,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupSettings:
+    ) -> _types.SetupSettings:
         """Update the application settings.
 
         Changes the settings in the body. `agent_humans_only` needs a person: an API key answers 403 `owner_or_admin_required`, and turning it on needs an owner or admin with an enrolled passkey.
@@ -415,8 +417,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_settings import SetupSettings
+
         return cast(
-            "SetupSettings",
+            "_types.SetupSettings",
             self._client.request(
                 "patch",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/settings/",
@@ -454,7 +458,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupBranding:
+    ) -> _types.SetupBranding:
         """Get the hosted pages' branding.
 
         Returns the application's brand as the hosted pages show it, the texts set per language, the legal links and the hosted URL.
@@ -470,8 +474,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_branding import SetupBranding
+
         return cast(
-            "SetupBranding",
+            "_types.SetupBranding",
             self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/branding/",
@@ -499,7 +505,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupBranding:
+    ) -> _types.SetupBranding:
         """Update the hosted pages' branding.
 
         Changes the hosted pages' own texts and legal links. The logo, colours and fonts are read-only here: they come from Customization. A language Didit does not publish answers `{"<language>": "unsupported_language"}`, and a legal link that is not `https://` answers `https_required`.
@@ -517,8 +523,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_branding import SetupBranding
+
         return cast(
-            "SetupBranding",
+            "_types.SetupBranding",
             self._client.request(
                 "patch",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/branding/",
@@ -544,7 +552,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupEmails:
+    ) -> _types.SetupEmails:
         """List the sign-in emails.
 
         Lists the emails Didit Authentication sends, with the ones this application sends switched on and their subject in the language you ask for. The senders in the response are read-only here: they come from Customization.
@@ -560,8 +568,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_emails import SetupEmails
+
         return cast(
-            "SetupEmails",
+            "_types.SetupEmails",
             self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/emails/",
@@ -590,7 +600,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupEmail:
+    ) -> _types.SetupEmail:
         """Preview a sign-in email.
 
         Returns one email as it renders, with sample codes and links. An invitation preview uses a sample organization for a grant or an API key, or the `organization` and `role` you pass. `agentoff` is the email a person receives when your team ends an agent's access with a notification; `agent` names the agent. A console session can see a customer organization's name. The address of a console member is left out for a grant or a key, which have no mailbox. An email Authentication does not send answers `{"error": "email_not_sent_by_authentication"}`.
@@ -609,8 +619,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_email import SetupEmail
+
         return cast(
-            "SetupEmail",
+            "_types.SetupEmail",
             self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/emails/{key}/",
@@ -639,7 +651,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupProtection:
+    ) -> _types.SetupProtection:
         """Get bot protection.
 
         Returns whether protection is on, each policy's mode and the last 14 days of detections. Console sessions, grants and API keys receive the same aggregate counters.
@@ -654,8 +666,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_protection import SetupProtection
+
         return cast(
-            "SetupProtection",
+            "_types.SetupProtection",
             self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/protection/",
@@ -683,7 +697,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupProtection:
+    ) -> _types.SetupProtection:
         """Update bot protection.
 
         Turns protection on or off, turns the breached-password check on or off and sets a mode per policy. The policies you send are merged into the stored ones. An unknown policy answers `{"policies": ["unknown_protection"]}`.
@@ -701,8 +715,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_protection import SetupProtection
+
         return cast(
-            "SetupProtection",
+            "_types.SetupProtection",
             self._client.request(
                 "patch",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/protection/",
@@ -731,7 +747,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupVerified:
+    ) -> _types.SetupVerified:
         """Get verified sign-in.
 
         Returns the sign-up verification level, the step-up rules with this month's counters, the claims your tokens carry and the verification workflows behind them.
@@ -746,8 +762,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_verified import SetupVerified
+
         return cast(
-            "SetupVerified",
+            "_types.SetupVerified",
             self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/verified/",
@@ -775,7 +793,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupVerified:
+    ) -> _types.SetupVerified:
         """Update verified sign-in.
 
         Sets the sign-up verification level, the step-up rules, the claims your tokens carry and the workflows the rules use. Each supplied rule updates only the fields you send for its kind. Omitted rules keep their settings. Two rules of the same kind answer `duplicate_rule`, and `threshold` or `currency` on a rule other than `payout` answer `not_supported`.
@@ -794,8 +812,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_verified import SetupVerified
+
         return cast(
-            "SetupVerified",
+            "_types.SetupVerified",
             self._client.request(
                 "patch",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/verified/",
@@ -825,7 +845,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupDomain:
+    ) -> _types.SetupDomain:
         """Get the hosted domain.
 
         Returns the hosted origin, the issuer and passkey relying party that follow from it, and the custom domain with its DNS record, certificate and status. `origin` names the custom domain once it is active and the default host until then.
@@ -840,8 +860,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_domain import SetupDomain
+
         return cast(
-            "SetupDomain",
+            "_types.SetupDomain",
             self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/domain/",
@@ -866,7 +888,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupDomain:
+    ) -> _types.SetupDomain:
         """Claim a custom domain.
 
         Claims a domain for the application's hosted pages: `pending` until DNS points at the application's default host. Claiming a second domain while one is claimed, verified or active answers 409 `{"domain": "custom_domain_exists"}`; an apex, an IP or one of Didit's own hosts answers `{"domain": "invalid_domain"}`.
@@ -882,8 +904,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_domain import SetupDomain
+
         return cast(
-            "SetupDomain",
+            "_types.SetupDomain",
             self._client.request(
                 "put",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/domain/",
@@ -908,7 +932,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupDomain:
+    ) -> _types.SetupDomain:
         """Remove the custom domain.
 
         Removes the custom domain and returns the application to its default host. When the edge does not confirm the removal the call answers 503 and the domain stays claimed; retry it.
@@ -923,8 +947,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_domain import SetupDomain
+
         return cast(
-            "SetupDomain",
+            "_types.SetupDomain",
             self._client.request(
                 "delete",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/domain/",
@@ -948,7 +974,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupDomain:
+    ) -> _types.SetupDomain:
         """Verify the custom domain.
 
         Checks the DNS record now and asks the edge for the certificate. A missing or mismatched DNS record returns 200 with a `failure_reason`. Read `domain/` afterwards for the result: `verified` once the certificate is issued, `failed` with a `failure_reason` when it cannot be issued.
@@ -963,8 +989,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_domain import SetupDomain
+
         return cast(
-            "SetupDomain",
+            "_types.SetupDomain",
             self._client.request(
                 "post",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/domain/verify/",
@@ -988,7 +1016,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupDomain:
+    ) -> _types.SetupDomain:
         """Activate the custom domain.
 
         Makes the verified domain the application's canonical origin, which moves the issuer and the passkey relying party to it. After activation, `/session/` immediately rejects access tokens issued under the old host. Refresh them to obtain access tokens for the new issuer.
@@ -1003,8 +1031,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_domain import SetupDomain
+
         return cast(
-            "SetupDomain",
+            "_types.SetupDomain",
             self._client.request(
                 "post",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/domain/activate/",
@@ -1028,7 +1058,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupNativeApps:
+    ) -> _types.SetupNativeApps:
         """Get the native apps.
 
         Returns the iOS app IDs and Android apps that share this application's passkeys, as the association files at the hosted origin publish them.
@@ -1043,8 +1073,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_native_apps import SetupNativeApps
+
         return cast(
-            "SetupNativeApps",
+            "_types.SetupNativeApps",
             self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/native-apps/",
@@ -1070,7 +1102,7 @@ class AuthenticationSetup(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupNativeApps:
+    ) -> _types.SetupNativeApps:
         """Update the native apps.
 
         Replaces the lists of iOS app IDs and Android apps. A malformed entry answers a field error in the shape `{"ios_app_ids": ["This field is invalid."]}`; duplicates are dropped.
@@ -1087,8 +1119,10 @@ class AuthenticationSetup(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_native_apps import SetupNativeApps
+
         return cast(
-            "SetupNativeApps",
+            "_types.SetupNativeApps",
             self._client.request(
                 "put",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/native-apps/",
@@ -1130,7 +1164,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupConfiguration:
+    ) -> _types.SetupConfiguration:
         """Get the Authentication setup.
 
         Returns the application's Authentication configuration and every sign-in method with its `enabled` state and `credential_source`, which is how an agent verifies the setup it made. Disabled methods are listed too, and `credential_source` is `null` for a method that holds no social credentials. The top-level `enabled` is `false` when Authentication is disabled for the application.
@@ -1145,8 +1179,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_configuration import SetupConfiguration
+
         return cast(
-            "SetupConfiguration",
+            "_types.SetupConfiguration",
             await self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/",
@@ -1181,7 +1217,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupConfiguration:
+    ) -> _types.SetupConfiguration:
         """Update the Authentication setup.
 
         Changes the settings in the body: callback URLs, allowed origins, session lifetime, idle timeout, password rules and the sign-up policy. Send only the fields you change. `enabled` is refused with `{"enabled": "follows_product"}` because the product's state decides it, and an unknown field with `{"<field>": "unknown_field"}`.
@@ -1207,8 +1243,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_configuration import SetupConfiguration
+
         return cast(
-            "SetupConfiguration",
+            "_types.SetupConfiguration",
             await self._client.request(
                 "patch",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/",
@@ -1250,7 +1288,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupMethodResult:
+    ) -> _types.SetupMethodResult:
         """Enable or disable a sign-in method.
 
         Enables or disables one method; `enabled` is required. A social method (`google`, `microsoft`, `apple`, `github`) takes either your own `credentials` or `credential_source: "didit_test"`, which uses Didit's own sandbox app and is refused on a live application with `{"credential_source": "sandbox_only"}`; a test app the application cannot use answers `{"credential_source": "unavailable"}`. `phone` takes the `workflow_id` of a phone verification workflow. `credentials`, `workflow_id` or `credential_source` on a method that does not use them answer `not_supported`, turning off a method that is always on answers `{"enabled": "always_on"}`, and an unknown method answers `{"name": "method_unavailable"}`.
@@ -1270,8 +1308,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_method_result import SetupMethodResult
+
         return cast(
-            "SetupMethodResult",
+            "_types.SetupMethodResult",
             await self._client.request(
                 "put",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/methods/{name}/",
@@ -1305,7 +1345,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupOnboarding:
+    ) -> _types.SetupOnboarding:
         """Get the onboarding progress.
 
         Returns which setup steps are done, whether the application is ready and how people sign in. A grant or a key gets progress only: the console session's sample sign-in details, which name an end user, are left out.
@@ -1320,8 +1360,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_onboarding import SetupOnboarding
+
         return cast(
-            "SetupOnboarding",
+            "_types.SetupOnboarding",
             await self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/onboarding/",
@@ -1348,7 +1390,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupOnboarding:
+    ) -> _types.SetupOnboarding:
         """Update the onboarding progress.
 
         Records a setup step: skip the test sign-in, skip the user import, or choose the hosted sign-in page or your own screens. An empty body answers `{"non_field_errors": ["empty_update"]}`.
@@ -1366,8 +1408,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_onboarding import SetupOnboarding
+
         return cast(
-            "SetupOnboarding",
+            "_types.SetupOnboarding",
             await self._client.request(
                 "patch",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/onboarding/",
@@ -1396,7 +1440,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupSettings:
+    ) -> _types.SetupSettings:
         """Get the application settings.
 
         Returns agent access, organizations, the MFA policy, the default member role and the webhook events switched off.
@@ -1411,8 +1455,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_settings import SetupSettings
+
         return cast(
-            "SetupSettings",
+            "_types.SetupSettings",
             await self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/settings/",
@@ -1449,7 +1495,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupSettings:
+    ) -> _types.SetupSettings:
         """Update the application settings.
 
         Changes the settings in the body. `agent_humans_only` needs a person: an API key answers 403 `owner_or_admin_required`, and turning it on needs an owner or admin with an enrolled passkey.
@@ -1475,8 +1521,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_settings import SetupSettings
+
         return cast(
-            "SetupSettings",
+            "_types.SetupSettings",
             await self._client.request(
                 "patch",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/settings/",
@@ -1514,7 +1562,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupBranding:
+    ) -> _types.SetupBranding:
         """Get the hosted pages' branding.
 
         Returns the application's brand as the hosted pages show it, the texts set per language, the legal links and the hosted URL.
@@ -1530,8 +1578,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_branding import SetupBranding
+
         return cast(
-            "SetupBranding",
+            "_types.SetupBranding",
             await self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/branding/",
@@ -1559,7 +1609,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupBranding:
+    ) -> _types.SetupBranding:
         """Update the hosted pages' branding.
 
         Changes the hosted pages' own texts and legal links. The logo, colours and fonts are read-only here: they come from Customization. A language Didit does not publish answers `{"<language>": "unsupported_language"}`, and a legal link that is not `https://` answers `https_required`.
@@ -1577,8 +1627,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_branding import SetupBranding
+
         return cast(
-            "SetupBranding",
+            "_types.SetupBranding",
             await self._client.request(
                 "patch",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/branding/",
@@ -1604,7 +1656,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupEmails:
+    ) -> _types.SetupEmails:
         """List the sign-in emails.
 
         Lists the emails Didit Authentication sends, with the ones this application sends switched on and their subject in the language you ask for. The senders in the response are read-only here: they come from Customization.
@@ -1620,8 +1672,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_emails import SetupEmails
+
         return cast(
-            "SetupEmails",
+            "_types.SetupEmails",
             await self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/emails/",
@@ -1650,7 +1704,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupEmail:
+    ) -> _types.SetupEmail:
         """Preview a sign-in email.
 
         Returns one email as it renders, with sample codes and links. An invitation preview uses a sample organization for a grant or an API key, or the `organization` and `role` you pass. `agentoff` is the email a person receives when your team ends an agent's access with a notification; `agent` names the agent. A console session can see a customer organization's name. The address of a console member is left out for a grant or a key, which have no mailbox. An email Authentication does not send answers `{"error": "email_not_sent_by_authentication"}`.
@@ -1669,8 +1723,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_email import SetupEmail
+
         return cast(
-            "SetupEmail",
+            "_types.SetupEmail",
             await self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/emails/{key}/",
@@ -1699,7 +1755,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupProtection:
+    ) -> _types.SetupProtection:
         """Get bot protection.
 
         Returns whether protection is on, each policy's mode and the last 14 days of detections. Console sessions, grants and API keys receive the same aggregate counters.
@@ -1714,8 +1770,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_protection import SetupProtection
+
         return cast(
-            "SetupProtection",
+            "_types.SetupProtection",
             await self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/protection/",
@@ -1743,7 +1801,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupProtection:
+    ) -> _types.SetupProtection:
         """Update bot protection.
 
         Turns protection on or off, turns the breached-password check on or off and sets a mode per policy. The policies you send are merged into the stored ones. An unknown policy answers `{"policies": ["unknown_protection"]}`.
@@ -1761,8 +1819,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_protection import SetupProtection
+
         return cast(
-            "SetupProtection",
+            "_types.SetupProtection",
             await self._client.request(
                 "patch",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/protection/",
@@ -1791,7 +1851,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupVerified:
+    ) -> _types.SetupVerified:
         """Get verified sign-in.
 
         Returns the sign-up verification level, the step-up rules with this month's counters, the claims your tokens carry and the verification workflows behind them.
@@ -1806,8 +1866,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_verified import SetupVerified
+
         return cast(
-            "SetupVerified",
+            "_types.SetupVerified",
             await self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/verified/",
@@ -1835,7 +1897,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupVerified:
+    ) -> _types.SetupVerified:
         """Update verified sign-in.
 
         Sets the sign-up verification level, the step-up rules, the claims your tokens carry and the workflows the rules use. Each supplied rule updates only the fields you send for its kind. Omitted rules keep their settings. Two rules of the same kind answer `duplicate_rule`, and `threshold` or `currency` on a rule other than `payout` answer `not_supported`.
@@ -1854,8 +1916,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_verified import SetupVerified
+
         return cast(
-            "SetupVerified",
+            "_types.SetupVerified",
             await self._client.request(
                 "patch",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/verified/",
@@ -1885,7 +1949,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupDomain:
+    ) -> _types.SetupDomain:
         """Get the hosted domain.
 
         Returns the hosted origin, the issuer and passkey relying party that follow from it, and the custom domain with its DNS record, certificate and status. `origin` names the custom domain once it is active and the default host until then.
@@ -1900,8 +1964,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_domain import SetupDomain
+
         return cast(
-            "SetupDomain",
+            "_types.SetupDomain",
             await self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/domain/",
@@ -1926,7 +1992,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupDomain:
+    ) -> _types.SetupDomain:
         """Claim a custom domain.
 
         Claims a domain for the application's hosted pages: `pending` until DNS points at the application's default host. Claiming a second domain while one is claimed, verified or active answers 409 `{"domain": "custom_domain_exists"}`; an apex, an IP or one of Didit's own hosts answers `{"domain": "invalid_domain"}`.
@@ -1942,8 +2008,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_domain import SetupDomain
+
         return cast(
-            "SetupDomain",
+            "_types.SetupDomain",
             await self._client.request(
                 "put",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/domain/",
@@ -1968,7 +2036,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupDomain:
+    ) -> _types.SetupDomain:
         """Remove the custom domain.
 
         Removes the custom domain and returns the application to its default host. When the edge does not confirm the removal the call answers 503 and the domain stays claimed; retry it.
@@ -1983,8 +2051,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_domain import SetupDomain
+
         return cast(
-            "SetupDomain",
+            "_types.SetupDomain",
             await self._client.request(
                 "delete",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/domain/",
@@ -2008,7 +2078,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupDomain:
+    ) -> _types.SetupDomain:
         """Verify the custom domain.
 
         Checks the DNS record now and asks the edge for the certificate. A missing or mismatched DNS record returns 200 with a `failure_reason`. Read `domain/` afterwards for the result: `verified` once the certificate is issued, `failed` with a `failure_reason` when it cannot be issued.
@@ -2023,8 +2093,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_domain import SetupDomain
+
         return cast(
-            "SetupDomain",
+            "_types.SetupDomain",
             await self._client.request(
                 "post",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/domain/verify/",
@@ -2048,7 +2120,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupDomain:
+    ) -> _types.SetupDomain:
         """Activate the custom domain.
 
         Makes the verified domain the application's canonical origin, which moves the issuer and the passkey relying party to it. After activation, `/session/` immediately rejects access tokens issued under the old host. Refresh them to obtain access tokens for the new issuer.
@@ -2063,8 +2135,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_domain import SetupDomain
+
         return cast(
-            "SetupDomain",
+            "_types.SetupDomain",
             await self._client.request(
                 "post",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/domain/activate/",
@@ -2088,7 +2162,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupNativeApps:
+    ) -> _types.SetupNativeApps:
         """Get the native apps.
 
         Returns the iOS app IDs and Android apps that share this application's passkeys, as the association files at the hosted origin publish them.
@@ -2103,8 +2177,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_native_apps import SetupNativeApps
+
         return cast(
-            "SetupNativeApps",
+            "_types.SetupNativeApps",
             await self._client.request(
                 "get",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/native-apps/",
@@ -2130,7 +2206,7 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SetupNativeApps:
+    ) -> _types.SetupNativeApps:
         """Update the native apps.
 
         Replaces the lists of iOS app IDs and Android apps. A malformed entry answers a field error in the shape `{"ios_app_ids": ["This field is invalid."]}`; duplicates are dropped.
@@ -2147,8 +2223,10 @@ class AsyncAuthenticationSetup(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.setup_native_apps import SetupNativeApps
+
         return cast(
-            "SetupNativeApps",
+            "_types.SetupNativeApps",
             await self._client.request(
                 "put",
                 "/organizations/{organization_id}/applications/{application_id}/authentication/native-apps/",

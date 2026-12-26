@@ -8,6 +8,7 @@ from typing import Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,8 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.cases.teams.list_response import CasesTeamsListResponse
-from didit.types.components.case_review_team import CaseReviewTeam
 from didit.types.components.case_review_team_member import CaseReviewTeamMemberParam
 
 __all__ = [
@@ -56,7 +55,7 @@ class CasesTeams(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[CaseReviewTeam]:
+    ) -> SyncPage[_types.CaseReviewTeam]:
         """List review teams.
 
         Requires `list:cases` for the requested application.
@@ -71,8 +70,11 @@ class CasesTeams(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.teams.list_response import CasesTeamsListResponse
+        from didit.types.components.case_review_team import CaseReviewTeam
+
         return cast(
-            "SyncPage[CaseReviewTeam]",
+            "SyncPage[_types.CaseReviewTeam]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/teams/",
@@ -100,7 +102,7 @@ class CasesTeams(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseReviewTeam:
+    ) -> _types.CaseReviewTeam:
         """Create review team.
 
         Requires `write:cases` for the requested application.
@@ -118,8 +120,10 @@ class CasesTeams(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_review_team import CaseReviewTeam
+
         return cast(
-            "CaseReviewTeam",
+            "_types.CaseReviewTeam",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/teams/",
@@ -148,7 +152,7 @@ class CasesTeams(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseReviewTeam:
+    ) -> _types.CaseReviewTeam:
         """Retrieve review team.
 
         Requires `read:cases` for the requested application.
@@ -162,8 +166,10 @@ class CasesTeams(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_review_team import CaseReviewTeam
+
         return cast(
-            "CaseReviewTeam",
+            "_types.CaseReviewTeam",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/teams/{record_uuid}/",
@@ -191,7 +197,7 @@ class CasesTeams(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseReviewTeam:
+    ) -> _types.CaseReviewTeam:
         """Update review team.
 
         Requires `write:cases` for the requested application.
@@ -210,8 +216,10 @@ class CasesTeams(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_review_team import CaseReviewTeam
+
         return cast(
-            "CaseReviewTeam",
+            "_types.CaseReviewTeam",
             self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/teams/{record_uuid}/",
@@ -259,7 +267,7 @@ class AsyncCasesTeams(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[CaseReviewTeam]:
+    ) -> AsyncPaginator[_types.CaseReviewTeam]:
         """List review teams.
 
         Requires `list:cases` for the requested application.
@@ -274,8 +282,11 @@ class AsyncCasesTeams(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.cases.teams.list_response import CasesTeamsListResponse
+        from didit.types.components.case_review_team import CaseReviewTeam
+
         return cast(
-            "AsyncPaginator[CaseReviewTeam]",
+            "AsyncPaginator[_types.CaseReviewTeam]",
             self._client.request_page(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/teams/",
@@ -303,7 +314,7 @@ class AsyncCasesTeams(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseReviewTeam:
+    ) -> _types.CaseReviewTeam:
         """Create review team.
 
         Requires `write:cases` for the requested application.
@@ -321,8 +332,10 @@ class AsyncCasesTeams(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_review_team import CaseReviewTeam
+
         return cast(
-            "CaseReviewTeam",
+            "_types.CaseReviewTeam",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/teams/",
@@ -351,7 +364,7 @@ class AsyncCasesTeams(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseReviewTeam:
+    ) -> _types.CaseReviewTeam:
         """Retrieve review team.
 
         Requires `read:cases` for the requested application.
@@ -365,8 +378,10 @@ class AsyncCasesTeams(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_review_team import CaseReviewTeam
+
         return cast(
-            "CaseReviewTeam",
+            "_types.CaseReviewTeam",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/teams/{record_uuid}/",
@@ -394,7 +409,7 @@ class AsyncCasesTeams(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> CaseReviewTeam:
+    ) -> _types.CaseReviewTeam:
         """Update review team.
 
         Requires `write:cases` for the requested application.
@@ -413,8 +428,10 @@ class AsyncCasesTeams(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.case_review_team import CaseReviewTeam
+
         return cast(
-            "CaseReviewTeam",
+            "_types.CaseReviewTeam",
             await self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/cases/teams/{record_uuid}/",

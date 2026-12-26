@@ -9,6 +9,7 @@ from typing import Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,9 +19,7 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.compliance_list_entry import ComplianceListEntry
 from didit.types.lists.entries.create_params import ListsEntriesCreateParamsMetadata
-from didit.types.lists.entries.list_response import ListsEntriesListResponse
 
 __all__ = [
     "ListsEntries",
@@ -60,7 +59,7 @@ class ListsEntries(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[ComplianceListEntry]:
+    ) -> SyncPage[_types.ComplianceListEntry]:
         """List list entries.
 
         Returns the current entries of one list, newest first. `search` matches part of an entry's `value` or `display_label` without regard to case, and `reference_session_id` narrows the results to the entries taken from one person verification session. Image URLs in `metadata` are short-lived signed URLs issued again on every call; a scoped API key without `media: read` receives `null` in their place. A scoped API key needs `workflows: read`.
@@ -78,8 +77,11 @@ class ListsEntries(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.compliance_list_entry import ComplianceListEntry
+        from didit.types.lists.entries.list_response import ListsEntriesListResponse
+
         return cast(
-            "SyncPage[ComplianceListEntry]",
+            "SyncPage[_types.ComplianceListEntry]",
             self._client.request_page(
                 "get",
                 "/v3/lists/{list_uuid}/entries/",
@@ -124,7 +126,7 @@ class ListsEntries(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ComplianceListEntry:
+    ) -> _types.ComplianceListEntry:
         """Create a list entry.
 
         Adds one entry to a list, in one of three ways: by `value`; from a verification session with `reference_session_id`, where Didit reads the value from the session's most recent record of the list's entry type and links the entry to it; or by `value` with a `reference_object_uuid` and `metadata.reference_type` pointing back to a transaction, user or business. On the system face, document, phone and email blocklists, the record read from the session is also flagged as blocklisted, so new matching sessions are declined; on the system user and business blocklists, matching users or businesses are set to `BLOCKED`. Sessions and transactions that already finished are not changed. A scoped API key needs `workflows: write`. See [Create a list entry](https://docs.didit.me/management-api/lists/create-entry) for each mode.
@@ -150,8 +152,10 @@ class ListsEntries(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.compliance_list_entry import ComplianceListEntry
+
         return cast(
-            "ComplianceListEntry",
+            "_types.ComplianceListEntry",
             self._client.request(
                 "post",
                 "/v3/lists/{list_uuid}/entries/",
@@ -235,7 +239,7 @@ class ListsEntries(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ComplianceListEntry:
+    ) -> _types.ComplianceListEntry:
         """Upload a face to a list.
 
         Adds a face to a face blocklist or face allowlist from a base64-encoded JPEG or PNG image, for when you have no verification session to reference. Didit detects the faces in the image, uses the largest one, and creates an entry whose `value` and `reference_object_uuid` are the UUID of the new face. A blocklisted face declines new sessions whose face matches; an allowlisted face skips the duplicated-face action and never overrides a blocklist match. A face entry is finite: it expires after `expires_in_days` (365 by default) or at `expires_at` (at most 3650 days from now), whichever you send, and Didit then removes the entry with its face, vectors and images. The application's biometric retention and a US state's statutory cap (`jurisdiction`) can shorten it; the response's `expires_at` is the date that applies. In a sandbox application the image is not analyzed and the entry matches nothing. A scoped API key needs `workflows: write`. To list a face from an existing session, use [Create a list entry](https://docs.didit.me/management-api/lists/create-entry) with `reference_session_id` instead.
@@ -255,8 +259,10 @@ class ListsEntries(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.compliance_list_entry import ComplianceListEntry
+
         return cast(
-            "ComplianceListEntry",
+            "_types.ComplianceListEntry",
             self._client.request(
                 "post",
                 "/v3/lists/{list_uuid}/entries/face-upload/",
@@ -307,7 +313,7 @@ class AsyncListsEntries(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[ComplianceListEntry]:
+    ) -> AsyncPaginator[_types.ComplianceListEntry]:
         """List list entries.
 
         Returns the current entries of one list, newest first. `search` matches part of an entry's `value` or `display_label` without regard to case, and `reference_session_id` narrows the results to the entries taken from one person verification session. Image URLs in `metadata` are short-lived signed URLs issued again on every call; a scoped API key without `media: read` receives `null` in their place. A scoped API key needs `workflows: read`.
@@ -325,8 +331,11 @@ class AsyncListsEntries(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.compliance_list_entry import ComplianceListEntry
+        from didit.types.lists.entries.list_response import ListsEntriesListResponse
+
         return cast(
-            "AsyncPaginator[ComplianceListEntry]",
+            "AsyncPaginator[_types.ComplianceListEntry]",
             self._client.request_page(
                 "get",
                 "/v3/lists/{list_uuid}/entries/",
@@ -371,7 +380,7 @@ class AsyncListsEntries(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ComplianceListEntry:
+    ) -> _types.ComplianceListEntry:
         """Create a list entry.
 
         Adds one entry to a list, in one of three ways: by `value`; from a verification session with `reference_session_id`, where Didit reads the value from the session's most recent record of the list's entry type and links the entry to it; or by `value` with a `reference_object_uuid` and `metadata.reference_type` pointing back to a transaction, user or business. On the system face, document, phone and email blocklists, the record read from the session is also flagged as blocklisted, so new matching sessions are declined; on the system user and business blocklists, matching users or businesses are set to `BLOCKED`. Sessions and transactions that already finished are not changed. A scoped API key needs `workflows: write`. See [Create a list entry](https://docs.didit.me/management-api/lists/create-entry) for each mode.
@@ -397,8 +406,10 @@ class AsyncListsEntries(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.compliance_list_entry import ComplianceListEntry
+
         return cast(
-            "ComplianceListEntry",
+            "_types.ComplianceListEntry",
             await self._client.request(
                 "post",
                 "/v3/lists/{list_uuid}/entries/",
@@ -482,7 +493,7 @@ class AsyncListsEntries(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> ComplianceListEntry:
+    ) -> _types.ComplianceListEntry:
         """Upload a face to a list.
 
         Adds a face to a face blocklist or face allowlist from a base64-encoded JPEG or PNG image, for when you have no verification session to reference. Didit detects the faces in the image, uses the largest one, and creates an entry whose `value` and `reference_object_uuid` are the UUID of the new face. A blocklisted face declines new sessions whose face matches; an allowlisted face skips the duplicated-face action and never overrides a blocklist match. A face entry is finite: it expires after `expires_in_days` (365 by default) or at `expires_at` (at most 3650 days from now), whichever you send, and Didit then removes the entry with its face, vectors and images. The application's biometric retention and a US state's statutory cap (`jurisdiction`) can shorten it; the response's `expires_at` is the date that applies. In a sandbox application the image is not analyzed and the entry matches nothing. A scoped API key needs `workflows: write`. To list a face from an existing session, use [Create a list entry](https://docs.didit.me/management-api/lists/create-entry) with `reference_session_id` instead.
@@ -502,8 +513,10 @@ class AsyncListsEntries(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.compliance_list_entry import ComplianceListEntry
+
         return cast(
-            "ComplianceListEntry",
+            "_types.ComplianceListEntry",
             await self._client.request(
                 "post",
                 "/v3/lists/{list_uuid}/entries/face-upload/",

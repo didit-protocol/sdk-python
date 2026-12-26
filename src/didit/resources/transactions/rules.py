@@ -8,6 +8,7 @@ from typing import Literal, Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -19,16 +20,8 @@ from didit._response import (
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
 from didit.types.components.transaction_rule_action import TransactionRuleActionParam
 from didit.types.components.transaction_rule_aggregation import TransactionRuleAggregationParam
-from didit.types.components.transaction_rule_backtest_result import TransactionRuleBacktestResult
 from didit.types.components.transaction_rule_condition import TransactionRuleConditionParam
-from didit.types.components.transaction_rule_detail import TransactionRuleDetail
-from didit.types.components.transaction_rule_install_result import TransactionRuleInstallResult
-from didit.types.components.transaction_rule_library_entry import TransactionRuleLibraryEntry
 from didit.types.components.transaction_rule_scope import TransactionRuleScopeParam
-from didit.types.transactions.rules.list_library_response import (
-    TransactionsRulesListLibraryResponse,
-)
-from didit.types.transactions.rules.list_response import TransactionsRulesListResponse
 
 __all__ = [
     "TransactionsRules",
@@ -71,7 +64,7 @@ class TransactionsRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[TransactionRuleDetail]:
+    ) -> SyncPage[_types.TransactionRuleDetail]:
         """List rules.
 
         List the application's transaction-monitoring rules: your custom rules plus any library presets you have installed. Filter by source, category, mode, bundle or free-text search; order with `ordering` (run_count, approved_pct, reviewed_pct, declined_pct, latest_triggered_at, title, created_at, source, each with an optional `-` prefix).
@@ -92,8 +85,11 @@ class TransactionsRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_rule_detail import TransactionRuleDetail
+        from didit.types.transactions.rules.list_response import TransactionsRulesListResponse
+
         return cast(
-            "SyncPage[TransactionRuleDetail]",
+            "SyncPage[_types.TransactionRuleDetail]",
             self._client.request_page(
                 "get",
                 "/v3/transactions/rules/",
@@ -135,7 +131,7 @@ class TransactionsRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionRuleDetail:
+    ) -> _types.TransactionRuleDetail:
         """Create rule.
 
         Create a CUSTOM transaction-monitoring rule. Titles are unique per application (duplicate -> 400). A `change_status` action targeting `AWAITING_USER` must carry `workflow_id`. Rules created in ACTIVE mode apply to new transactions immediately - the recommended workflow is create in TEST mode, backtest, then switch mode to ACTIVE. To change a library rule, create it as a copy: send the library rule's definition with `metadata.based_on` (its library key) and `metadata.based_on_rule_uuid`.
@@ -159,8 +155,10 @@ class TransactionsRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_rule_detail import TransactionRuleDetail
+
         return cast(
-            "TransactionRuleDetail",
+            "_types.TransactionRuleDetail",
             self._client.request(
                 "post",
                 "/v3/transactions/rules/",
@@ -194,7 +192,7 @@ class TransactionsRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionRuleDetail:
+    ) -> _types.TransactionRuleDetail:
         """Get rule.
 
         Retrieve one rule with its full configuration and execution counters.
@@ -208,8 +206,10 @@ class TransactionsRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_rule_detail import TransactionRuleDetail
+
         return cast(
-            "TransactionRuleDetail",
+            "_types.TransactionRuleDetail",
             self._client.request(
                 "get",
                 "/v3/transactions/rules/{rule_uuid}/",
@@ -282,7 +282,7 @@ class TransactionsRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionRuleDetail:
+    ) -> _types.TransactionRuleDetail:
         """Update rule.
 
         Partially update a rule. Custom rules accept every configuration field. Library (PRESET) rules accept only `mode` - use it to activate, disable, or switch a preset to TEST; any other field returns 400, because Didit maintains library rules and applies their updates automatically. To change a library rule's conditions, create a custom copy with `POST /v3/transactions/rules/` using the library rule's definition and `metadata.based_on` (the library key) and `metadata.based_on_rule_uuid`, then switch the library rule off with `mode: DISABLED` so a transaction does not alert twice. An installed copy of a withheld library rule is switched off: setting its `mode` to anything but `DISABLED` answers 400 ("This library rule cannot run yet: its conditions read data the rules engine cannot evaluate.").
@@ -307,8 +307,10 @@ class TransactionsRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_rule_detail import TransactionRuleDetail
+
         return cast(
-            "TransactionRuleDetail",
+            "_types.TransactionRuleDetail",
             self._client.request(
                 "patch",
                 "/v3/transactions/rules/{rule_uuid}/",
@@ -349,7 +351,7 @@ class TransactionsRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionRuleBacktestResult:
+    ) -> _types.TransactionRuleBacktestResult:
         """Backtest rule configuration.
 
         Evaluate a hypothetical rule configuration against your recent transactions (most recent first, up to the backtest cap) without creating a rule or touching any transaction. Use it before activating a rule to see how often it would have matched and how many subjects it would have affected.
@@ -369,8 +371,12 @@ class TransactionsRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_rule_backtest_result import (
+            TransactionRuleBacktestResult,
+        )
+
         return cast(
-            "TransactionRuleBacktestResult",
+            "_types.TransactionRuleBacktestResult",
             self._client.request(
                 "post",
                 "/v3/transactions/rules/backtest/",
@@ -404,7 +410,7 @@ class TransactionsRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[TransactionRuleLibraryEntry]:
+    ) -> SyncPage[_types.TransactionRuleLibraryEntry]:
         """List rule library.
 
         Browse the full preset rule library (150+ rules) with each entry's complete configuration and an `is_installed` flag for this application. Filter by bundle, category, or free-text search. A library rule whose conditions read data the rules engine cannot evaluate yet is withheld until it can run. Withheld rules are not listed.
@@ -422,8 +428,15 @@ class TransactionsRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_rule_library_entry import (
+            TransactionRuleLibraryEntry,
+        )
+        from didit.types.transactions.rules.list_library_response import (
+            TransactionsRulesListLibraryResponse,
+        )
+
         return cast(
-            "SyncPage[TransactionRuleLibraryEntry]",
+            "SyncPage[_types.TransactionRuleLibraryEntry]",
             self._client.request_page(
                 "get",
                 "/v3/transactions/rules/library/",
@@ -454,7 +467,7 @@ class TransactionsRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionRuleInstallResult:
+    ) -> _types.TransactionRuleInstallResult:
         """Install library rules.
 
         Install one or more presets onto the application, by `library_keys` or a whole `bundle`. An installed preset is active at once while transaction monitoring is on, and disabled otherwise; already-installed keys are skipped. A library rule whose conditions read data the rules engine cannot evaluate yet is withheld until it can run. A request that names one in `library_keys` answers 400 and installs nothing ("These library rules cannot run yet: their conditions read data the rules engine cannot evaluate." followed by the keys), and a `bundle` install skips it. A withheld rule comes back on its own once its conditions can be evaluated. A `library_keys` entry that is not in the library is skipped, not refused.
@@ -470,8 +483,12 @@ class TransactionsRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_rule_install_result import (
+            TransactionRuleInstallResult,
+        )
+
         return cast(
-            "TransactionRuleInstallResult",
+            "_types.TransactionRuleInstallResult",
             self._client.request(
                 "post",
                 "/v3/transactions/rules/install/",
@@ -496,7 +513,7 @@ class TransactionsRules(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionRuleInstallResult:
+    ) -> _types.TransactionRuleInstallResult:
         """Uninstall library rules.
 
         Remove installed presets from the application, by `library_keys` or a whole `bundle`. Uninstalled presets stop evaluating immediately and can be reinstalled from the library at any time.
@@ -512,8 +529,12 @@ class TransactionsRules(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_rule_install_result import (
+            TransactionRuleInstallResult,
+        )
+
         return cast(
-            "TransactionRuleInstallResult",
+            "_types.TransactionRuleInstallResult",
             self._client.request(
                 "delete",
                 "/v3/transactions/rules/install/",
@@ -560,7 +581,7 @@ class AsyncTransactionsRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[TransactionRuleDetail]:
+    ) -> AsyncPaginator[_types.TransactionRuleDetail]:
         """List rules.
 
         List the application's transaction-monitoring rules: your custom rules plus any library presets you have installed. Filter by source, category, mode, bundle or free-text search; order with `ordering` (run_count, approved_pct, reviewed_pct, declined_pct, latest_triggered_at, title, created_at, source, each with an optional `-` prefix).
@@ -581,8 +602,11 @@ class AsyncTransactionsRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_rule_detail import TransactionRuleDetail
+        from didit.types.transactions.rules.list_response import TransactionsRulesListResponse
+
         return cast(
-            "AsyncPaginator[TransactionRuleDetail]",
+            "AsyncPaginator[_types.TransactionRuleDetail]",
             self._client.request_page(
                 "get",
                 "/v3/transactions/rules/",
@@ -624,7 +648,7 @@ class AsyncTransactionsRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionRuleDetail:
+    ) -> _types.TransactionRuleDetail:
         """Create rule.
 
         Create a CUSTOM transaction-monitoring rule. Titles are unique per application (duplicate -> 400). A `change_status` action targeting `AWAITING_USER` must carry `workflow_id`. Rules created in ACTIVE mode apply to new transactions immediately - the recommended workflow is create in TEST mode, backtest, then switch mode to ACTIVE. To change a library rule, create it as a copy: send the library rule's definition with `metadata.based_on` (its library key) and `metadata.based_on_rule_uuid`.
@@ -648,8 +672,10 @@ class AsyncTransactionsRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_rule_detail import TransactionRuleDetail
+
         return cast(
-            "TransactionRuleDetail",
+            "_types.TransactionRuleDetail",
             await self._client.request(
                 "post",
                 "/v3/transactions/rules/",
@@ -683,7 +709,7 @@ class AsyncTransactionsRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionRuleDetail:
+    ) -> _types.TransactionRuleDetail:
         """Get rule.
 
         Retrieve one rule with its full configuration and execution counters.
@@ -697,8 +723,10 @@ class AsyncTransactionsRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_rule_detail import TransactionRuleDetail
+
         return cast(
-            "TransactionRuleDetail",
+            "_types.TransactionRuleDetail",
             await self._client.request(
                 "get",
                 "/v3/transactions/rules/{rule_uuid}/",
@@ -771,7 +799,7 @@ class AsyncTransactionsRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionRuleDetail:
+    ) -> _types.TransactionRuleDetail:
         """Update rule.
 
         Partially update a rule. Custom rules accept every configuration field. Library (PRESET) rules accept only `mode` - use it to activate, disable, or switch a preset to TEST; any other field returns 400, because Didit maintains library rules and applies their updates automatically. To change a library rule's conditions, create a custom copy with `POST /v3/transactions/rules/` using the library rule's definition and `metadata.based_on` (the library key) and `metadata.based_on_rule_uuid`, then switch the library rule off with `mode: DISABLED` so a transaction does not alert twice. An installed copy of a withheld library rule is switched off: setting its `mode` to anything but `DISABLED` answers 400 ("This library rule cannot run yet: its conditions read data the rules engine cannot evaluate.").
@@ -796,8 +824,10 @@ class AsyncTransactionsRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_rule_detail import TransactionRuleDetail
+
         return cast(
-            "TransactionRuleDetail",
+            "_types.TransactionRuleDetail",
             await self._client.request(
                 "patch",
                 "/v3/transactions/rules/{rule_uuid}/",
@@ -838,7 +868,7 @@ class AsyncTransactionsRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionRuleBacktestResult:
+    ) -> _types.TransactionRuleBacktestResult:
         """Backtest rule configuration.
 
         Evaluate a hypothetical rule configuration against your recent transactions (most recent first, up to the backtest cap) without creating a rule or touching any transaction. Use it before activating a rule to see how often it would have matched and how many subjects it would have affected.
@@ -858,8 +888,12 @@ class AsyncTransactionsRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_rule_backtest_result import (
+            TransactionRuleBacktestResult,
+        )
+
         return cast(
-            "TransactionRuleBacktestResult",
+            "_types.TransactionRuleBacktestResult",
             await self._client.request(
                 "post",
                 "/v3/transactions/rules/backtest/",
@@ -893,7 +927,7 @@ class AsyncTransactionsRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[TransactionRuleLibraryEntry]:
+    ) -> AsyncPaginator[_types.TransactionRuleLibraryEntry]:
         """List rule library.
 
         Browse the full preset rule library (150+ rules) with each entry's complete configuration and an `is_installed` flag for this application. Filter by bundle, category, or free-text search. A library rule whose conditions read data the rules engine cannot evaluate yet is withheld until it can run. Withheld rules are not listed.
@@ -911,8 +945,15 @@ class AsyncTransactionsRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_rule_library_entry import (
+            TransactionRuleLibraryEntry,
+        )
+        from didit.types.transactions.rules.list_library_response import (
+            TransactionsRulesListLibraryResponse,
+        )
+
         return cast(
-            "AsyncPaginator[TransactionRuleLibraryEntry]",
+            "AsyncPaginator[_types.TransactionRuleLibraryEntry]",
             self._client.request_page(
                 "get",
                 "/v3/transactions/rules/library/",
@@ -943,7 +984,7 @@ class AsyncTransactionsRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionRuleInstallResult:
+    ) -> _types.TransactionRuleInstallResult:
         """Install library rules.
 
         Install one or more presets onto the application, by `library_keys` or a whole `bundle`. An installed preset is active at once while transaction monitoring is on, and disabled otherwise; already-installed keys are skipped. A library rule whose conditions read data the rules engine cannot evaluate yet is withheld until it can run. A request that names one in `library_keys` answers 400 and installs nothing ("These library rules cannot run yet: their conditions read data the rules engine cannot evaluate." followed by the keys), and a `bundle` install skips it. A withheld rule comes back on its own once its conditions can be evaluated. A `library_keys` entry that is not in the library is skipped, not refused.
@@ -959,8 +1000,12 @@ class AsyncTransactionsRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_rule_install_result import (
+            TransactionRuleInstallResult,
+        )
+
         return cast(
-            "TransactionRuleInstallResult",
+            "_types.TransactionRuleInstallResult",
             await self._client.request(
                 "post",
                 "/v3/transactions/rules/install/",
@@ -985,7 +1030,7 @@ class AsyncTransactionsRules(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionRuleInstallResult:
+    ) -> _types.TransactionRuleInstallResult:
         """Uninstall library rules.
 
         Remove installed presets from the application, by `library_keys` or a whole `bundle`. Uninstalled presets stop evaluating immediately and can be reinstalled from the library at any time.
@@ -1001,8 +1046,12 @@ class AsyncTransactionsRules(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_rule_install_result import (
+            TransactionRuleInstallResult,
+        )
+
         return cast(
-            "TransactionRuleInstallResult",
+            "_types.TransactionRuleInstallResult",
             await self._client.request(
                 "delete",
                 "/v3/transactions/rules/install/",

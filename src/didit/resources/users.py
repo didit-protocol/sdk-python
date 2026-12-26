@@ -9,6 +9,7 @@ from typing import Literal, Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,19 +19,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.aml_monitoring_job import AMLMonitoringJob
-from didit.types.components.aml_monitoring_toggle_result import AMLMonitoringToggleResult
-from didit.types.components.entity_network_membership_list import EntityNetworkMembershipList
-from didit.types.components.ongoing_monitoring_job import OngoingMonitoringJob
-from didit.types.components.ongoing_monitoring_toggle_result import OngoingMonitoringToggleResult
-from didit.types.components.user_detail_item import UserDetailItem
-from didit.types.components.user_list_item import UserListItem
-from didit.types.components.users_lookup_detail import UsersLookupDetail
-from didit.types.components.users_lookup_response import UsersLookupResponse
-from didit.types.users.batch_delete_response import UsersBatchDeleteResponse
-from didit.types.users.create_response import UsersCreateResponse
-from didit.types.users.list_response import UsersListResponse
-from didit.types.users.upload_face_response import UsersUploadFaceResponse
 
 __all__ = [
     "Users",
@@ -68,7 +56,7 @@ class Users(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[UserListItem]:
+    ) -> SyncPage[_types.UserListItem]:
         """List users.
 
         List [users](/entities/users) Didit assembles from KYC sessions sharing the same `vendor_data` (free-form string, NOT a UUID), plus users created via the API. Paginated, ordered by `last_session_at` desc, or by the position in your list when `lookup` is set. Pass `lookup` to read only the users a list of identifiers resolved to (see [Look up users](#post-/v3/users/lookup/)). No other filter or search parameter is supported: fetch pages and filter client-side.
@@ -84,8 +72,11 @@ class Users(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.user_list_item import UserListItem
+        from didit.types.users.list_response import UsersListResponse
+
         return cast(
-            "SyncPage[UserListItem]",
+            "SyncPage[_types.UserListItem]",
             self._client.request_page(
                 "get",
                 "/v3/users/",
@@ -108,7 +99,7 @@ class Users(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> UsersLookupResponse:
+    ) -> _types.UsersLookupResponse:
         """Look up users.
 
         Resolve a list of up to 20,000 identifiers to the users of your application, in one call. Each identifier is matched, in this order, against `vendor_data` (exactly), the Didit user ID (a UUID), then a verified email (case-insensitive). An email can match several users, and all of them count. Blank entries are dropped and duplicates removed, keeping the first; 1 to 20,000 identifiers must remain, and a request sends at most 100,000 entries before that clean-up. The call only reads. It answers with a `lookup_id`, the counts and the identifiers that matched nobody, each with its 1-based `position` in the submitted list.
@@ -124,8 +115,10 @@ class Users(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.users_lookup_response import UsersLookupResponse
+
         return cast(
-            "UsersLookupResponse",
+            "_types.UsersLookupResponse",
             self._client.request(
                 "post",
                 "/v3/users/lookup/",
@@ -147,7 +140,7 @@ class Users(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> UsersLookupDetail:
+    ) -> _types.UsersLookupDetail:
         """Get a user lookup.
 
         Read back a lookup made with [Look up users](#post-/v3/users/lookup/): the same counts and `not_found` list, plus the `identifiers` you submitted after blanks and duplicates were removed, in order. A lookup lives 24 hours and belongs to the application that made it; an expired, unknown or other application's `lookup_id` returns `404` with `code: lookup_not_found`.
@@ -161,8 +154,10 @@ class Users(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.users_lookup_detail import UsersLookupDetail
+
         return cast(
-            "UsersLookupDetail",
+            "_types.UsersLookupDetail",
             self._client.request(
                 "get",
                 "/v3/users/lookup/{lookup_id}/",
@@ -184,7 +179,7 @@ class Users(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> UserDetailItem:
+    ) -> _types.UserDetailItem:
         """Get user.
 
         Fetch one [user](/entities/users) by `vendor_data` (exact match). Adds `metadata`, `comments`, and `updated_at` to the list view, and switches `tags` to the detailed tag-link shape.
@@ -198,8 +193,10 @@ class Users(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.user_detail_item import UserDetailItem
+
         return cast(
-            "UserDetailItem",
+            "_types.UserDetailItem",
             self._client.request(
                 "get",
                 "/v3/users/{vendor_data}/",
@@ -231,7 +228,7 @@ class Users(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> UserDetailItem:
+    ) -> _types.UserDetailItem:
         """Update user.
 
         Partial update of a user: `display_name`, `full_name`, `date_of_birth`, `status`, `metadata`, `approved_emails`/`approved_phones`/`issuing_states`. `metadata` fully replaces. Changing `status` here works like [Update User Status](#patch-/v3/users/-vendor_data-/update-status/): it records a `STATUS_CHANGED` activity with the optional `reason`, and `BLOCKED` adds the `vendor_data` to the system blocklist (moving away from `BLOCKED` removes that entry). Changes to `display_name`, `full_name`, `date_of_birth` or `metadata` are recorded as a `PROFILE_UPDATED` activity.
@@ -255,8 +252,10 @@ class Users(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.user_detail_item import UserDetailItem
+
         return cast(
-            "UserDetailItem",
+            "_types.UserDetailItem",
             self._client.request(
                 "patch",
                 "/v3/users/{vendor_data}/",
@@ -349,7 +348,7 @@ class Users(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> UsersBatchDeleteResponse:
+    ) -> _types.UsersBatchDeleteResponse:
         """Batch delete users.
 
         **Permanently delete** users (people) and their associated records. Deletion is irreversible. Each user is deleted with their verification sessions (with every image, video, document and face in them), the transactions only they took part in, the cases only about them, the list entries about them (blocklists included), their wallet addresses, events, notes, tags, documents and files. A transaction shared with another person or company stays, with this user erased from it. To delete a verification and keep the user, use [Delete Session](/sessions-api/delete-session). For everyday blocking prefer [Update User Status](#patch-/v3/users/-vendor_data-/update-status/) with `BLOCKED`. Select users with `vendor_data_list`, with `didit_internal_id_list`, or with both at once; or pass `delete_all: true`. This endpoint never narrows `delete_all` with filters. The Console's People filters are refused with a `400` (see the `400` response), so a narrowed intent does not turn into a full wipe. Two exceptions: `filter_has_approved_sessions` and `filter_has_declined_sessions` are not refused and not applied, so with `delete_all: true` they still delete every user; do not send them.
@@ -372,8 +371,10 @@ class Users(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.users.batch_delete_response import UsersBatchDeleteResponse
+
         return cast(
-            "UsersBatchDeleteResponse",
+            "_types.UsersBatchDeleteResponse",
             self._client.request(
                 "post",
                 "/v3/users/delete/",
@@ -406,7 +407,7 @@ class Users(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AMLMonitoringToggleResult | AMLMonitoringJob:
+    ) -> _types.AMLMonitoringToggleResult | _types.AMLMonitoringJob:
         """Enable or disable AML ongoing monitoring for users.
 
         Turns AML ongoing monitoring on or off for the selected users, with the same semantics as the Business Console. Exactly one monitored AML screening is kept per user, so a profile that verified several times is monitored and billed once; disabling turns monitoring off across all of the profile's screenings. Users without any AML screening are screened first (billed as a regular AML screening) when they have the full name, date of birth and country needed; otherwise they are reported as `skipped_no_identity_data`.
@@ -426,8 +427,11 @@ class Users(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.aml_monitoring_job import AMLMonitoringJob
+        from didit.types.components.aml_monitoring_toggle_result import AMLMonitoringToggleResult
+
         return cast(
-            "AMLMonitoringToggleResult | AMLMonitoringJob",
+            "_types.AMLMonitoringToggleResult | _types.AMLMonitoringJob",
             self._client.request(
                 "post",
                 "/v3/users/aml-monitoring/",
@@ -458,7 +462,7 @@ class Users(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> UserDetailItem:
+    ) -> _types.UserDetailItem:
         """Update user status.
 
         Flip only the lifecycle `status` of a user: `ACTIVE`, `FLAGGED` or `BLOCKED` (not session statuses). `BLOCKED` adds the `vendor_data` to the system blocklist; moving away from `BLOCKED` removes that entry. Each change is recorded as a `STATUS_CHANGED` activity on the user, with the optional `reason` as its `comment`. Sending the current status changes nothing and records no `reason`. The `user.status.updated` webhook does not carry `reason`.
@@ -475,8 +479,10 @@ class Users(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.user_detail_item import UserDetailItem
+
         return cast(
-            "UserDetailItem",
+            "_types.UserDetailItem",
             self._client.request(
                 "patch",
                 "/v3/users/{vendor_data}/update-status/",
@@ -517,7 +523,7 @@ class Users(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> UsersCreateResponse:
+    ) -> _types.UsersCreateResponse:
         """Create user.
 
         Create a [user](/entities/users) by `vendor_data`, before or without a verification session. `vendor_data` must be unique among the application's users (a duplicate returns `400`). Not idempotent without an `Idempotency-Key`.
@@ -554,8 +560,10 @@ class Users(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.users.create_response import UsersCreateResponse
+
         return cast(
-            "UsersCreateResponse",
+            "_types.UsersCreateResponse",
             self._client.request(
                 "post",
                 "/v3/users/create/",
@@ -599,7 +607,7 @@ class Users(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> UsersUploadFaceResponse:
+    ) -> _types.UsersUploadFaceResponse:
         """Upload user face.
 
         Attach a trusted imported face image to an existing User profile. Use this after creating or retrieving a User by `vendor_data` and reading its `didit_internal_id`. The uploaded face is stored on the User profile and indexed for duplicate detection and face search. It is not added to a face blocklist.
@@ -616,8 +624,10 @@ class Users(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.users.upload_face_response import UsersUploadFaceResponse
+
         return cast(
-            "UsersUploadFaceResponse",
+            "_types.UsersUploadFaceResponse",
             self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/vendor-users/by-id/{didit_internal_id}/faces/upload/",
@@ -651,7 +661,7 @@ class Users(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> OngoingMonitoringToggleResult | OngoingMonitoringJob:
+    ) -> _types.OngoingMonitoringToggleResult | _types.OngoingMonitoringJob:
         """Toggle AML ongoing monitoring for users.
 
         Enables or disables AML ongoing monitoring at the user level. Exactly one monitored AML screening is kept per user; users without any AML screening (for example imported users) get one created and screened first, billed as a regular AML screening. Set estimate_only to preview counts and costs without writing. Batches of 20 or fewer resolve inline (200, COMPLETED); larger batches return 202 and run asynchronously.
@@ -674,8 +684,13 @@ class Users(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.ongoing_monitoring_job import OngoingMonitoringJob
+        from didit.types.components.ongoing_monitoring_toggle_result import (
+            OngoingMonitoringToggleResult,
+        )
+
         return cast(
-            "OngoingMonitoringToggleResult | OngoingMonitoringJob",
+            "_types.OngoingMonitoringToggleResult | _types.OngoingMonitoringJob",
             self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/vendor-users/toggle-ongoing-monitoring/",
@@ -709,7 +724,7 @@ class Users(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> OngoingMonitoringJob:
+    ) -> _types.OngoingMonitoringJob:
         """Get AML ongoing monitoring job.
 
         Progress and per-outcome counters of a monitoring toggle job. Poll every couple of seconds while status is PENDING or PROCESSING.
@@ -723,8 +738,10 @@ class Users(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.ongoing_monitoring_job import OngoingMonitoringJob
+
         return cast(
-            "OngoingMonitoringJob",
+            "_types.OngoingMonitoringJob",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/vendor-users/toggle-ongoing-monitoring/{job_id}/",
@@ -747,7 +764,7 @@ class Users(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EntityNetworkMembershipList:
+    ) -> _types.EntityNetworkMembershipList:
         """List networks for a user.
 
         List the networks a vendor user belongs to.
@@ -761,8 +778,12 @@ class Users(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.entity_network_membership_list import (
+            EntityNetworkMembershipList,
+        )
+
         return cast(
-            "EntityNetworkMembershipList",
+            "_types.EntityNetworkMembershipList",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/users/{vendor_user_uuid}/networks/",
@@ -804,7 +825,7 @@ class AsyncUsers(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[UserListItem]:
+    ) -> AsyncPaginator[_types.UserListItem]:
         """List users.
 
         List [users](/entities/users) Didit assembles from KYC sessions sharing the same `vendor_data` (free-form string, NOT a UUID), plus users created via the API. Paginated, ordered by `last_session_at` desc, or by the position in your list when `lookup` is set. Pass `lookup` to read only the users a list of identifiers resolved to (see [Look up users](#post-/v3/users/lookup/)). No other filter or search parameter is supported: fetch pages and filter client-side.
@@ -820,8 +841,11 @@ class AsyncUsers(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.user_list_item import UserListItem
+        from didit.types.users.list_response import UsersListResponse
+
         return cast(
-            "AsyncPaginator[UserListItem]",
+            "AsyncPaginator[_types.UserListItem]",
             self._client.request_page(
                 "get",
                 "/v3/users/",
@@ -844,7 +868,7 @@ class AsyncUsers(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> UsersLookupResponse:
+    ) -> _types.UsersLookupResponse:
         """Look up users.
 
         Resolve a list of up to 20,000 identifiers to the users of your application, in one call. Each identifier is matched, in this order, against `vendor_data` (exactly), the Didit user ID (a UUID), then a verified email (case-insensitive). An email can match several users, and all of them count. Blank entries are dropped and duplicates removed, keeping the first; 1 to 20,000 identifiers must remain, and a request sends at most 100,000 entries before that clean-up. The call only reads. It answers with a `lookup_id`, the counts and the identifiers that matched nobody, each with its 1-based `position` in the submitted list.
@@ -860,8 +884,10 @@ class AsyncUsers(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.users_lookup_response import UsersLookupResponse
+
         return cast(
-            "UsersLookupResponse",
+            "_types.UsersLookupResponse",
             await self._client.request(
                 "post",
                 "/v3/users/lookup/",
@@ -883,7 +909,7 @@ class AsyncUsers(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> UsersLookupDetail:
+    ) -> _types.UsersLookupDetail:
         """Get a user lookup.
 
         Read back a lookup made with [Look up users](#post-/v3/users/lookup/): the same counts and `not_found` list, plus the `identifiers` you submitted after blanks and duplicates were removed, in order. A lookup lives 24 hours and belongs to the application that made it; an expired, unknown or other application's `lookup_id` returns `404` with `code: lookup_not_found`.
@@ -897,8 +923,10 @@ class AsyncUsers(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.users_lookup_detail import UsersLookupDetail
+
         return cast(
-            "UsersLookupDetail",
+            "_types.UsersLookupDetail",
             await self._client.request(
                 "get",
                 "/v3/users/lookup/{lookup_id}/",
@@ -920,7 +948,7 @@ class AsyncUsers(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> UserDetailItem:
+    ) -> _types.UserDetailItem:
         """Get user.
 
         Fetch one [user](/entities/users) by `vendor_data` (exact match). Adds `metadata`, `comments`, and `updated_at` to the list view, and switches `tags` to the detailed tag-link shape.
@@ -934,8 +962,10 @@ class AsyncUsers(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.user_detail_item import UserDetailItem
+
         return cast(
-            "UserDetailItem",
+            "_types.UserDetailItem",
             await self._client.request(
                 "get",
                 "/v3/users/{vendor_data}/",
@@ -967,7 +997,7 @@ class AsyncUsers(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> UserDetailItem:
+    ) -> _types.UserDetailItem:
         """Update user.
 
         Partial update of a user: `display_name`, `full_name`, `date_of_birth`, `status`, `metadata`, `approved_emails`/`approved_phones`/`issuing_states`. `metadata` fully replaces. Changing `status` here works like [Update User Status](#patch-/v3/users/-vendor_data-/update-status/): it records a `STATUS_CHANGED` activity with the optional `reason`, and `BLOCKED` adds the `vendor_data` to the system blocklist (moving away from `BLOCKED` removes that entry). Changes to `display_name`, `full_name`, `date_of_birth` or `metadata` are recorded as a `PROFILE_UPDATED` activity.
@@ -991,8 +1021,10 @@ class AsyncUsers(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.user_detail_item import UserDetailItem
+
         return cast(
-            "UserDetailItem",
+            "_types.UserDetailItem",
             await self._client.request(
                 "patch",
                 "/v3/users/{vendor_data}/",
@@ -1085,7 +1117,7 @@ class AsyncUsers(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> UsersBatchDeleteResponse:
+    ) -> _types.UsersBatchDeleteResponse:
         """Batch delete users.
 
         **Permanently delete** users (people) and their associated records. Deletion is irreversible. Each user is deleted with their verification sessions (with every image, video, document and face in them), the transactions only they took part in, the cases only about them, the list entries about them (blocklists included), their wallet addresses, events, notes, tags, documents and files. A transaction shared with another person or company stays, with this user erased from it. To delete a verification and keep the user, use [Delete Session](/sessions-api/delete-session). For everyday blocking prefer [Update User Status](#patch-/v3/users/-vendor_data-/update-status/) with `BLOCKED`. Select users with `vendor_data_list`, with `didit_internal_id_list`, or with both at once; or pass `delete_all: true`. This endpoint never narrows `delete_all` with filters. The Console's People filters are refused with a `400` (see the `400` response), so a narrowed intent does not turn into a full wipe. Two exceptions: `filter_has_approved_sessions` and `filter_has_declined_sessions` are not refused and not applied, so with `delete_all: true` they still delete every user; do not send them.
@@ -1108,8 +1140,10 @@ class AsyncUsers(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.users.batch_delete_response import UsersBatchDeleteResponse
+
         return cast(
-            "UsersBatchDeleteResponse",
+            "_types.UsersBatchDeleteResponse",
             await self._client.request(
                 "post",
                 "/v3/users/delete/",
@@ -1142,7 +1176,7 @@ class AsyncUsers(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AMLMonitoringToggleResult | AMLMonitoringJob:
+    ) -> _types.AMLMonitoringToggleResult | _types.AMLMonitoringJob:
         """Enable or disable AML ongoing monitoring for users.
 
         Turns AML ongoing monitoring on or off for the selected users, with the same semantics as the Business Console. Exactly one monitored AML screening is kept per user, so a profile that verified several times is monitored and billed once; disabling turns monitoring off across all of the profile's screenings. Users without any AML screening are screened first (billed as a regular AML screening) when they have the full name, date of birth and country needed; otherwise they are reported as `skipped_no_identity_data`.
@@ -1162,8 +1196,11 @@ class AsyncUsers(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.aml_monitoring_job import AMLMonitoringJob
+        from didit.types.components.aml_monitoring_toggle_result import AMLMonitoringToggleResult
+
         return cast(
-            "AMLMonitoringToggleResult | AMLMonitoringJob",
+            "_types.AMLMonitoringToggleResult | _types.AMLMonitoringJob",
             await self._client.request(
                 "post",
                 "/v3/users/aml-monitoring/",
@@ -1194,7 +1231,7 @@ class AsyncUsers(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> UserDetailItem:
+    ) -> _types.UserDetailItem:
         """Update user status.
 
         Flip only the lifecycle `status` of a user: `ACTIVE`, `FLAGGED` or `BLOCKED` (not session statuses). `BLOCKED` adds the `vendor_data` to the system blocklist; moving away from `BLOCKED` removes that entry. Each change is recorded as a `STATUS_CHANGED` activity on the user, with the optional `reason` as its `comment`. Sending the current status changes nothing and records no `reason`. The `user.status.updated` webhook does not carry `reason`.
@@ -1211,8 +1248,10 @@ class AsyncUsers(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.user_detail_item import UserDetailItem
+
         return cast(
-            "UserDetailItem",
+            "_types.UserDetailItem",
             await self._client.request(
                 "patch",
                 "/v3/users/{vendor_data}/update-status/",
@@ -1253,7 +1292,7 @@ class AsyncUsers(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> UsersCreateResponse:
+    ) -> _types.UsersCreateResponse:
         """Create user.
 
         Create a [user](/entities/users) by `vendor_data`, before or without a verification session. `vendor_data` must be unique among the application's users (a duplicate returns `400`). Not idempotent without an `Idempotency-Key`.
@@ -1290,8 +1329,10 @@ class AsyncUsers(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.users.create_response import UsersCreateResponse
+
         return cast(
-            "UsersCreateResponse",
+            "_types.UsersCreateResponse",
             await self._client.request(
                 "post",
                 "/v3/users/create/",
@@ -1335,7 +1376,7 @@ class AsyncUsers(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> UsersUploadFaceResponse:
+    ) -> _types.UsersUploadFaceResponse:
         """Upload user face.
 
         Attach a trusted imported face image to an existing User profile. Use this after creating or retrieving a User by `vendor_data` and reading its `didit_internal_id`. The uploaded face is stored on the User profile and indexed for duplicate detection and face search. It is not added to a face blocklist.
@@ -1352,8 +1393,10 @@ class AsyncUsers(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.users.upload_face_response import UsersUploadFaceResponse
+
         return cast(
-            "UsersUploadFaceResponse",
+            "_types.UsersUploadFaceResponse",
             await self._client.request(
                 "post",
                 "/v3/organization/{organization_id}/application/{application_id}/vendor-users/by-id/{didit_internal_id}/faces/upload/",
@@ -1387,7 +1430,7 @@ class AsyncUsers(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> OngoingMonitoringToggleResult | OngoingMonitoringJob:
+    ) -> _types.OngoingMonitoringToggleResult | _types.OngoingMonitoringJob:
         """Toggle AML ongoing monitoring for users.
 
         Enables or disables AML ongoing monitoring at the user level. Exactly one monitored AML screening is kept per user; users without any AML screening (for example imported users) get one created and screened first, billed as a regular AML screening. Set estimate_only to preview counts and costs without writing. Batches of 20 or fewer resolve inline (200, COMPLETED); larger batches return 202 and run asynchronously.
@@ -1410,8 +1453,13 @@ class AsyncUsers(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.ongoing_monitoring_job import OngoingMonitoringJob
+        from didit.types.components.ongoing_monitoring_toggle_result import (
+            OngoingMonitoringToggleResult,
+        )
+
         return cast(
-            "OngoingMonitoringToggleResult | OngoingMonitoringJob",
+            "_types.OngoingMonitoringToggleResult | _types.OngoingMonitoringJob",
             await self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/vendor-users/toggle-ongoing-monitoring/",
@@ -1445,7 +1493,7 @@ class AsyncUsers(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> OngoingMonitoringJob:
+    ) -> _types.OngoingMonitoringJob:
         """Get AML ongoing monitoring job.
 
         Progress and per-outcome counters of a monitoring toggle job. Poll every couple of seconds while status is PENDING or PROCESSING.
@@ -1459,8 +1507,10 @@ class AsyncUsers(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.ongoing_monitoring_job import OngoingMonitoringJob
+
         return cast(
-            "OngoingMonitoringJob",
+            "_types.OngoingMonitoringJob",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/vendor-users/toggle-ongoing-monitoring/{job_id}/",
@@ -1483,7 +1533,7 @@ class AsyncUsers(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EntityNetworkMembershipList:
+    ) -> _types.EntityNetworkMembershipList:
         """List networks for a user.
 
         List the networks a vendor user belongs to.
@@ -1497,8 +1547,12 @@ class AsyncUsers(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.entity_network_membership_list import (
+            EntityNetworkMembershipList,
+        )
+
         return cast(
-            "EntityNetworkMembershipList",
+            "_types.EntityNetworkMembershipList",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/users/{vendor_user_uuid}/networks/",

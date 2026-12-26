@@ -9,6 +9,7 @@ from typing import Literal, Mapping, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,15 +19,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.businesses.batch_delete_response import BusinessesBatchDeleteResponse
-from didit.types.businesses.list_response import BusinessesListResponse
-from didit.types.components.aml_monitoring_job import AMLMonitoringJob
-from didit.types.components.aml_monitoring_toggle_result import AMLMonitoringToggleResult
-from didit.types.components.business_detail_item import BusinessDetailItem
-from didit.types.components.business_list_item import BusinessListItem
-from didit.types.components.entity_network_membership_list import EntityNetworkMembershipList
-from didit.types.components.ongoing_monitoring_job import OngoingMonitoringJob
-from didit.types.components.ongoing_monitoring_toggle_result import OngoingMonitoringToggleResult
 
 __all__ = [
     "Businesses",
@@ -63,7 +55,7 @@ class Businesses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[BusinessListItem]:
+    ) -> SyncPage[_types.BusinessListItem]:
         """List businesses.
 
         List [businesses](/entities/businesses) Didit assembles from KYB sessions sharing the same `vendor_data` (free-form string, NOT a UUID), plus businesses created via the API. Paginated, ordered by `last_session_at` desc. This endpoint does not support filtering or search parameters - fetch pages and filter client-side.
@@ -78,8 +70,11 @@ class Businesses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.businesses.list_response import BusinessesListResponse
+        from didit.types.components.business_list_item import BusinessListItem
+
         return cast(
-            "SyncPage[BusinessListItem]",
+            "SyncPage[_types.BusinessListItem]",
             self._client.request_page(
                 "get",
                 "/v3/businesses/",
@@ -102,7 +97,7 @@ class Businesses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BusinessDetailItem:
+    ) -> _types.BusinessDetailItem:
         """Get business.
 
         Fetch one [business](/entities/businesses) by `vendor_data` (exact match). Adds `metadata` and `updated_at` to the list view. Deleted businesses return 404.
@@ -116,8 +111,10 @@ class Businesses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.business_detail_item import BusinessDetailItem
+
         return cast(
-            "BusinessDetailItem",
+            "_types.BusinessDetailItem",
             self._client.request(
                 "get",
                 "/v3/businesses/{vendor_data}/",
@@ -147,7 +144,7 @@ class Businesses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BusinessDetailItem:
+    ) -> _types.BusinessDetailItem:
         """Update business.
 
         Partial update of a business: `display_name`, `legal_name`, `registration_number`, `country_code`, `status`, `metadata`. `metadata` fully replaces. Setting `status` to `BLOCKED` adds the `vendor_data` to the system blocklist; moving away from `BLOCKED` removes that entry. Every edit is recorded in the company's activity: a status change with the optional `reason`, and a change to `display_name`, `legal_name`, `registration_number`, `country_code` or `metadata` as a profile update.
@@ -169,8 +166,10 @@ class Businesses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.business_detail_item import BusinessDetailItem
+
         return cast(
-            "BusinessDetailItem",
+            "_types.BusinessDetailItem",
             self._client.request(
                 "patch",
                 "/v3/businesses/{vendor_data}/",
@@ -205,7 +204,7 @@ class Businesses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BusinessDetailItem:
+    ) -> _types.BusinessDetailItem:
         """Update business status.
 
         Flip only the lifecycle `status` of a business: `ACTIVE`, `FLAGGED` or `BLOCKED` (not session statuses). `BLOCKED` adds the `vendor_data` to the system blocklist; moving away from `BLOCKED` removes that entry. Each change is recorded in the company's activity, with the optional `reason`. Sending the current status changes nothing and records no `reason`. The `business.status.updated` webhook does not carry `reason`.
@@ -222,8 +221,10 @@ class Businesses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.business_detail_item import BusinessDetailItem
+
         return cast(
-            "BusinessDetailItem",
+            "_types.BusinessDetailItem",
             self._client.request(
                 "patch",
                 "/v3/businesses/{vendor_data}/update-status/",
@@ -250,7 +251,7 @@ class Businesses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BusinessesBatchDeleteResponse:
+    ) -> _types.BusinessesBatchDeleteResponse:
         """Batch delete businesses.
 
         **Permanently delete** businesses (companies) and everything about them - this cannot be undone. Each company is deleted with its Business Verification (KYB) sessions, the verifications those sessions created, the transactions only that company took part in, the cases only about it, the list entries about it (blocklists included) and its documents and files. A transaction shared with another person or company stays, with this company erased from it. This endpoint deletes companies, not sessions: to delete a KYB session and keep its company, use [Delete Session](/sessions-api/delete-session). For blocking prefer [Update Business Status](#patch-/v3/businesses/-vendor_data-/update-status/) with `BLOCKED`.
@@ -269,8 +270,10 @@ class Businesses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.businesses.batch_delete_response import BusinessesBatchDeleteResponse
+
         return cast(
-            "BusinessesBatchDeleteResponse",
+            "_types.BusinessesBatchDeleteResponse",
             self._client.request(
                 "post",
                 "/v3/businesses/delete/",
@@ -301,7 +304,7 @@ class Businesses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AMLMonitoringToggleResult | AMLMonitoringJob:
+    ) -> _types.AMLMonitoringToggleResult | _types.AMLMonitoringJob:
         """Enable or disable AML ongoing monitoring for businesses.
 
         Turns AML ongoing monitoring on or off for the selected businesses, with the same semantics as the Business Console. Exactly one monitored AML screening is kept per business, so a profile that verified several times is monitored and billed once; disabling turns monitoring off across all of the profile's screenings. Businesses without any AML screening are screened first (billed as a regular AML screening) when they have the legal or display name needed; otherwise they are reported as `skipped_no_identity_data`.
@@ -321,8 +324,11 @@ class Businesses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.aml_monitoring_job import AMLMonitoringJob
+        from didit.types.components.aml_monitoring_toggle_result import AMLMonitoringToggleResult
+
         return cast(
-            "AMLMonitoringToggleResult | AMLMonitoringJob",
+            "_types.AMLMonitoringToggleResult | _types.AMLMonitoringJob",
             self._client.request(
                 "post",
                 "/v3/businesses/aml-monitoring/",
@@ -357,7 +363,7 @@ class Businesses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BusinessDetailItem:
+    ) -> _types.BusinessDetailItem:
         """Create business.
 
         Pre-create a [business](/entities/businesses) *without* a KYB session. All fields are optional, but you should always send `vendor_data` - without it the record cannot be linked to sessions or transactions. When provided, `vendor_data` must be unique among non-deleted businesses (exact match; conflicts return 400). Not idempotent without an `Idempotency-Key`.
@@ -378,8 +384,10 @@ class Businesses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.business_detail_item import BusinessDetailItem
+
         return cast(
-            "BusinessDetailItem",
+            "_types.BusinessDetailItem",
             self._client.request(
                 "post",
                 "/v3/businesses/create/",
@@ -419,7 +427,7 @@ class Businesses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> OngoingMonitoringToggleResult | OngoingMonitoringJob:
+    ) -> _types.OngoingMonitoringToggleResult | _types.OngoingMonitoringJob:
         """Toggle AML ongoing monitoring for businesses.
 
         Business-level equivalent of the user toggle: one monitored AML screening per business, with businesses lacking any AML screening screened first (company entity). Same estimate_only, inline fast-path and async job contract.
@@ -442,8 +450,13 @@ class Businesses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.ongoing_monitoring_job import OngoingMonitoringJob
+        from didit.types.components.ongoing_monitoring_toggle_result import (
+            OngoingMonitoringToggleResult,
+        )
+
         return cast(
-            "OngoingMonitoringToggleResult | OngoingMonitoringJob",
+            "_types.OngoingMonitoringToggleResult | _types.OngoingMonitoringJob",
             self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/vendor-businesses/toggle-ongoing-monitoring/",
@@ -477,7 +490,7 @@ class Businesses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> OngoingMonitoringJob:
+    ) -> _types.OngoingMonitoringJob:
         """Get AML ongoing monitoring job.
 
         Progress and per-outcome counters of a monitoring toggle job. Poll every couple of seconds while status is PENDING or PROCESSING.
@@ -491,8 +504,10 @@ class Businesses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.ongoing_monitoring_job import OngoingMonitoringJob
+
         return cast(
-            "OngoingMonitoringJob",
+            "_types.OngoingMonitoringJob",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/vendor-businesses/toggle-ongoing-monitoring/{job_id}/",
@@ -526,7 +541,7 @@ class Businesses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> OngoingMonitoringToggleResult | OngoingMonitoringJob:
+    ) -> _types.OngoingMonitoringToggleResult | _types.OngoingMonitoringJob:
         """Toggle AML ongoing monitoring for business sessions.
 
         Session-level toggle for KYB verifications, addressed by session number. Sessions without an AML screening get one created and attached to the session itself. Same estimate_only, inline fast-path and async job contract as the user-level endpoints. Replaces the legacy synchronous behavior that skipped sessions without an AML screening.
@@ -551,8 +566,13 @@ class Businesses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.ongoing_monitoring_job import OngoingMonitoringJob
+        from didit.types.components.ongoing_monitoring_toggle_result import (
+            OngoingMonitoringToggleResult,
+        )
+
         return cast(
-            "OngoingMonitoringToggleResult | OngoingMonitoringJob",
+            "_types.OngoingMonitoringToggleResult | _types.OngoingMonitoringJob",
             self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/businesses/toggle-ongoing-monitoring/",
@@ -588,7 +608,7 @@ class Businesses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> OngoingMonitoringJob:
+    ) -> _types.OngoingMonitoringJob:
         """Get AML ongoing monitoring job.
 
         Progress and per-outcome counters of a monitoring toggle job. Poll every couple of seconds while status is PENDING or PROCESSING.
@@ -602,8 +622,10 @@ class Businesses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.ongoing_monitoring_job import OngoingMonitoringJob
+
         return cast(
-            "OngoingMonitoringJob",
+            "_types.OngoingMonitoringJob",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/businesses/toggle-ongoing-monitoring/{job_id}/",
@@ -626,7 +648,7 @@ class Businesses(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EntityNetworkMembershipList:
+    ) -> _types.EntityNetworkMembershipList:
         """List networks for a business.
 
         List the networks a vendor business belongs to.
@@ -640,8 +662,12 @@ class Businesses(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.entity_network_membership_list import (
+            EntityNetworkMembershipList,
+        )
+
         return cast(
-            "EntityNetworkMembershipList",
+            "_types.EntityNetworkMembershipList",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/businesses/{vendor_business_uuid}/networks/",
@@ -725,7 +751,7 @@ class AsyncBusinesses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[BusinessListItem]:
+    ) -> AsyncPaginator[_types.BusinessListItem]:
         """List businesses.
 
         List [businesses](/entities/businesses) Didit assembles from KYB sessions sharing the same `vendor_data` (free-form string, NOT a UUID), plus businesses created via the API. Paginated, ordered by `last_session_at` desc. This endpoint does not support filtering or search parameters - fetch pages and filter client-side.
@@ -740,8 +766,11 @@ class AsyncBusinesses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.businesses.list_response import BusinessesListResponse
+        from didit.types.components.business_list_item import BusinessListItem
+
         return cast(
-            "AsyncPaginator[BusinessListItem]",
+            "AsyncPaginator[_types.BusinessListItem]",
             self._client.request_page(
                 "get",
                 "/v3/businesses/",
@@ -764,7 +793,7 @@ class AsyncBusinesses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BusinessDetailItem:
+    ) -> _types.BusinessDetailItem:
         """Get business.
 
         Fetch one [business](/entities/businesses) by `vendor_data` (exact match). Adds `metadata` and `updated_at` to the list view. Deleted businesses return 404.
@@ -778,8 +807,10 @@ class AsyncBusinesses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.business_detail_item import BusinessDetailItem
+
         return cast(
-            "BusinessDetailItem",
+            "_types.BusinessDetailItem",
             await self._client.request(
                 "get",
                 "/v3/businesses/{vendor_data}/",
@@ -809,7 +840,7 @@ class AsyncBusinesses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BusinessDetailItem:
+    ) -> _types.BusinessDetailItem:
         """Update business.
 
         Partial update of a business: `display_name`, `legal_name`, `registration_number`, `country_code`, `status`, `metadata`. `metadata` fully replaces. Setting `status` to `BLOCKED` adds the `vendor_data` to the system blocklist; moving away from `BLOCKED` removes that entry. Every edit is recorded in the company's activity: a status change with the optional `reason`, and a change to `display_name`, `legal_name`, `registration_number`, `country_code` or `metadata` as a profile update.
@@ -831,8 +862,10 @@ class AsyncBusinesses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.business_detail_item import BusinessDetailItem
+
         return cast(
-            "BusinessDetailItem",
+            "_types.BusinessDetailItem",
             await self._client.request(
                 "patch",
                 "/v3/businesses/{vendor_data}/",
@@ -867,7 +900,7 @@ class AsyncBusinesses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BusinessDetailItem:
+    ) -> _types.BusinessDetailItem:
         """Update business status.
 
         Flip only the lifecycle `status` of a business: `ACTIVE`, `FLAGGED` or `BLOCKED` (not session statuses). `BLOCKED` adds the `vendor_data` to the system blocklist; moving away from `BLOCKED` removes that entry. Each change is recorded in the company's activity, with the optional `reason`. Sending the current status changes nothing and records no `reason`. The `business.status.updated` webhook does not carry `reason`.
@@ -884,8 +917,10 @@ class AsyncBusinesses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.business_detail_item import BusinessDetailItem
+
         return cast(
-            "BusinessDetailItem",
+            "_types.BusinessDetailItem",
             await self._client.request(
                 "patch",
                 "/v3/businesses/{vendor_data}/update-status/",
@@ -912,7 +947,7 @@ class AsyncBusinesses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BusinessesBatchDeleteResponse:
+    ) -> _types.BusinessesBatchDeleteResponse:
         """Batch delete businesses.
 
         **Permanently delete** businesses (companies) and everything about them - this cannot be undone. Each company is deleted with its Business Verification (KYB) sessions, the verifications those sessions created, the transactions only that company took part in, the cases only about it, the list entries about it (blocklists included) and its documents and files. A transaction shared with another person or company stays, with this company erased from it. This endpoint deletes companies, not sessions: to delete a KYB session and keep its company, use [Delete Session](/sessions-api/delete-session). For blocking prefer [Update Business Status](#patch-/v3/businesses/-vendor_data-/update-status/) with `BLOCKED`.
@@ -931,8 +966,10 @@ class AsyncBusinesses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.businesses.batch_delete_response import BusinessesBatchDeleteResponse
+
         return cast(
-            "BusinessesBatchDeleteResponse",
+            "_types.BusinessesBatchDeleteResponse",
             await self._client.request(
                 "post",
                 "/v3/businesses/delete/",
@@ -963,7 +1000,7 @@ class AsyncBusinesses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AMLMonitoringToggleResult | AMLMonitoringJob:
+    ) -> _types.AMLMonitoringToggleResult | _types.AMLMonitoringJob:
         """Enable or disable AML ongoing monitoring for businesses.
 
         Turns AML ongoing monitoring on or off for the selected businesses, with the same semantics as the Business Console. Exactly one monitored AML screening is kept per business, so a profile that verified several times is monitored and billed once; disabling turns monitoring off across all of the profile's screenings. Businesses without any AML screening are screened first (billed as a regular AML screening) when they have the legal or display name needed; otherwise they are reported as `skipped_no_identity_data`.
@@ -983,8 +1020,11 @@ class AsyncBusinesses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.aml_monitoring_job import AMLMonitoringJob
+        from didit.types.components.aml_monitoring_toggle_result import AMLMonitoringToggleResult
+
         return cast(
-            "AMLMonitoringToggleResult | AMLMonitoringJob",
+            "_types.AMLMonitoringToggleResult | _types.AMLMonitoringJob",
             await self._client.request(
                 "post",
                 "/v3/businesses/aml-monitoring/",
@@ -1019,7 +1059,7 @@ class AsyncBusinesses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BusinessDetailItem:
+    ) -> _types.BusinessDetailItem:
         """Create business.
 
         Pre-create a [business](/entities/businesses) *without* a KYB session. All fields are optional, but you should always send `vendor_data` - without it the record cannot be linked to sessions or transactions. When provided, `vendor_data` must be unique among non-deleted businesses (exact match; conflicts return 400). Not idempotent without an `Idempotency-Key`.
@@ -1040,8 +1080,10 @@ class AsyncBusinesses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.business_detail_item import BusinessDetailItem
+
         return cast(
-            "BusinessDetailItem",
+            "_types.BusinessDetailItem",
             await self._client.request(
                 "post",
                 "/v3/businesses/create/",
@@ -1081,7 +1123,7 @@ class AsyncBusinesses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> OngoingMonitoringToggleResult | OngoingMonitoringJob:
+    ) -> _types.OngoingMonitoringToggleResult | _types.OngoingMonitoringJob:
         """Toggle AML ongoing monitoring for businesses.
 
         Business-level equivalent of the user toggle: one monitored AML screening per business, with businesses lacking any AML screening screened first (company entity). Same estimate_only, inline fast-path and async job contract.
@@ -1104,8 +1146,13 @@ class AsyncBusinesses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.ongoing_monitoring_job import OngoingMonitoringJob
+        from didit.types.components.ongoing_monitoring_toggle_result import (
+            OngoingMonitoringToggleResult,
+        )
+
         return cast(
-            "OngoingMonitoringToggleResult | OngoingMonitoringJob",
+            "_types.OngoingMonitoringToggleResult | _types.OngoingMonitoringJob",
             await self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/vendor-businesses/toggle-ongoing-monitoring/",
@@ -1139,7 +1186,7 @@ class AsyncBusinesses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> OngoingMonitoringJob:
+    ) -> _types.OngoingMonitoringJob:
         """Get AML ongoing monitoring job.
 
         Progress and per-outcome counters of a monitoring toggle job. Poll every couple of seconds while status is PENDING or PROCESSING.
@@ -1153,8 +1200,10 @@ class AsyncBusinesses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.ongoing_monitoring_job import OngoingMonitoringJob
+
         return cast(
-            "OngoingMonitoringJob",
+            "_types.OngoingMonitoringJob",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/vendor-businesses/toggle-ongoing-monitoring/{job_id}/",
@@ -1188,7 +1237,7 @@ class AsyncBusinesses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> OngoingMonitoringToggleResult | OngoingMonitoringJob:
+    ) -> _types.OngoingMonitoringToggleResult | _types.OngoingMonitoringJob:
         """Toggle AML ongoing monitoring for business sessions.
 
         Session-level toggle for KYB verifications, addressed by session number. Sessions without an AML screening get one created and attached to the session itself. Same estimate_only, inline fast-path and async job contract as the user-level endpoints. Replaces the legacy synchronous behavior that skipped sessions without an AML screening.
@@ -1213,8 +1262,13 @@ class AsyncBusinesses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.ongoing_monitoring_job import OngoingMonitoringJob
+        from didit.types.components.ongoing_monitoring_toggle_result import (
+            OngoingMonitoringToggleResult,
+        )
+
         return cast(
-            "OngoingMonitoringToggleResult | OngoingMonitoringJob",
+            "_types.OngoingMonitoringToggleResult | _types.OngoingMonitoringJob",
             await self._client.request(
                 "patch",
                 "/v3/organization/{organization_id}/application/{application_id}/businesses/toggle-ongoing-monitoring/",
@@ -1250,7 +1304,7 @@ class AsyncBusinesses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> OngoingMonitoringJob:
+    ) -> _types.OngoingMonitoringJob:
         """Get AML ongoing monitoring job.
 
         Progress and per-outcome counters of a monitoring toggle job. Poll every couple of seconds while status is PENDING or PROCESSING.
@@ -1264,8 +1318,10 @@ class AsyncBusinesses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.ongoing_monitoring_job import OngoingMonitoringJob
+
         return cast(
-            "OngoingMonitoringJob",
+            "_types.OngoingMonitoringJob",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/businesses/toggle-ongoing-monitoring/{job_id}/",
@@ -1288,7 +1344,7 @@ class AsyncBusinesses(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EntityNetworkMembershipList:
+    ) -> _types.EntityNetworkMembershipList:
         """List networks for a business.
 
         List the networks a vendor business belongs to.
@@ -1302,8 +1358,12 @@ class AsyncBusinesses(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.entity_network_membership_list import (
+            EntityNetworkMembershipList,
+        )
+
         return cast(
-            "EntityNetworkMembershipList",
+            "_types.EntityNetworkMembershipList",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/businesses/{vendor_business_uuid}/networks/",

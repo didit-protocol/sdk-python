@@ -9,6 +9,7 @@ from typing import Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,14 +19,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, FileTypes, Headers, NotGiven, Query
-from didit.types.components.travel_rule_delivery_log_entry import TravelRuleDeliveryLogEntry
-from didit.types.components.travel_rule_delivery_log_page import TravelRuleDeliveryLogPage
-from didit.types.components.travel_rule_message import TravelRuleMessage
-from didit.types.components.travel_rule_test_vasp_inbound_response import (
-    TravelRuleTestVaspInboundResponse,
-)
-from didit.types.components.travel_rule_transfer_detail import TravelRuleTransferDetail
-from didit.types.components.travel_rule_user_link_response import TravelRuleUserLinkResponse
 
 __all__ = [
     "TransactionsTravelRule",
@@ -85,7 +78,7 @@ class TransactionsTravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleTransferDetail:
+    ) -> _types.TravelRuleTransferDetail:
         """Update a Travel Rule transfer.
 
         Provide `payment_txn_id` to report the on-chain hash and move an outbound COMPLETED transfer to FINISHED (its INTERNAL-rail counterpart also moves to FINISHED), `{"action": "cancel"}` to cancel a non-terminal transfer, or `{"action": "resend"}` to route an outbound transfer stuck in COUNTERPARTY_VASP_NOT_FOUND, COUNTERPARTY_VASP_NOT_REACHABLE, or NOT_ENOUGH_COUNTERPARTY_DATA again (improve the counterparty data first, e.g. add a travel_address to the destination wallet entry). resend applies to outbound transfers only. `{"action": "update_compliance_email", "compliance_email": "desk@example.com"}` replaces the compliance email of an outbound transfer in one of those three statuses, the fix for `reason: email_undeliverable`: the status does not change, and the next `resend` sends the request to that address. A resend is queued, not run inside the request: the response shows the transfer back in AWAITING_COUNTERPARTY with a `resend queued` timeline entry and a queued `delivery`, and where it went arrives as a `travel_rule.status.updated` webhook. When the transfer went over GTR, VerifyVASP or Sygna Bridge, the network learns the on-chain hash or the cancellation after the response, with retries; `delivery` shows how that message stands. `{"action": "update_originator_wallet", "wallet_address": "..."}` records the wallet the funds actually left from on an outbound transfer, for example the address a UTXO withdrawal was broadcast from rather than the main wallet you declared. It changes the record only: nothing is sent to the counterparty again and the status stays. The originator becomes `chain_details.originator` with `source: updated`, the change is added to the `timeline` with the previous and the new wallet, and the INTERNAL-rail counterpart of the transfer is updated the same way. `{"action": "beneficiary_vasp", "beneficiary_vasp": "<directory VASP id>"}` names the counterparty yourself when discovery could not, on an outbound transfer in COUNTERPARTY_VASP_NOT_FOUND, COUNTERPARTY_VASP_NOT_REACHABLE or NOT_ENOUGH_COUNTERPARTY_DATA: the transfer is routed to that VASP and sent again. Cancellation accepts an optional reason and returns cancel_reason and cancelled_by. Resend accepts notify_on_answer; omission preserves the saved preference, initially false. Resend invalidates the previous counterparty pickup link. action=add_vasp_hint requires name, accepts lei and country, saves the hint and re-runs discovery under the same outbound/status restrictions as resend. update_compliance_email also accepts vasp_name and saves the address as an application-private contact when the transfer has a known directory VASP.
@@ -112,8 +105,10 @@ class TransactionsTravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_transfer_detail import TravelRuleTransferDetail
+
         return cast(
-            "TravelRuleTransferDetail",
+            "_types.TravelRuleTransferDetail",
             self._client.request(
                 "patch",
                 "/v3/transactions/{transaction_id}/travel-rule/",
@@ -153,7 +148,7 @@ class TransactionsTravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleTransferDetail:
+    ) -> _types.TravelRuleTransferDetail:
         """Confirm or deny wallet ownership.
 
         Resolve a transfer that waits on wallet ownership: call it on your own side of the transfer when it is UNCONFIRMED_OWNERSHIP, or when it is an inbound transfer in ON_HOLD. Confirming marks the matching wallet address book entry as ownership-verified (for an inbound ON_HOLD transfer with no entry, Didit creates one from beneficiary_data.wallet_address) and runs the beneficiary name match on both sides of the transfer; denying declines both sides. An inbound transfer whose deposit already settled moves on to FINISHED when the match succeeds. When the counterparty wallet was declared self-hosted (counterparty.payment_method.method_type: unhosted_wallet), confirming records that the customer verified who controls that wallet and completes the transfer (COMPLETED) in both directions, or FINISHED for an inbound deposit whose on-chain hash is already known. The wallet verified is the counterparty's: the destination of an outbound withdrawal, or the source (originator's wallet) of an inbound deposit. If it is not in your wallet address book yet, Didit adds it as ownership-verified under the counterparty's name; if the book already holds it under a different holder name, the transfer moves to COUNTERPARTY_MISMATCHED_DATA. For an inbound TRP transfer in UNCONFIRMED_OWNERSHIP, ON_HOLD or COUNTERPARTY_MISMATCHED_DATA, Didit sends your decision to the originating VASP instead: approving returns the payment address (wallet_address, or the matched entry's address) and moves the transfer to COMPLETED, and denying declines it. The same call also decides an inbound transfer that a GTR or Sygna Bridge counterparty sent and that waits for your review (`UNCONFIRMED_OWNERSHIP`, `ON_HOLD` or `COUNTERPARTY_MISMATCHED_DATA`): `confirmed: true` approves it (pass `wallet_address` when the transfer names none) and `confirmed: false` declines it, and the network is answered after the response, with retries. VerifyVASP takes its answer when it asks, so a VerifyVASP transfer that would need your review is declined at once and cannot be decided later.
@@ -170,8 +165,10 @@ class TransactionsTravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_transfer_detail import TravelRuleTransferDetail
+
         return cast(
-            "TravelRuleTransferDetail",
+            "_types.TravelRuleTransferDetail",
             self._client.request(
                 "post",
                 "/v3/transactions/{transaction_id}/travel-rule/ownership/",
@@ -195,7 +192,7 @@ class TransactionsTravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> builtins.list[TravelRuleMessage]:
+    ) -> builtins.list[_types.TravelRuleMessage]:
         """List Travel Rule messages.
 
         Messages and document requests exchanged with the counterparty VASP about this transfer.
@@ -209,8 +206,10 @@ class TransactionsTravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_message import TravelRuleMessage
+
         return cast(
-            "builtins.list[TravelRuleMessage]",
+            "builtins.list[_types.TravelRuleMessage]",
             self._client.request(
                 "get",
                 "/v3/transactions/{transaction_id}/travel-rule/messages/",
@@ -238,7 +237,7 @@ class TransactionsTravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleMessage:
+    ) -> _types.TravelRuleMessage:
         """Send a Travel Rule message or document request.
 
         Sends a message or a document request to the counterparty VASP. Works on INTERNAL transfers (the other Didit customer sees it on its side of the pair) and EMAIL transfers (the counterparty is emailed and answers in the pickup portal). A transfer over TRP, GTR, TRUST, VerifyVASP or Sygna carries no messages, because those protocols have none. Limits: 100 messages per transfer, 5000 characters per body, 10 requested documents, 5 files of 10 MB each.
@@ -258,8 +257,10 @@ class TransactionsTravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_message import TravelRuleMessage
+
         return cast(
-            "TravelRuleMessage",
+            "_types.TravelRuleMessage",
             self._client.request(
                 "post",
                 "/v3/transactions/{transaction_id}/travel-rule/messages/",
@@ -295,7 +296,7 @@ class TransactionsTravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleTestVaspInboundResponse:
+    ) -> _types.TravelRuleTestVaspInboundResponse:
         """Trigger an inbound transfer from the Didit Test VASP (sandbox).
 
         Sandbox applications only. The Didit Test VASP sends your application an inbound Travel Rule transfer, so you can exercise the receiving side of an exchange end to end before going live. The transfer is booked and decided by the same logic a real inbound transfer from a network runs against your wallet address book, so the inbox, the decision and the wallet ownership flow behave as they do live. Nothing leaves Didit. A live application receives 400. Send the same `reference` again to get the transfer the first call booked instead of a second one.
@@ -315,8 +316,12 @@ class TransactionsTravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_test_vasp_inbound_response import (
+            TravelRuleTestVaspInboundResponse,
+        )
+
         return cast(
-            "TravelRuleTestVaspInboundResponse",
+            "_types.TravelRuleTestVaspInboundResponse",
             self._client.request(
                 "post",
                 "/v3/travel-rule/test-vasp/inbound/",
@@ -348,7 +353,7 @@ class TransactionsTravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[TravelRuleDeliveryLogEntry]:
+    ) -> SyncPage[_types.TravelRuleDeliveryLogEntry]:
         """List Travel Rule delivery history.
 
         Read the complete delivery history for a transaction, oldest first. Requires transaction read permission. Unlike the newest 100 entries embedded in detail, this endpoint paginates the full history. See [delivery history](/management-api/travel-rule/list-deliveries).
@@ -364,8 +369,11 @@ class TransactionsTravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_delivery_log_entry import TravelRuleDeliveryLogEntry
+        from didit.types.components.travel_rule_delivery_log_page import TravelRuleDeliveryLogPage
+
         return cast(
-            "SyncPage[TravelRuleDeliveryLogEntry]",
+            "SyncPage[_types.TravelRuleDeliveryLogEntry]",
             self._client.request_page(
                 "get",
                 "/v3/transactions/{transaction_id}/travel-rule/deliveries/",
@@ -391,7 +399,7 @@ class TransactionsTravelRule(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleUserLinkResponse:
+    ) -> _types.TravelRuleUserLinkResponse:
         """Create or email a Travel Rule end-user link.
 
         Issue a new link and revoke previous open links for this transfer. Requires write access to transactions and an outbound transfer in AWAITING_COUNTERPARTY, COUNTERPARTY_VASP_NOT_FOUND, COUNTERPARTY_VASP_NOT_REACHABLE, UNCONFIRMED_OWNERSHIP or ON_HOLD. channel=email uses the end user's Didit-record email and verification-session language when available. A send failure returns the link with emailed_to empty; email_available reports address availability, not delivery. See [User links](/management-api/travel-rule/create-user-link).
@@ -407,8 +415,10 @@ class TransactionsTravelRule(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_user_link_response import TravelRuleUserLinkResponse
+
         return cast(
-            "TravelRuleUserLinkResponse",
+            "_types.TravelRuleUserLinkResponse",
             self._client.request(
                 "post",
                 "/v3/transactions/{transaction_id}/travel-rule/user-link/",
@@ -473,7 +483,7 @@ class AsyncTransactionsTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleTransferDetail:
+    ) -> _types.TravelRuleTransferDetail:
         """Update a Travel Rule transfer.
 
         Provide `payment_txn_id` to report the on-chain hash and move an outbound COMPLETED transfer to FINISHED (its INTERNAL-rail counterpart also moves to FINISHED), `{"action": "cancel"}` to cancel a non-terminal transfer, or `{"action": "resend"}` to route an outbound transfer stuck in COUNTERPARTY_VASP_NOT_FOUND, COUNTERPARTY_VASP_NOT_REACHABLE, or NOT_ENOUGH_COUNTERPARTY_DATA again (improve the counterparty data first, e.g. add a travel_address to the destination wallet entry). resend applies to outbound transfers only. `{"action": "update_compliance_email", "compliance_email": "desk@example.com"}` replaces the compliance email of an outbound transfer in one of those three statuses, the fix for `reason: email_undeliverable`: the status does not change, and the next `resend` sends the request to that address. A resend is queued, not run inside the request: the response shows the transfer back in AWAITING_COUNTERPARTY with a `resend queued` timeline entry and a queued `delivery`, and where it went arrives as a `travel_rule.status.updated` webhook. When the transfer went over GTR, VerifyVASP or Sygna Bridge, the network learns the on-chain hash or the cancellation after the response, with retries; `delivery` shows how that message stands. `{"action": "update_originator_wallet", "wallet_address": "..."}` records the wallet the funds actually left from on an outbound transfer, for example the address a UTXO withdrawal was broadcast from rather than the main wallet you declared. It changes the record only: nothing is sent to the counterparty again and the status stays. The originator becomes `chain_details.originator` with `source: updated`, the change is added to the `timeline` with the previous and the new wallet, and the INTERNAL-rail counterpart of the transfer is updated the same way. `{"action": "beneficiary_vasp", "beneficiary_vasp": "<directory VASP id>"}` names the counterparty yourself when discovery could not, on an outbound transfer in COUNTERPARTY_VASP_NOT_FOUND, COUNTERPARTY_VASP_NOT_REACHABLE or NOT_ENOUGH_COUNTERPARTY_DATA: the transfer is routed to that VASP and sent again. Cancellation accepts an optional reason and returns cancel_reason and cancelled_by. Resend accepts notify_on_answer; omission preserves the saved preference, initially false. Resend invalidates the previous counterparty pickup link. action=add_vasp_hint requires name, accepts lei and country, saves the hint and re-runs discovery under the same outbound/status restrictions as resend. update_compliance_email also accepts vasp_name and saves the address as an application-private contact when the transfer has a known directory VASP.
@@ -500,8 +510,10 @@ class AsyncTransactionsTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_transfer_detail import TravelRuleTransferDetail
+
         return cast(
-            "TravelRuleTransferDetail",
+            "_types.TravelRuleTransferDetail",
             await self._client.request(
                 "patch",
                 "/v3/transactions/{transaction_id}/travel-rule/",
@@ -541,7 +553,7 @@ class AsyncTransactionsTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleTransferDetail:
+    ) -> _types.TravelRuleTransferDetail:
         """Confirm or deny wallet ownership.
 
         Resolve a transfer that waits on wallet ownership: call it on your own side of the transfer when it is UNCONFIRMED_OWNERSHIP, or when it is an inbound transfer in ON_HOLD. Confirming marks the matching wallet address book entry as ownership-verified (for an inbound ON_HOLD transfer with no entry, Didit creates one from beneficiary_data.wallet_address) and runs the beneficiary name match on both sides of the transfer; denying declines both sides. An inbound transfer whose deposit already settled moves on to FINISHED when the match succeeds. When the counterparty wallet was declared self-hosted (counterparty.payment_method.method_type: unhosted_wallet), confirming records that the customer verified who controls that wallet and completes the transfer (COMPLETED) in both directions, or FINISHED for an inbound deposit whose on-chain hash is already known. The wallet verified is the counterparty's: the destination of an outbound withdrawal, or the source (originator's wallet) of an inbound deposit. If it is not in your wallet address book yet, Didit adds it as ownership-verified under the counterparty's name; if the book already holds it under a different holder name, the transfer moves to COUNTERPARTY_MISMATCHED_DATA. For an inbound TRP transfer in UNCONFIRMED_OWNERSHIP, ON_HOLD or COUNTERPARTY_MISMATCHED_DATA, Didit sends your decision to the originating VASP instead: approving returns the payment address (wallet_address, or the matched entry's address) and moves the transfer to COMPLETED, and denying declines it. The same call also decides an inbound transfer that a GTR or Sygna Bridge counterparty sent and that waits for your review (`UNCONFIRMED_OWNERSHIP`, `ON_HOLD` or `COUNTERPARTY_MISMATCHED_DATA`): `confirmed: true` approves it (pass `wallet_address` when the transfer names none) and `confirmed: false` declines it, and the network is answered after the response, with retries. VerifyVASP takes its answer when it asks, so a VerifyVASP transfer that would need your review is declined at once and cannot be decided later.
@@ -558,8 +570,10 @@ class AsyncTransactionsTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_transfer_detail import TravelRuleTransferDetail
+
         return cast(
-            "TravelRuleTransferDetail",
+            "_types.TravelRuleTransferDetail",
             await self._client.request(
                 "post",
                 "/v3/transactions/{transaction_id}/travel-rule/ownership/",
@@ -583,7 +597,7 @@ class AsyncTransactionsTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> builtins.list[TravelRuleMessage]:
+    ) -> builtins.list[_types.TravelRuleMessage]:
         """List Travel Rule messages.
 
         Messages and document requests exchanged with the counterparty VASP about this transfer.
@@ -597,8 +611,10 @@ class AsyncTransactionsTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_message import TravelRuleMessage
+
         return cast(
-            "builtins.list[TravelRuleMessage]",
+            "builtins.list[_types.TravelRuleMessage]",
             await self._client.request(
                 "get",
                 "/v3/transactions/{transaction_id}/travel-rule/messages/",
@@ -626,7 +642,7 @@ class AsyncTransactionsTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleMessage:
+    ) -> _types.TravelRuleMessage:
         """Send a Travel Rule message or document request.
 
         Sends a message or a document request to the counterparty VASP. Works on INTERNAL transfers (the other Didit customer sees it on its side of the pair) and EMAIL transfers (the counterparty is emailed and answers in the pickup portal). A transfer over TRP, GTR, TRUST, VerifyVASP or Sygna carries no messages, because those protocols have none. Limits: 100 messages per transfer, 5000 characters per body, 10 requested documents, 5 files of 10 MB each.
@@ -646,8 +662,10 @@ class AsyncTransactionsTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_message import TravelRuleMessage
+
         return cast(
-            "TravelRuleMessage",
+            "_types.TravelRuleMessage",
             await self._client.request(
                 "post",
                 "/v3/transactions/{transaction_id}/travel-rule/messages/",
@@ -683,7 +701,7 @@ class AsyncTransactionsTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleTestVaspInboundResponse:
+    ) -> _types.TravelRuleTestVaspInboundResponse:
         """Trigger an inbound transfer from the Didit Test VASP (sandbox).
 
         Sandbox applications only. The Didit Test VASP sends your application an inbound Travel Rule transfer, so you can exercise the receiving side of an exchange end to end before going live. The transfer is booked and decided by the same logic a real inbound transfer from a network runs against your wallet address book, so the inbox, the decision and the wallet ownership flow behave as they do live. Nothing leaves Didit. A live application receives 400. Send the same `reference` again to get the transfer the first call booked instead of a second one.
@@ -703,8 +721,12 @@ class AsyncTransactionsTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_test_vasp_inbound_response import (
+            TravelRuleTestVaspInboundResponse,
+        )
+
         return cast(
-            "TravelRuleTestVaspInboundResponse",
+            "_types.TravelRuleTestVaspInboundResponse",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/test-vasp/inbound/",
@@ -736,7 +758,7 @@ class AsyncTransactionsTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[TravelRuleDeliveryLogEntry]:
+    ) -> AsyncPaginator[_types.TravelRuleDeliveryLogEntry]:
         """List Travel Rule delivery history.
 
         Read the complete delivery history for a transaction, oldest first. Requires transaction read permission. Unlike the newest 100 entries embedded in detail, this endpoint paginates the full history. See [delivery history](/management-api/travel-rule/list-deliveries).
@@ -752,8 +774,11 @@ class AsyncTransactionsTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_delivery_log_entry import TravelRuleDeliveryLogEntry
+        from didit.types.components.travel_rule_delivery_log_page import TravelRuleDeliveryLogPage
+
         return cast(
-            "AsyncPaginator[TravelRuleDeliveryLogEntry]",
+            "AsyncPaginator[_types.TravelRuleDeliveryLogEntry]",
             self._client.request_page(
                 "get",
                 "/v3/transactions/{transaction_id}/travel-rule/deliveries/",
@@ -779,7 +804,7 @@ class AsyncTransactionsTravelRule(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleUserLinkResponse:
+    ) -> _types.TravelRuleUserLinkResponse:
         """Create or email a Travel Rule end-user link.
 
         Issue a new link and revoke previous open links for this transfer. Requires write access to transactions and an outbound transfer in AWAITING_COUNTERPARTY, COUNTERPARTY_VASP_NOT_FOUND, COUNTERPARTY_VASP_NOT_REACHABLE, UNCONFIRMED_OWNERSHIP or ON_HOLD. channel=email uses the end user's Didit-record email and verification-session language when available. A send failure returns the link with emailed_to empty; email_available reports address availability, not delivery. See [User links](/management-api/travel-rule/create-user-link).
@@ -795,8 +820,10 @@ class AsyncTransactionsTravelRule(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_user_link_response import TravelRuleUserLinkResponse
+
         return cast(
-            "TravelRuleUserLinkResponse",
+            "_types.TravelRuleUserLinkResponse",
             await self._client.request(
                 "post",
                 "/v3/transactions/{transaction_id}/travel-rule/user-link/",

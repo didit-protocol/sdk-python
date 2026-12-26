@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.message_sender_list import MessageSenderList
 
 __all__ = [
     "MessagesSenders",
@@ -51,7 +51,7 @@ class MessagesSenders(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageSenderList:
+    ) -> _types.MessageSenderList:
         """List senders.
 
         The senders your application can send from, per channel: Didit's shared ones and your own (a connected WhatsApp Business number, your own Telegram bot, the SMS sender name and email domain you set in Customization). `default` marks the one a message with no `from` goes out from; pass another one's `id` as `from` in `POST /v3/messages/` to send from it.
@@ -68,8 +68,10 @@ class MessagesSenders(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_sender_list import MessageSenderList
+
         return cast(
-            "MessageSenderList",
+            "_types.MessageSenderList",
             self._client.request(
                 "get",
                 "/v3/messages/senders/",
@@ -106,7 +108,7 @@ class AsyncMessagesSenders(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageSenderList:
+    ) -> _types.MessageSenderList:
         """List senders.
 
         The senders your application can send from, per channel: Didit's shared ones and your own (a connected WhatsApp Business number, your own Telegram bot, the SMS sender name and email domain you set in Customization). `default` marks the one a message with no `from` goes out from; pass another one's `id` as `from` in `POST /v3/messages/` to send from it.
@@ -123,8 +125,10 @@ class AsyncMessagesSenders(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_sender_list import MessageSenderList
+
         return cast(
-            "MessageSenderList",
+            "_types.MessageSenderList",
             await self._client.request(
                 "get",
                 "/v3/messages/senders/",

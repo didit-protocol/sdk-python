@@ -8,6 +8,7 @@ from typing import cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,7 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.message_capabilities import MessageCapabilities
 
 __all__ = [
     "MessagesCapabilities",
@@ -52,7 +52,7 @@ class MessagesCapabilities(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageCapabilities:
+    ) -> _types.MessageCapabilities:
         """Channels a number can receive now.
 
         Check which messaging channels are available for the E.164 phone number in `to`. The response reports a boolean for each channel.
@@ -66,8 +66,10 @@ class MessagesCapabilities(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_capabilities import MessageCapabilities
+
         return cast(
-            "MessageCapabilities",
+            "_types.MessageCapabilities",
             self._client.request(
                 "get",
                 "/v3/messages/capabilities/",
@@ -106,7 +108,7 @@ class AsyncMessagesCapabilities(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> MessageCapabilities:
+    ) -> _types.MessageCapabilities:
         """Channels a number can receive now.
 
         Check which messaging channels are available for the E.164 phone number in `to`. The response reports a boolean for each channel.
@@ -120,8 +122,10 @@ class AsyncMessagesCapabilities(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.message_capabilities import MessageCapabilities
+
         return cast(
-            "MessageCapabilities",
+            "_types.MessageCapabilities",
             await self._client.request(
                 "get",
                 "/v3/messages/capabilities/",

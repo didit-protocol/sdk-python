@@ -8,6 +8,7 @@ from typing import Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,8 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.travel_rule_wallet_proof_review import TravelRuleWalletProofReview
-from didit.types.travel_rule.wallet_proofs.list_response import TravelRuleWalletProofsListResponse
 
 __all__ = [
     "TravelRuleWalletProofs",
@@ -56,7 +55,7 @@ class TravelRuleWalletProofs(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[TravelRuleWalletProofReview]:
+    ) -> SyncPage[_types.TravelRuleWalletProofReview]:
         """List screenshot wallet proofs to review.
 
         Your review queue for screenshot wallet-ownership proofs. A screenshot is the one proof Didit cannot check itself: once the end user uploads it from the widget it waits PENDING until you approve or reject it with POST /v3/travel-rule/wallet-proofs/{proof_uuid}/decision/. Oldest first, so the queue is worked from the proof that has waited longest. Only uploaded screenshots appear, never a proof whose end user has not uploaded a file yet, and never one on a wallet you deleted from your address book (Didit closes those as OWNERSHIP_CHANGED).
@@ -72,8 +71,15 @@ class TravelRuleWalletProofs(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_wallet_proof_review import (
+            TravelRuleWalletProofReview,
+        )
+        from didit.types.travel_rule.wallet_proofs.list_response import (
+            TravelRuleWalletProofsListResponse,
+        )
+
         return cast(
-            "SyncPage[TravelRuleWalletProofReview]",
+            "SyncPage[_types.TravelRuleWalletProofReview]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/wallet-proofs/",
@@ -99,7 +105,7 @@ class TravelRuleWalletProofs(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWalletProofReview:
+    ) -> _types.TravelRuleWalletProofReview:
         """Approve or reject a screenshot wallet proof.
 
         Decide a screenshot proof from your review queue. approve verifies the proof and the address book entry and applies the ownership to the transfer the widget session was minted for, exactly as a verified signature does. A screenshot never confirms a transfer that another Didit customer sent over the INTERNAL rail: that takes a signed message or a test deposit. reject closes the proof as REJECTED with failure_reason REVIEW_REJECTED; the end user can start a new proof from the widget. The note is kept with the proof.
@@ -116,8 +122,12 @@ class TravelRuleWalletProofs(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_wallet_proof_review import (
+            TravelRuleWalletProofReview,
+        )
+
         return cast(
-            "TravelRuleWalletProofReview",
+            "_types.TravelRuleWalletProofReview",
             self._client.request(
                 "post",
                 "/v3/travel-rule/wallet-proofs/{proof_uuid}/decision/",
@@ -160,7 +170,7 @@ class AsyncTravelRuleWalletProofs(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[TravelRuleWalletProofReview]:
+    ) -> AsyncPaginator[_types.TravelRuleWalletProofReview]:
         """List screenshot wallet proofs to review.
 
         Your review queue for screenshot wallet-ownership proofs. A screenshot is the one proof Didit cannot check itself: once the end user uploads it from the widget it waits PENDING until you approve or reject it with POST /v3/travel-rule/wallet-proofs/{proof_uuid}/decision/. Oldest first, so the queue is worked from the proof that has waited longest. Only uploaded screenshots appear, never a proof whose end user has not uploaded a file yet, and never one on a wallet you deleted from your address book (Didit closes those as OWNERSHIP_CHANGED).
@@ -176,8 +186,15 @@ class AsyncTravelRuleWalletProofs(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_wallet_proof_review import (
+            TravelRuleWalletProofReview,
+        )
+        from didit.types.travel_rule.wallet_proofs.list_response import (
+            TravelRuleWalletProofsListResponse,
+        )
+
         return cast(
-            "AsyncPaginator[TravelRuleWalletProofReview]",
+            "AsyncPaginator[_types.TravelRuleWalletProofReview]",
             self._client.request_page(
                 "get",
                 "/v3/travel-rule/wallet-proofs/",
@@ -203,7 +220,7 @@ class AsyncTravelRuleWalletProofs(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TravelRuleWalletProofReview:
+    ) -> _types.TravelRuleWalletProofReview:
         """Approve or reject a screenshot wallet proof.
 
         Decide a screenshot proof from your review queue. approve verifies the proof and the address book entry and applies the ownership to the transfer the widget session was minted for, exactly as a verified signature does. A screenshot never confirms a transfer that another Didit customer sent over the INTERNAL rail: that takes a signed message or a test deposit. reject closes the proof as REJECTED with failure_reason REVIEW_REJECTED; the end user can start a new proof from the widget. The note is kept with the proof.
@@ -220,8 +237,12 @@ class AsyncTravelRuleWalletProofs(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.travel_rule_wallet_proof_review import (
+            TravelRuleWalletProofReview,
+        )
+
         return cast(
-            "TravelRuleWalletProofReview",
+            "_types.TravelRuleWalletProofReview",
             await self._client.request(
                 "post",
                 "/v3/travel-rule/wallet-proofs/{proof_uuid}/decision/",

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Literal, cast
 
 import httpx
 
+from didit import types as _types
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
     async_to_raw_response_wrapper,
@@ -16,9 +17,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.billing.retrieve_balance_response import BillingRetrieveBalanceResponse
-from didit.types.billing.top_up_response import BillingTopUpResponse
-from didit.types.components.billing_top_up_charge import BillingTopUpCharge
 
 if TYPE_CHECKING:
     from didit.resources.billing.top_up_invoices import (
@@ -71,7 +69,7 @@ class Billing(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BillingRetrieveBalanceResponse:
+    ) -> _types.BillingRetrieveBalanceResponse:
         """Get credit balance.
 
         Get current pre-paid credit balance in USD (organization-wide) plus auto-refill config. Amounts are decimal strings - parse with a decimal library.
@@ -84,8 +82,10 @@ class Billing(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.billing.retrieve_balance_response import BillingRetrieveBalanceResponse
+
         return cast(
-            "BillingRetrieveBalanceResponse",
+            "_types.BillingRetrieveBalanceResponse",
             self._client.request(
                 "get",
                 "/v3/billing/balance/",
@@ -110,7 +110,7 @@ class Billing(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BillingTopUpResponse | BillingTopUpCharge:
+    ) -> _types.BillingTopUpResponse | _types.BillingTopUpCharge:
         """Top up credits.
 
         Add credits to the organization's balance (**\\$50 to \\$20,000** per top-up). Top-ups are available on the Free, Growth and Scale plans, added at face value with no discount or bonus, and last 12 months; Enterprise annual contracts cannot top up unless the contract includes top-ups.
@@ -143,8 +143,11 @@ class Billing(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.billing.top_up_response import BillingTopUpResponse
+        from didit.types.components.billing_top_up_charge import BillingTopUpCharge
+
         return cast(
-            "BillingTopUpResponse | BillingTopUpCharge",
+            "_types.BillingTopUpResponse | _types.BillingTopUpCharge",
             self._client.request(
                 "post",
                 "/v3/billing/top-up/",
@@ -200,7 +203,7 @@ class AsyncBilling(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BillingRetrieveBalanceResponse:
+    ) -> _types.BillingRetrieveBalanceResponse:
         """Get credit balance.
 
         Get current pre-paid credit balance in USD (organization-wide) plus auto-refill config. Amounts are decimal strings - parse with a decimal library.
@@ -213,8 +216,10 @@ class AsyncBilling(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.billing.retrieve_balance_response import BillingRetrieveBalanceResponse
+
         return cast(
-            "BillingRetrieveBalanceResponse",
+            "_types.BillingRetrieveBalanceResponse",
             await self._client.request(
                 "get",
                 "/v3/billing/balance/",
@@ -239,7 +244,7 @@ class AsyncBilling(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> BillingTopUpResponse | BillingTopUpCharge:
+    ) -> _types.BillingTopUpResponse | _types.BillingTopUpCharge:
         """Top up credits.
 
         Add credits to the organization's balance (**\\$50 to \\$20,000** per top-up). Top-ups are available on the Free, Growth and Scale plans, added at face value with no discount or bonus, and last 12 months; Enterprise annual contracts cannot top up unless the contract includes top-ups.
@@ -272,8 +277,11 @@ class AsyncBilling(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.billing.top_up_response import BillingTopUpResponse
+        from didit.types.components.billing_top_up_charge import BillingTopUpCharge
+
         return cast(
-            "BillingTopUpResponse | BillingTopUpCharge",
+            "_types.BillingTopUpResponse | _types.BillingTopUpCharge",
             await self._client.request(
                 "post",
                 "/v3/billing/top-up/",

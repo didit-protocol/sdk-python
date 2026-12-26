@@ -8,6 +8,7 @@ from typing import Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,8 +18,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.transaction_note import TransactionNote
-from didit.types.transactions.notes.list_response import TransactionsNotesListResponse
 
 __all__ = [
     "TransactionsNotes",
@@ -56,7 +55,7 @@ class TransactionsNotes(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[TransactionNote]:
+    ) -> SyncPage[_types.TransactionNote]:
         """List transaction notes.
 
         List the notes on one monitored transaction, newest first (`created_at` descending): notes you add through the API, notes and status changes reviewers make in the Console, and notes Didit adds automatically (a rule's `add_note` action, or a problem creating the user-action verification session), which carry `actor_name` `Rule Engine`. `metadata` tells the note types apart.
@@ -76,8 +75,11 @@ class TransactionsNotes(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_note import TransactionNote
+        from didit.types.transactions.notes.list_response import TransactionsNotesListResponse
+
         return cast(
-            "SyncPage[TransactionNote]",
+            "SyncPage[_types.TransactionNote]",
             self._client.request_page(
                 "get",
                 "/v3/transactions/{transaction_id}/notes/",
@@ -104,7 +106,7 @@ class TransactionsNotes(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionNote:
+    ) -> _types.TransactionNote:
         """Create transaction note.
 
         Add a plain-text note to a monitored transaction's review timeline, where Console reviewers see it. A note is context, not a decision: the transaction's `status`, `score` and alerts do not change, no webhook is sent, and nothing is billed. The transaction's `activities` gain a `TRANSACTION_NOTE_ADDED` entry.
@@ -125,8 +127,10 @@ class TransactionsNotes(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_note import TransactionNote
+
         return cast(
-            "TransactionNote",
+            "_types.TransactionNote",
             self._client.request(
                 "post",
                 "/v3/transactions/{transaction_id}/notes/",
@@ -169,7 +173,7 @@ class AsyncTransactionsNotes(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[TransactionNote]:
+    ) -> AsyncPaginator[_types.TransactionNote]:
         """List transaction notes.
 
         List the notes on one monitored transaction, newest first (`created_at` descending): notes you add through the API, notes and status changes reviewers make in the Console, and notes Didit adds automatically (a rule's `add_note` action, or a problem creating the user-action verification session), which carry `actor_name` `Rule Engine`. `metadata` tells the note types apart.
@@ -189,8 +193,11 @@ class AsyncTransactionsNotes(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_note import TransactionNote
+        from didit.types.transactions.notes.list_response import TransactionsNotesListResponse
+
         return cast(
-            "AsyncPaginator[TransactionNote]",
+            "AsyncPaginator[_types.TransactionNote]",
             self._client.request_page(
                 "get",
                 "/v3/transactions/{transaction_id}/notes/",
@@ -217,7 +224,7 @@ class AsyncTransactionsNotes(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionNote:
+    ) -> _types.TransactionNote:
         """Create transaction note.
 
         Add a plain-text note to a monitored transaction's review timeline, where Console reviewers see it. A note is context, not a decision: the transaction's `status`, `score` and alerts do not change, no webhook is sent, and nothing is billed. The transaction's `activities` gain a `TRANSACTION_NOTE_ADDED` entry.
@@ -238,8 +245,10 @@ class AsyncTransactionsNotes(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_note import TransactionNote
+
         return cast(
-            "TransactionNote",
+            "_types.TransactionNote",
             await self._client.request(
                 "post",
                 "/v3/transactions/{transaction_id}/notes/",

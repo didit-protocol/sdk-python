@@ -8,6 +8,7 @@ from typing import Literal, Sequence, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -17,9 +18,7 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.phone_fraud_policy import PhoneFraudPolicy
 from didit.types.components.phone_fraud_policy_condition import PhoneFraudPolicyConditionParam
-from didit.types.phone.fraud.policies.list_response import PhoneFraudPoliciesListResponse
 
 __all__ = [
     "PhoneFraudPolicies",
@@ -57,7 +56,7 @@ class PhoneFraudPolicies(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[PhoneFraudPolicy]:
+    ) -> SyncPage[_types.PhoneFraudPolicy]:
         """List fraud policies.
 
         List the application's weighted fraud policies, one per flow, each with its conditions, weights, threshold and action. Filter by `flow`. They are listed oldest first.
@@ -75,8 +74,11 @@ class PhoneFraudPolicies(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_fraud_policy import PhoneFraudPolicy
+        from didit.types.phone.fraud.policies.list_response import PhoneFraudPoliciesListResponse
+
         return cast(
-            "SyncPage[PhoneFraudPolicy]",
+            "SyncPage[_types.PhoneFraudPolicy]",
             self._client.request_page(
                 "get",
                 "/v3/phone/fraud/policies/",
@@ -104,7 +106,7 @@ class PhoneFraudPolicies(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFraudPolicy:
+    ) -> _types.PhoneFraudPolicy:
         """Create a fraud policy.
 
         Create a weighted fraud policy for one flow. Each condition names a `signal` (`risk_score`, `sim_swap`, `line_type`, `country`, `velocity`, `ip_risk`, `device`, `email_risk` or `existing_user`), an `operator` (`eq`, `neq`, `gt`, `lt`, `in` or `within_hours`), the `value` to compare with and the `weight` its points add to the score (0 to 100). The weights of the conditions that hold add up to a score, and `threshold` is the score at which `action` applies (`allow`, `review`, `challenge` or `block`).
@@ -127,8 +129,10 @@ class PhoneFraudPolicies(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_fraud_policy import PhoneFraudPolicy
+
         return cast(
-            "PhoneFraudPolicy",
+            "_types.PhoneFraudPolicy",
             self._client.request(
                 "post",
                 "/v3/phone/fraud/policies/",
@@ -157,7 +161,7 @@ class PhoneFraudPolicies(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFraudPolicy:
+    ) -> _types.PhoneFraudPolicy:
         """Retrieve a fraud policy.
 
         Read one weighted fraud policy of your application: its flow, conditions, weights, threshold and action.
@@ -173,8 +177,10 @@ class PhoneFraudPolicies(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_fraud_policy import PhoneFraudPolicy
+
         return cast(
-            "PhoneFraudPolicy",
+            "_types.PhoneFraudPolicy",
             self._client.request(
                 "get",
                 "/v3/phone/fraud/policies/{policy_id}/",
@@ -244,7 +250,7 @@ class PhoneFraudPolicies(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFraudPolicy:
+    ) -> _types.PhoneFraudPolicy:
         """Update a fraud policy.
 
         Change a fraud policy: its conditions, their weights, its threshold or its action. A field you leave out stays as it is.
@@ -266,8 +272,10 @@ class PhoneFraudPolicies(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_fraud_policy import PhoneFraudPolicy
+
         return cast(
-            "PhoneFraudPolicy",
+            "_types.PhoneFraudPolicy",
             self._client.request(
                 "patch",
                 "/v3/phone/fraud/policies/{policy_id}/",
@@ -316,7 +324,7 @@ class AsyncPhoneFraudPolicies(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[PhoneFraudPolicy]:
+    ) -> AsyncPaginator[_types.PhoneFraudPolicy]:
         """List fraud policies.
 
         List the application's weighted fraud policies, one per flow, each with its conditions, weights, threshold and action. Filter by `flow`. They are listed oldest first.
@@ -334,8 +342,11 @@ class AsyncPhoneFraudPolicies(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_fraud_policy import PhoneFraudPolicy
+        from didit.types.phone.fraud.policies.list_response import PhoneFraudPoliciesListResponse
+
         return cast(
-            "AsyncPaginator[PhoneFraudPolicy]",
+            "AsyncPaginator[_types.PhoneFraudPolicy]",
             self._client.request_page(
                 "get",
                 "/v3/phone/fraud/policies/",
@@ -363,7 +374,7 @@ class AsyncPhoneFraudPolicies(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFraudPolicy:
+    ) -> _types.PhoneFraudPolicy:
         """Create a fraud policy.
 
         Create a weighted fraud policy for one flow. Each condition names a `signal` (`risk_score`, `sim_swap`, `line_type`, `country`, `velocity`, `ip_risk`, `device`, `email_risk` or `existing_user`), an `operator` (`eq`, `neq`, `gt`, `lt`, `in` or `within_hours`), the `value` to compare with and the `weight` its points add to the score (0 to 100). The weights of the conditions that hold add up to a score, and `threshold` is the score at which `action` applies (`allow`, `review`, `challenge` or `block`).
@@ -386,8 +397,10 @@ class AsyncPhoneFraudPolicies(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_fraud_policy import PhoneFraudPolicy
+
         return cast(
-            "PhoneFraudPolicy",
+            "_types.PhoneFraudPolicy",
             await self._client.request(
                 "post",
                 "/v3/phone/fraud/policies/",
@@ -416,7 +429,7 @@ class AsyncPhoneFraudPolicies(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFraudPolicy:
+    ) -> _types.PhoneFraudPolicy:
         """Retrieve a fraud policy.
 
         Read one weighted fraud policy of your application: its flow, conditions, weights, threshold and action.
@@ -432,8 +445,10 @@ class AsyncPhoneFraudPolicies(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_fraud_policy import PhoneFraudPolicy
+
         return cast(
-            "PhoneFraudPolicy",
+            "_types.PhoneFraudPolicy",
             await self._client.request(
                 "get",
                 "/v3/phone/fraud/policies/{policy_id}/",
@@ -503,7 +518,7 @@ class AsyncPhoneFraudPolicies(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> PhoneFraudPolicy:
+    ) -> _types.PhoneFraudPolicy:
         """Update a fraud policy.
 
         Change a fraud policy: its conditions, their weights, its threshold or its action. A field you leave out stays as it is.
@@ -525,8 +540,10 @@ class AsyncPhoneFraudPolicies(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.phone_fraud_policy import PhoneFraudPolicy
+
         return cast(
-            "PhoneFraudPolicy",
+            "_types.PhoneFraudPolicy",
             await self._client.request(
                 "patch",
                 "/v3/phone/fraud/policies/{policy_id}/",

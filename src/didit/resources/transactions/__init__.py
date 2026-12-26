@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Literal, Mapping, cast
 
 import httpx
 
+from didit import types as _types
 from didit._pagination import AsyncPaginator, SyncPage
 from didit._resource import AsyncAPIResource, SyncAPIResource
 from didit._response import (
@@ -18,9 +19,6 @@ from didit._response import (
     to_streamed_response_wrapper,
 )
 from didit._types import NOT_GIVEN, Body, Headers, NotGiven, Query
-from didit.types.components.entity_network_membership_list import EntityNetworkMembershipList
-from didit.types.components.transaction_detail import TransactionDetail
-from didit.types.components.transaction_summary import TransactionSummary
 from didit.types.transactions.batch_delete_params import (
     TransactionsBatchDeleteParamsAllTransactions,
     TransactionsBatchDeleteParamsSelectedTransactions,
@@ -31,12 +29,6 @@ from didit.types.transactions.create_params import (
     TransactionsCreateParamsSubject,
     TransactionsCreateParamsTransactionDetails,
     TransactionsCreateParamsTravelRuleDetails,
-)
-from didit.types.transactions.create_sdk_token_response import TransactionsCreateSdkTokenResponse
-from didit.types.transactions.list_related_response import TransactionsListRelatedResponse
-from didit.types.transactions.list_response import (
-    TransactionsListResponse,
-    TransactionsListResponseResults,
 )
 
 if TYPE_CHECKING:
@@ -122,7 +114,7 @@ class Transactions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[TransactionsListResponseResults]:
+    ) -> SyncPage[_types.TransactionsListResponseResults]:
         """List transactions.
 
         Paginated list of monitored transactions, newest first (`txn_date` desc). `count` is capped at 100; use `total_transactions` for the true row count. This endpoint does not support filtering or search parameters.
@@ -139,8 +131,13 @@ class Transactions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.transactions.list_response import (
+            TransactionsListResponse,
+            TransactionsListResponseResults,
+        )
+
         return cast(
-            "SyncPage[TransactionsListResponseResults]",
+            "SyncPage[_types.TransactionsListResponseResults]",
             self._client.request_page(
                 "get",
                 "/v3/transactions/",
@@ -190,7 +187,7 @@ class Transactions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionDetail:
+    ) -> _types.TransactionDetail:
         """Create transaction.
 
         Submit a transaction for synchronous AML/risk monitoring. The transaction is created `APPROVED`, then your rules (and crypto screening, when applicable) run inline and may flip the returned `status` to `IN_REVIEW` or `DECLINED`. **`transaction_id` is your idempotency key** (max 128 chars, unique per app); reusing it returns 400. A `transaction.created` webhook is dispatched on success for live applications. Sandbox applications are not billed and do not emit `transaction.created` or `transaction.status.updated` webhooks. Sandbox Travel Rule exchanges do emit `travel_rule.status.updated` webhooks with `environment: sandbox`. A Travel Rule transfer is stored and returned before any counterparty is contacted: `travel_rule.status` comes back `AWAITING_COUNTERPARTY` (or `NOT_APPLICABLE` below your threshold, `UNCONFIRMED_OWNERSHIP` for a declared self-hosted wallet, `COMPLETED` when the other wallet is your own verified wallet) and `travel_rule.protocol` is null. Didit then chooses the rail and sends the exchange, and every later status change of the transfer, including `COUNTERPARTY_VASP_NOT_FOUND` when no rail reaches the counterparty, arrives as a `travel_rule.status.updated` webhook. Your rules run again when the rail or the status changes.
@@ -219,8 +216,10 @@ class Transactions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_detail import TransactionDetail
+
         return cast(
-            "TransactionDetail",
+            "_types.TransactionDetail",
             self._client.request(
                 "post",
                 "/v3/transactions/",
@@ -255,7 +254,7 @@ class Transactions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionDetail:
+    ) -> _types.TransactionDetail:
         """Get transaction.
 
         Retrieve the full monitoring record for one transaction: parties, score/severity, rule runs, alerts, Travel Rule outcome, remediation session.
@@ -269,8 +268,10 @@ class Transactions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_detail import TransactionDetail
+
         return cast(
-            "TransactionDetail",
+            "_types.TransactionDetail",
             self._client.request(
                 "get",
                 "/v3/transactions/{transaction_id}/",
@@ -295,7 +296,7 @@ class Transactions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionsCreateSdkTokenResponse:
+    ) -> _types.TransactionsCreateSdkTokenResponse:
         """Mint an SDK transaction token.
 
         Mint a short-lived scoped token your app passes to the Didit SDKs so they can submit transactions directly from the end-user's device via `POST /v1/transactions/`. The token is bound to one `vendor_data` (your user id): every transaction submitted with it has its subject identity enforced server-side from that binding, so a tampered client cannot submit on behalf of another user. Mint tokens from your backend - never ship the API key itself in an app. camelCase aliases (`vendorData`, `ttlSeconds`, `maxUses`) are also accepted.
@@ -312,8 +313,12 @@ class Transactions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.transactions.create_sdk_token_response import (
+            TransactionsCreateSdkTokenResponse,
+        )
+
         return cast(
-            "TransactionsCreateSdkTokenResponse",
+            "_types.TransactionsCreateSdkTokenResponse",
             self._client.request(
                 "post",
                 "/v3/transactions/sdk-token/",
@@ -336,7 +341,7 @@ class Transactions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EntityNetworkMembershipList:
+    ) -> _types.EntityNetworkMembershipList:
         """List networks for a transaction.
 
         List the networks the transaction's backing KYC/KYB subject belongs to (resolved through the transaction's session or business session).
@@ -350,8 +355,12 @@ class Transactions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.entity_network_membership_list import (
+            EntityNetworkMembershipList,
+        )
+
         return cast(
-            "EntityNetworkMembershipList",
+            "_types.EntityNetworkMembershipList",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/transactions/{transaction_uuid}/networks/",
@@ -375,7 +384,7 @@ class Transactions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EntityNetworkMembershipList:
+    ) -> _types.EntityNetworkMembershipList:
         """List networks for a transaction party.
 
         List the networks a transaction party (remitter, beneficiary, or counterparty) belongs to, resolved through the party itself rather than through the transaction's backing session.
@@ -390,8 +399,12 @@ class Transactions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.entity_network_membership_list import (
+            EntityNetworkMembershipList,
+        )
+
         return cast(
-            "EntityNetworkMembershipList",
+            "_types.EntityNetworkMembershipList",
             self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/transactions/{transaction_uuid}/parties/{transaction_party_uuid}/networks/",
@@ -419,7 +432,7 @@ class Transactions(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> SyncPage[TransactionSummary]:
+    ) -> SyncPage[_types.TransactionSummary]:
         """List related transactions.
 
         List the other transactions in your application that involve the same people or companies as this one. A transaction is related when any of its parties, in any role, has the same `vendor_data` as one of this transaction's parties. The transaction itself is never returned, and parties without `vendor_data` are ignored: when none of this transaction's parties has one, the result is always empty.
@@ -439,8 +452,11 @@ class Transactions(SyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_summary import TransactionSummary
+        from didit.types.transactions.list_related_response import TransactionsListRelatedResponse
+
         return cast(
-            "SyncPage[TransactionSummary]",
+            "SyncPage[_types.TransactionSummary]",
             self._client.request_page(
                 "get",
                 "/v3/transactions/{transaction_id}/related/",
@@ -593,7 +609,7 @@ class AsyncTransactions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[TransactionsListResponseResults]:
+    ) -> AsyncPaginator[_types.TransactionsListResponseResults]:
         """List transactions.
 
         Paginated list of monitored transactions, newest first (`txn_date` desc). `count` is capped at 100; use `total_transactions` for the true row count. This endpoint does not support filtering or search parameters.
@@ -610,8 +626,13 @@ class AsyncTransactions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.transactions.list_response import (
+            TransactionsListResponse,
+            TransactionsListResponseResults,
+        )
+
         return cast(
-            "AsyncPaginator[TransactionsListResponseResults]",
+            "AsyncPaginator[_types.TransactionsListResponseResults]",
             self._client.request_page(
                 "get",
                 "/v3/transactions/",
@@ -661,7 +682,7 @@ class AsyncTransactions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionDetail:
+    ) -> _types.TransactionDetail:
         """Create transaction.
 
         Submit a transaction for synchronous AML/risk monitoring. The transaction is created `APPROVED`, then your rules (and crypto screening, when applicable) run inline and may flip the returned `status` to `IN_REVIEW` or `DECLINED`. **`transaction_id` is your idempotency key** (max 128 chars, unique per app); reusing it returns 400. A `transaction.created` webhook is dispatched on success for live applications. Sandbox applications are not billed and do not emit `transaction.created` or `transaction.status.updated` webhooks. Sandbox Travel Rule exchanges do emit `travel_rule.status.updated` webhooks with `environment: sandbox`. A Travel Rule transfer is stored and returned before any counterparty is contacted: `travel_rule.status` comes back `AWAITING_COUNTERPARTY` (or `NOT_APPLICABLE` below your threshold, `UNCONFIRMED_OWNERSHIP` for a declared self-hosted wallet, `COMPLETED` when the other wallet is your own verified wallet) and `travel_rule.protocol` is null. Didit then chooses the rail and sends the exchange, and every later status change of the transfer, including `COUNTERPARTY_VASP_NOT_FOUND` when no rail reaches the counterparty, arrives as a `travel_rule.status.updated` webhook. Your rules run again when the rail or the status changes.
@@ -690,8 +711,10 @@ class AsyncTransactions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_detail import TransactionDetail
+
         return cast(
-            "TransactionDetail",
+            "_types.TransactionDetail",
             await self._client.request(
                 "post",
                 "/v3/transactions/",
@@ -726,7 +749,7 @@ class AsyncTransactions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionDetail:
+    ) -> _types.TransactionDetail:
         """Get transaction.
 
         Retrieve the full monitoring record for one transaction: parties, score/severity, rule runs, alerts, Travel Rule outcome, remediation session.
@@ -740,8 +763,10 @@ class AsyncTransactions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_detail import TransactionDetail
+
         return cast(
-            "TransactionDetail",
+            "_types.TransactionDetail",
             await self._client.request(
                 "get",
                 "/v3/transactions/{transaction_id}/",
@@ -766,7 +791,7 @@ class AsyncTransactions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> TransactionsCreateSdkTokenResponse:
+    ) -> _types.TransactionsCreateSdkTokenResponse:
         """Mint an SDK transaction token.
 
         Mint a short-lived scoped token your app passes to the Didit SDKs so they can submit transactions directly from the end-user's device via `POST /v1/transactions/`. The token is bound to one `vendor_data` (your user id): every transaction submitted with it has its subject identity enforced server-side from that binding, so a tampered client cannot submit on behalf of another user. Mint tokens from your backend - never ship the API key itself in an app. camelCase aliases (`vendorData`, `ttlSeconds`, `maxUses`) are also accepted.
@@ -783,8 +808,12 @@ class AsyncTransactions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.transactions.create_sdk_token_response import (
+            TransactionsCreateSdkTokenResponse,
+        )
+
         return cast(
-            "TransactionsCreateSdkTokenResponse",
+            "_types.TransactionsCreateSdkTokenResponse",
             await self._client.request(
                 "post",
                 "/v3/transactions/sdk-token/",
@@ -807,7 +836,7 @@ class AsyncTransactions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EntityNetworkMembershipList:
+    ) -> _types.EntityNetworkMembershipList:
         """List networks for a transaction.
 
         List the networks the transaction's backing KYC/KYB subject belongs to (resolved through the transaction's session or business session).
@@ -821,8 +850,12 @@ class AsyncTransactions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.entity_network_membership_list import (
+            EntityNetworkMembershipList,
+        )
+
         return cast(
-            "EntityNetworkMembershipList",
+            "_types.EntityNetworkMembershipList",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/transactions/{transaction_uuid}/networks/",
@@ -846,7 +879,7 @@ class AsyncTransactions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> EntityNetworkMembershipList:
+    ) -> _types.EntityNetworkMembershipList:
         """List networks for a transaction party.
 
         List the networks a transaction party (remitter, beneficiary, or counterparty) belongs to, resolved through the party itself rather than through the transaction's backing session.
@@ -861,8 +894,12 @@ class AsyncTransactions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.entity_network_membership_list import (
+            EntityNetworkMembershipList,
+        )
+
         return cast(
-            "EntityNetworkMembershipList",
+            "_types.EntityNetworkMembershipList",
             await self._client.request(
                 "get",
                 "/v3/organization/{organization_id}/application/{application_id}/transactions/{transaction_uuid}/parties/{transaction_party_uuid}/networks/",
@@ -890,7 +927,7 @@ class AsyncTransactions(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
-    ) -> AsyncPaginator[TransactionSummary]:
+    ) -> AsyncPaginator[_types.TransactionSummary]:
         """List related transactions.
 
         List the other transactions in your application that involve the same people or companies as this one. A transaction is related when any of its parties, in any role, has the same `vendor_data` as one of this transaction's parties. The transaction itself is never returned, and parties without `vendor_data` are ignored: when none of this transaction's parties has one, the result is always empty.
@@ -910,8 +947,11 @@ class AsyncTransactions(AsyncAPIResource):
           extra_body: Top-level JSON fields to add to this request's body.
           timeout: Overrides the client's timeout for this request, in seconds.
         """
+        from didit.types.components.transaction_summary import TransactionSummary
+        from didit.types.transactions.list_related_response import TransactionsListRelatedResponse
+
         return cast(
-            "AsyncPaginator[TransactionSummary]",
+            "AsyncPaginator[_types.TransactionSummary]",
             self._client.request_page(
                 "get",
                 "/v3/transactions/{transaction_id}/related/",
