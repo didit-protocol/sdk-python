@@ -1,2 +1,2 @@
 __title__ = "didit"
-__version__ = "1.95.1"  # x-release-please-version
+__version__ = "1.95.2"  # x-release-please-version
