@@ -650,9 +650,11 @@ def test_old_and_new_sync_and_async_pagination_match_under_mutation_and_null_res
         "/v3/investigator/activity/",
     )
     new_act = (
-        MockAPI().json(200, act_page1).json(200, act_page2).client().investigator.list_activity(
-            limit=1
-        )
+        MockAPI()
+        .json(200, act_page1)
+        .json(200, act_page2)
+        .client()
+        .investigator.list_activity(limit=1)
     )
     for ap in (old_act, new_act):
         # Pre-response nested mutation on page.results also propagates to response.results.
@@ -671,7 +673,8 @@ def test_old_and_new_sync_and_async_pagination_match_under_mutation_and_null_res
     assert list(old_act) == list(new_act)
     assert new_act.results[0]["id"] == "a-1"
     assert new_act.results[0]["meta"] == {"x": 2, "y": 20}
-    assert old_act.response is not None and new_act.response is not None
+    assert old_act.response is not None
+    assert new_act.response is not None
     assert old_act.response.to_dict() == new_act.response.to_dict()
 
     # BaseModel item with dict[str, object] field (sessions.list_events):
@@ -770,19 +773,20 @@ def test_old_and_new_sync_and_async_pagination_match_under_mutation_and_null_res
         new_asess = await (
             MockAPI().json(200, page1).json(200, page2).async_client().sessions.list(limit=1)
         )
-        for ap in (old_asess, new_asess):
-            assert isinstance(ap, AsyncPage)
-            assert isinstance(ap.response, SessionsListResponse)
-            ar0 = ap.response.results[0]
+        for sp in (old_asess, new_asess):
+            assert isinstance(sp, AsyncPage)
+            assert isinstance(sp.response, SessionsListResponse)
+            ar0 = sp.response.results[0]
             assert isinstance(ar0, UserSessionListItem)
             assert ar0.features is not None
             ar0.features[0].status = "ChangedInResponse"
             assert ar0.model_extra is not None
             ar0.model_extra["unknown_meta"]["secret"] = "redacted"
-            ap.response.results.clear()
+            sp.response.results.clear()
         assert old_asess.has_next_page() == new_asess.has_next_page() is True
         assert [x.to_dict() async for x in old_asess] == [x.to_dict() async for x in new_asess]
-        assert old_asess.response is not None and new_asess.response is not None
+        assert old_asess.response is not None
+        assert new_asess.response is not None
         assert old_asess.response.to_dict() == new_asess.response.to_dict()
 
         old_aact = build_eager_async(
@@ -799,17 +803,17 @@ def test_old_and_new_sync_and_async_pagination_match_under_mutation_and_null_res
             .async_client()
             .investigator.list_activity(limit=1)
         )
-        for ap in (old_aact, new_aact):
-            pre_meta = ap.results[0]["meta"]
+        for act_p in (old_aact, new_aact):
+            pre_meta = act_p.results[0]["meta"]
             assert isinstance(pre_meta, dict)
             pre_meta["y"] = 20
-            assert isinstance(ap.response, InvestigatorListActivityResponse)
-            assert ap.response.results is not None
-            ap.response.results[0]["id"] = "mutated-id"
-            resp_meta = ap.response.results[0]["meta"]
+            assert isinstance(act_p.response, InvestigatorListActivityResponse)
+            assert act_p.response.results is not None
+            act_p.response.results[0]["id"] = "mutated-id"
+            resp_meta = act_p.response.results[0]["meta"]
             assert isinstance(resp_meta, dict)
             resp_meta["x"] = 2
-            ap.response.results.clear()
+            act_p.response.results.clear()
         assert old_aact.has_next_page() == new_aact.has_next_page() is True
         assert [x async for x in old_aact] == [x async for x in new_aact]
         assert new_aact.results[0]["id"] == "a-1"
