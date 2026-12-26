@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 from collections.abc import AsyncIterator, Iterator
+from types import SimpleNamespace
 from typing import Any
 
 import httpx
@@ -26,13 +27,23 @@ from tests.mock_api import API_KEY, SESSION, MockAPI
 @pytest.fixture(autouse=True)
 def no_sleep(monkeypatch: pytest.MonkeyPatch) -> list[float]:
     delays: list[float] = []
-    monkeypatch.setattr("didit._base_client.time.sleep", delays.append)
+    # Only the client's own `time`: patching `time.sleep` itself would also record (and turn into a
+    # busy loop) the sleeps of the standard library, such as `subprocess.run(timeout=...)`.
+    client_time = SimpleNamespace(sleep=delays.append, monotonic=time.monotonic, time=time.time)
+    monkeypatch.setattr("didit._base_client.time", client_time)
 
     async def fake_async_sleep(delay: float) -> None:
         delays.append(delay)
 
     monkeypatch.setattr("asyncio.sleep", fake_async_sleep)
     return delays
+
+
+def test_no_sleep_leaves_the_sleeps_of_the_standard_library(no_sleep: list[float]) -> None:
+    # The child closes its output and lives on, so `subprocess.run` has to poll for its end.
+    code = "import os, time; os.close(1); os.close(2); time.sleep(0.2)"
+    subprocess.run([sys.executable, "-c", code], capture_output=True, check=True, timeout=30)
+    assert no_sleep == []
 
 
 def _request() -> httpx.Request:
