@@ -45,7 +45,8 @@ def approve_payout(access_token: str, amount: str) -> str:
     if step_up.required is False:
         return "go ahead"
     # Send the person to step_up.verification_url. When they come back, read the
-    # step-up again and act only on status "approved".
+    # step-up again and act only on status "approved", for the same rule, amount and
+    # currency. Accept each step-up id only once.
     return f"verify first: {step_up.verification_url}"
 
 
