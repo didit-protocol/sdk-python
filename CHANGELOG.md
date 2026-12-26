@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.95.1](https://github.com/didit-protocol/sdk-python/compare/v1.95.0...v1.95.1) (2026-12-26)
+
+
+### Performance Improvements
+
+* defer asyncio import until async retry sleep ([#361](https://github.com/didit-protocol/sdk-python/issues/361)) ([12544ca](https://github.com/didit-protocol/sdk-python/commit/12544ca1cb2c4fab9987ac033f43bf8600b876bd))
+
 ## [1.95.0](https://github.com/didit-protocol/sdk-python/compare/v1.94.0...v1.95.0) (2026-12-26)
 
 
