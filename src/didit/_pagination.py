@@ -117,7 +117,7 @@ class _BasePage(Generic[ItemT]):
         self._response = value
 
     @staticmethod
-    def _fields(response: httpx.Response, item_type: Any) -> dict[str, Any]:
+    def _fields(response: httpx.Response, cast_to: Any, item_type: Any) -> dict[str, Any]:
         try:
             data: object = decode_json_bytes(response.content) if response.content else None
         except (ValueError, RecursionError):
@@ -132,6 +132,13 @@ class _BasePage(Generic[ItemT]):
                 ),
             )
         body = cast("dict[str, Any]", data)
+        parsed_response: BaseModel | None = None
+        deferred_body: dict[str, Any] | None = None
+        if _can_defer_response(cast_to, item_type):
+            deferred_body = body
+        else:
+            parsed = validate_response(cast_to, body)
+            parsed_response = parsed if isinstance(parsed, BaseModel) else None
         raw_results = body.get("results")
         results = cast("list[Any]", validate_response(list[item_type], raw_results or []))
         count = body.get("count")
@@ -140,8 +147,8 @@ class _BasePage(Generic[ItemT]):
             "count": count if isinstance(count, int) else None,
             "next": body.get("next") if isinstance(body.get("next"), str) else None,
             "previous": body.get("previous") if isinstance(body.get("previous"), str) else None,
-            "response": None,
-            "_response_body": body,
+            "response": parsed_response,
+            "_response_body": deferred_body,
         }
 
     def has_next_page(self) -> bool:
@@ -179,7 +186,7 @@ class SyncPage(_BasePage[ItemT]):
         item_type: Any,
     ) -> SyncPage[Any]:
         page: SyncPage[Any] = cls(
-            **cls._fields(response, item_type),
+            **cls._fields(response, cast_to, item_type),
             prepared=prepared,
             cast_to=cast_to,
             item_type=item_type,
@@ -235,7 +242,7 @@ class AsyncPage(_BasePage[ItemT]):
         item_type: Any,
     ) -> AsyncPage[Any]:
         page: AsyncPage[Any] = cls(
-            **cls._fields(response, item_type),
+            **cls._fields(response, cast_to, item_type),
             prepared=prepared,
             cast_to=cast_to,
             item_type=item_type,

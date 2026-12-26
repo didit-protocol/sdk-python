@@ -1062,4 +1062,3 @@ def test_mismatched_item_type_keeps_eager_response_validation_sync_and_async() -
             .request_page("GET", "/v3/sessions/", cast_to=envelope, item_type=dict[str, object])
         )
         assert isinstance(epage.response, envelope)
-
