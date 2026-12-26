@@ -7508,7 +7508,7 @@
                             },
                             "is_verified": {
                               "type": "boolean",
-                              "description": "Whether geocoding confirmed the address exists."
+                              "description": "Whether geocoding matched the address. `true` does not confirm the street: a partial match can also return `true`, with a `street_1` that differs from the address given."
                             },
                             "category": {
                               "type": "string",
@@ -9499,7 +9499,7 @@
                         "poa_parsed_address": {
                           "type": "object",
                           "nullable": true,
-                          "description": "Structured, geocoded breakdown of the document address. `null` when the address could not be parsed. When the address was read in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city`, `region` and `formatted_address` come in Latin script; `postal_code`, `country`, coordinates and `raw_results` are unchanged. `formatted_address` and `raw_results` are returned only when `save_api_request` is `true`.",
+                          "description": "Structured, geocoded breakdown of the document address. `null` when the address could not be parsed. When the address was read in Latin script and a Latin-script name exists for the place, `street_1`, `street_2`, `city` and `region` come in Latin script; `postal_code`, `country` and `document_location` are unchanged.",
                           "properties": {
                             "street_1": {
                               "type": "string",
@@ -9543,113 +9543,6 @@
                                 }
                               },
                               "description": "Geocoded coordinates of the document address."
-                            },
-                            "formatted_address": {
-                              "type": "string",
-                              "description": "Canonical geocoded address string. Returned only when `save_api_request` is `true`."
-                            },
-                            "raw_results": {
-                              "type": "object",
-                              "properties": {
-                                "types": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "string"
-                                  }
-                                },
-                                "geometry": {
-                                  "type": "object",
-                                  "properties": {
-                                    "location": {
-                                      "type": "object",
-                                      "properties": {
-                                        "lat": {
-                                          "type": "number"
-                                        },
-                                        "lng": {
-                                          "type": "number"
-                                        }
-                                      }
-                                    },
-                                    "viewport": {
-                                      "type": "object",
-                                      "properties": {
-                                        "northeast": {
-                                          "type": "object",
-                                          "properties": {
-                                            "lat": {
-                                              "type": "number"
-                                            },
-                                            "lng": {
-                                              "type": "number"
-                                            }
-                                          }
-                                        },
-                                        "southwest": {
-                                          "type": "object",
-                                          "properties": {
-                                            "lat": {
-                                              "type": "number"
-                                            },
-                                            "lng": {
-                                              "type": "number"
-                                            }
-                                          }
-                                        }
-                                      }
-                                    },
-                                    "location_type": {
-                                      "type": "string"
-                                    }
-                                  }
-                                },
-                                "place_id": {
-                                  "type": "string"
-                                },
-                                "formatted_address": {
-                                  "type": "string"
-                                },
-                                "navigation_points": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "object",
-                                    "properties": {
-                                      "location": {
-                                        "type": "object",
-                                        "properties": {
-                                          "latitude": {
-                                            "type": "number"
-                                          },
-                                          "longitude": {
-                                            "type": "number"
-                                          }
-                                        }
-                                      }
-                                    }
-                                  }
-                                },
-                                "address_components": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "object",
-                                    "properties": {
-                                      "types": {
-                                        "type": "array",
-                                        "items": {
-                                          "type": "string"
-                                        }
-                                      },
-                                      "long_name": {
-                                        "type": "string"
-                                      },
-                                      "short_name": {
-                                        "type": "string"
-                                      }
-                                    }
-                                  }
-                                }
-                              },
-                              "description": "Raw geocoder result for the address, including coordinates. Returned only when `save_api_request` is `true`."
                             }
                           }
                         },
@@ -9701,7 +9594,7 @@
                             },
                             "is_verified": {
                               "type": "boolean",
-                              "description": "Whether geocoding confirmed that the expected address exists."
+                              "description": "Whether geocoding matched the address. `true` does not confirm the street: a partial match can also return `true`, with a `street_1` that differs from the address given."
                             },
                             "document_location": {
                               "type": "object",
@@ -140334,7 +140227,7 @@
                     },
                     "is_verified": {
                       "type": "boolean",
-                      "description": "Whether the address has been verified"
+                      "description": "Whether geocoding matched the address. `true` does not confirm the street: a partial match can also return `true`, with a `street_1` that differs from the address given."
                     },
                     "postal_code": {
                       "type": "string"
@@ -142607,7 +142500,7 @@
                     },
                     "is_verified": {
                       "type": "boolean",
-                      "description": "Whether geocoding confirmed that the expected address exists."
+                      "description": "Whether geocoding matched the address. `true` does not confirm the street: a partial match can also return `true`, with a `street_1` that differs from the address given."
                     },
                     "document_location": {
                       "type": "object",

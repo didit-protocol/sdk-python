@@ -3911,33 +3911,6 @@ if TYPE_CHECKING:
         ProofOfAddressVerifyResponsePoaPoaParsedAddressDocumentLocation as ProofOfAddressVerifyResponsePoaPoaParsedAddressDocumentLocation,
     )
     from didit.types.proof_of_address.verify_response import (
-        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResults as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResults,
-    )
-    from didit.types.proof_of_address.verify_response import (
-        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsAddressComponents as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsAddressComponents,
-    )
-    from didit.types.proof_of_address.verify_response import (
-        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometry as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometry,
-    )
-    from didit.types.proof_of_address.verify_response import (
-        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryLocation as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryLocation,
-    )
-    from didit.types.proof_of_address.verify_response import (
-        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewport as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewport,
-    )
-    from didit.types.proof_of_address.verify_response import (
-        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportNortheast as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportNortheast,
-    )
-    from didit.types.proof_of_address.verify_response import (
-        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportSouthwest as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportSouthwest,
-    )
-    from didit.types.proof_of_address.verify_response import (
-        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPoints as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPoints,
-    )
-    from didit.types.proof_of_address.verify_response import (
-        ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPointsLocation as ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPointsLocation,
-    )
-    from didit.types.proof_of_address.verify_response import (
         ProofOfAddressVerifyResponsePoaWarnings as ProofOfAddressVerifyResponsePoaWarnings,
     )
     from didit.types.questionnaires.create_params import (
@@ -5575,15 +5548,6 @@ _MODULES: dict[str, str] = {
     "ProofOfAddressVerifyResponsePoaExtraFields": "proof_of_address.verify_response",
     "ProofOfAddressVerifyResponsePoaPoaParsedAddress": "proof_of_address.verify_response",
     "ProofOfAddressVerifyResponsePoaPoaParsedAddressDocumentLocation": "proof_of_address.verify_response",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResults": "proof_of_address.verify_response",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsAddressComponents": "proof_of_address.verify_response",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometry": "proof_of_address.verify_response",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryLocation": "proof_of_address.verify_response",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewport": "proof_of_address.verify_response",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportNortheast": "proof_of_address.verify_response",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportSouthwest": "proof_of_address.verify_response",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPoints": "proof_of_address.verify_response",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPointsLocation": "proof_of_address.verify_response",
     "ProofOfAddressVerifyResponsePoaWarnings": "proof_of_address.verify_response",
     "PublicPriceBook": "components.public_price_book",
     "PublicPriceBookLine": "components.public_price_book_line",
@@ -7287,15 +7251,6 @@ __all__ = [
     "ProofOfAddressVerifyResponsePoaExtraFields",
     "ProofOfAddressVerifyResponsePoaPoaParsedAddress",
     "ProofOfAddressVerifyResponsePoaPoaParsedAddressDocumentLocation",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResults",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsAddressComponents",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometry",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryLocation",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewport",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportNortheast",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsGeometryViewportSouthwest",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPoints",
-    "ProofOfAddressVerifyResponsePoaPoaParsedAddressRawResultsNavigationPointsLocation",
     "ProofOfAddressVerifyResponsePoaWarnings",
     "PublicPriceBook",
     "PublicPriceBookLine",

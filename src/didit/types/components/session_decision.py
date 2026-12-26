@@ -1576,7 +1576,7 @@ class SessionDecisionIdVerificationsParsedAddress(BaseModel):
     street_2: str | None = None
 
     is_verified: bool | None = None
-    """Whether the address has been verified"""
+    """Whether geocoding matched the address. `true` does not confirm the street: a partial match can also return `true`, with a `street_1` that differs from the address given."""
 
     postal_code: str | None = None
 
@@ -3448,7 +3448,7 @@ class SessionDecisionPoaVerificationsExpectedDetailsParsedAddress(BaseModel):
     """Postal code"""
 
     is_verified: bool | None = None
-    """Whether geocoding confirmed that the expected address exists."""
+    """Whether geocoding matched the address. `true` does not confirm the street: a partial match can also return `true`, with a `street_1` that differs from the address given."""
 
     document_location: (
         SessionDecisionPoaVerificationsExpectedDetailsParsedAddressDocumentLocation | None
