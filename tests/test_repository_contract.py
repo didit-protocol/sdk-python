@@ -242,10 +242,29 @@ def test_ci_coverage_step_uses_sysmon_on_python_312(tmp_path: Path) -> None:
     assert reports["default"]["totals"] == reports["sysmon"]["totals"]
 
 
-def _collect_pytest_ids(*args: str) -> list[str]:
+def _collect_split_test_ids() -> dict[str, list[str]]:
+    probe = (
+        "import contextlib, io, json, pytest\n"
+        "def collect(*args):\n"
+        "    ids = []\n"
+        "    class Collector:\n"
+        "        def pytest_collection_finish(self, session):\n"
+        "            ids.extend(item.nodeid for item in session.items)\n"
+        "    buf = io.StringIO()\n"
+        "    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):\n"
+        "        rc = pytest.main(['--collect-only', '-q', *args], plugins=[Collector()])\n"
+        "    if rc != 0:\n"
+        "        raise SystemExit(buf.getvalue())\n"
+        "    return ids\n"
+        "print(json.dumps({\n"
+        "    'all': collect('-m', 'not live'),\n"
+        "    'sdk': collect('tests', '-m', 'not live'),\n"
+        "    'codegen': collect('codegen/tests'),\n"
+        "}))\n"
+    )
     env = {k: v for k, v in os.environ.items() if not k.startswith("COVERAGE_")}
     result = subprocess.run(
-        [sys.executable, "-m", "pytest", "--collect-only", "-q", *args],
+        [sys.executable, "-c", probe],
         cwd=ROOT,
         env=env,
         capture_output=True,
@@ -253,7 +272,8 @@ def _collect_pytest_ids(*args: str) -> list[str]:
         check=True,
         timeout=60,
     )
-    return [line.strip() for line in result.stdout.splitlines() if "::" in line]
+    collected: dict[str, list[str]] = json.loads(result.stdout)
+    return collected
 
 
 def test_ci_splits_codegen_and_sdk_runtime_tests() -> None:
@@ -293,9 +313,10 @@ def test_ci_splits_codegen_and_sdk_runtime_tests() -> None:
             elif isinstance(node, ast.ImportFrom) and node.module is not None:
                 assert node.module.split(".", 1)[0] != "didit", path
 
-    all_ids = _collect_pytest_ids("-m", "not live")
-    sdk_ids = _collect_pytest_ids("tests", "-m", "not live")
-    codegen_ids = _collect_pytest_ids("codegen/tests")
+    collected = _collect_split_test_ids()
+    all_ids = collected["all"]
+    sdk_ids = collected["sdk"]
+    codegen_ids = collected["codegen"]
 
     assert len(all_ids) == len(set(all_ids))
     assert len(sdk_ids) == len(set(sdk_ids))
