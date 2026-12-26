@@ -6,13 +6,18 @@
 
 from __future__ import annotations
 
+import functools
+import types
 from collections.abc import AsyncIterator, Awaitable, Callable, Generator, Iterator
 from typing import (
     TYPE_CHECKING,
     Any,
     Generic,
     TypeVar,
+    Union,
     cast,
+    get_args,
+    get_origin,
 )
 
 import httpx
@@ -28,6 +33,38 @@ if TYPE_CHECKING:
 __all__ = ["AsyncPage", "AsyncPaginator", "SyncPage"]
 
 ItemT = TypeVar("ItemT")
+
+_NO_DECLARED_ITEM_TYPE: object = object()
+
+
+def _unwrap_results_item_type(annotation: Any) -> Any:
+    origin = get_origin(annotation)
+    if origin is Union or origin is types.UnionType:
+        non_none = [arg for arg in get_args(annotation) if arg is not type(None)]
+        if len(non_none) == 1:
+            return _unwrap_results_item_type(non_none[0])
+        return _NO_DECLARED_ITEM_TYPE
+    if origin is list:
+        args = get_args(annotation)
+        return args[0] if len(args) == 1 else _NO_DECLARED_ITEM_TYPE
+    return _NO_DECLARED_ITEM_TYPE
+
+
+@functools.cache
+def _declared_results_item_type(cast_to: type[BaseModel]) -> Any:
+    field = cast_to.model_fields.get("results")
+    if field is None:
+        return _NO_DECLARED_ITEM_TYPE
+    if field.alias not in (None, "results") or field.validation_alias not in (None, "results"):
+        return _NO_DECLARED_ITEM_TYPE
+    return _unwrap_results_item_type(field.annotation)
+
+
+def _can_defer_response(cast_to: Any, item_type: Any) -> bool:
+    if not (isinstance(cast_to, type) and issubclass(cast_to, BaseModel)):
+        return False
+    declared = _declared_results_item_type(cast_to)
+    return declared is not _NO_DECLARED_ITEM_TYPE and bool(declared == item_type)
 
 
 class _BasePage(Generic[ItemT]):
@@ -80,7 +117,7 @@ class _BasePage(Generic[ItemT]):
         self._response = value
 
     @staticmethod
-    def _fields(response: httpx.Response, item_type: Any) -> dict[str, Any]:
+    def _fields(response: httpx.Response, cast_to: Any, item_type: Any) -> dict[str, Any]:
         try:
             data: object = decode_json_bytes(response.content) if response.content else None
         except (ValueError, RecursionError):
@@ -95,6 +132,13 @@ class _BasePage(Generic[ItemT]):
                 ),
             )
         body = cast("dict[str, Any]", data)
+        parsed_response: BaseModel | None = None
+        deferred_body: dict[str, Any] | None = None
+        if _can_defer_response(cast_to, item_type):
+            deferred_body = body
+        else:
+            parsed = validate_response(cast_to, body)
+            parsed_response = parsed if isinstance(parsed, BaseModel) else None
         raw_results = body.get("results")
         results = cast("list[Any]", validate_response(list[item_type], raw_results or []))
         count = body.get("count")
@@ -103,8 +147,8 @@ class _BasePage(Generic[ItemT]):
             "count": count if isinstance(count, int) else None,
             "next": body.get("next") if isinstance(body.get("next"), str) else None,
             "previous": body.get("previous") if isinstance(body.get("previous"), str) else None,
-            "response": None,
-            "_response_body": body,
+            "response": parsed_response,
+            "_response_body": deferred_body,
         }
 
     def has_next_page(self) -> bool:
@@ -142,7 +186,7 @@ class SyncPage(_BasePage[ItemT]):
         item_type: Any,
     ) -> SyncPage[Any]:
         page: SyncPage[Any] = cls(
-            **cls._fields(response, item_type),
+            **cls._fields(response, cast_to, item_type),
             prepared=prepared,
             cast_to=cast_to,
             item_type=item_type,
@@ -198,7 +242,7 @@ class AsyncPage(_BasePage[ItemT]):
         item_type: Any,
     ) -> AsyncPage[Any]:
         page: AsyncPage[Any] = cls(
-            **cls._fields(response, item_type),
+            **cls._fields(response, cast_to, item_type),
             prepared=prepared,
             cast_to=cast_to,
             item_type=item_type,
