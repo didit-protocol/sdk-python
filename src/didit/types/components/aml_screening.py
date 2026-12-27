@@ -414,7 +414,7 @@ class AMLScreeningHits(BaseModel):
     """Additional features of the match"""
 
     rca_name: str | None = None
-    """RCA name if applicable"""
+    """The name of the relative or close associate (RCA) through whom the listed person matched. Empty when the listed person matched directly."""
 
     last_seen: _dt.datetime | None = None
     """Date when match was last seen"""

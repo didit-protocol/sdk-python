@@ -11078,7 +11078,7 @@
                               "rca_name": {
                                 "type": "string",
                                 "nullable": true,
-                                "description": "Name of the related close associate through which the entity was matched, when the hit is an RCA."
+                                "description": "The name of the relative or close associate (RCA) through whom the listed person matched. Empty when the listed person matched directly."
                               },
                               "pep_matches": {
                                 "type": "array",
@@ -148147,7 +148147,7 @@
                 },
                 "rca_name": {
                   "type": "string",
-                  "description": "RCA name if applicable"
+                  "description": "The name of the relative or close associate (RCA) through whom the listed person matched. Empty when the listed person matched directly."
                 },
                 "last_seen": {
                   "type": "string",

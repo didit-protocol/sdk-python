@@ -198,7 +198,7 @@ class AmlScreenResponseAmlHits(BaseModel):
     """Entity profile: `name`, `alias`, `notes`, `gender`, `birthDate`, `birthPlace`, `nationality`, `position`, and other biographical arrays (each nullable)."""
 
     rca_name: str | None = None
-    """Name of the related close associate through which the entity was matched, when the hit is an RCA."""
+    """The name of the relative or close associate (RCA) through whom the listed person matched. Empty when the listed person matched directly."""
 
     pep_matches: list[AmlScreenResponseAmlHitsPepMatches] | None = None
     """PEP list entries backing this hit."""
