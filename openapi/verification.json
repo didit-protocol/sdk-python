@@ -148585,7 +148585,7 @@
                     "properties": {
                       "list_name": {
                         "type": "string",
-                        "description": "Name of the warning list publisher"
+                        "description": "Publication name for Mexico SAT Article 69 (No localizados and Firmes) and Article 69-B (Listado completo). Otherwise, the publisher’s name."
                       },
                       "matched_name": {
                         "type": "string",

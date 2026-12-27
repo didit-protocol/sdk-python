@@ -338,7 +338,7 @@ class AMLScreeningHitsWarningMatchesAdditionalData(BaseModel):
 
 class AMLScreeningHitsWarningMatches(BaseModel):
     list_name: str | None = None
-    """Name of the warning list publisher"""
+    """Publication name for Mexico SAT Article 69 (No localizados and Firmes) and Article 69-B (Listado completo). Otherwise, the publisher’s name."""
 
     matched_name: str | None = None
     """Name matched in the warning list"""
