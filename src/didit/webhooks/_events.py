@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Literal, Union
+from typing import TYPE_CHECKING, Any, Literal, Union, cast
 
 from pydantic import Field, PrivateAttr
 
@@ -551,4 +551,4 @@ def parse_event(payload: dict[str, Any], verified_by: VerifiedBy = "none") -> We
     else:
         event = validate_response(cls, payload)
     event._verified_by = verified_by  # pyright: ignore[reportPrivateUsage]
-    return event  # type: ignore[return-value]
+    return cast(WebhookEvent, event)
