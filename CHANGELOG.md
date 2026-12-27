@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.98.0](https://github.com/didit-protocol/sdk-python/compare/v1.97.0...v1.98.0) (2026-12-26)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-26 ([fcf834f](https://github.com/didit-protocol/sdk-python/commit/fcf834f1a257802848110b7820142dc6ee39724f))
+
+## [1.97.0](https://github.com/didit-protocol/sdk-python/compare/v1.96.0...v1.97.0) (2026-12-26)
+
+
+### Features
+
+* **webhooks:** type the wallet.alert.triggered event ([e0f99d9](https://github.com/didit-protocol/sdk-python/commit/e0f99d99e8100e9727a318ca48fb301f2daa6efc))
+
+## [1.96.0](https://github.com/didit-protocol/sdk-python/compare/v1.95.3...v1.96.0) (2026-12-26)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-26 ([0436a91](https://github.com/didit-protocol/sdk-python/commit/0436a916bcd1e00731a4bd4fec455c784c08ee29))
+
+## [1.95.3](https://github.com/didit-protocol/sdk-python/compare/v1.95.2...v1.95.3) (2026-12-26)
+
+
+### Documentation
+
+* the step-up example checks the rule, amount and currency ([9a33e5d](https://github.com/didit-protocol/sdk-python/commit/9a33e5db11ca33b8f2030360b43ecda84dfda552))
+* the step-up example checks the rule, amount and currency ([0584263](https://github.com/didit-protocol/sdk-python/commit/0584263b63b2a3eb6975e4806545264f78518ec9))
+
 ## [1.95.2](https://github.com/didit-protocol/sdk-python/compare/v1.95.1...v1.95.2) (2026-12-26)
 
 
