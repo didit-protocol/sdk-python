@@ -96,7 +96,7 @@ def required_variants(schema: Json, key: str) -> list[Json] | None:
         ]
         exclusions = dict.fromkeys(frozenset(keys) for keys in product(*competing))
         for n, absent in enumerate(exclusions, start=1):
-            props = properties | {k: {"not": {}} for k in sorted(absent)}
+            props: dict[str, Json] = properties | {k: {"not": {}} for k in sorted(absent)}
             variant = {**parent, **member, "properties": props, "required": sorted(required)}
             if len(exclusions) > 1 and member.get("title"):
                 variant["title"] = f"{member['title']} Variant {n}"
