@@ -6,7 +6,7 @@ import hashlib
 import hmac
 import json
 import pathlib
-from typing import Any
+from typing import Any, get_args
 
 import pytest
 
@@ -20,6 +20,7 @@ from didit.webhooks import (
     UserStatusUpdatedEvent,
     canonical_json,
 )
+from didit.webhooks._events import _BY_TYPE
 
 VECTORS_FILE = pathlib.Path(__file__).resolve().parents[1] / "openapi" / "webhook-vectors.json"
 VECTORS: list[dict[str, Any]] = json.loads(VECTORS_FILE.read_text("utf-8"))["vectors"]
@@ -429,6 +430,10 @@ def test_client_webhooks_verify_delegates(frozen_time: list[float]) -> None:
 
 
 # Typed events --------------------------------------------------------------------
+
+
+def test_webhook_event_union_matches_parser() -> None:
+    assert set(get_args(webhooks.WebhookEvent)) == {*_BY_TYPE.values(), UnknownEvent}
 
 
 @pytest.mark.parametrize(
