@@ -21,7 +21,7 @@ class WalletAddressEntryUpdateResponse(BaseModel):
     travel_address: str | None = None
 
     receiving_travel_address: str | None = None
-    """This travel address identifies a single wallet. Incoming TRP requests are unavailable. Empty for a wallet recorded as another VASP's, while Travel Rule is off, and before your VASP profile is saved."""
+    """This travel address identifies a single wallet. Other VASPs send TRP requests for the wallet to it. Receiving them is implemented, but no exchange with a VASP outside Didit has completed yet. Empty for a wallet recorded as another VASP's, while Travel Rule is off, and before your VASP profile is saved."""
 
     label: str | None = None
     """Current wallet label, exactly as saved."""

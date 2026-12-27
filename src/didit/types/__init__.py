@@ -1719,7 +1719,12 @@ if TYPE_CHECKING:
     )
     from didit.types.components.phone_list_entry import PhoneListEntry as PhoneListEntry
     from didit.types.components.phone_list_match import PhoneListMatch as PhoneListMatch
+    from didit.types.components.phone_lookup_add_on_price import (
+        PhoneLookupAddOnPrice as PhoneLookupAddOnPrice,
+    )
     from didit.types.components.phone_lookup_list import PhoneLookupList as PhoneLookupList
+    from didit.types.components.phone_lookup_price import PhoneLookupPrice as PhoneLookupPrice
+    from didit.types.components.phone_lookup_pricing import PhoneLookupPricing as PhoneLookupPricing
     from didit.types.components.phone_lookup_summary import PhoneLookupSummary as PhoneLookupSummary
     from didit.types.components.phone_match_item import PhoneMatchItem as PhoneMatchItem
     from didit.types.components.phone_message_list_price import (
@@ -5449,7 +5454,10 @@ _MODULES: dict[str, str] = {
     "PhoneListsCheckParams": "phone.lists.check_params",
     "PhoneListsCheckResponse": "phone.lists.check_response",
     "PhoneListsListEntriesResponse": "phone.lists.list_entries_response",
+    "PhoneLookupAddOnPrice": "components.phone_lookup_add_on_price",
     "PhoneLookupList": "components.phone_lookup_list",
+    "PhoneLookupPrice": "components.phone_lookup_price",
+    "PhoneLookupPricing": "components.phone_lookup_pricing",
     "PhoneLookupSummary": "components.phone_lookup_summary",
     "PhoneMatchItem": "components.phone_match_item",
     "PhoneMessageListPrice": "components.phone_message_list_price",
@@ -7152,7 +7160,10 @@ __all__ = [
     "PhoneListsCheckParams",
     "PhoneListsCheckResponse",
     "PhoneListsListEntriesResponse",
+    "PhoneLookupAddOnPrice",
     "PhoneLookupList",
+    "PhoneLookupPrice",
+    "PhoneLookupPricing",
     "PhoneLookupSummary",
     "PhoneMatchItem",
     "PhoneMessageListPrice",

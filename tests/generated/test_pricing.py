@@ -9,6 +9,7 @@ from didit.types.components.bank_verification_country_coverage import (
 from didit.types.components.bank_verification_coverage import BankVerificationCoverage
 from didit.types.components.bank_verification_pricing import BankVerificationPricing
 from didit.types.components.id_verification_methods_pricing import IdVerificationMethodsPricing
+from didit.types.components.phone_lookup_pricing import PhoneLookupPricing
 from didit.types.components.public_price_book import PublicPriceBook
 from tests.harness import Expect, check_operation
 
@@ -298,6 +299,33 @@ def test_pricing_kyb_registry() -> None:
         lambda c: c.pricing.kyb_registry(),
         lambda r: isinstance(r, dict),
         lambda r: isinstance(r, dict),
+    )
+
+
+def test_pricing_phone_lookup() -> None:
+    """``GET /v3/organization/phone-lookup-pricing/``"""
+    check_operation(
+        Expect(
+            method="GET",
+            path="/v3/organization/phone-lookup-pricing/",
+            api="verification",
+            auth="none",
+            status=200,
+            response_json={
+                "basic": {"price_usd": "0.0060", "price_eur": "0.0055"},
+                "risk": {"price_usd": "0.0400", "price_eur": "0.0369"},
+                "social": {
+                    "price_usd": "0.0500",
+                    "price_eur": "0.0462",
+                    "add_on_to": "risk",
+                    "total_price_usd": "0.0900",
+                },
+            },
+        ),
+        lambda c: c.pricing.phone_lookup(),
+        lambda c: c.pricing.phone_lookup(),
+        lambda r: isinstance(r, PhoneLookupPricing),
+        lambda r: isinstance(r, PhoneLookupPricing),
     )
 
 

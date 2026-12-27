@@ -3,7 +3,7 @@
   "info": {
     "version": "1.0.0",
     "title": "Didit Auth API",
-    "description": "Programmatic registration and authentication API for developers and AI agents. Register in 2 API calls -- no browser needed. The most agent-friendly identity verification platform.\n\n## Base URL\n\nAll endpoints in this spec are hosted at `https://apx.didit.me/auth/v2`. This is a different host than the verification API (`https://verification.didit.me/v3`). Keep them straight: this auth host issues your **JWT access tokens** and lets you list and manage your **organizations** and **applications**. The verification host is where you call sessions, workflows, AML, etc., authenticated with the **`api_key`** returned by this API.\n\n## How the auth flow works\n\n1. `POST /programmatic/register/`: submit email + password.\n2. Receive a 6-character alphanumeric code by email.\n3. `POST /programmatic/verify-email/`: submit the code. You get back a JWT `access_token`, a `refresh_token`, an organization and two applications, each with `client_id` + `api_key`: `sandbox_application` (free, every check is mocked and never billed) and `application` (live, every check is billed from the organization's balance, which starts at $0).\n4. Save both `api_key` values. Build and test with the sandbox key as `x-api-key` on every call to `https://verification.didit.me/v3/...`, and switch to the live `application` key only to go live, after adding credit.\n5. From any future machine, `POST /programmatic/login/` exchanges your email + password for a fresh JWT, then call `GET /organizations/me/` and the application endpoints to recover or rotate credentials.\n\nThe JWT is only needed for the **Account Management** endpoints in this spec; verification API traffic uses the long-lived `api_key`, not the JWT.\n\n## Conventions\n\n- All request and response bodies are JSON (`Content-Type: application/json`).\n- **Use a real, deliverable email address when testing `POST /programmatic/register/`.** The address is checked before any account is created: addresses on reserved test domains (`@example.com`, `@example.org`, `@*.test`, `@*.example`, `@*.invalid`) and others that cannot receive the code return `400` with `\"code\": \"email_undeliverable\"` and a `reason`. Substitute the `you@yourdomain.com` placeholder in the samples with an inbox you can actually read.\n- Validation errors return HTTP `400` with one of two envelopes: `{\"field\": [\"message\", ...]}` for field-level problems, or `{\"detail\": \"message\"}` for business-rule errors. A handful of validators (password strength on register, code expiry on verify-email) currently respond with a bare array `[\"message\"]` instead of the field-keyed form -- this is a known server-side inconsistency, so client code should accept both shapes.\n- Authentication errors come back as `{\"detail\": \"...\"}` with HTTP `401` (invalid bearer token) or `403` (missing bearer token / insufficient privileges).\n- Rate-limit responses include a `wait` field with the cooldown in seconds.\n\n## Console identity recovery\n\nIdentity actions are console-only and require a console session; account API tokens, application API keys and end-user access tokens do not grant access. They are not public server SDK operations. See [admin identity actions](https://docs.didit.me/authentication/sign-in-methods#admin-identity-actions) for reset MFA, sign-in links, password reset and bulk status changes. The x-console-identity-actions extension references their request and result schemas without adding callable SDK paths.\n\n## Token introspection\n\nRFC 7662 token introspection (`POST /auth/v2/introspect/`) masks internal staff claims for external callers: bearer self-introspection and non-internal OAuth applications always receive `is_staff: false` (and no internal staff role or permission enrichment) for tokens that are not active staff sessions on an internal Didit client. Introspection is not a generated server SDK operation."
+    "description": "Programmatic registration and authentication API for developers and AI agents. Register in 2 API calls -- no browser needed. The most agent-friendly identity verification platform.\n\n## Base URL\n\nAll endpoints in this spec are hosted at `https://apx.didit.me/auth/v2`, except the Identity Verification Bridge endpoints, which are hosted at `https://apx.didit.me/auth/idv`. This is a different host than the verification API (`https://verification.didit.me/v3`). Keep them straight: this auth host issues your **JWT access tokens** and lets you list and manage your **organizations** and **applications**. The verification host is where you call sessions, workflows, AML, etc., authenticated with the **`api_key`** returned by this API.\n\n## How the auth flow works\n\n1. `POST /programmatic/register/`: submit email + password.\n2. Receive a 6-character alphanumeric code by email.\n3. `POST /programmatic/verify-email/`: submit the code. You get back a JWT `access_token`, a `refresh_token`, an organization and two applications, each with `client_id` + `api_key`: `sandbox_application` (free, every check is mocked and never billed) and `application` (live, every check is billed from the organization's balance, which starts at $0).\n4. Save both `api_key` values. Build and test with the sandbox key as `x-api-key` on every call to `https://verification.didit.me/v3/...`, and switch to the live `application` key only to go live, after adding credit.\n5. From any future machine, `POST /programmatic/login/` exchanges your email + password for a fresh JWT, then call `GET /organizations/me/` and the application endpoints to recover or rotate credentials.\n\nThe JWT is only needed for the **Account Management** endpoints in this spec; verification API traffic uses the long-lived `api_key`, not the JWT.\n\n## Conventions\n\nThe Identity Verification Bridge endpoints follow OAuth 2.0 and OpenID Connect instead: form-encoded requests, and errors as `{\"error\": \"...\", \"error_description\": \"...\"}`.\n\nThe following conventions apply to `/auth/v2` endpoints.\n\n- All request and response bodies are JSON (`Content-Type: application/json`).\n- **Use a real, deliverable email address when testing `POST /programmatic/register/`.** The address is checked before any account is created: addresses on reserved test domains (`@example.com`, `@example.org`, `@*.test`, `@*.example`, `@*.invalid`) and others that cannot receive the code return `400` with `\"code\": \"email_undeliverable\"` and a `reason`. Substitute the `you@yourdomain.com` placeholder in the samples with an inbox you can actually read.\n- Validation errors return HTTP `400` with one of two envelopes: `{\"field\": [\"message\", ...]}` for field-level problems, or `{\"detail\": \"message\"}` for business-rule errors. A handful of validators (password strength on register, code expiry on verify-email) currently respond with a bare array `[\"message\"]` instead of the field-keyed form -- this is a known server-side inconsistency, so client code should accept both shapes.\n- Authentication errors come back as `{\"detail\": \"...\"}` with HTTP `401` (invalid bearer token) or `403` (missing bearer token / insufficient privileges).\n- Rate-limit responses include a `wait` field with the cooldown in seconds.\n\n## Console identity recovery\n\nIdentity actions are console-only and require a console session; account API tokens, application API keys and end-user access tokens do not grant access. They are not public server SDK operations. See [admin identity actions](https://docs.didit.me/authentication/sign-in-methods#admin-identity-actions) for reset MFA, sign-in links, password reset and bulk status changes. The x-console-identity-actions extension references their request and result schemas without adding callable SDK paths.\n\n## Token introspection\n\nRFC 7662 token introspection (`POST /auth/v2/introspect/`) masks internal staff claims for external callers: bearer self-introspection and non-internal OAuth applications always receive `is_staff: false` (and no internal staff role or permission enrichment) for tokens that are not active staff sessions on an internal Didit client. Introspection is not a generated server SDK operation."
   },
   "servers": [
     {
@@ -23,6 +23,10 @@
     {
       "name": "Setup",
       "description": "Set up Didit Authentication by API: the sign-in methods, the application settings, branding, bot protection, verified sign-in, the sign-up emails, the hosted domain and the native apps. These routes live on `https://apx.didit.me/auth/v2/organizations/{organization_id}/applications/{application_id}/authentication/`, not on the application's issuer, and they take a credential an owner approved: a management grant, or an API key of the application: a full-access key (no scopes, the primary secret included) or a key with the `authentication` scope. The console session of an owner or admin with `write:authentication` still works. End-user data, organizations, roles, imports and agent sessions stay console-only."
+    },
+    {
+      "name": "Identity Verification Bridge",
+      "description": "The browser and relying-party endpoints of Didit's identity verification bridge for Okta, Auth0 and OpenID Connect brokers, served from `https://apx.didit.me/auth/idv`. Your identity platform calls them; they are not part of the server SDKs. See [Okta, Auth0 and OpenID Connect identity verification](/integration/engines/okta-auth0-idv)."
     }
   ],
   "paths": {
@@ -5669,6 +5673,624 @@
           }
         ]
       }
+    },
+    "/authorize": {
+      "servers": [
+        {
+          "url": "https://apx.didit.me/auth/idv",
+          "description": "Identity verification bridge (production and sandbox)"
+        }
+      ],
+      "get": {
+        "summary": "Identity verification authorization",
+        "description": "The relying party sends the user's browser here, with the `request_uri` from `POST /par` or, with the OpenID Connect profile, a plain authorization request. Didit starts a verification session and redirects the browser into the hosted verification flow.\n\nIf the verification session cannot be started, for example because the verification service does not answer in time, the browser is redirected to the `redirect_uri` with `error=server_error` and the `state`. The request has ended and its `request_uri` cannot be used again: start a new login.\n\nA `request_uri` is single use. If the same one is opened twice at once, only the attempt that settles first takes effect. The other is answered `400 invalid_request` as JSON and sends nothing to the `redirect_uri`, so the first outcome stands.",
+        "operationId": "idv_bridge_authorize",
+        "x-didit-sdk": {
+          "resource": "idv_bridge",
+          "method": "authorize",
+          "auth": "public",
+          "server": false
+        },
+        "tags": [
+          "Identity Verification Bridge"
+        ],
+        "security": [
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "request_uri",
+            "in": "query",
+            "required": false,
+            "description": "The `request_uri` returned by `POST /par`, valid for 60 seconds. Required with the Okta and Auth0 profile. When it is sent, only `client_id` and `state` are read besides it.",
+            "schema": {
+              "type": "string",
+              "example": "urn:ietf:params:oauth:request_uri:6esc_11ACC5bwc014ltc14eY22c"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "Your client ID. Required in a plain authorization request; with a `request_uri` it is optional, and must match the pushed request when sent.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Returned unchanged with the result. A `state` already pushed with the request wins over this one.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "redirect_uri",
+            "in": "query",
+            "required": false,
+            "description": "Plain authorization request only, and required there: exactly one of the redirect URIs registered for your client.",
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          {
+            "name": "response_type",
+            "in": "query",
+            "required": false,
+            "description": "Plain authorization request only, and required there.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "code"
+              ]
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "description": "Plain authorization request only, and required there: space-separated, `openid` included.",
+            "schema": {
+              "type": "string",
+              "example": "openid profile document"
+            }
+          },
+          {
+            "name": "nonce",
+            "in": "query",
+            "required": false,
+            "description": "Plain authorization request only. Returned in the ID token.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code_challenge",
+            "in": "query",
+            "required": false,
+            "description": "Plain authorization request only: the PKCE challenge. Required unless Didit turned PKCE off for your client.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code_challenge_method",
+            "in": "query",
+            "required": false,
+            "description": "Plain authorization request only.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "S256"
+              ],
+              "default": "S256"
+            }
+          },
+          {
+            "name": "claims",
+            "in": "query",
+            "required": false,
+            "description": "Plain authorization request only: the OpenID Connect `claims` parameter, as a JSON string, with the values to compare.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "login_hint",
+            "in": "query",
+            "required": false,
+            "description": "Plain authorization request only. Accepted, and does not change the verification.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "prompt",
+            "in": "query",
+            "required": false,
+            "description": "Plain authorization request only. Verification requires user interaction, so silent sign-in (`prompt=none`) cannot proceed.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "To the hosted verification flow or, when the request fails after its `redirect_uri` was validated, to the `redirect_uri` with `error`, `error_description` and `state`. `error=server_error` means the verification session could not be started. For a plain request with `prompt=none`, Didit redirects with `error=interaction_required` and the supplied `state`.",
+            "headers": {
+              "Location": {
+                "description": "The hosted verification flow, or the `redirect_uri` with the error.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri",
+                  "example": "https://broker.example.com/callback?error=server_error&error_description=Could+not+start+the+identity+verification+session.&state=af0ifjsldkj"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The `request_uri` is unknown, expired, already used or opened twice at once, or the request is invalid before a `redirect_uri` could be validated. Nothing is sent to the `redirect_uri`.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Always `no-store`: never cache this response.",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdvOAuthError"
+                },
+                "examples": {
+                  "AlreadyUsed": {
+                    "summary": "Already used, or opened twice at once",
+                    "value": {
+                      "error": "invalid_request",
+                      "error_description": "The request_uri has already been used."
+                    }
+                  },
+                  "Expired": {
+                    "summary": "Expired request_uri",
+                    "value": {
+                      "error": "invalid_request",
+                      "error_description": "The request_uri has expired."
+                    }
+                  },
+                  "UnregisteredRedirect": {
+                    "summary": "Plain request with an unregistered redirect_uri",
+                    "value": {
+                      "error": "invalid_request",
+                      "error_description": "The redirect_uri is not registered for this client."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/complete/{request_id}": {
+      "servers": [
+        {
+          "url": "https://apx.didit.me/auth/idv",
+          "description": "Identity verification bridge (production and sandbox)"
+        }
+      ],
+      "get": {
+        "summary": "Identity verification completion",
+        "description": "The hosted verification flow sends the browser here. Didit redirects to your `redirect_uri` with a one-time `code` and `state`. For OpenID Connect, a final rejection, a claim mismatch or a verification left unfinished past the time limit returns `error=access_denied` and `state` instead.\n\nIf the status is still `In Review`, `Resubmitted` or `Awaiting User` after the optional review wait, OpenID Connect returns a code. While review is pending, the ID token contains the status and no identity claims. Require `verification_status=Approved` before trusting the identity. Okta and Auth0 treat unresolved review as `FAILED`.\n\nIf the result cannot be read, the page answers `200` and reloads itself every 3 seconds until it can. If the result still cannot be read more than 15 minutes after the request was created (for a pushed request, when it was pushed), the request ends. The Okta and Auth0 profile then redirects with a `code` whose ID token has `assurance_level` `FAILED`, and the OpenID Connect profile redirects with `error=temporarily_unavailable` and `state`. Start a new login.\n\nA reload or a competing attempt to save a final result can reuse the original code only while it is unused and unexpired. Otherwise it gets `410`. For example, the attempt that records an OpenID Connect rejection redirects with an error and the competing attempt to save a result gets `410`. A request already in flight can still show the waiting page until its next reload.",
+        "operationId": "idv_bridge_complete",
+        "x-didit-sdk": {
+          "resource": "idv_bridge",
+          "method": "complete",
+          "auth": "public",
+          "server": false
+        },
+        "tags": [
+          "Identity Verification Bridge"
+        ],
+        "security": [
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "description": "Set by Didit in the verification callback.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page that reloads itself: every 3 seconds while the result is not final or cannot be read, every 10 seconds while the verification is being reviewed.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Always `no-store`: never cache this response.",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "To the `redirect_uri` with `code` and `state`, or with `error`, `error_description` and `state`.",
+            "headers": {
+              "Location": {
+                "description": "The `redirect_uri` with the result.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri",
+                  "example": "https://broker.example.com/callback?code=Vb0bVt4CLlr8ZL0kE5mAxv8gS6R0rW3hYqC1pN7dJ2s&state=af0ifjsldkj"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown request.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Unknown identity verification request."
+              }
+            }
+          },
+          "410": {
+            "description": "The request already ended, or its `code` was already used or has expired.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "This identity verification request has already been completed."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/token": {
+      "servers": [
+        {
+          "url": "https://apx.didit.me/auth/idv",
+          "description": "Identity verification bridge (production and sandbox)"
+        }
+      ],
+      "post": {
+        "summary": "Identity verification token",
+        "description": "Exchanges the one-time `code` for a signed ID token and an access token. Authenticate your client with `client_secret_basic` (an HTTP Basic `Authorization` header) or `client_secret_post` (`client_id` and `client_secret` in the body).\n\nDidit normally reads the verification result again before it uses up the `code`. If Didit recorded `FAILED` at completion for Okta or Auth0, it returns that result without reading the session again. If a required result cannot be read, the endpoint answers `503 temporarily_unavailable` and the `code` stays valid: retry the same request until the `code` expires, 5 minutes after it was issued.",
+        "operationId": "idv_bridge_token",
+        "x-didit-sdk": {
+          "resource": "idv_bridge",
+          "method": "exchange_token",
+          "auth": "public",
+          "server": false
+        },
+        "tags": [
+          "Identity Verification Bridge"
+        ],
+        "security": [
+          {
+            "BridgeClientSecret": []
+          },
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "grant_type",
+                  "code"
+                ],
+                "properties": {
+                  "grant_type": {
+                    "type": "string",
+                    "enum": [
+                      "authorization_code"
+                    ]
+                  },
+                  "code": {
+                    "type": "string",
+                    "description": "The one-time code your `redirect_uri` received."
+                  },
+                  "code_verifier": {
+                    "type": "string",
+                    "description": "The PKCE verifier. Required when the authorization request sent a `code_challenge`."
+                  },
+                  "redirect_uri": {
+                    "type": "string",
+                    "description": "The `redirect_uri` of the authorization request. Required after a plain authorization request; after a pushed one it is optional, and must match when sent."
+                  },
+                  "client_id": {
+                    "type": "string",
+                    "description": "Your client ID, with `client_secret_post` only."
+                  },
+                  "client_secret": {
+                    "type": "string",
+                    "description": "Your client secret, with `client_secret_post` only."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The ID token and access token.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Always `no-store`: never cache this response.",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "Pragma": {
+                "description": "Always `no-cache`.",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdvTokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the `code` is not valid. For OpenID Connect, a final rejection (such as `Declined`, `Expired` or `Abandoned`) or a requested claim mismatch causes `invalid_grant`. A pending result still allows exchange but releases no identity claims.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Always `no-store`: never cache this response.",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdvOAuthError"
+                },
+                "examples": {
+                  "InvalidGrant": {
+                    "summary": "Code already used",
+                    "value": {
+                      "error": "invalid_grant",
+                      "error_description": "The authorization code has already been used."
+                    }
+                  },
+                  "ExpiredCode": {
+                    "summary": "Expired code",
+                    "value": {
+                      "error": "invalid_grant",
+                      "error_description": "The authorization code has expired."
+                    }
+                  },
+                  "MissingCode": {
+                    "summary": "No code",
+                    "value": {
+                      "error": "invalid_request",
+                      "error_description": "The code parameter is required."
+                    }
+                  },
+                  "UnsupportedGrant": {
+                    "summary": "Another grant type",
+                    "value": {
+                      "error": "unsupported_grant_type",
+                      "error_description": "Only the authorization_code grant type is supported."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Client authentication failed.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Always `no-store`: never cache this response.",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "WWW-Authenticate": {
+                "description": "The authentication challenge.",
+                "schema": {
+                  "type": "string",
+                  "example": "Basic realm=\"didit-idv\""
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdvOAuthError"
+                },
+                "examples": {
+                  "InvalidClient": {
+                    "summary": "Wrong client credentials",
+                    "value": {
+                      "error": "invalid_client",
+                      "error_description": "Invalid client credentials."
+                    }
+                  },
+                  "MissingCredentials": {
+                    "summary": "No client credentials",
+                    "value": {
+                      "error": "invalid_client",
+                      "error_description": "Client authentication is required."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/IdvResultUnavailable"
+          }
+        }
+      }
+    },
+    "/userinfo": {
+      "servers": [
+        {
+          "url": "https://apx.didit.me/auth/idv",
+          "description": "Identity verification bridge (production and sandbox)"
+        }
+      ],
+      "get": {
+        "summary": "Identity verification UserInfo (GET)",
+        "description": "Returns `sub` and the current claims, for the access token issued with it, sent as `Authorization: Bearer <access_token>`. If Didit recorded `FAILED` at completion for Okta or Auth0, it returns that result without reading the session again.\n\nIf the verification result cannot be read, the endpoint answers `503 temporarily_unavailable` and the access token stays valid: retry the same request until the access token expires, 1 hour after it was issued.",
+        "operationId": "idv_bridge_userinfo_get",
+        "x-didit-sdk": {
+          "resource": "idv_bridge",
+          "method": "get_userinfo",
+          "auth": "public",
+          "server": false
+        },
+        "tags": [
+          "Identity Verification Bridge"
+        ],
+        "security": [
+          {
+            "BridgeAccessToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The subject and current claims. For OpenID Connect, even a previously approved session can become pending again. A pending status such as `Resubmitted` returns `verification_status` and no identity claims.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdvUserInfo"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Always `no-store`: never cache this response.",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "Pragma": {
+                "description": "Always `no-cache`.",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/IdvInvalidAccessToken"
+          },
+          "503": {
+            "$ref": "#/components/responses/IdvResultUnavailable"
+          }
+        }
+      },
+      "post": {
+        "summary": "Identity verification UserInfo (POST)",
+        "description": "Returns `sub` and the current claims, for the access token issued with it, sent as `Authorization: Bearer <access_token>` or in the `access_token` form field. If Didit recorded `FAILED` at completion for Okta or Auth0, it returns that result without reading the session again.\n\nIf the verification result cannot be read, the endpoint answers `503 temporarily_unavailable` and the access token stays valid: retry the same request until the access token expires, 1 hour after it was issued.",
+        "operationId": "idv_bridge_userinfo_post",
+        "x-didit-sdk": {
+          "resource": "idv_bridge",
+          "method": "post_userinfo",
+          "auth": "public",
+          "server": false
+        },
+        "tags": [
+          "Identity Verification Bridge"
+        ],
+        "security": [
+          {
+            "BridgeAccessToken": []
+          },
+          {}
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "access_token": {
+                    "type": "string",
+                    "description": "The access token, when it is not in the `Authorization` header."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The subject and current claims. For OpenID Connect, even a previously approved session can become pending again. A pending status such as `Resubmitted` returns `verification_status` and no identity claims.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdvUserInfo"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Always `no-store`: never cache this response.",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "Pragma": {
+                "description": "Always `no-cache`.",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/IdvInvalidAccessToken"
+          },
+          "503": {
+            "$ref": "#/components/responses/IdvResultUnavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5684,6 +6306,16 @@
         "in": "header",
         "name": "x-api-key",
         "description": "An API key of the application, sent as `x-api-key`. A full-access key (no scopes, which includes the application's primary secret) covers every resource, Authentication included. A scoped key needs `authentication` at the level the request needs: `read` to read the setup, `write` to read and change it. It configures its own application only, within its IP allowlist and expiry. A scoped key without `authentication` and a token from `POST /programmatic/login` are refused with 403."
+      },
+      "BridgeClientSecret": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "Your identity verification client ID and client secret, each URL-encoded, as HTTP Basic (`client_secret_basic`). To send them in the form body instead (`client_secret_post`), use the `client_id` and `client_secret` fields and no `Authorization` header."
+      },
+      "BridgeAccessToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The access token `POST /token` of the identity verification bridge returned, valid for 1 hour. Not your Didit API key. `POST /userinfo` also accepts it in the `access_token` form field, without an `Authorization` header."
       },
       "ManagementGrant": {
         "type": "http",
@@ -8296,9 +8928,162 @@
             }
           }
         }
+      },
+      "IdvOAuthError": {
+        "type": "object",
+        "description": "An OAuth 2.0 error (RFC 6749, RFC 6750, RFC 9126).",
+        "required": [
+          "error",
+          "error_description"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "The OAuth error code.",
+            "enum": [
+              "invalid_request",
+              "invalid_client",
+              "invalid_grant",
+              "unsupported_grant_type",
+              "invalid_token",
+              "temporarily_unavailable"
+            ]
+          },
+          "error_description": {
+            "type": "string",
+            "description": "A human-readable explanation."
+          }
+        }
+      },
+      "IdvTokenResponse": {
+        "type": "object",
+        "required": [
+          "id_token",
+          "access_token",
+          "token_type",
+          "expires_in",
+          "scope"
+        ],
+        "properties": {
+          "id_token": {
+            "type": "string",
+            "description": "The RS256-signed ID token. Verify it against `https://apx.didit.me/auth/idv/jwks`."
+          },
+          "access_token": {
+            "type": "string",
+            "description": "Accepted only by the UserInfo endpoint."
+          },
+          "token_type": {
+            "type": "string",
+            "enum": [
+              "Bearer"
+            ]
+          },
+          "expires_in": {
+            "type": "integer",
+            "description": "Lifetime of the access token in seconds.",
+            "example": 3600
+          },
+          "scope": {
+            "type": "string",
+            "example": "identity_assurance openid profile",
+            "description": "The granted scopes, space-separated."
+          }
+        }
+      },
+      "IdvUserInfo": {
+        "type": "object",
+        "required": [
+          "sub"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "sub": {
+            "type": "string",
+            "description": "The subject, the same as in the ID token."
+          }
+        },
+        "description": "`sub` and the current claims. OpenID Connect returns `verification_status` and, only on approval, identity claims by scope. Okta and Auth0 return `verified_claims`."
       }
     },
     "responses": {
+      "IdvInvalidAccessToken": {
+        "description": "No access token was sent (`invalid_request`), or the token is unknown or expired or the client is disabled (`invalid_token`). OpenID Connect also returns `invalid_token` for a final rejection (such as `Declined`, `Expired` or `Abandoned`) or a requested claim mismatch. Pending results return `200`.",
+        "headers": {
+          "Cache-Control": {
+            "description": "Always `no-store`: never cache this response.",
+            "schema": {
+              "type": "string",
+              "example": "no-store"
+            }
+          },
+          "WWW-Authenticate": {
+            "description": "The authentication challenge.",
+            "schema": {
+              "type": "string",
+              "example": "Bearer realm=\"didit-idv\", error=\"invalid_token\", error_description=\"The access token is invalid.\""
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/IdvOAuthError"
+            },
+            "examples": {
+              "InvalidToken": {
+                "summary": "Unknown access token",
+                "value": {
+                  "error": "invalid_token",
+                  "error_description": "The access token is invalid."
+                }
+              },
+              "ExpiredToken": {
+                "summary": "Expired access token",
+                "value": {
+                  "error": "invalid_token",
+                  "error_description": "The access token has expired."
+                }
+              },
+              "MissingToken": {
+                "summary": "No access token",
+                "value": {
+                  "error": "invalid_request",
+                  "error_description": "An access token is required."
+                }
+              }
+            }
+          }
+        }
+      },
+      "IdvResultUnavailable": {
+        "description": "The verification result could not be read. Nothing was used up: retry the same request with the same credential, the `code` until it expires (5 minutes after it was issued) or the access token until it expires (1 hour after it was issued). With the Okta and Auth0 profile, a result that was already `FAILED` when the user came back is returned without reading the session, so it never gets this answer.",
+        "headers": {
+          "Cache-Control": {
+            "description": "Always `no-store`: never cache this response.",
+            "schema": {
+              "type": "string",
+              "example": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/IdvOAuthError"
+            },
+            "examples": {
+              "Unavailable": {
+                "summary": "Verification result unavailable",
+                "value": {
+                  "error": "temporarily_unavailable",
+                  "error_description": "The verification result is unavailable, retry shortly."
+                }
+              }
+            }
+          }
+        }
+      },
       "RateLimited": {
         "description": "Too many requests from this IP address for this endpoint, or, on a `POST` or `DELETE`, a bot protection bucket is empty. Nothing ran: wait `Retry-After` seconds, then retry.",
         "headers": {

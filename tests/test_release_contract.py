@@ -51,6 +51,7 @@ TYPED_EVENTS = {
     "transaction.created",
     "transaction.status.updated",
     "travel_rule.status.updated",
+    "wallet.alert.triggered",
     "workflow.compliance_changed",
     "kyb.registry_search.resolved",
     "bank.link.completed",
