@@ -2,12 +2,8 @@
 
 from __future__ import annotations
 
-<<<<<<< HEAD
-from typing import TYPE_CHECKING, Any, Literal, Union, cast
-=======
 import datetime as _dt
-from typing import TYPE_CHECKING, Any, Literal, Union
->>>>>>> origin/main
+from typing import TYPE_CHECKING, Any, Literal, Union, cast
 
 from pydantic import Field, PrivateAttr
 
