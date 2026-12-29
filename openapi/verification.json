@@ -6156,8 +6156,8 @@
     },
     "/v3/session/{sessionId}/update-status/": {
       "patch": {
-        "summary": "Approve, decline, or request resubmission for a verification session",
-        "description": "Manually override the final decision of a KYC or KYB verification session. Set `new_status` to `Approved` or `Declined` to record a manual decision, or to `Resubmitted` to clear specific verification steps and let the user redo them through the same verification URL. The endpoint accepts both user (KYC) and business (KYB) session IDs.\n\nCall it once a session has reached a reviewable state: the current status must be `Approved`, `Declined`, `In Review`, `Kyc Expired`, `Abandoned`, or `Resubmitted`. Sessions that are still `Not Started`, `In Progress`, or `Awaiting User`, or that ended as `Expired`, return `400`. Your API key needs the `write:sessions` permission (a scoped API key needs write access to decisions). The eligible-state check runs before body validation, so an ineligible session returns the `Wrong Current Status` error even when the payload is also invalid.\n\nFor `Resubmitted`, pass `nodes_to_resubmit` to choose which workflow steps the user must redo, or omit it to auto-select existing feature attempts in a resubmittable state (`Declined`, `In Review`, `Not Finished`, `Expired`). Never-attempted features are not auto-selected: list them explicitly in `nodes_to_resubmit`, or the request returns `400` when no recorded attempt needs resubmission. The selected steps' previous results move to the resubmission's history (returned by Get Decision with `include=resubmissions`), the steps are reordered to match the workflow graph, the session's expiration window restarts, and the original verification URL becomes usable again. Backend-only steps (`AML`, `DATABASE_VALIDATION`, `IP_ANALYSIS`) at the head of the list run immediately without user interaction; if every resubmitted step is backend-only, the session re-finalizes within the same request. `KYB_REGISTRY` and `KYB_KEY_PEOPLE` cannot be resubmitted directly: resubmit the relevant child KYC sessions instead and the parent business session recomputes automatically. When the person chose to verify without biometrics (Quebec, `biometric_consent.status: \"alternative_selected\"`), only steps that take no face can be resubmitted: naming a face step, or an ID step that accepts no document, returns `400`.\n\nEvery call that changes the status fires the `status.updated` [webhook](/integration/webhooks) once the change commits and appends an activity entry (with actor attribution and your `comment`) to the session's `reviews`, visible in [Get Decision](#get-/v3/session/-sessionId-/decision/) and in the console activity timeline. The user-profile aggregates linked to the session's `vendor_data` update as well. Declining disables ongoing AML monitoring for the session; re-approving re-enables it (from `Resubmitted`, `Declined`, or `Kyc Expired`) when the workflow has monitoring turned on. Approving or declining a child KYC that belongs to a KYB key-people check recomputes the parent business session's status. Set `send_email: true` (with `email_address`) to notify the user: a status notice for `Approved`/`Declined`, or a resubmission email containing the verification link and per-step reasons for `Resubmitted`. To check the email first, preview it with [Preview Decision Email](/sessions-api/preview-decision-email) (`Approved`, `Declined`) or [Preview Resubmission Email](/sessions-api/preview-resubmission) (`Resubmitted`) and pass its `preview_token` as `email_preview_token`: the update then sends exactly the previewed email, or returns `409` before changing anything when the email or the session changed since the preview or the receipt is older than 15 minutes.\n\nRepeating `Approved` or `Declined` on a session that already has that status returns `200` without a status webhook, status activity entry or email. An `Approved` request can still create a same-person link as described below. Repeating `Resubmitted` returns `400` (`The new status is the same as the current status.`). Missing or invalid credentials and missing permissions return `403`; an expired scoped API key returns `401`.\n\nTo record a reviewer decision that two verifications belong to the same person, send `new_status: \"Approved\"`, `link_to_session_id` and `link_reason`. Both sessions must be distinct, live KYC verifications in the same application. The target need not be approved or have a person profile. `link_reason` is separate from `comment`, must be nonblank after trimming and accepts at most 2000 characters. A reason without a target, linking with another status, an invalid or unavailable target, a self-link, or a KYB participant returns `400`. Approval and linking succeed together or neither changes. If either session already belongs to a group, their groups are joined. An already-approved source can be linked for the first time without another status event or email. A retry within the same group creates no additional link audit. Concurrent group edits return `409`; retry the request.\n\nGrouping does not merge person profiles, profile fields or biometric data. Each verification keeps its original profile association and deletion ownership. Deleting a verification removes it from the group. Link actions have a separate audit recording the actor, time and `link_reason`; they are not status-review entries. Group navigation and unlinking are console-only, with no public read or unlink endpoint.",
+        "summary": "Approve, decline, resubmit, or return a verification session to review",
+        "description": "Manually override the decision of a KYC or KYB verification session. Set `new_status` to `Approved` or `Declined` to record a manual decision, or to `Resubmitted` to clear specific verification steps and let the user redo them through the same verification URL. Set it to `In Review` to return an `Approved` or `Declined` session to review. The endpoint accepts both user (KYC) and business (KYB) session IDs.\n\nCall it once a session has reached a reviewable state: the current status must be `Approved`, `Declined`, `In Review`, `Kyc Expired`, `Abandoned`, or `Resubmitted`. Sessions that are still `Not Started`, `In Progress`, or `Awaiting User`, or that ended as `Expired`, return `400`. Your API key needs the `write:sessions` permission (a scoped API key needs write access to decisions). The eligible-state check runs before body validation, so an ineligible session returns the `Wrong Current Status` error even when the payload is also invalid.\n\n`In Review` is accepted only when the current status is `Approved` or `Declined`; from any other status it returns `400`. The session then waits for a new decision and its check results stay as they are. `comment` is optional, as for every status. The person gets no email: `send_email: true`, or `email_preview_token`, `nodes_to_resubmit` or `link_to_session_id` in the body (even empty), returns `400`. `Approved` and `Declined` are therefore not the last word: `In Review` can come after either, so keep processing `status.updated` after a decision and act on the latest status.\n\nFor `Resubmitted`, pass `nodes_to_resubmit` to choose which workflow steps the user must redo, or omit it to auto-select existing feature attempts in a resubmittable state (`Declined`, `In Review`, `Not Finished`, `Expired`). Never-attempted features are not auto-selected: list them explicitly in `nodes_to_resubmit`, or the request returns `400` when no recorded attempt needs resubmission. The selected steps' previous results move to the resubmission's history (returned by Get Decision with `include=resubmissions`), the steps are reordered to match the workflow graph, the session's expiration window restarts, and the original verification URL becomes usable again. Backend-only steps (`AML`, `DATABASE_VALIDATION`, `IP_ANALYSIS`) at the head of the list run immediately without user interaction; if every resubmitted step is backend-only, the session re-finalizes within the same request. `KYB_REGISTRY` and `KYB_KEY_PEOPLE` cannot be resubmitted directly: resubmit the relevant child KYC sessions instead and the parent business session recomputes automatically. When the person chose to verify without biometrics (Quebec, `biometric_consent.status: \"alternative_selected\"`), only steps that take no face can be resubmitted: naming a face step, or an ID step that accepts no document, returns `400`.\n\nEvery call that changes the status fires one `status.updated` [webhook](/integration/webhooks), with the new status, once the change commits and appends an activity entry (with actor attribution and your `comment`) to the session's `reviews`, visible in [Get Decision](#get-/v3/session/-sessionId-/decision/) and in the console activity timeline. The user-profile aggregates linked to the session's `vendor_data` update as well. Declining disables ongoing AML monitoring for the session; re-approving re-enables it (from `Resubmitted`, `Declined`, or `Kyc Expired`) when the workflow has monitoring turned on. Approving or declining a child KYC that belongs to a KYB key-people check recomputes the parent business session's status. Set `send_email: true` (with `email_address`) to notify the user: a status notice for `Approved`/`Declined`, or a resubmission email containing the verification link and per-step reasons for `Resubmitted`. To check the email first, preview it with [Preview Decision Email](/sessions-api/preview-decision-email) (`Approved`, `Declined`) or [Preview Resubmission Email](/sessions-api/preview-resubmission) (`Resubmitted`) and pass its `preview_token` as `email_preview_token`: the update then sends exactly the previewed email, or returns `409` before changing anything when the email or the session changed since the preview or the receipt is older than 15 minutes.\n\nRepeating `Approved` or `Declined` on a session that already has that status returns `200` without a status webhook, status activity entry or email. An `Approved` request can still create a same-person link as described below. Repeating `Resubmitted` returns `400` (`The new status is the same as the current status.`). Missing or invalid credentials and missing permissions return `403`; an expired scoped API key returns `401`.\n\nTo record a reviewer decision that two verifications belong to the same person, send `new_status: \"Approved\"`, `link_to_session_id` and `link_reason`. Both sessions must be distinct, live KYC verifications in the same application. The target need not be approved or have a person profile. `link_reason` is separate from `comment`, must be nonblank after trimming and accepts at most 2000 characters. A reason without a target, linking with another status, an invalid or unavailable target, a self-link, or a KYB participant returns `400`. Approval and linking succeed together or neither changes. If either session already belongs to a group, their groups are joined. An already-approved source can be linked for the first time without another status event or email. A retry within the same group creates no additional link audit. Concurrent group edits return `409`; retry the request.\n\nGrouping does not merge person profiles, profile fields or biometric data. Each verification keeps its original profile association and deletion ownership. Deleting a verification removes it from the group. Link actions have a separate audit recording the actor, time and `link_reason`; they are not status-review entries. Group navigation and unlinking are console-only, with no public read or unlink endpoint.",
         "operationId": "patch_v3_session_update_status",
         "x-didit-sdk": {
           "resource": "sessions",
@@ -6201,22 +6201,23 @@
                 "properties": {
                   "new_status": {
                     "type": "string",
-                    "description": "Target status. `Approved` and `Declined` record a final manual decision (each can also overturn the other). `Resubmitted` clears the selected steps and sends the session back to the user. Any other value returns `400`.",
+                    "description": "Target status. `Approved` and `Declined` record a manual decision (each can also overturn the other). `Resubmitted` clears the selected steps and sends the session back to the user. `In Review` returns a decided session to review and is accepted only when the current status is `Approved` or `Declined`. Any other value returns `400`.",
                     "enum": [
                       "Approved",
                       "Declined",
-                      "Resubmitted"
+                      "Resubmitted",
+                      "In Review"
                     ],
                     "example": "Approved"
                   },
                   "comment": {
                     "type": "string",
-                    "description": "Free-text reason for the change, stored on the session's review trail and returned in the `reviews` array of [Get Decision](#get-/v3/session/-sessionId-/decision/). For example `Duplicated user`.",
+                    "description": "Optional free-text reason for the change, stored with who made it on the session's review trail and returned in the `reviews` array of [Get Decision](#get-/v3/session/-sessionId-/decision/). For example `Duplicated user`.",
                     "example": "All checks passed manual review"
                   },
                   "nodes_to_resubmit": {
                     "type": "array",
-                    "description": "Workflow steps the user must redo. Only acted on when `new_status` is `Resubmitted`. For `Approved`/`Declined` the entries are still schema-validated (an invalid `feature` value returns `400`) but schema-valid entries are semantically ignored. If omitted, the server auto-selects existing OCR, Liveness, Face Match, POA, Phone, Email, AML, Database Validation, and Questionnaire attempts whose status is `Declined`, `In Review`, `Not Finished`, or `Expired` (NFC, IP analysis, age estimation, face search, and KYB document attempts are never auto-selected; non-face-match face attempts are selected as `LIVENESS`) — features the user never attempted (no recorded attempt) are NOT selected, so a session with zero attempts returns `400` (\"No features found that need resubmission\") even though nothing was approved; pass `nodes_to_resubmit` explicitly in that case. Steps are executed in workflow-graph order regardless of the order you send them. `KYB_REGISTRY`, `KYB_KEY_PEOPLE`, and the `KYB` alias are rejected with `400` — those parent checks recompute from their child KYC sessions.",
+                    "description": "Workflow steps the user must redo. Only acted on when `new_status` is `Resubmitted`. Returns `400` with `In Review`, even when empty. For `Approved`/`Declined` the entries are still schema-validated (an invalid `feature` value returns `400`) but schema-valid entries are semantically ignored. If omitted, the server auto-selects existing OCR, Liveness, Face Match, POA, Phone, Email, AML, Database Validation, and Questionnaire attempts whose status is `Declined`, `In Review`, `Not Finished`, or `Expired` (NFC, IP analysis, age estimation, face search, and KYB document attempts are never auto-selected; non-face-match face attempts are selected as `LIVENESS`) — features the user never attempted (no recorded attempt) are NOT selected, so a session with zero attempts returns `400` (\"No features found that need resubmission\") even though nothing was approved; pass `nodes_to_resubmit` explicitly in that case. Steps are executed in workflow-graph order regardless of the order you send them. `KYB_REGISTRY`, `KYB_KEY_PEOPLE`, and the `KYB` alias are rejected with `400` — those parent checks recompute from their child KYC sessions.",
                     "items": {
                       "type": "object",
                       "required": [
@@ -6266,7 +6267,7 @@
                   },
                   "send_email": {
                     "type": "boolean",
-                    "description": "Whether to email the user about the change. Requires `email_address`. For `Approved`/`Declined` the user receives a status notice; for `Resubmitted` the email includes the verification link and the per-step resubmission reasons.",
+                    "description": "Whether to email the user about the change. Requires `email_address`. `true` returns `400` with `In Review`, which sends no email. For `Approved`/`Declined` the user receives a status notice; for `Resubmitted` the email includes the verification link and the per-step resubmission reasons.",
                     "default": false,
                     "example": false
                   },
@@ -6287,7 +6288,7 @@
                     "writeOnly": true,
                     "minLength": 1,
                     "maxLength": 512,
-                    "description": "Optional receipt from [Preview Decision Email](/sessions-api/preview-decision-email) (for `Approved` and `Declined`) or [Preview Resubmission Email](/sessions-api/preview-resubmission) (for `Resubmitted`): its `preview_token`. Valid only with `send_email: true`; without it the request returns `400`. The recipient, language, session status, sender and email (and, for a resubmission, the selected steps) must still match the preview, and the receipt expires after 15 minutes. Otherwise the request returns `409` before the session changes or an email is sent. Existing integrations may omit this field."
+                    "description": "Optional receipt from [Preview Decision Email](/sessions-api/preview-decision-email) (for `Approved` and `Declined`) or [Preview Resubmission Email](/sessions-api/preview-resubmission) (for `Resubmitted`): its `preview_token`. Valid only with `send_email: true`; without it the request returns `400`. Returns `400` with `In Review`. The recipient, language, session status, sender and email (and, for a resubmission, the selected steps) must still match the preview, and the receipt expires after 15 minutes. Otherwise the request returns `409` before the session changes or an email is sent. Existing integrations may omit this field."
                   },
                   "link_to_session_id": {
                     "type": "string",
@@ -6320,6 +6321,13 @@
                   "value": {
                     "new_status": "Declined",
                     "comment": "Suspected fraud"
+                  }
+                },
+                "Return To Review": {
+                  "summary": "Return an approved or declined session to review",
+                  "value": {
+                    "new_status": "In Review",
+                    "comment": "New information received, checking again"
                   }
                 },
                 "Resubmit Specific Steps": {
@@ -6386,7 +6394,7 @@
                 },
                 "examples": {
                   "Updated": {
-                    "summary": "Returned for Approved, Declined, and Resubmitted alike",
+                    "summary": "Returned for Approved, Declined, Resubmitted, and In Review alike",
                     "value": {
                       "session_id": "3472fb7c-8f7c-4d1a-9cf4-cf3d74ce1a60"
                     }
@@ -6407,10 +6415,34 @@
                     }
                   },
                   "Invalid Status Value": {
-                    "summary": "new_status is a real session status but not one of Approved/Declined/Resubmitted",
+                    "summary": "new_status is a real session status but not one this endpoint sets",
                     "value": {
                       "new_status": [
-                        "You can only update the status to 'Approved', 'Declined', or 'Resubmitted'."
+                        "Choose Approved, Declined, Resubmitted or In Review."
+                      ]
+                    }
+                  },
+                  "Return To Review From Another Status": {
+                    "summary": "In Review requested on a session that is not Approved or Declined",
+                    "value": {
+                      "new_status": [
+                        "Only Approved or Declined sessions can return to In Review."
+                      ]
+                    }
+                  },
+                  "Return To Review With Email": {
+                    "summary": "In Review sent with send_email true",
+                    "value": {
+                      "send_email": [
+                        "Returning to In Review cannot send an email."
+                      ]
+                    }
+                  },
+                  "Return To Review With Another Option": {
+                    "summary": "In Review sent with email_preview_token, nodes_to_resubmit or link_to_session_id",
+                    "value": {
+                      "nodes_to_resubmit": [
+                        "This option is unavailable when returning to In Review."
                       ]
                     }
                   },
@@ -139372,7 +139404,7 @@
               "Kyc Expired",
               "Abandoned"
             ],
-            "description": "Overall lifecycle status of the session — the rolled-up workflow result. Terminal values are `Approved`, `Declined`, `In Review`, `Expired`, `Kyc Expired`, and `Abandoned`; `Not Started`, `In Progress`, `Awaiting User`, and `Resubmitted` indicate the session is still moving through the workflow."
+            "description": "Overall lifecycle status of the session — the rolled-up workflow result. Terminal values are `Approved`, `Declined`, `In Review`, `Expired`, `Kyc Expired`, and `Abandoned`; `Not Started`, `In Progress`, `Awaiting User`, and `Resubmitted` indicate the session is still moving through the workflow. `Approved` and `Declined` can still change: a reviewer or [Update Session Status](/sessions-api/update-status) can return either to `In Review`."
           },
           "status_override": {
             "type": "object",
@@ -147029,7 +147061,7 @@
           },
           "trigger": {
             "type": "string",
-            "description": "Present when the event was not produced by the verification flow itself, for example `manual_review`, `manual_step_update`, `ongoing_monitoring`, `webhook_reconciliation` (a `status.updated` resent because the first terminal webhook was never created, so you may receive a second event for a decision you already got: deduplicate on `session_id` and `status`), `manual_webhook_recovery`, `kyb_registry_change`, `biometric_retention` (a `data.updated` sent once the session's live biometric data is deleted) or a `console_*` edit such as `console_registry_edit`, `console_key_people_skip` or `console_key_people_regenerate`."
+            "description": "Present when the event was not produced by the verification flow itself, for example `manual_review`, `manual_step_update`, `ongoing_monitoring`, `webhook_reconciliation` (a `status.updated` resent because the first terminal webhook was never created, so you may receive a second event for a decision you already got: ignore it when `status` equals the last status you stored for that session), `manual_webhook_recovery`, `kyb_registry_change`, `biometric_retention` (a `data.updated` sent once the session's live biometric data is deleted) or a `console_*` edit such as `console_registry_edit`, `console_key_people_skip` or `console_key_people_regenerate`."
           },
           "biometric_retention": {
             "type": "object",
