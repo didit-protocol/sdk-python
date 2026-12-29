@@ -386,7 +386,7 @@ class SignatureResult(BaseModel):
     """The step's outcome. A warning sets it through its rule; custom status rules apply after."""
 
     level: Literal["simple", "aes", "qes"] | str | None = None
-    """`simple` (default), `aes` or `qes` (Qualified electronic signature, QES, an add-on: a qualified trust service provider issues the signer a qualified certificate and signs after the signer enters the code it texts them)."""
+    """`simple` (default), `aes` or `qes` (Qualified electronic signature, QES, not available yet: a qualified trust service provider issues the signer a qualified certificate and signs after the signer enters the code it texts them)."""
 
     format: Literal["pdf", "pades"] | str | None = None
     """`pdf` for a Simple signature, `pades` for Advanced (AES) and Qualified (QES)."""
