@@ -113,6 +113,9 @@ class KYBKeyPeopleParty(BaseModel):
     kyc_session_id: str | None = None
     """Child individual KYC session (persons)."""
 
+    kyc_session_number: int | None = None
+    """Number of the child KYC session inside your application, the one the Console shows as `S-...`. `null` when the party has no KYC session."""
+
     kyc_session_status: (
         Literal[
             "Not Started",
@@ -154,7 +157,7 @@ class KYBKeyPeopleParty(BaseModel):
         | str
         | None
     ) = None
-    """Why the link cannot be extended, or `null` when it can. `link_finished`: the verification is finished, in review or declined. `link_deleted`: the KYC session was deleted, or the party has none (a company, or a person who needs no verification). `link_unavailable`: the session was imported from another provider. `bank_attempts_exhausted`: the person left at the bank step and has no attempts left; resubmit that step. `bank_disconnect_pending`: the bank connection is still closing; try again later."""
+    """Why the link cannot be extended, or `null` when it can. `link_finished`: the verification is finished, in review or declined, or the person refused the biometric check. `link_deleted`: the KYC session was deleted, or the party has none (a company, or a person who needs no verification). `link_unavailable`: the session was imported from another provider. `bank_attempts_exhausted`: the person left at the bank step and has no attempts left; resubmit that step. `bank_disconnect_pending`: the bank connection is still closing; try again later."""
 
     kyb_sub_session_id: str | None = None
     """Child KYB session (company parties)."""
