@@ -46,17 +46,17 @@ class SessionsUpdateStatusParamsNodesToResubmit(TypedDict, total=False):
 
 
 class SessionsUpdateStatusParams(TypedDict, total=False):
-    new_status: Required[Literal["Approved", "Declined", "Resubmitted"] | str]
-    """Target status. `Approved` and `Declined` record a final manual decision (each can also overturn the other). `Resubmitted` clears the selected steps and sends the session back to the user. Any other value returns `400`."""
+    new_status: Required[Literal["Approved", "Declined", "Resubmitted", "In Review"] | str]
+    """Target status. `Approved` and `Declined` record a manual decision (each can also overturn the other). `Resubmitted` clears the selected steps and sends the session back to the user. `In Review` returns a decided session to review and is accepted only when the current status is `Approved` or `Declined`. Any other value returns `400`."""
 
     comment: str
-    """Free-text reason for the change, stored on the session's review trail and returned in the `reviews` array of [Get Decision](#get-/v3/session/-sessionId-/decision/). For example `Duplicated user`."""
+    """Optional free-text reason for the change, stored with who made it on the session's review trail and returned in the `reviews` array of [Get Decision](#get-/v3/session/-sessionId-/decision/). For example `Duplicated user`."""
 
     nodes_to_resubmit: Sequence[SessionsUpdateStatusParamsNodesToResubmit]
-    """Workflow steps the user must redo. Only acted on when `new_status` is `Resubmitted`. For `Approved`/`Declined` the entries are still schema-validated (an invalid `feature` value returns `400`) but schema-valid entries are semantically ignored. If omitted, the server auto-selects existing OCR, Liveness, Face Match, POA, Phone, Email, AML, Database Validation, and Questionnaire attempts whose status is `Declined`, `In Review`, `Not Finished`, or `Expired` (NFC, IP analysis, age estimation, face search, and KYB document attempts are never auto-selected; non-face-match face attempts are selected as `LIVENESS`) - features the user never attempted (no recorded attempt) are NOT selected, so a session with zero attempts returns `400` ("No features found that need resubmission") even though nothing was approved; pass `nodes_to_resubmit` explicitly in that case. Steps are executed in workflow-graph order regardless of the order you send them. `KYB_REGISTRY`, `KYB_KEY_PEOPLE`, and the `KYB` alias are rejected with `400` - those parent checks recompute from their child KYC sessions."""
+    """Workflow steps the user must redo. Only acted on when `new_status` is `Resubmitted`. Returns `400` with `In Review`, even when empty. For `Approved`/`Declined` the entries are still schema-validated (an invalid `feature` value returns `400`) but schema-valid entries are semantically ignored. If omitted, the server auto-selects existing OCR, Liveness, Face Match, POA, Phone, Email, AML, Database Validation, and Questionnaire attempts whose status is `Declined`, `In Review`, `Not Finished`, or `Expired` (NFC, IP analysis, age estimation, face search, and KYB document attempts are never auto-selected; non-face-match face attempts are selected as `LIVENESS`) - features the user never attempted (no recorded attempt) are NOT selected, so a session with zero attempts returns `400` ("No features found that need resubmission") even though nothing was approved; pass `nodes_to_resubmit` explicitly in that case. Steps are executed in workflow-graph order regardless of the order you send them. `KYB_REGISTRY`, `KYB_KEY_PEOPLE`, and the `KYB` alias are rejected with `400` - those parent checks recompute from their child KYC sessions."""
 
     send_email: bool
-    """Whether to email the user about the change. Requires `email_address`. For `Approved`/`Declined` the user receives a status notice; for `Resubmitted` the email includes the verification link and the per-step resubmission reasons."""
+    """Whether to email the user about the change. Requires `email_address`. `true` returns `400` with `In Review`, which sends no email. For `Approved`/`Declined` the user receives a status notice; for `Resubmitted` the email includes the verification link and the per-step resubmission reasons."""
 
     email_address: str
     """Recipient for the notification email. **Required when `send_email` is `true`** - omitting it returns `400`."""
@@ -65,7 +65,7 @@ class SessionsUpdateStatusParams(TypedDict, total=False):
     """Language for the notification email. Accepts any string at schema level; unsupported codes silently fall back to English (`en`)."""
 
     email_preview_token: str
-    """Optional receipt from [Preview Decision Email](/sessions-api/preview-decision-email) (for `Approved` and `Declined`) or [Preview Resubmission Email](/sessions-api/preview-resubmission) (for `Resubmitted`): its `preview_token`. Valid only with `send_email: true`; without it the request returns `400`. The recipient, language, session status, sender and email (and, for a resubmission, the selected steps) must still match the preview, and the receipt expires after 15 minutes. Otherwise the request returns `409` before the session changes or an email is sent. Existing integrations may omit this field."""
+    """Optional receipt from [Preview Decision Email](/sessions-api/preview-decision-email) (for `Approved` and `Declined`) or [Preview Resubmission Email](/sessions-api/preview-resubmission) (for `Resubmitted`): its `preview_token`. Valid only with `send_email: true`; without it the request returns `400`. Returns `400` with `In Review`. The recipient, language, session status, sender and email (and, for a resubmission, the selected steps) must still match the preview, and the receipt expires after 15 minutes. Otherwise the request returns `409` before the session changes or an email is sent. Existing integrations may omit this field."""
 
     link_to_session_id: str
     """Optional UUID of another live KYC verification in the same application. Requires new_status=Approved and link_reason. Both participants must be KYC; self-links, deleted, missing and foreign-application targets return 400. The target need not be approved or have a person profile. Existing groups are joined."""
