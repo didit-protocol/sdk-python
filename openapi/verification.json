@@ -13342,11 +13342,18 @@
             }
           },
           "409": {
-            "description": "The session was imported from another provider with `POST /v3/session/imports/`. Didit did not run its checks, so it stays in the application that imported it and no share token is minted. Nothing is created.",
+            "description": "The session was imported from another provider with `POST /v3/session/imports/`. Didit did not run its checks, so it stays in the application that imported it and no share token is minted. Or the session is a Sandbox session, or a business session with a key person verified in Sandbox, and `for_application_id` is a Live application (`sandbox_session_not_shareable`): its results are test results. Nothing is created.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ImportedSessionNotShareableError"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ImportedSessionNotShareableError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SandboxSessionNotShareableError"
+                    }
+                  ]
                 },
                 "examples": {
                   "Imported verification": {
@@ -13354,6 +13361,13 @@
                     "value": {
                       "detail": "Imported verifications cannot be shared with another application: Didit did not run their checks.",
                       "code": "imported_session_not_shareable"
+                    }
+                  },
+                  "Sandbox verification": {
+                    "summary": "A Sandbox session and a Live application",
+                    "value": {
+                      "detail": "Sandbox verifications cannot be shared with a Live application: their results are test results. Verify the person or business in the Live application instead.",
+                      "code": "sandbox_session_not_shareable"
                     }
                   }
                 }
@@ -13592,11 +13606,18 @@
             }
           },
           "409": {
-            "description": "The share token names a session that was imported from another provider with `POST /v3/session/imports/` (a token minted before imported sessions stopped being shareable). Didit did not run its checks, so nothing is copied into your application.",
+            "description": "The share token names a session that was imported from another provider with `POST /v3/session/imports/` (a token minted before imported sessions stopped being shareable). Didit did not run its checks, so nothing is copied into your application. Or the token names a Sandbox session, or a business session with a key person verified in Sandbox, and your application is Live (`sandbox_session_not_shareable`): its results are test results, and nothing is copied, whatever `trust_review` says.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ImportedSessionNotShareableError"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ImportedSessionNotShareableError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SandboxSessionNotShareableError"
+                    }
+                  ]
                 },
                 "examples": {
                   "Imported verification": {
@@ -13604,6 +13625,13 @@
                     "value": {
                       "detail": "Imported verifications cannot be shared with another application: Didit did not run their checks.",
                       "code": "imported_session_not_shareable"
+                    }
+                  },
+                  "Sandbox verification": {
+                    "summary": "A Sandbox session and a Live application",
+                    "value": {
+                      "detail": "Sandbox verifications cannot be shared with a Live application: their results are test results. Verify the person or business in the Live application instead.",
+                      "code": "sandbox_session_not_shareable"
                     }
                   }
                 }
@@ -162505,6 +162533,26 @@
               "imported_session_not_shareable"
             ],
             "description": "Stable error code for a share or share import refused because the session was imported from another provider."
+          }
+        }
+      },
+      "SandboxSessionNotShareableError": {
+        "type": "object",
+        "description": "The session is a Sandbox session, so it cannot be shared with a Live application: its results are test results. Verify the person or business in the Live application instead. Nothing is created or copied.",
+        "required": [
+          "detail",
+          "code"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "sandbox_session_not_shareable"
+            ],
+            "description": "Stable error code for a share or share import refused because the session is a Sandbox session and the receiving application is Live."
           }
         }
       },
