@@ -2621,6 +2621,12 @@ class SessionDecisionKeyPeopleChecks(BaseModel):
 
     node_id: str | None = None
 
+    kyb_ubo_ownership_threshold: int | None = None
+    """Ownership percentage below which a person declared as a UBO isn't asked to verify for that role, as set for this step in the workflow version the session used. A person whose stated ownership is lower keeps the UBO role and is still listed. When no ownership is stated, the threshold exempts nobody. It doesn't apply to companies. Later workflow edits do not change it. `0` exempts nobody. `null` when the workflow version or the step can't be determined."""
+
+    kyb_shareholder_ownership_threshold: int | None = None
+    """Ownership percentage below which a person declared as a shareholder isn't asked to verify for that role, as set for this step in the workflow version the session used. A person whose stated ownership is lower keeps the shareholder role and is still listed. When no ownership is stated, the threshold exempts nobody. It doesn't apply to companies. Later workflow edits do not change it. `0` exempts nobody. `null` when the workflow version or the step can't be determined."""
+
     registry: SessionDecisionKeyPeopleChecksRegistry | None = None
     """Parties discovered via the registry check."""
 
@@ -4221,7 +4227,7 @@ class SessionDecision(BaseModel):
         | str
         | None
     ) = None
-    """Overall lifecycle status of the session - the rolled-up workflow result. Terminal values are `Approved`, `Declined`, `In Review`, `Expired`, `Kyc Expired`, and `Abandoned`; `Not Started`, `In Progress`, `Awaiting User`, and `Resubmitted` indicate the session is still moving through the workflow."""
+    """Overall lifecycle status of the session - the rolled-up workflow result. Terminal values are `Approved`, `Declined`, `In Review`, `Expired`, `Kyc Expired`, and `Abandoned`; `Not Started`, `In Progress`, `Awaiting User`, and `Resubmitted` indicate the session is still moving through the workflow. `Approved` and `Declined` can still change: a reviewer or [Update Session Status](/sessions-api/update-status) can return either to `In Review`."""
 
     status_override: SessionDecisionStatusOverride | None = None
     """Present when a reviewer set `status` by hand. `null` when the status is the automatic one. Use it to tell a manual approval from an automatic one."""
