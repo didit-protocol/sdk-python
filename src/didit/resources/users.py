@@ -541,7 +541,7 @@ class Users(SyncAPIResource):
           full_name: Full legal name of the user.
           display_name: Friendly display name shown in the console (takes precedence over `full_name` for UI display).
           date_of_birth: Date of birth in `YYYY-MM-DD` format.
-          status: Initial lifecycle status. Defaults to `ACTIVE`.
+          status: Initial lifecycle status. Defaults to `ACTIVE`. `BLOCKED` also adds the `vendor_data` to the system blocklist, as a later change to `BLOCKED` does, so new sessions for it are refused. It can't be combined with `send_verification_link: true`.
           metadata: Arbitrary JSON object you attach to the user. Defaults to `{}`. If `metadata.contact` is an object and its `email` is non-empty, it must be a valid email address, otherwise the request fails with a `400` keyed by `metadata`. An absent, `null` or empty email, a `contact` that is not an object and every other key are not checked.
           approved_emails: Pre-trusted email addresses for this user, e.g. `["john@example.com"]`.
           approved_phones: Pre-trusted phone numbers for this user, e.g. `["+14155551234"]`.
@@ -1310,7 +1310,7 @@ class AsyncUsers(AsyncAPIResource):
           full_name: Full legal name of the user.
           display_name: Friendly display name shown in the console (takes precedence over `full_name` for UI display).
           date_of_birth: Date of birth in `YYYY-MM-DD` format.
-          status: Initial lifecycle status. Defaults to `ACTIVE`.
+          status: Initial lifecycle status. Defaults to `ACTIVE`. `BLOCKED` also adds the `vendor_data` to the system blocklist, as a later change to `BLOCKED` does, so new sessions for it are refused. It can't be combined with `send_verification_link: true`.
           metadata: Arbitrary JSON object you attach to the user. Defaults to `{}`. If `metadata.contact` is an object and its `email` is non-empty, it must be a valid email address, otherwise the request fails with a `400` keyed by `metadata`. An absent, `null` or empty email, a `contact` that is not an object and every other key are not checked.
           approved_emails: Pre-trusted email addresses for this user, e.g. `["john@example.com"]`.
           approved_phones: Pre-trusted phone numbers for this user, e.g. `["+14155551234"]`.

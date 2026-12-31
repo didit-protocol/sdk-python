@@ -376,7 +376,7 @@ class Businesses(SyncAPIResource):
           legal_name: Official legal name of the company.
           registration_number: Company registration or incorporation number.
           country_code: Country of incorporation (ISO 3166-1 alpha-2, e.g. `GB`, `US`).
-          status: Initial lifecycle status. Defaults to `ACTIVE`.
+          status: Initial lifecycle status. Defaults to `ACTIVE`. `BLOCKED` also adds the `vendor_data` to the system blocklist, as a later change to `BLOCKED` does, so new sessions for it are refused.
           metadata: Arbitrary JSON object you attach to the business. Defaults to `{}`.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
@@ -1072,7 +1072,7 @@ class AsyncBusinesses(AsyncAPIResource):
           legal_name: Official legal name of the company.
           registration_number: Company registration or incorporation number.
           country_code: Country of incorporation (ISO 3166-1 alpha-2, e.g. `GB`, `US`).
-          status: Initial lifecycle status. Defaults to `ACTIVE`.
+          status: Initial lifecycle status. Defaults to `ACTIVE`. `BLOCKED` also adds the `vendor_data` to the system blocklist, as a later change to `BLOCKED` does, so new sessions for it are refused.
           metadata: Arbitrary JSON object you attach to the business. Defaults to `{}`.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
