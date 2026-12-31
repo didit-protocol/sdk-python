@@ -39215,7 +39215,7 @@
                       "BLOCKED"
                     ],
                     "default": "ACTIVE",
-                    "description": "Initial lifecycle status. Defaults to `ACTIVE`."
+                    "description": "Initial lifecycle status. Defaults to `ACTIVE`. `BLOCKED` also adds the `vendor_data` to the system blocklist, as a later change to `BLOCKED` does, so new sessions for it are refused."
                   },
                   "metadata": {
                     "type": "object",
@@ -39482,7 +39482,7 @@
                       "BLOCKED"
                     ],
                     "default": "ACTIVE",
-                    "description": "Initial lifecycle status. Defaults to `ACTIVE`."
+                    "description": "Initial lifecycle status. Defaults to `ACTIVE`. `BLOCKED` also adds the `vendor_data` to the system blocklist, as a later change to `BLOCKED` does, so new sessions for it are refused. It can't be combined with `send_verification_link: true`."
                   },
                   "metadata": {
                     "type": "object",
@@ -39787,7 +39787,7 @@
             }
           },
           "400": {
-            "description": "Invalid body, keyed by field: typically a duplicate `vendor_data`, a missing required field, a malformed value or an invalid `metadata.contact.email` (keyed `metadata`). With `send_verification_link: true`, also a missing `email` or `workflow_id`, an unknown or Business Verification (KYB) workflow, an unsupported `language` (keyed `contact_details.email_lang`), a blocklisted `vendor_data`, or too few credits to start the session. Nothing is written.",
+            "description": "Invalid body, keyed by field: typically a duplicate `vendor_data`, a missing required field, a malformed value or an invalid `metadata.contact.email` (keyed `metadata`). With `send_verification_link: true`, also a missing `email` or `workflow_id`, an unknown or Business Verification (KYB) workflow, an unsupported `language` (keyed `contact_details.email_lang`), a `status` of `BLOCKED`, a blocklisted `vendor_data`, or too few credits to start the session. Nothing is written.",
             "content": {
               "application/json": {
                 "examples": {
@@ -39847,6 +39847,13 @@
                       ],
                       "workflow_id": [
                         "Pick the workflow to send a verification link for."
+                      ]
+                    }
+                  },
+                  "Blocked with a link": {
+                    "value": {
+                      "status": [
+                        "A blocked person cannot be sent a verification link."
                       ]
                     }
                   },

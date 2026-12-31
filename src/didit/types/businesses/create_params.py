@@ -25,7 +25,7 @@ class BusinessesCreateParams(TypedDict, total=False):
     """Country of incorporation (ISO 3166-1 alpha-2, e.g. `GB`, `US`)."""
 
     status: Literal["ACTIVE", "FLAGGED", "BLOCKED"] | str
-    """Initial lifecycle status. Defaults to `ACTIVE`."""
+    """Initial lifecycle status. Defaults to `ACTIVE`. `BLOCKED` also adds the `vendor_data` to the system blocklist, as a later change to `BLOCKED` does, so new sessions for it are refused."""
 
     metadata: Mapping[str, object] | None
     """Arbitrary JSON object you attach to the business. Defaults to `{}`."""
