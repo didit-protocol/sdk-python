@@ -519,6 +519,12 @@ if TYPE_CHECKING:
     from didit.types.components.application_analytics_resubmission_stats import (
         ApplicationAnalyticsResubmissionStats as ApplicationAnalyticsResubmissionStats,
     )
+    from didit.types.components.application_analytics_standalone_api_stats import (
+        ApplicationAnalyticsStandaloneApiStats as ApplicationAnalyticsStandaloneApiStats,
+    )
+    from didit.types.components.application_analytics_standalone_api_stats import (
+        ApplicationAnalyticsStandaloneApiStatsValue as ApplicationAnalyticsStandaloneApiStatsValue,
+    )
     from didit.types.components.application_analytics_summary import (
         ApplicationAnalyticsSummary as ApplicationAnalyticsSummary,
     )
@@ -4653,6 +4659,8 @@ _MODULES: dict[str, str] = {
     "ApplicationAnalyticsRequestBreakdown": "components.application_analytics_request_breakdown",
     "ApplicationAnalyticsResubmissionPoint": "components.application_analytics_resubmission_point",
     "ApplicationAnalyticsResubmissionStats": "components.application_analytics_resubmission_stats",
+    "ApplicationAnalyticsStandaloneApiStats": "components.application_analytics_standalone_api_stats",
+    "ApplicationAnalyticsStandaloneApiStatsValue": "components.application_analytics_standalone_api_stats",
     "ApplicationAnalyticsSummary": "components.application_analytics_summary",
     "ApplicationAnalyticsToday": "components.application_analytics_today",
     "ApplicationAnalyticsTodayOutcomes": "components.application_analytics_today",
@@ -6359,6 +6367,8 @@ __all__ = [
     "ApplicationAnalyticsRequestBreakdown",
     "ApplicationAnalyticsResubmissionPoint",
     "ApplicationAnalyticsResubmissionStats",
+    "ApplicationAnalyticsStandaloneApiStats",
+    "ApplicationAnalyticsStandaloneApiStatsValue",
     "ApplicationAnalyticsSummary",
     "ApplicationAnalyticsToday",
     "ApplicationAnalyticsTodayOutcomes",

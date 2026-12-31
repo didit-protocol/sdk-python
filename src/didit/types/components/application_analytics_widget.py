@@ -32,6 +32,9 @@ from didit.types.components.application_analytics_resubmission_point import (
 from didit.types.components.application_analytics_resubmission_stats import (
     ApplicationAnalyticsResubmissionStats,
 )
+from didit.types.components.application_analytics_standalone_api_stats import (
+    ApplicationAnalyticsStandaloneApiStats,
+)
 from didit.types.components.application_analytics_verification_time_point import (
     ApplicationAnalyticsVerificationTimePoint,
 )
@@ -75,6 +78,7 @@ class ApplicationAnalyticsWidget(BaseModel):
         Literal[
             "sessions_volume",
             "workflow_funnel",
+            "verification_funnel",
             "average_verification_time",
             "country_distribution",
             "warning_insights",
@@ -110,6 +114,24 @@ class ApplicationAnalyticsWidget(BaseModel):
 
     request_breakdown: ApplicationAnalyticsRequestBreakdown | None = None
     """Status totals for the range. The previous-period breakdown carries at least the required fields."""
+
+    standalone_api_stats: ApplicationAnalyticsStandaloneApiStats | None = None
+    """Standalone API calls in the selected date range, grouped by service (for example, `ID_VERIFICATION` or `FACE_MATCH`). Status totals already include these calls. The workflow funnel counts only workflow sessions. Standalone Phone API calls are excluded. A country filter keeps the breakdown for that country. A workflow filter or a range with no matching calls returns `{}`. The summary includes this field. Only the `kyc_sessions_volume`, `kyc_conversion_rate` and `kyc_verification_funnel` widgets include it."""
+
+    created: int | None = None
+    """`verification_funnel` widget: sessions created in the range."""
+
+    started: int | None = None
+    """`verification_funnel` widget: `created` minus the sessions that are `Not Started` or `Expired`. Includes standalone API calls, which have no link to open."""
+
+    submitted: int | None = None
+    """`verification_funnel` widget: sessions that reached a result (`Approved`, `Kyc Expired`, `Declined` or `In Review`)."""
+
+    approved: int | None = None
+    """`verification_funnel` widget: sessions `Approved` or `Kyc Expired`."""
+
+    largest_drop_step: str | None = None
+    """`verification_funnel` widget: workflow step with the highest drop rate, for example `LIVENESS`. A step's drop rate is the sessions that stopped right before it, as a percentage of all sessions that entered a workflow, rounded to one decimal. When steps tie after rounding, the first by name is returned. `null` when there is no workflow data or every rate rounds to 0."""
 
     previous_data_points: list[ApplicationAnalyticsDataPoint] | None = None
 

@@ -35,6 +35,9 @@ from didit.types.components.application_analytics_resubmission_point import (
 from didit.types.components.application_analytics_resubmission_stats import (
     ApplicationAnalyticsResubmissionStats,
 )
+from didit.types.components.application_analytics_standalone_api_stats import (
+    ApplicationAnalyticsStandaloneApiStats,
+)
 from didit.types.components.application_analytics_verification_time_point import (
     ApplicationAnalyticsVerificationTimePoint,
 )
@@ -59,6 +62,9 @@ class ApplicationAnalyticsSummary(BaseModel):
 
     request_breakdown: ApplicationAnalyticsRequestBreakdown
     """Status totals for the range. The previous-period breakdown carries at least the required fields."""
+
+    standalone_api_stats: ApplicationAnalyticsStandaloneApiStats
+    """Standalone API calls in the selected date range, grouped by service (for example, `ID_VERIFICATION` or `FACE_MATCH`). Status totals already include these calls. The workflow funnel counts only workflow sessions. Standalone Phone API calls are excluded. A country filter keeps the breakdown for that country. A workflow filter or a range with no matching calls returns `{}`. The summary includes this field. Only the `kyc_sessions_volume`, `kyc_conversion_rate` and `kyc_verification_funnel` widgets include it."""
 
     previous_data_points: list[ApplicationAnalyticsDataPoint]
     """Daily points for the period of the same length right before `start_date`."""
