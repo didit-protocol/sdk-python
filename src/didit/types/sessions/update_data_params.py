@@ -47,7 +47,7 @@ class SessionsUpdateDataParams(TypedDict, total=False):
     """Document number as printed on the ID."""
 
     personal_number: str | None
-    """Personal / national identification number where the document carries one (e.g. Spanish DNI on a passport)."""
+    """Personal / national identification number where the document carries one (e.g. Spanish DNI on a passport). For Dutch driving licences, a nonempty correction must be a BSN with nine ASCII digits that pass the 11-proef checksum. All zeros are invalid. Captured licences also require a registered front/back pair with matching licence numbers."""
 
     date_of_birth: str | _dt.date | None
     """Date of birth in `YYYY-MM-DD`. Any other format returns `400`."""
