@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.104.0](https://github.com/didit-protocol/sdk-python/compare/v1.103.0...v1.104.0) (2027-01-02)
+
+
+### Features
+
+* **spec:** sync API spec 2027-01-02 ([ac51654](https://github.com/didit-protocol/sdk-python/commit/ac516546158e06e645982e84e79970828cc84e6c))
+
+
+### API changes that can break typed code
+
+* **spec:** `POST /v3/phone/risk/` request body `tier`: enum value "social" removed ([ac51654](https://github.com/didit-protocol/sdk-python/commit/ac516546158e06e645982e84e79970828cc84e6c))
+
 ## [1.103.0](https://github.com/didit-protocol/sdk-python/compare/v1.102.0...v1.103.0) (2027-01-02)
 
 
