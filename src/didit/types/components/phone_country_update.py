@@ -24,7 +24,7 @@ class PhoneCountryUpdate(TypedDict, total=False):
     """WhatsApp on or off."""
 
     silent: bool
-    """Silent verification on or off."""
+    """Opens or closes the `silent` channel for the country. Silent verification is not available yet, so `true` does not turn on a silent check; `false` makes a move to `silent` answer `400 channel_not_allowed`."""
 
     route: Literal["Route A", "Route B"] | str
     """Route A or Route B for SMS."""

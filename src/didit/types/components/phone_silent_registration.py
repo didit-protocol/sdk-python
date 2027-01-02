@@ -18,10 +18,10 @@ class PhoneSilentRegistration(BaseModel):
     """The country it asks approval for."""
 
     status: Literal["submitted", "in_review", "approved", "partly_approved", "rejected"] | str
-    """`submitted` - sent to the networks; `in_review` - they are reviewing; `approved` - every network approved; `partly_approved` - some approved and some rejected; `rejected` - none approved."""
+    """`submitted` - the request is recorded, with no answer yet; `in_review` - under review, with no approval yet; `approved` - every network approved; `partly_approved` - at least one approved, and the others rejected it or have not decided; `rejected` - every network rejected. An approval is a recorded decision and does not mean the feature is active."""
 
     networks: list[PhoneNetworkDecision]
     """Each mobile network's decision, network by network."""
 
     live_at: _dt.datetime | None
-    """When silent verification went live for you in the country, `null` until it has."""
+    """When the first network approval was recorded, `null` until then. It does not mean silent verification is active."""

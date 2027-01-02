@@ -16,10 +16,10 @@ class PhoneNetworkDecision(BaseModel):
     """The mobile network."""
 
     status: Literal["submitted", "in_review", "approved", "rejected"] | str
-    """Where this network stands: `submitted` - the request reached it; `in_review` - it is reviewing; `approved`; `rejected`."""
+    """The decision recorded for this network: `submitted` - the request is recorded, with no answer yet; `in_review` - under review; `approved`; `rejected`."""
 
     decided_at: _dt.datetime | None
     """When the network decided, `null` until it has."""
 
     reason: str | None
-    """Why a network rejected it, `null` when it approved or has not decided."""
+    """The reason recorded with the decision, usually for a rejection; `null` when none was recorded. Read `status` for the decision."""

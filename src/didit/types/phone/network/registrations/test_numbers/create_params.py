@@ -8,4 +8,4 @@ __all__ = ["PhoneNetworkRegistrationsTestNumbersCreateParams"]
 
 class PhoneNetworkRegistrationsTestNumbersCreateParams(TypedDict, total=False):
     phone_number: Required[str]
-    """A number you hold, in E.164. Didit sends it a code to confirm it."""
+    """A number you hold, in E.164. Didit sends it a code to check; in a sandbox application the send is simulated and no phone is texted."""

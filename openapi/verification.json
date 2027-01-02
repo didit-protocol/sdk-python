@@ -2049,7 +2049,7 @@
     "/v3/session/imports/": {
       "post": {
         "summary": "Create a verification import job",
-        "description": "Create an asynchronous import job for historical User Verification sessions, Business Verification sessions, transaction monitoring records, or workflow custom status rules. Set `source=provider` to migrate from another provider: `GET /v3/session/imports/providers/` lists the providers and how each is read: with your read-only key, from the record IDs you upload in `file`, or from an export file in Didit's format. Record IDs are namespaced by provider (`<provider>:<id>`) so a re-run skips everything already in Didit, and a record imported through a file with the provider's bare ID is recognised too, in both directions, so moving between a file import and a provider migration never imports a record twice. An application can run up to 4 import jobs at once; a job interrupted by a deploy or a worker restart continues from its last imported row by itself. Any organization can import without asking Didit first, within a monthly limit that follows what it pays (see `GET /v3/session/imports/limits/`): 2,000 records a month from a provider and 500 from a file or the API until the first paid top-up, then 250,000 and 25,000, and no monthly limit on a contract. A job above the limit writes what fits and then waits (`WAITING`), and continues by itself when the limit goes up; ask for a higher limit with `POST /v3/session/imports/{importId}/request-limit/`. Every source accepts `dry_run`. A job that is not a dry run first checks the whole file or account; for an organization that has never paid, a finding can hold the job (`HELD`) for review by Didit before anything is written. Imported verifications stay in their application: they cannot be shared with another application and never feed cross-organization fraud signals. `POST /v3/session/imports/{importId}/undo/` deletes what an import created.",
+        "description": "Create an asynchronous import job for historical User Verification sessions, Business Verification sessions, transaction monitoring records, or workflow custom status rules. Set `source=provider` to migrate from another provider: `GET /v3/session/imports/providers/` lists the providers and how each is read (`mode`): `api_list` with your read-only `credentials` and no file; `api_ids` with `credentials` and the record IDs uploaded in `file`, in a multipart request; `export_file` from an export in Didit's format, without credentials. Record IDs are namespaced by provider (`<provider>:<id>`) so importing again normally skips what is already in Didit, without adding missing images, and a record imported through a file with the provider's bare ID is recognised too, in both directions. Didit checks for repeats by `external_id`. With `source=provider`, an export file included, a new verification can be linked to an existing User with the same document number, issuing country and date of birth, even when its `vendor_data` is different, and a dry run can miss a match between two records of the same import. Didit checks for a document match even when the record's own User reference is blank, and a match replaces that reference with the matched User's. Didit removes whitespace, tabs and line breaks included, at the start and end of the reference before it looks up the User, even after a match, and this can select a different User. If the trimmed reference is empty, because nothing matched a blank one or because the matched User has none, Didit uses the verification's `external_id`, provider prefix included, so that ID can select or create a User. When a record is read with a provider's key, its reference starts as the one you gave it at that provider, or as the bare ID of that record, without the prefix, if that field is empty. Onfido always starts with the applicant ID. MetaMap/Incode tries `metadata.vendor_data`, then `metadata.userId`, then `identity._id`, then the bare verification ID. Didit chooses before it removes whitespace, so a field that holds only whitespace stops that search. A document match can still replace the starting reference. With `source=file`, documents are not compared: set `vendor_data` to the reference of the intended User. Whitespace at its start and end is removed here too, so it can select a different User than one whose stored reference starts or ends with whitespace. A CSV needs the `vendor_data` column. A blank or whitespace-only value, or a field left out of NDJSON, becomes the verification's `external_id`. Run verification imports of the same records one after the other: two jobs that run at once can both create the same verification. An application can run up to 4 import jobs at once; a job interrupted by a deploy or a worker restart continues from its last imported row by itself. Any organization can import into a live application without asking Didit first, unless Didit turned imports off for it, within a monthly limit that follows what it pays (see `GET /v3/session/imports/limits/`): 2,000 records a month from a provider and 500 from a file or the API until the first paid top-up, then 250,000 and 25,000, and no monthly limit on a contract. A job above the limit writes what fits and then waits (`WAITING`). It can continue by itself when capacity returns, if its source still works: a provider's key can expire while the job waits, and the job can then be cancelled or fail. Ask for a higher limit with `POST /v3/session/imports/{importId}/request-limit/`. Every source accepts `dry_run`; a status rules import has none. Without a dry run, an import of your own file or file URL first checks the whole file, but a provider migration (`source=provider`), from an export file included, gets no checks: send `dry_run=true` for it. For an organization that has never paid, a finding of these checks can hold the job (`HELD`) for review by Didit before anything is written. An API key with custom access can create a dry run but cannot start it, and cannot retry, pause, resume or cancel an import: use a key with full access or an organization member with the right permissions. A key limited to some workflows or to approved sessions cannot use the import endpoints. Imported verifications stay in their application: they cannot be shared with another application and never feed cross-organization fraud signals. `POST /v3/session/imports/{importId}/undo/` deletes the eligible records an import created.",
         "operationId": "post_v3_session_imports_create",
         "x-didit-sdk": {
           "resource": "sessions.imports",
@@ -2094,12 +2094,12 @@
                   "file": {
                     "type": "string",
                     "format": "binary",
-                    "description": "Canonical CSV or NDJSON file. Use NDJSON for large imports. Maximum upload size 25 MB (use `source_file_url` for bigger files). Mutually exclusive with `source_file_url`."
+                    "description": "Canonical CSV or NDJSON file. Use NDJSON for large imports. Maximum size 25 MiB, the same as for `source_file_url`: split a larger file. The format follows the file extension. For your own file or a provider's export (`export_file`), send either this or `source_file_url`, not both. For a provider read from record IDs (`api_ids`), upload the IDs here with `credentials`: Didit reads the first column, and a URL cannot replace the upload. For a provider read with its key alone (`api_list`), send neither."
                   },
                   "source_file_url": {
                     "type": "string",
                     "format": "uri",
-                    "description": "Alternative to file upload. Must be an HTTPS URL resolving to a public address (private/loopback networks are rejected). Redirects are not followed: a URL that answers with any 3xx status fails the import. Mutually exclusive with `file`."
+                    "description": "Alternative to `file` for your own file or a provider's export (`export_file`): send one of the two. Must be an HTTPS URL resolving to a public address (private/loopback networks are rejected). Redirects are not followed: a URL that answers with any 3xx status fails the import. Didit can download it again at each step: keep the URL valid, and the contents and row order unchanged, until the job ends. Refused for a provider read with its key alone (`api_list`), and not used for one read from record IDs (`api_ids`)."
                   },
                   "source": {
                     "type": "string",
@@ -2164,7 +2164,7 @@
                   "dry_run": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Check what the import would do and write nothing, for every source (provider, file or URL). A migration counts what it would import (by status, already in Didit, same person, not finished); every dry run also computes the `checks`. The job ends `READY`; start it with `POST /v3/session/imports/{importId}/start/`. A dry run does not count against the monthly limit. Without it, the job first runs the same checks over the whole file."
+                    "description": "Check what the import would do and write nothing, for every source (provider, file or URL). A migration counts what it would import (by status, already in Didit, same person, not finished); every dry run also computes the `checks`. The job normally ends `READY`, or `HELD` when a check holds it; start a `READY` job with `POST /v3/session/imports/{importId}/start/`. With a provider's key, starting reads the provider again and can import records this dry run did not show or skipped. A dry run does not count against the monthly limit. Without it, an import of your own file or file URL first runs the same checks over the whole file; a provider migration, from an export file included, does not. Not available for `status_rules`."
                   },
                   "face_templates": {
                     "type": "boolean",
@@ -2174,12 +2174,12 @@
                   "lawful_basis_confirmed": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Attest that you have a lawful basis to share the selfies and liveness videos of this import with Didit as processor. Without it, the import keeps every KYC record and leaves the face media out, unless a record carries its own `biometric_consent_at`. A record of a person in a US state whose law covers biometrics (Illinois, Texas, Colorado) needs its own `biometric_consent_at` whatever you attest. Required for `face_templates`."
+                    "description": "Attest that you have a lawful basis to share the selfies and liveness videos of this import with Didit as processor. Send `true` only if that covers everyone in the import. Without it, the import keeps every otherwise valid KYC record and leaves the face media out, unless a record carries its own `biometric_consent_at`. A record of a person in a US state whose law covers biometrics (Illinois, Texas, Colorado) needs its own `biometric_consent_at` whatever you attest. Records read with a provider's key carry neither a state nor a consent, so confirm only if your lawful basis covers everyone in the job. Required for `face_templates`."
                   },
                   "skip_selfies": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`."
+                    "description": "Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. `true` cannot be combined with `face_templates=true`."
                   },
                   "biometric_attestation_version": {
                     "type": "string",
@@ -2220,7 +2220,7 @@
                   "source_file_url": {
                     "type": "string",
                     "format": "uri",
-                    "description": "HTTPS URL of the file, resolving to a public address (private/loopback networks are rejected). Redirects are not followed: a URL that answers with any 3xx status fails the import. Required for a file import and for a provider migration whose provider is read from uploaded record IDs or an export file (`GET /v3/session/imports/providers/` gives each provider's mode). Not needed when `source` is `provider` and Didit reads the account with `credentials`."
+                    "description": "HTTPS URL of the file, resolving to a public address (private/loopback networks are rejected). Redirects are not followed: a URL that answers with any 3xx status fails the import. Maximum size 25 MiB, as for an upload. Didit can download it again at each step: keep the URL valid, and the contents and row order unchanged, until the job ends. In this JSON request, required for a file import and for a provider migration read from an export file (`export_file`). Refused for a provider read with its key alone (`api_list`). A provider read from record IDs (`api_ids`) needs the IDs uploaded in `file`, so send that request as `multipart/form-data`. `GET /v3/session/imports/providers/` gives each provider's mode."
                   },
                   "source": {
                     "type": "string",
@@ -2285,7 +2285,7 @@
                   "dry_run": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Count what the migration would import (by status, already in Didit, same person, not finished) and write nothing. The job ends `READY`; start it with `POST /v3/session/imports/{importId}/start/`."
+                    "description": "Check what the import would do and write nothing: count what it would import (by status, already in Didit, same person, not finished) and compute the `checks`. Send `true` for every provider migration: without a dry run it gets no checks. Not available for `status_rules`. The job normally ends `READY`, or `HELD` when a check holds it; start a `READY` job with `POST /v3/session/imports/{importId}/start/`. With a provider's key, starting reads the provider again and can import records this dry run did not show or skipped."
                   },
                   "face_templates": {
                     "type": "boolean",
@@ -2295,12 +2295,12 @@
                   "lawful_basis_confirmed": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Attest that you have a lawful basis to share the selfies and liveness videos of this import with Didit as processor. Without it, the import keeps every KYC record and leaves the face media out, unless a record carries its own `biometric_consent_at`. A record of a person in a US state whose law covers biometrics (Illinois, Texas, Colorado) needs its own `biometric_consent_at` whatever you attest. Required for `face_templates`."
+                    "description": "Attest that you have a lawful basis to share the selfies and liveness videos of this import with Didit as processor. Send `true` only if that covers everyone in the import. Without it, the import keeps every otherwise valid KYC record and leaves the face media out, unless a record carries its own `biometric_consent_at`. A record of a person in a US state whose law covers biometrics (Illinois, Texas, Colorado) needs its own `biometric_consent_at` whatever you attest. Records read with a provider's key carry neither a state nor a consent, so confirm only if your lawful basis covers everyone in the job. Required for `face_templates`."
                   },
                   "skip_selfies": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`."
+                    "description": "Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. `true` cannot be combined with `face_templates=true`."
                   },
                   "biometric_attestation_version": {
                     "type": "string",
@@ -2323,7 +2323,7 @@
         },
         "responses": {
           "201": {
-            "description": "Import job accepted. Poll the returned `uuid` until `status` is `COMPLETED`, `FAILED`, `DECLINED` or `READY`. A job can also wait: `WAITING` (the monthly limit is used up) or `HELD` (a check holds it for review by Didit).",
+            "description": "Import job accepted. Poll the returned `uuid` while `status` is `PENDING` or `PROCESSING`. A dry run normally ends `READY`: review it, then start it. With a provider's key, starting reads the provider again and can import records this dry run did not show or skipped. Stop on `COMPLETED`, `FAILED`, `DECLINED` or `CANCELLED`. A job can also be `WAITING` (no import capacity is available now), `HELD` (a check holds it for review by Didit) or `PAUSED`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2618,7 +2618,7 @@
     "/v3/session/imports/{importId}/": {
       "get": {
         "summary": "Retrieve a verification import job",
-        "description": "Retrieve import progress counters and terminal status for one job. Poll until `status` is `COMPLETED` or `FAILED`; `failed_count` > 0 means some rows were rejected — list them via the errors endpoint.",
+        "description": "Retrieve import progress counters and the status of one job. Poll while `status` is `PENDING` or `PROCESSING`. `READY` is a finished dry run that wrote nothing: review it, then start it. With a provider's key, starting reads the provider again and can import records this dry run did not show or skipped. Handle `HELD`, `PAUSED` and `WAITING` separately, and stop on `COMPLETED`, `FAILED`, `DECLINED` or `CANCELLED`. After an undo, poll through `UNDOING` to `UNDONE`. `failed_count` > 0 means some rows were rejected — list them via the errors endpoint. Failures in a dry run are in `dry_run_summary.failed`.",
         "operationId": "get_v3_session_imports_retrieve",
         "x-didit-sdk": {
           "resource": "sessions.imports",
@@ -2728,7 +2728,7 @@
     "/v3/session/imports/{importId}/errors/": {
       "get": {
         "summary": "List verification import row errors",
-        "description": "List row-level errors for a verification import job, ordered by `row_number`. Use this endpoint to produce a corrected retry file containing only failed rows.",
+        "description": "List row-level errors for a verification import job, ordered by `row_number`. For a record file, match the errors by `row_number` (the CSV record number, where the header is 1, or the NDJSON line number) and check `external_id` when there is one. For a migration read with a provider's key, match by the provider's ID in `external_id`: `row_number` follows the order in which Didit read the records, after a recognized header, blank IDs and duplicates are removed from an uploaded list of IDs. Import the corrected rows in a new job. For only the corrected rows from a provider whose `mode` is `api_list`, create a `source=file` import with `<provider>:<record ID>` as `external_id` and the intended User's reference as `vendor_data`: a file does not match people by document. Choose again how to handle selfies. Keep your source: `raw_row` can be empty, and can be cleared when the job ends.",
         "operationId": "get_v3_session_imports_errors",
         "x-didit-sdk": {
           "resource": "sessions.imports",
@@ -19083,7 +19083,7 @@
     "/v3/phone/fraud/": {
       "patch": {
         "summary": "Update fraud settings",
-        "description": "Change the application's fraud protection: the level, the rules and where each rule applies. `level` is `standard` or `strict`, or `custom` when your own rules decide.\n\nA rule names a `key` - `velocity`, `pumping`, `risk_score`, `sim_swap`, `device` or `country` - and its `action`: `allow`, `review`, `require_code` or `block`, and `challenge`, which continues the verification only on the channels in `challenge_channels`. A rule applies only to the `countries` and `platforms` you name, and to verification codes: `scope` is `codes`, the only value, and any other value answers `400`.\n\n`sim_swap_within` is the window, in hours, after a SIM change in which a code is required instead of a silent check, or the number is blocked. `daily_cap` stops new codes at this spend per day, in USD.\n\n**Authentication.** Send your application's API key in `x-api-key`.",
+        "description": "Change the application's fraud protection: the level, the rules and where each rule applies. `level` is `standard` or `strict`, or `custom` when your own rules decide.\n\nA rule names a `key` - `velocity`, `pumping`, `risk_score`, `sim_swap`, `device` or `country` - and its `action`: `allow`, `review`, `require_code` or `block`, and `challenge`, which continues the verification only on the channels in `challenge_channels`. A rule applies only to the `countries` and `platforms` you name, and to verification codes: `scope` is `codes`, the only value, and any other value answers `400`.\n\n`sim_swap_within` is the window, in hours, after a SIM change in which a code is required instead of a silent check, or the number is blocked. `daily_cap` stops new codes at this spend per day, in USD.\n\n**Silent verification is not available yet.** No silent check runs, whatever these settings say. `silent` is accepted in `challenge_channels`, but it cannot deliver a verification.\n\n**Authentication.** Send your application's API key in `x-api-key`.",
         "operationId": "update_phone_fraud_settings",
         "x-didit-sdk": {
           "resource": "phone.fraud",
@@ -19188,7 +19188,7 @@
                   },
                   "challenge_channels": {
                     "type": "array",
-                    "description": "Where a challenged verification may continue; SMS and voice are withheld",
+                    "description": "Where a challenged verification may continue; SMS and voice are withheld. `silent` is accepted, but silent verification is not available yet, so `silent` cannot deliver a verification",
                     "example": [
                       "silent",
                       "whatsapp",
@@ -19212,7 +19212,7 @@
                   },
                   "sim_swap_within": {
                     "type": "integer",
-                    "description": "Hours: after a SIM change in this window, ask for a code instead of silent, or block",
+                    "description": "Hours: after a SIM change in this window, ask for a code instead of silent, or block. Silent verification is not available yet, so no silent check runs",
                     "example": 72,
                     "minimum": 0,
                     "maximum": 8760
@@ -19285,7 +19285,7 @@
                     },
                     "challenge_channels": {
                       "type": "array",
-                      "description": "The fraud-resistant channels now used",
+                      "description": "The fraud-resistant channels now used. `silent` can be listed, but silent verification is not available yet, so `silent` cannot deliver a verification",
                       "example": [
                         "silent",
                         "whatsapp",
@@ -19385,7 +19385,7 @@
     "/v3/phone/fraud/evaluate/": {
       "post": {
         "summary": "Score a number, an email address or both against your fraud rules",
-        "description": "Score a request before a code is sent: the number, the email address or both are evaluated against your fraud rules and the weighted policy of the flow in `action` (`signup`, `login`, `payment` or a flow of your own). Send `phone_number`, `email`, or both; a request with neither answers `400 target_required`.\n\nThe answer carries the `decision` (`allow`, `review`, `challenge` or `block`), a `score` from 0 to 100, the rules that decided, the flow policy's score and the conditions that met it, and an email block when an address was scored. `challenge_channels` lists where a challenged verification may continue: SMS and voice are withheld.\n\nSend `ip_address` and `device_signals` when you have them; the `existing_user` flag tells the scoring a returning user is asking. `trusted_user` with a `fraud_override` signed for this one request takes it past your fraud rules, and a block list still stops the number.\n\n**Authentication.** Send your application's API key in `x-api-key`.",
+        "description": "Score a request before a code is sent: the number, the email address or both are evaluated against your fraud rules and the weighted policy of the flow in `action` (`signup`, `login`, `payment` or a flow of your own). Send `phone_number`, `email`, or both; a request with neither answers `400 target_required`.\n\nThe answer carries the `decision` (`allow`, `review`, `challenge` or `block`), a `score` from 0 to 100, the rules that decided, the flow policy's score and the conditions that met it, and an email block when an address was scored. `challenge_channels` lists where a challenged verification may continue: SMS and voice are withheld. `silent` can be listed, but silent verification is not available yet, so `silent` cannot deliver a verification.\n\nSend `ip_address` and `device_signals` when you have them; the `existing_user` flag tells the scoring a returning user is asking. `trusted_user` with a `fraud_override` signed for this one request takes it past your fraud rules, and a block list still stops the number.\n\n**Authentication.** Send your application's API key in `x-api-key`.",
         "operationId": "evaluate_phone_fraud",
         "x-didit-sdk": {
           "resource": "phone.fraud",
@@ -19577,7 +19577,7 @@
                     },
                     "challenge_channels": {
                       "type": "array",
-                      "description": "When `decision` is `challenge`: the channels the verification may continue on, the `challenge_channels` of your fraud settings or `silent`, `whatsapp` and `passkey` when you set none. Empty for any other decision",
+                      "description": "When `decision` is `challenge`: the channels the verification may continue on, the `challenge_channels` of your fraud settings or `silent`, `whatsapp` and `passkey` when you set none. Empty for any other decision. `silent` can be listed, but silent verification is not available yet, so `silent` cannot deliver a verification",
                       "example": [
                         "silent",
                         "whatsapp"
@@ -21737,8 +21737,8 @@
     },
     "/v3/phone/silent/coverage/": {
       "get": {
-        "summary": "List where silent verification runs",
-        "description": "Where silent verification runs: every country where at least one mobile network can run the check, and per country the networks that can. Read this instead of hardcoding a list, because coverage grows as networks approve the feature.\n\n`approval` says whether a network answers for production traffic (`live`) or only while it approves production use (`test`), in which case it answers for the verified test numbers of a registration. `wifi` says whether the SIM check also runs over Wi-Fi, so a device without mobile data can still complete it.\n\n**Narrowing.** `country` answers for one ISO 3166-1 alpha-2 country.\n\n**Before you start.** `POST /v3/phone/silent/eligibility/` answers for one number, and a silent check that cannot run falls back to the verification's code channels.\n\n**Authentication.** Send your application's API key in `x-api-key`.\n\n**Rate limit.** Requests count against the key's budget; over it the answer is `429` with `Retry-After`.",
+        "summary": "List silent verification coverage (not available yet)",
+        "description": "**Not available yet.** No country or mobile network runs silent verification for live traffic, and phone verifications use a one-time code. The countries this returns, networks marked `live` included, do not mean you can use it today.\n\nThe countries and mobile networks listed for silent verification.\n\nThis endpoint only reports that list. `approval` is the network's listed status, `live` or `test`, and `wifi` is whether the country is listed for checks over Wi-Fi. Neither permits a silent check, and verified test numbers cannot run one either. The example responses are illustrative.\n\n**Narrowing.** `country` answers for one ISO 3166-1 alpha-2 country.\n\n**Before you start.** `POST /v3/phone/silent/eligibility/` compares one number with this list. To verify a number today, [send a one-time code](/standalone-apis/phone-send).\n\n**Authentication.** Send your application's API key in `x-api-key`.\n\n**Rate limit.** Requests count against the key's budget; over it the answer is `429` with `Retry-After`.",
         "operationId": "get_phone_silent_coverage",
         "x-didit-sdk": {
           "resource": "phone.silent",
@@ -21769,7 +21769,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Every country where silent verification runs, with its networks.",
+            "description": "The countries and networks listed for silent verification.",
             "content": {
               "application/json": {
                 "schema": {
@@ -21836,8 +21836,8 @@
     },
     "/v3/phone/silent/eligibility/": {
       "post": {
-        "summary": "Check silent eligibility before you start",
-        "description": "Whether a silent check can run for one number now, so you can decide whether to offer it before you start a verification. `eligible` is the answer and, when it is `false`, `reason` says why: `unsupported_network` (the number's mobile network cannot run the check), `not_mobile_data` (the device is not on mobile data) or `country_not_covered` (silent verification does not run in the number's country).\n\n`network` is the mobile network the number belongs to, `country` its ISO 3166-1 alpha-2 code, and `wifi_possible` whether the SIM check can still run over Wi-Fi when the device has no mobile data.\n\n**Mobile data.** Send `ip_address`, the phone's public IP, to have the answer also confirm the device is on mobile data. Without it, the answer is about the network alone.\n\n**What follows.** A verification that runs the silent check first falls back to its next code channel when the check cannot run.\n\n**Authentication.** Send your application's API key in `x-api-key`. To check a client SDK's publishable key as well, include it in `X-Publishable-Key`.\n\n**Rate limit.** Requests count against the key's budget; over it the answer is `429` with `Retry-After`.",
+        "summary": "Check silent eligibility (not available yet)",
+        "description": "**Not available yet.** No country or mobile network runs silent verification for live traffic, and phone verifications use a one-time code. Do not use this answer to decide what to offer your users until then.\n\nCompares one number with the listed coverage. It does not permit or start a silent check, and `eligible: true` does not mean one can run. When `eligible` is `false`, `reason` gives the first of these that applies: `country_not_covered` (the number's country is not listed), `not_mobile_data` (you sent an IP address that Didit does not know as mobile data) or `unsupported_network` (the number's mobile network is unknown or not listed as `live`). The example responses are illustrative.\n\n`network` is the listed mobile network the number was matched to, `country` the number's ISO 3166-1 alpha-2 code, and `wifi_possible` whether that country is listed for checks over Wi-Fi.\n\n**Mobile data.** Send `ip_address`, the phone's public IP, to have the answer also consider whether Didit already knows that address as mobile data. This does not confirm the device's connection: for a listed country, an address Didit has no record of answers `not_mobile_data` even when the phone is on mobile data. The address is not used when the country is not listed, which answers `country_not_covered`. Without it, the answer is about the country and the network alone.\n\n**What follows.** Whatever the answer, verify the number with [a one-time code](/standalone-apis/phone-send).\n\n**Authentication.** Send your application's API key in `x-api-key`. Keep it on your server.\n\nTo check a client SDK's publishable key as well, include it in `X-Publishable-Key` next to `x-api-key`, and also send `X-SDK-Platform` with the key's platform and the app it runs in: for a `web` key, `Origin` with one of its registered origins; for an `ios` or `android` key, `X-App-Id` with one of its registered app IDs and no `Origin`. A key sent without these details, or with details that do not match it, answers `401 invalid_publishable_key`.\n\n**Rate limit.** Requests count against the key's budget; over it the answer is `429` with `Retry-After`.",
         "operationId": "check_phone_silent_eligibility",
         "x-didit-sdk": {
           "resource": "phone.silent",
@@ -21858,7 +21858,7 @@
             "name": "X-Publishable-Key",
             "in": "header",
             "required": false,
-            "description": "The client SDK's publishable key for this application.",
+            "description": "Optional. The client SDK's publishable key for this application, to check it as well. With it, also send `X-SDK-Platform` with the key's platform and the app it runs in: for a `web` key, `Origin` with one of its registered origins; for an `ios` or `android` key, `X-App-Id` with one of its registered app IDs and no `Origin`.",
             "schema": {
               "type": "string"
             }
@@ -21905,8 +21905,8 @@
                       "wifi_possible": true
                     }
                   },
-                  "Not on mobile data": {
-                    "summary": "Not on mobile data",
+                  "Address not known as mobile data": {
+                    "summary": "Address not known as mobile data",
                     "value": {
                       "eligible": false,
                       "reason": "not_mobile_data",
@@ -21940,7 +21940,7 @@
             }
           },
           "401": {
-            "description": "`invalid_publishable_key` — the supplied publishable key is unknown, revoked, expired or belongs to another application.",
+            "description": "`invalid_publishable_key` — the supplied publishable key is unknown, revoked, expired or belongs to another application, or the request does not carry the matching `X-SDK-Platform` and `Origin` or `X-App-Id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22600,8 +22600,8 @@
     },
     "/v3/phone/silent/registrations/": {
       "post": {
-        "summary": "Submit a country for carrier approval of silent verification",
-        "description": "Submit a country for carrier approval of silent verification, so silent checks run for your application's production traffic there: `country`, the `use_case` it runs in, your `company_name` and the `website` where the flow runs. Optionally name the `networks` to ask, your expected `monthly_volume` and links to `flow_screenshots`.\n\nThe answer is the registration. `status` starts `submitted`, moves to `in_review`, and ends as `approved`, `partly_approved` (some networks approved and some rejected) or `rejected`. `networks` lists each mobile network's own decision and `live_at` is when silent verification went live for you in the country.\n\n**One per country.** A country with an open registration answers `409 registration_exists`: track that one with `GET /v3/phone/silent/registrations/{registration_id}/` instead.\n\n**Authentication.** Send your application's API key in `x-api-key`.\n\n**Rate limit.** Requests count against the key's budget; over it the answer is `429` with `Retry-After`.",
+        "summary": "Register a country for silent verification (not available yet)",
+        "description": "**Not available yet.** No country or mobile network runs silent verification for live traffic, and phone verifications use a one-time code. Submitting a registration does not turn it on.\n\nSubmit a request for carrier approval of silent verification in one country: `country`, the `use_case` it runs in, your `company_name` and the `website` where the flow runs. Optionally name the `networks` to ask, your expected `monthly_volume` and links to `flow_screenshots`.\n\nThe answer is the registration, which records the review. `status` starts `submitted` (the request is recorded) and can become `in_review`, `partly_approved` (at least one network approved, and the others rejected it or have not decided), `approved` or `rejected`. `networks` lists the decision recorded for each mobile network, and `live_at` is when the first approval was recorded. Neither an approval nor `live_at` means silent verification is active.\n\n**One per country.** Your application can have one open silent registration per country, whatever its `use_case` and whether it was created here or with `POST /v3/phone/network/registrations/`. Another one answers `409 registration_exists`, even for a different use case: track the open one with `GET /v3/phone/silent/registrations/{registration_id}/` instead. A registration is open while its `status` is `submitted`, `in_review` or `partly_approved`; once it is `approved` or `rejected`, you can register again.\n\n**Authentication.** Send your application's API key in `x-api-key`.\n\n**Rate limit.** Requests count against the key's budget; over it the answer is `429` with `Retry-After`.",
         "operationId": "create_phone_silent_registration",
         "x-didit-sdk": {
           "resource": "phone.silent.registrations",
@@ -22641,29 +22641,29 @@
         },
         "responses": {
           "201": {
-            "description": "The registration, submitted to the networks.",
+            "description": "The registration, recorded for review.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PhoneSilentRegistration"
                 },
                 "examples": {
-                  "In review": {
-                    "summary": "In review",
+                  "Submitted": {
+                    "summary": "Submitted",
                     "value": {
                       "registration_id": "sr_7c2d9e146a584b039e271d4f8a0b5c33",
                       "country": "BR",
-                      "status": "in_review",
+                      "status": "submitted",
                       "networks": [
                         {
                           "name": "Mobile network A",
-                          "status": "approved",
-                          "decided_at": "2026-11-20T15:02:00Z",
+                          "status": "submitted",
+                          "decided_at": null,
                           "reason": null
                         },
                         {
                           "name": "Mobile network B",
-                          "status": "in_review",
+                          "status": "submitted",
                           "decided_at": null,
                           "reason": null
                         }
@@ -22676,10 +22676,10 @@
             }
           },
           "400": {
-            "description": "`invalid_country` - Not a country with silent verification (see `GET /v3/phone/silent/coverage/`). A missing or invalid field answers a field error that names the field."
+            "description": "`invalid_country` - Not a country listed for silent verification (see `GET /v3/phone/silent/coverage/`). A missing or invalid field answers a field error that names the field."
           },
           "409": {
-            "description": "`registration_exists` - A registration for this country is already open.",
+            "description": "`registration_exists` - A silent verification registration for this country is already open, for this or another use case, created here or with `POST /v3/phone/network/registrations/`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22711,8 +22711,8 @@
     },
     "/v3/phone/silent/registrations/{registration_id}/": {
       "get": {
-        "summary": "Track a carrier approval, network by network",
-        "description": "Track a carrier approval, network by network: the registration's `status`, each mobile network's decision (`status`, `decided_at` and, when it rejected the request, `reason`), and `live_at` once silent verification is live for you in the country.\n\nA registration that is `partly_approved` runs silent verification on the networks that approved it.\n\n**Authentication.** Send your application's API key in `x-api-key`.\n\n**Rate limit.** Requests count against the key's budget; over it the answer is `429` with `Retry-After`.",
+        "summary": "Track a silent verification registration (not available yet)",
+        "description": "**Not available yet.** No country or mobile network runs silent verification for live traffic, and phone verifications use a one-time code. A registration does not turn it on.\n\nTrack a carrier approval, network by network: the registration's `status`, each mobile network's decision (`status`, `decided_at` and, when it rejected the request, `reason`), and `live_at`, when the first approval was recorded.\n\nThese are recorded decisions. `approved`, `partly_approved` or a `live_at` date does not mean silent verification is active, on any network.\n\n**Authentication.** Send your application's API key in `x-api-key`.\n\n**Rate limit.** Requests count against the key's budget; over it the answer is `429` with `Retry-After`.",
         "operationId": "get_phone_silent_registration",
         "x-didit-sdk": {
           "resource": "phone.silent.registrations",
@@ -22768,7 +22768,7 @@
                           "reason": "Use case not covered by the approval"
                         }
                       ],
-                      "live_at": "2026-11-21T08:00:00Z"
+                      "live_at": "2026-11-20T15:02:00Z"
                     }
                   }
                 }
@@ -22804,7 +22804,7 @@
     "/v3/phone/network/registrations/": {
       "post": {
         "summary": "Ask the networks to approve a network feature",
-        "description": "Ask the mobile networks to approve a network feature for one country, so your application can use it for production traffic there: `feature` (`silent_verification`, `sim_swap` or `number_verification`), `country`, `use_case`, `company_name` and the `website` where the flow runs, plus optionally the `networks` to ask, a `purpose` shown to them and your expected `monthly_volume`.\n\nThe answer is the registration with each network's decision (`networks[].status`) and the overall `status`: `submitted`, `in_review`, `approved`, `partly_approved` or `rejected`.\n\n**Test access.** While the networks review, `test_access` is `on`: the feature answers for the registration's verified test numbers and marks those answers `test: true`. Add up to 5 with `POST /v3/phone/network/registrations/{registration_id}/test-numbers/`. It turns `off` once the registration is approved or rejected.\n\n**One per feature, use case and country.** The same three again while one is open answers `409 registration_exists`.\n\n**Authentication.** Send your application's API key in `x-api-key`.\n\n**Rate limit.** Requests count against the key's budget; over it the answer is `429` with `Retry-After`.",
+        "description": "Submit a request for the mobile networks to approve a network feature in one country: `feature` (`silent_verification`, which is not available yet, `sim_swap` or `number_verification`), `country`, `use_case`, `company_name` and the `website` where the flow runs, plus optionally the `networks` to ask, a `purpose` shown to them and your expected `monthly_volume`.\n\nThe answer is the registration with the decision recorded for each network (`networks[].status`) and the overall `status`: `submitted`, `in_review`, `approved`, `partly_approved` or `rejected`. An approval does not mean the feature is active.\n\n**Test access.** While a network has still to decide, `test_access` is `on` and you can add up to 5 test numbers with `POST /v3/phone/network/registrations/{registration_id}/test-numbers/`. It turns `off` once every network has approved or rejected the request. Test access does not run silent checks: `silent_verification` answers for no number yet, verified test numbers included.\n\n**One open registration.** For `sim_swap` and `number_verification`, one per feature, use case and country. For `silent_verification`, one per country whatever the use case, and one created with `POST /v3/phone/silent/registrations/` counts too. Another one while it is open answers `409 registration_exists`. A registration is open while its `status` is `submitted`, `in_review` or `partly_approved`; once it is `approved` or `rejected`, you can register again.\n\n**Authentication.** Send your application's API key in `x-api-key`.\n\n**Rate limit.** Requests count against the key's budget; over it the answer is `429` with `Retry-After`.",
         "operationId": "create_phone_network_registration",
         "x-didit-sdk": {
           "resource": "phone.network.registrations",
@@ -22850,43 +22850,38 @@
         },
         "responses": {
           "201": {
-            "description": "The registration, submitted to the networks.",
+            "description": "The registration, recorded for review.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PhoneNetworkRegistration"
                 },
                 "examples": {
-                  "Partly approved": {
-                    "summary": "Partly approved",
+                  "Submitted": {
+                    "summary": "Submitted",
                     "value": {
                       "registration_id": "nr_5b1e7a902c434d688f150a9c3e6d7b22",
                       "feature": "sim_swap",
                       "country": "BR",
                       "use_case": "account_recovery",
-                      "status": "partly_approved",
+                      "status": "submitted",
                       "networks": [
                         {
                           "name": "Mobile network A",
-                          "status": "approved",
-                          "decided_at": "2026-11-20T15:02:00Z",
+                          "status": "submitted",
+                          "decided_at": null,
                           "reason": null
                         },
                         {
                           "name": "Mobile network B",
-                          "status": "in_review",
+                          "status": "submitted",
                           "decided_at": null,
                           "reason": null
                         }
                       ],
                       "live_at": null,
                       "test_access": "on",
-                      "test_numbers": [
-                        {
-                          "phone_number": "+34600000012",
-                          "status": "verified"
-                        }
-                      ]
+                      "test_numbers": []
                     }
                   }
                 }
@@ -22897,7 +22892,7 @@
             "description": "`invalid_feature` - Not a network feature, or not offered in the country (see `GET /v3/phone/silent/coverage/`). A missing or invalid field answers a field error that names the field."
           },
           "409": {
-            "description": "`registration_exists` - A registration for this feature, use case and country is already open.",
+            "description": "`registration_exists` - For `sim_swap` and `number_verification`: a registration for this feature, use case and country is already open. For `silent_verification`: one for this country is already open, for this or another use case, whichever endpoint created it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23091,7 +23086,7 @@
     "/v3/phone/network/registrations/{registration_id}/": {
       "get": {
         "summary": "Track a feature approval, network by network",
-        "description": "Track one feature approval, network by network: the feature, country and use case you submitted, the overall `status`, each mobile network's decision (`status`, `decided_at` and, when it rejected the request, `reason`), `live_at` once the feature is live for you in the country, and the `test_numbers` that answer it while `test_access` is `on`.\n\n**Authentication.** Send your application's API key in `x-api-key`.\n\n**Rate limit.** Requests count against the key's budget; over it the answer is `429` with `Retry-After`.",
+        "description": "Track one feature approval, network by network: the feature, country and use case you submitted, the overall `status`, each mobile network's decision (`status`, `decided_at` and, when it rejected the request, `reason`), `live_at` (when the first approval was recorded), `test_access` and the registration's `test_numbers`.\n\nThese are recorded decisions: neither an approval nor `live_at` means the feature is active. Silent verification is not available yet, and a verified test number cannot run a silent check.\n\n**Authentication.** Send your application's API key in `x-api-key`.\n\n**Rate limit.** Requests count against the key's budget; over it the answer is `429` with `Retry-After`.",
         "operationId": "get_phone_network_registration",
         "x-didit-sdk": {
           "resource": "phone.network.registrations",
@@ -23127,8 +23122,8 @@
                   "$ref": "#/components/schemas/PhoneNetworkRegistration"
                 },
                 "examples": {
-                  "Under review, with a test number": {
-                    "summary": "Under review, with a test number",
+                  "Partly approved, with a test number": {
+                    "summary": "Partly approved, with a test number",
                     "value": {
                       "registration_id": "nr_5b1e7a902c434d688f150a9c3e6d7b22",
                       "feature": "sim_swap",
@@ -23149,7 +23144,7 @@
                           "reason": null
                         }
                       ],
-                      "live_at": null,
+                      "live_at": "2026-11-20T15:02:00Z",
                       "test_access": "on",
                       "test_numbers": [
                         {
@@ -23192,7 +23187,7 @@
     "/v3/phone/network/registrations/{registration_id}/test-numbers/": {
       "post": {
         "summary": "Add a test number while the networks review",
-        "description": "Add a number you hold as a test number while the networks review a registration, so you can try the feature before it is approved: send it in E.164 (`phone_number`).\n\nDidit sends it a code and answers with `verification_id` and `status: code_sent`; check the code with `POST /v3/phone/check/` and the `verification_id`. Once the code is checked the number is `verified`, and the feature answers for it under test access, marked `test: true`.\n\n**Limits.** A registration takes up to 5 test numbers (`409 too_many_test_numbers`), and test access ends when the networks decide (`409 review_finished`).\n\n**Authentication.** Send your application's API key in `x-api-key`.\n\n**Rate limit.** Requests count against the key's budget; over it the answer is `429` with `Retry-After`.",
+        "description": "Add a number you hold as a test number while the networks review a registration: send it in E.164 (`phone_number`).\n\nDidit sends it a code and answers with `verification_id` and `status: code_sent`; check the code with `POST /v3/phone/check/` and the `verification_id`. The number becomes `verified` when that check answers `Approved`. A correct code can still be declined, for example for a blocklisted number, and the number then stays `code_sent`. Rely on an approved live check to confirm that you hold the number: a sandbox application texts no phone, so its `verified` is simulated. Silent verification is not available yet, so a verified test number cannot run a silent check.\n\n**Limits.** A registration takes up to 5 test numbers (`409 too_many_test_numbers`), and test access ends when the networks decide (`409 review_finished`).\n\n**Authentication.** Send your application's API key in `x-api-key`.\n\n**Rate limit.** Requests count against the key's budget; over it the answer is `429` with `Retry-After`.",
         "operationId": "create_phone_network_registration_test_number",
         "x-didit-sdk": {
           "resource": "phone.network.registrations.test_numbers",
@@ -23242,7 +23237,7 @@
         },
         "responses": {
           "201": {
-            "description": "The test number, with the verification that confirms it.",
+            "description": "The test number, with the verification of the code sent to it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23290,7 +23285,7 @@
     "/v3/phone/network/registrations/{registration_id}/test-numbers/{phone_number}/": {
       "delete": {
         "summary": "Remove a test number",
-        "description": "Remove a test number from a registration: it is deleted at once, the feature stops answering for it, and the number can be added again while test access is on.\n\nThe number is in the path in E.164, URL-encoded: `+34600000012` becomes `%2B34600000012`.\n\n**Authentication.** Send your application's API key in `x-api-key`.\n\n**Rate limit.** Requests count against the key's budget; over it the answer is `429` with `Retry-After`.",
+        "description": "Remove a test number from a registration: it is deleted at once, and the number can be added again while test access is on.\n\nThe number is in the path in E.164, URL-encoded: `+34600000012` becomes `%2B34600000012`.\n\n**Authentication.** Send your application's API key in `x-api-key`.\n\n**Rate limit.** Requests count against the key's budget; over it the answer is `429` with `Retry-After`.",
         "operationId": "delete_phone_network_registration_test_number",
         "x-didit-sdk": {
           "resource": "phone.network.registrations.test_numbers",
@@ -97585,7 +97580,7 @@
     "/v3/session/imports/{importId}/start/": {
       "post": {
         "summary": "Start a dry run",
-        "description": "Start an import whose dry run finished (`READY`): the same job imports for real, with the status mapping and face templates choice as sent now. A file or API job runs the checks again over the whole file first.",
+        "description": "Start an import whose dry run finished (`READY`): the same job imports for real. For a migration read with a provider's key, Start reads the provider again. With `api_list`, new records can be imported. Changed records, even ones skipped in the dry run, can be imported with the choices in effect at Start. If only the rows you reviewed may be imported, do not start the provider job: Start ignores an uploaded file. Create a new dry run with `POST /v3/session/imports/`, `source=file` and a fixed record file, with the intended User's reference as `vendor_data` on each row: a file does not match people by document. Choose again how to handle selfies, then review and start only the new file job. Send no body to keep all the saved choices. A `status_mapping` you send replaces the saved one, so send all your changes; an empty object goes back to the provider's defaults. `skip_selfies=true` clears the saved confirmation and turns face templates off, even with `lawful_basis_confirmed=true`. Without it, `lawful_basis_confirmed=true` records a new confirmation and lifts a saved `skip_selfies`. `face_templates=true` needs `lawful_basis_confirmed=true` in the same request. The checks and counts of the dry run are normally reused; a Sumsub dry run that was retried after a failure can be checked and counted again before anything is written. An API key with custom access cannot call this endpoint.",
         "operationId": "post_v3_session_imports_start",
         "x-didit-sdk": {
           "resource": "sessions.imports",
@@ -97635,15 +97630,15 @@
                   "face_templates": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Build face templates from the imported selfies and search them against the application's faces and blocklist. Matches are flagged for review only. Requires `lawful_basis_confirmed`."
+                    "description": "Build face templates from the imported selfies and search them against the application's faces and blocklist. Matches are flagged for review only. `true` requires `lawful_basis_confirmed=true` in the same request, even if it was confirmed before, and cannot be combined with `skip_selfies=true`. `false` alone turns face templates off and keeps the confirmation; `skip_selfies=true` or `lawful_basis_confirmed=false` sent with it still clears it."
                   },
                   "lawful_basis_confirmed": {
                     "type": "boolean",
-                    "description": "Sent on its own, it replaces the attestation saved on the job: `true` records a new attestation, `false` withdraws it (and turns `face_templates` off). Left out, the saved attestation is kept, so a request that only changes `face_templates` never wipes it."
+                    "description": "Replaces the attestation saved on the job. `true` records a new attestation and lifts a saved `skip_selfies`, unless `skip_selfies=true` is sent with it: then no attestation is recorded and the saved one is cleared. `false` withdraws it, turns `face_templates` off and keeps a saved `skip_selfies` unless you also send `skip_selfies=false`. Left out, the saved attestation is kept, unless you send `skip_selfies=true`."
                   },
                   "skip_selfies": {
                     "type": "boolean",
-                    "description": "Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`. Sending `false` lifts a skip chosen on the dry run. Sending `true` clears the attestation and `face_templates`."
+                    "description": "Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Only `skip_selfies=true` together with `face_templates=true` is rejected as a conflicting pair. `skip_selfies=false` alone lifts a saved skip without adding an attestation. Sending `true` clears the attestation and `face_templates`, even with `lawful_basis_confirmed=true`."
                   },
                   "biometric_attestation_version": {
                     "type": "string",
@@ -98046,7 +98041,7 @@
     "/v3/session/imports/{importId}/retry/": {
       "post": {
         "summary": "Retry a migration",
-        "description": "Supply read-only provider credentials again when retrying an API migration. Didit erases credentials when a job ends. Retrying a failed Sumsub migration with the original app token keeps the same job ID and continues its preview or import from the saved position (a legacy Sumsub dry run that hit Didit's legacy importer pagination limit resets and restarts in windowed mode on the same job ID). A mismatched or missing token identity returns HTTP 400 (`source_identity`), and a legacy Sumsub write that hit Didit's legacy importer pagination limit returns HTTP 400 (`status`) requiring a fresh import (records already in Didit are skipped). Other eligible retries create a new job with the original migration settings and skip previously imported records.",
+        "description": "Retry a provider migration. Only a migration read with a provider's key uses `credentials`: send the read-only credentials again, because Didit erases them when a job ends. For an export file, upload the export again without credentials. Retrying a failed Sumsub migration with the original app token keeps the same job ID and continues its preview or import from the saved position (a legacy Sumsub dry run that hit Didit's legacy importer pagination limit resets and restarts in windowed mode on the same job ID). A mismatched or missing token identity returns HTTP 400 (`source_identity`), and a legacy Sumsub write that hit Didit's legacy importer pagination limit returns HTTP 400 (`status`) requiring a fresh import (records already in Didit are skipped). If the original token no longer works, create a new dry run with a valid token. Every other retry creates a new job with the original provider, workflow, options and status mapping, and **imports for real without another preview**, also for a cancelled dry run and even if you send `dry_run=true`. It normally skips records already in Didit. For another preview, create a new dry run. Only a provider migration that is `COMPLETED`, `FAILED` or `CANCELLED` can be retried. Send the record IDs or the export file again in `file` if the original used one, also when it used a URL. No retry keeps the original `lawful_basis_confirmed` or `skip_selfies`: send your choice again. An API key with custom access cannot call this endpoint.",
         "operationId": "post_v3_session_imports_retry",
         "x-didit-sdk": {
           "resource": "sessions.imports",
@@ -98092,12 +98087,12 @@
                   },
                   "lawful_basis_confirmed": {
                     "type": "boolean",
-                    "description": "Attest lawful basis for ingesting selfies and liveness videos on the retry. File and API retries create a new job and require re-attesting; in-place Sumsub provider resumes preserve the original job's recorded attestation unless you override it."
+                    "description": "Attest lawful basis for ingesting selfies and liveness videos on the retry. Send it on every retry, only if your lawful basis covers everyone in the import: the attestation of the original job is never kept, not even when a failed Sumsub migration continues under the same job ID. Without it, face templates are turned off and records read with a provider's key are imported without selfies, but rows of an export file that carry their own valid `biometric_consent_at` can still save them: send `skip_selfies=true` to save none."
                   },
                   "skip_selfies": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`."
+                    "description": "Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Send it again on every retry: a skip chosen on the original job is never kept. It wins over `lawful_basis_confirmed`."
                   },
                   "biometric_attestation_version": {
                     "type": "string",
@@ -106972,7 +106967,7 @@
     "/v3/session/imports/{importId}/request-limit/": {
       "post": {
         "summary": "Request a higher import limit",
-        "description": "Ask Didit to let one import go past the monthly limit. Allowed on a job that is `READY`, `PENDING`, `PROCESSING` or `WAITING` and whose lane has a limit; one request can be pending per job. `requested_records` is not sent: it is computed from the job's dry run or check pass as what the import still has to write beyond what it may write now (one month of the lane when no pass counted the file). An approval lets that job finish and does not change the organization's monthly limit. A declined request leaves the job waiting for the next month or a top-up, and the answer is in `limit_request.staff_note`. The job continues by itself when the limit goes up. A turned-off organization or a sandbox application is refused.",
+        "description": "Ask Didit to let one import go past the monthly limit. Allowed on a job that is `READY`, `PENDING`, `PROCESSING` or `WAITING` and whose lane has a limit; one request can be pending per job. `requested_records` is not sent: it is computed from the job's dry run or check pass as what the import still has to write beyond what it may write now (one month of the lane when no pass counted the file). An approval adds an estimated number of records to that job only and does not change the organization's monthly limit: the job can wait again if that does not cover everything. A declined request adds nothing and leaves the job's state unchanged, and the answer is in `limit_request.staff_note`. A waiting job can continue by itself when capacity returns and its source still works; a `READY` job still has to be started. A turned-off organization or a sandbox application is refused.",
         "operationId": "post_v3_session_imports_request_limit",
         "x-didit-sdk": {
           "resource": "sessions.imports",
@@ -107160,7 +107155,7 @@
     "/v3/session/imports/{importId}/undo/": {
       "post": {
         "summary": "Undo an import",
-        "description": "Delete what an import created. Every verification (User Verification, Business Verification) and transaction the job created is deleted with its images and videos, its face templates, and the blocklist entries the job added, exactly as `DELETE /v3/session/{sessionId}/delete/` deletes a session. Records that were already in Didit, and the workflow status rules an import changed, are not affected. The records you undo are given back to the month's import limit. Deletion cannot be reversed.\n\nAllowed when `can_undo` is `true` and the job is `COMPLETED`, `FAILED`, `CANCELLED` or `WAITING` (a waiting job is cancelled first). Imports made before Undo import existed did not record what they created and cannot be undone. The job moves to `UNDOING` and ends `UNDONE` with `undone_count`; poll `GET /v3/session/imports/{importId}/`. Undo is available for User Verification, Business Verification and transaction imports; status rules are not undone. Needs the sessions write and delete privileges (`write:sessions` and `delete:sessions` for a console user; an API key needs sessions write access and `delete:sessions`). Undoing a Business Verification import also needs `delete:businesses`, and a transactions import needs `write:transactions` (an API key needs write access to that resource).",
+        "description": "Delete the eligible records an import created. [Read what undo can delete or change](/sessions-api/import-verifications#undo-an-import) first. Deletion cannot be reversed, and importing again does not bring back work added since the import, such as review decisions, comments, case links and list entries.\n\nDeleted: the verifications (User Verification, Business Verification) the job created, with their images and videos, their face templates and the blocklisting the import added; the transactions it created; and the Users and Businesses it created, unless a corresponding verification or a transaction party still refers to them. Deleting a User or Business also deletes its cases, notes, files and the list entries about it, including blocklist entries your team added later. Unlike `DELETE /v3/session/{sessionId}/delete/`, undo does not check whether a verification belongs to a case with a finalized regulatory report: it can delete that verification, so check your cases first. Check all `DRAFT` and `VALIDATED` reports in this application first. Deleting a User or Business can replace the entire narrative and reason, even in unrelated reports. Deleting a transaction can do this to reports that list it or are on cases with its alerts. Manual edits can be lost while the report still says `VALIDATED`. Identifying details can also disappear from surviving reports, cases, notes, alerts and lists. Undo does not target records that were already in Didit and were skipped, but related records can lose links or evidence. Deleting a transaction also removes its documents and can erase customer requests, replies and attachments it shares with other transactions, and return those transactions to review. A list entry can keep matching yet lose its link, face label, image or metadata. Review linked work and lists before undoing. Undo does not change back the workflow status rules an import changed.\n\nA record under a legal hold and a transaction in a finalized regulatory report can stay. The job can still end `UNDONE`. If verifications or transactions the import recorded stayed, `last_error` gives their number, without Users and Businesses; otherwise it can still show an older error of the import. A finalized regulatory report on a case about a User or Business the import created can keep the job `UNDOING`, and so can repeated errors. Verifications and transactions that are gone are given back to the import limit of the month they were charged to.\n\nAllowed when `can_undo` is `true`: the job is `COMPLETED`, `FAILED`, `CANCELLED` or `WAITING` (a waiting job stops first) and recorded at least one verification or transaction it created. Status rules imports and imports made before Undo import existed cannot be undone. The job moves to `UNDOING` and normally ends `UNDONE` with `undone_count`; poll `GET /v3/session/imports/{importId}/`.\n\nA console user needs `write:sessions` and `delete:sessions`; for a Business Verification import also `delete:businesses` and `read:businesses` or `list:businesses`; for a transactions import also `write:transactions` and `read:transactions` or `list:transactions`. An API key with custom access needs sessions write access, and businesses or transactions write access for those imports, without a limit to some workflows or to approved sessions.",
         "operationId": "post_v3_session_imports_undo",
         "x-didit-sdk": {
           "resource": "sessions.imports",
@@ -107212,7 +107207,7 @@
             }
           },
           "403": {
-            "description": "Missing API key, or the caller lacks `delete:sessions` (or the privilege the import's records need). A wrong, revoked or expired key gets `401`.",
+            "description": "Missing API key, a console user without `write:sessions`, `delete:sessions` or the privilege the import's records need, or an API key without the access this import needs. A wrong, revoked or expired key gets `401`.",
             "content": {
               "application/json": {
                 "examples": {
@@ -117347,7 +117342,7 @@
             "ApiKeyAuth": []
           }
         ],
-        "description": "Update channel settings for multiple countries, the SMS route (`Route A` or `Route B`) and the routing objective (`price`, `balanced` or `conversion`). The `sms`, `voice`, `whatsapp` and `silent` switches apply to delivery for the whole country. Didit checks each `closed_channels` entry on the initial send and every fallback hop. The entry blocks its channel when `signals.device_platform` matches a listed platform (`web`, `ios`, or `android`). Both `ipados` and `tvos` match `ios`. Omit `platforms` or pass `[]` to block the channel for every send. Listing all three platforms also blocks the channel for every send, including a send that omits `signals.device_platform`. A list of one or two platforms applies only when the send matches one of them. A restricted API key needs write access to `applications`.",
+        "description": "Update channel settings for multiple countries, the SMS route (`Route A` or `Route B`) and the routing objective (`price`, `balanced` or `conversion`). The `sms`, `voice`, `whatsapp` and `silent` switches apply to delivery for the whole country. Silent verification is not available yet, so the `silent` switch cannot turn on a silent check. Switched off, it still closes the channel: [moving a verification](/standalone-apis/phone-verifications-next) to `silent` answers `400 channel_not_allowed`. Didit checks each `closed_channels` entry on the initial send and every fallback hop. The entry blocks its channel when `signals.device_platform` matches a listed platform (`web`, `ios`, or `android`). Both `ipados` and `tvos` match `ios`. Omit `platforms` or pass `[]` to block the channel for every send. Listing all three platforms also blocks the channel for every send, including a send that omits `signals.device_platform`. A list of one or two platforms applies only when the send matches one of them. A restricted API key needs write access to `applications`.",
         "x-codeSamples": [
           {
             "lang": "curl",
@@ -121555,7 +121550,7 @@
               "UNDOING",
               "UNDONE"
             ],
-            "description": "`WAITING`: the month's limit is used up. The import continues by itself when the limit goes up (a top-up, the next month, or Didit approving a limit request). `HELD`: a check held the file for review by Didit; nothing is written. `DECLINED`: Didit declined the held file (`review_note` says why); nothing was written and the source and credentials are erased. `UNDOING` and `UNDONE`: an Undo import is running or has finished."
+            "description": "`WAITING`: no import capacity is available now: the month's limit is used up or reserved by other jobs, or imports were turned off. The import can continue by itself when capacity returns (a top-up, the next month, or Didit approving a limit request) and its source still works. `HELD`: a check held the file for review by Didit; nothing is written. `DECLINED`: Didit declined the held file (`review_note` says why); nothing was written and the source and credentials are erased. `UNDOING` and `UNDONE`: an Undo import is running or has finished."
           },
           "import_type": {
             "type": "string",
@@ -121647,7 +121642,7 @@
               "undoing",
               "undone"
             ],
-            "description": "The job's state as the console shows it; `errors` is a completed job with rejected rows. `waiting`: the month's import limit is used up. `held`: a check holds the import for review by Didit. `declined`: Didit declined the held import. `undoing` and `undone`: Undo import is running or finished."
+            "description": "The job's state as the console shows it; `errors` is a completed job with rejected rows. `waiting`: no import capacity is available now, for example because the month's import limit is used up. `held`: a check holds the import for review by Didit. `declined`: Didit declined the held import. `undoing` and `undone`: Undo import is running or finished."
           },
           "source": {
             "type": "string",
@@ -121690,7 +121685,7 @@
           },
           "dry_run_summary": {
             "type": "object",
-            "description": "What a dry run found: `total`, `by_status`, `already_in_didit`, `same_person`, `not_finished`, `failed`, `unmapped_statuses` and `checks` (only the checks that fired, the same list as the job's `checks`). A row with an invalid or future `biometric_consent_at` is counted in `dry_run_summary.failed` and in none of the other counts, as the import itself rejects it."
+            "description": "What a dry run found: `total`, `by_status`, `already_in_didit`, `same_person`, `not_finished`, `failed`, `unmapped_statuses` and `checks` (only the checks that fired, the same list as the job's `checks`). `same_person` counts, of the provider migration's records in `by_status`, those whose document matches an existing User. A row that fails on an invalid or future `biometric_consent_at` is counted in `total` and `failed` and in none of the other counts; a row skipped first, because of its status or because it is already in Didit, is counted as skipped. `total` counts the records the dry run tallied, including rows that would fail, records already in Didit and records that are not finished. It is absent when there were none."
           },
           "face_templates_enabled": {
             "type": "boolean",
@@ -121750,7 +121745,7 @@
             "items": {
               "$ref": "#/components/schemas/ImportCheck"
             },
-            "description": "Only the checks that fired over the whole file or account, each saying whether it holds the import. Empty when nothing fired."
+            "description": "Only the checks that fired over the records that were read, each saying whether it holds the import. Empty when nothing fired or no checks ran, as for a provider migration without a dry run."
           },
           "review_note": {
             "type": "string",
@@ -121773,12 +121768,12 @@
           },
           "can_undo": {
             "type": "boolean",
-            "description": "`true` when the job recorded what it created, so `POST /v3/session/imports/{importId}/undo/` can delete it. Imports made before Undo import existed did not record it."
+            "description": "`true` when `POST /v3/session/imports/{importId}/undo/` accepts the job: it is `COMPLETED`, `FAILED`, `CANCELLED` or `WAITING`, and it recorded at least one verification or transaction it created. It describes the job, not the caller's permissions. Always `false` for status rules imports and for imports made before Undo import existed."
           },
           "undone_count": {
             "type": "integer",
             "format": "int64",
-            "description": "Records deleted by Undo import."
+            "description": "Verifications and transactions the import recorded that were gone when Undo import processed them, including any you deleted yourself before it. It does not count Users, Businesses or records deleted along with others."
           },
           "undone_at": {
             "type": "string",
@@ -122246,7 +122241,7 @@
                 "items": {
                   "$ref": "#/components/schemas/PhoneChannel"
                 },
-                "description": "The channels it may use, when challenged.",
+                "description": "The channels it may use, when challenged. `silent` can be listed, but silent verification is not available yet, so `silent` cannot deliver a verification.",
                 "example": [
                   "silent",
                   "whatsapp",
@@ -157281,7 +157276,7 @@
               "undoing",
               "undone"
             ],
-            "description": "The job's state as the console shows it; `errors` is a completed job with rejected rows. `waiting`: the month's import limit is used up. `held`: a check holds the import for review by Didit. `declined`: Didit declined the held import. `undoing` and `undone`: Undo import is running or finished."
+            "description": "The job's state as the console shows it; `errors` is a completed job with rejected rows. `waiting`: no import capacity is available now, for example because the month's import limit is used up. `held`: a check holds the import for review by Didit. `declined`: Didit declined the held import. `undoing` and `undone`: Undo import is running or finished."
           },
           "status": {
             "type": "string",
@@ -157414,7 +157409,7 @@
             "items": {
               "$ref": "#/components/schemas/ImportCheck"
             },
-            "description": "What the checks found in the whole file or account. Empty when nothing was flagged."
+            "description": "What the checks found in the records that were read. Empty when nothing was flagged or no checks ran, as for a provider migration without a dry run."
           },
           "review_note": {
             "type": "string",
@@ -157437,12 +157432,12 @@
           },
           "can_undo": {
             "type": "boolean",
-            "description": "`true` when the job recorded what it created, so `POST /v3/session/imports/{importId}/undo/` can delete it. Imports made before Undo import existed did not record it."
+            "description": "`true` when `POST /v3/session/imports/{importId}/undo/` accepts the job: it is `COMPLETED`, `FAILED`, `CANCELLED` or `WAITING`, and it recorded at least one verification or transaction it created. It describes the job, not the caller's permissions. Always `false` for status rules imports and for imports made before Undo import existed."
           },
           "undone_count": {
             "type": "integer",
             "format": "int64",
-            "description": "Records deleted by Undo import."
+            "description": "Verifications and transactions the import recorded that were gone when Undo import processed them, including any you deleted yourself before it. It does not count Users, Businesses or records deleted along with others."
           },
           "undone_at": {
             "type": "string",
@@ -168560,7 +168555,7 @@
               "live",
               "test"
             ],
-            "description": "`live` - the network answers silent checks for production traffic. `test` - it answers only while it approves production use, for the verified test numbers of a registration.",
+            "description": "Silent verification is not available yet, so neither value means a check runs today. `live` - the network is listed as approved. `test` - it is listed as still under approval. Verified test numbers cannot run a check either.",
             "example": "live"
           }
         },
@@ -168580,7 +168575,7 @@
           },
           "wifi": {
             "type": "boolean",
-            "description": "`true` when the SIM check also runs over Wi-Fi, so a device without mobile data can still complete it.",
+            "description": "`true` when the country is listed for checks over Wi-Fi. No check runs today, over Wi-Fi or mobile data.",
             "example": true
           },
           "networks": {
@@ -168588,7 +168583,7 @@
             "items": {
               "$ref": "#/components/schemas/PhoneSilentCoverageNetwork"
             },
-            "description": "The mobile networks in this country that can run a silent check."
+            "description": "The mobile networks listed for silent verification in this country."
           }
         },
         "required": [
@@ -168599,14 +168594,14 @@
       },
       "PhoneSilentCoverage": {
         "type": "object",
-        "description": "Where silent verification runs: one entry per country, and per country the mobile networks that can run the check.",
+        "description": "Listed coverage of silent verification, which is not available yet: one entry per country with its mobile networks.",
         "properties": {
           "countries": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PhoneSilentCoverageCountry"
             },
-            "description": "One entry per country where silent verification runs."
+            "description": "One entry per country listed for silent verification."
           }
         },
         "required": [
@@ -168624,7 +168619,7 @@
           },
           "ip_address": {
             "type": "string",
-            "description": "The phone's public IP, so the answer also confirms the device is on mobile data.",
+            "description": "The phone's public IP. Didit checks whether it already knows this address as mobile data. It does not confirm the device's connection, and for a listed country, an address Didit has no record of answers `not_mobile_data` even when the phone is on mobile data.",
             "example": "83.44.10.12"
           }
         },
@@ -168637,7 +168632,7 @@
         "properties": {
           "eligible": {
             "type": "boolean",
-            "description": "`true` when a silent check can run for this number now.",
+            "description": "`true` when the number matches the listed coverage. It does not mean a silent check can run: silent verification is not available yet.",
             "example": true
           },
           "reason": {
@@ -168649,7 +168644,7 @@
               null
             ],
             "nullable": true,
-            "description": "When `eligible` is `false`, why: `unsupported_network` - the number's mobile network cannot run the check; `not_mobile_data` - the device is not on mobile data (send `ip_address` to have this checked); `country_not_covered` - silent verification does not run in the number's country."
+            "description": "When `eligible` is `false`, the first of these that applies: `country_not_covered` - the number's country is not listed; `not_mobile_data` - Didit does not know the `ip_address` you sent as mobile data, which does not prove the phone is on another connection; `unsupported_network` - the number's mobile network is unknown or not listed as `live`."
           },
           "network": {
             "type": "string",
@@ -168666,7 +168661,7 @@
           },
           "wifi_possible": {
             "type": "boolean",
-            "description": "`true` when the SIM check can run over Wi-Fi instead, so the device can complete it without mobile data.",
+            "description": "`true` when the number's country is listed for checks over Wi-Fi. No check runs today, over Wi-Fi or mobile data.",
             "example": true
           }
         },
@@ -168991,7 +168986,7 @@
               "approved",
               "rejected"
             ],
-            "description": "Where this network stands: `submitted` - the request reached it; `in_review` - it is reviewing; `approved`; `rejected`.",
+            "description": "The decision recorded for this network: `submitted` - the request is recorded, with no answer yet; `in_review` - under review; `approved`; `rejected`.",
             "example": "approved"
           },
           "decided_at": {
@@ -169004,7 +168999,7 @@
           "reason": {
             "type": "string",
             "nullable": true,
-            "description": "Why a network rejected it, `null` when it approved or has not decided."
+            "description": "The reason recorded with the decision, usually for a rejection; `null` when none was recorded. Read `status` for the decision."
           }
         },
         "required": [
@@ -169037,7 +169032,7 @@
               "partly_approved",
               "rejected"
             ],
-            "description": "`submitted` - sent to the networks; `in_review` - they are reviewing; `approved` - every network approved; `partly_approved` - some approved and some rejected; `rejected` - none approved.",
+            "description": "`submitted` - the request is recorded, with no answer yet; `in_review` - under review, with no approval yet; `approved` - every network approved; `partly_approved` - at least one approved, and the others rejected it or have not decided; `rejected` - every network rejected. An approval is a recorded decision and does not mean the feature is active.",
             "example": "in_review"
           },
           "networks": {
@@ -169051,7 +169046,7 @@
             "type": "string",
             "format": "date-time",
             "nullable": true,
-            "description": "When silent verification went live for you in the country, `null` until it has."
+            "description": "When the first network approval was recorded, `null` until then. It does not mean silent verification is active."
           }
         },
         "required": [
@@ -169204,7 +169199,7 @@
             "enum": [
               "code_sent"
             ],
-            "description": "`code_sent` - Didit sent it a code, which makes it a verified test number once checked; `verified` - it answers the feature under test access.",
+            "description": "`code_sent` - Didit sent it a code; in a sandbox application the send is simulated. Check the code next: the registration lists the number as `verified` once that check answers `Approved`. A verified test number cannot run a silent check.",
             "example": "code_sent"
           },
           "verification_id": {
@@ -169217,7 +169212,7 @@
             "enum": [
               "on"
             ],
-            "description": "`on` - the registration is under review, so the feature answers for its test numbers, with `test: true` in the answer.",
+            "description": "`on` - a network has still to decide, so the registration accepts test numbers. It does not run silent checks.",
             "example": "on"
           }
         },
@@ -169266,7 +169261,7 @@
               "partly_approved",
               "rejected"
             ],
-            "description": "`submitted` - sent to the networks; `in_review` - they are reviewing; `approved` - every network approved; `partly_approved` - some approved and some rejected; `rejected` - none approved.",
+            "description": "`submitted` - the request is recorded, with no answer yet; `in_review` - under review, with no approval yet; `approved` - every network approved; `partly_approved` - at least one approved, and the others rejected it or have not decided; `rejected` - every network rejected. An approval is a recorded decision and does not mean the feature is active.",
             "example": "partly_approved"
           },
           "networks": {
@@ -169280,7 +169275,7 @@
             "type": "string",
             "format": "date-time",
             "nullable": true,
-            "description": "When the feature went live for you in the country, `null` until it has."
+            "description": "When the first network approval was recorded, `null` until then. It does not mean the feature is active."
           },
           "test_access": {
             "type": "string",
@@ -169288,7 +169283,7 @@
               "on",
               "off"
             ],
-            "description": "`on` while the networks review: the feature answers for your verified test numbers, marked `test: true`. `off` once the registration is approved or rejected.",
+            "description": "`on` while a network has still to decide: the registration accepts test numbers. `off` once every network has approved or rejected the request. It does not run silent checks, for verified test numbers either.",
             "example": "on"
           },
           "test_numbers": {
@@ -169581,7 +169576,7 @@
         "properties": {
           "phone_number": {
             "type": "string",
-            "description": "A number you hold, in E.164. Didit sends it a code to confirm it.",
+            "description": "A number you hold, in E.164. Didit sends it a code to check; in a sandbox application the send is simulated and no phone is texted.",
             "example": "+34600000012",
             "maxLength": 20
           }
@@ -169619,7 +169614,7 @@
               "code_sent",
               "verified"
             ],
-            "description": "`code_sent` until the code Didit sent is checked, then `verified`"
+            "description": "`code_sent` until the check of its code answers `Approved`, then `verified`. A correct code that is declined leaves it `code_sent`. In a sandbox application `verified` is simulated and does not show that anyone holds the number"
           }
         },
         "required": [
@@ -171219,7 +171214,7 @@
           },
           "silent": {
             "type": "boolean",
-            "description": "Silent verification on or off."
+            "description": "Opens or closes the `silent` channel for the country. Silent verification is not available yet, so `true` does not turn on a silent check; `false` makes a move to `silent` answer `400 channel_not_allowed`."
           },
           "route": {
             "type": "string",
@@ -171431,7 +171426,7 @@
                     "passkey"
                   ]
                 },
-                "description": "The order a send that names no channel follows, and the order [moving to the next channel](/standalone-apis/phone-verifications-next) walks. Until you save your own, it is `silent`, `whatsapp`, `sms`, except for numbers in Uzbekistan (+998), where Telegram goes before WhatsApp: `silent`, `telegram`, `whatsapp`, `sms`. Uzbekistan keeps `silent`, `whatsapp`, `sms` for a send with your own `code`, which WhatsApp carries whatever it is, while the send's code or your saved `code_length` is longer than 8 digits, which Telegram does not carry, and when your application switched SMS off or closed it there, because a code Telegram cannot deliver moves to SMS. An order you save, an empty one included, applies in every country.",
+                "description": "The order a send that names no channel follows, and the order [moving to the next channel](/standalone-apis/phone-verifications-next) walks. Silent verification is not available yet, so a first send skips `silent`: keep a channel that carries a code, such as `whatsapp` or `sms`, in the order. Moving to the next channel can still select `silent` and answer with `channel: silent`, but no silent check runs: name a code channel in `channel` instead. Until you save your own, it is `silent`, `whatsapp`, `sms`, except for numbers in Uzbekistan (+998), where Telegram goes before WhatsApp: `silent`, `telegram`, `whatsapp`, `sms`. Uzbekistan keeps `silent`, `whatsapp`, `sms` for a send with your own `code`, which WhatsApp carries whatever it is, while the send's code or your saved `code_length` is longer than 8 digits, which Telegram does not carry, and when your application switched SMS off or closed it there, because a code Telegram cannot deliver moves to SMS. An order you save, an empty one included, applies in every country.",
                 "example": [
                   "silent",
                   "whatsapp",
@@ -171556,7 +171551,7 @@
                     "passkey"
                   ]
                 },
-                "description": "The order a send that names no channel follows, and the order [moving to the next channel](/standalone-apis/phone-verifications-next) walks. Until you save your own, it is `silent`, `whatsapp`, `sms`, except for numbers in Uzbekistan (+998), where Telegram goes before WhatsApp: `silent`, `telegram`, `whatsapp`, `sms`. Uzbekistan keeps `silent`, `whatsapp`, `sms` for a send with your own `code`, which WhatsApp carries whatever it is, while the send's code or your saved `code_length` is longer than 8 digits, which Telegram does not carry, and when your application switched SMS off or closed it there, because a code Telegram cannot deliver moves to SMS. An order you save, an empty one included, applies in every country."
+                "description": "The order a send that names no channel follows, and the order [moving to the next channel](/standalone-apis/phone-verifications-next) walks. Silent verification is not available yet, so a first send skips `silent`: keep a channel that carries a code, such as `whatsapp` or `sms`, in the order. Moving to the next channel can still select `silent` and answer with `channel: silent`, but no silent check runs: name a code channel in `channel` instead. Until you save your own, it is `silent`, `whatsapp`, `sms`, except for numbers in Uzbekistan (+998), where Telegram goes before WhatsApp: `silent`, `telegram`, `whatsapp`, `sms`. Uzbekistan keeps `silent`, `whatsapp`, `sms` for a send with your own `code`, which WhatsApp carries whatever it is, while the send's code or your saved `code_length` is longer than 8 digits, which Telegram does not carry, and when your application switched SMS off or closed it there, because a code Telegram cannot deliver moves to SMS. An order you save, an empty one included, applies in every country."
               },
               "routing": {
                 "type": "string",

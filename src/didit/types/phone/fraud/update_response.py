@@ -35,7 +35,7 @@ class PhoneFraudUpdateResponse(BaseModel):
         ]
         | str
     ]
-    """The fraud-resistant channels now used"""
+    """The fraud-resistant channels now used. `silent` can be listed, but silent verification is not available yet, so `silent` cannot deliver a verification"""
 
     sim_swap_within: int
     """The window in hours after a SIM change, now"""

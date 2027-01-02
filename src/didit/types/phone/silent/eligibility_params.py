@@ -11,4 +11,4 @@ class PhoneSilentEligibilityParams(TypedDict, total=False):
     """The number in international format (E.164), for example `+34600000012`."""
 
     ip_address: str
-    """The phone's public IP, so the answer also confirms the device is on mobile data."""
+    """The phone's public IP. Didit checks whether it already knows this address as mobile data. It does not confirm the device's connection, and for a listed country, an address Didit has no record of answers `not_mobile_data` even when the phone is on mobile data."""

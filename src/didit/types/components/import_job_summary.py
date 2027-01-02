@@ -86,7 +86,7 @@ class ImportJobSummary(BaseModel):
         | str
         | None
     ) = None
-    """The job's state as the console shows it; `errors` is a completed job with rejected rows. `waiting`: the month's import limit is used up. `held`: a check holds the import for review by Didit. `declined`: Didit declined the held import. `undoing` and `undone`: Undo import is running or finished."""
+    """The job's state as the console shows it; `errors` is a completed job with rejected rows. `waiting`: no import capacity is available now, for example because the month's import limit is used up. `held`: a check holds the import for review by Didit. `declined`: Didit declined the held import. `undoing` and `undone`: Undo import is running or finished."""
 
     status: str | None = None
     """The job's status; the same values as a verification import job's `status`, including `WAITING`, `HELD`, `DECLINED`, `UNDOING` and `UNDONE`."""
@@ -120,7 +120,7 @@ class ImportJobSummary(BaseModel):
     """Why a `WAITING` job waits. `null` otherwise."""
 
     checks: list[ImportCheck] | None = None
-    """What the checks found in the whole file or account. Empty when nothing was flagged."""
+    """What the checks found in the records that were read. Empty when nothing was flagged or no checks ran, as for a provider migration without a dry run."""
 
     review_note: str | None = None
     """The note from Didit on a `DECLINED` job."""
@@ -132,10 +132,10 @@ class ImportJobSummary(BaseModel):
     """Records Didit approved for this job beyond the monthly limit."""
 
     can_undo: bool | None = None
-    """`true` when the job recorded what it created, so `POST /v3/session/imports/{importId}/undo/` can delete it. Imports made before Undo import existed did not record it."""
+    """`true` when `POST /v3/session/imports/{importId}/undo/` accepts the job: it is `COMPLETED`, `FAILED`, `CANCELLED` or `WAITING`, and it recorded at least one verification or transaction it created. It describes the job, not the caller's permissions. Always `false` for status rules imports and for imports made before Undo import existed."""
 
     undone_count: int | None = None
-    """Records deleted by Undo import."""
+    """Verifications and transactions the import recorded that were gone when Undo import processed them, including any you deleted yourself before it. It does not count Users, Businesses or records deleted along with others."""
 
     undone_at: _dt.datetime | None = None
 

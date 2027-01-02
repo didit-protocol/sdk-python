@@ -57,9 +57,9 @@ class PhoneNetworkRegistrationsTestNumbers(SyncAPIResource):
     ) -> _types.PhoneNetworkRegistrationTestNumber:
         """Add a test number while the networks review.
 
-        Add a number you hold as a test number while the networks review a registration, so you can try the feature before it is approved: send it in E.164 (`phone_number`).
+        Add a number you hold as a test number while the networks review a registration: send it in E.164 (`phone_number`).
 
-        Didit sends it a code and answers with `verification_id` and `status: code_sent`; check the code with `POST /v3/phone/check/` and the `verification_id`. Once the code is checked the number is `verified`, and the feature answers for it under test access, marked `test: true`.
+        Didit sends it a code and answers with `verification_id` and `status: code_sent`; check the code with `POST /v3/phone/check/` and the `verification_id`. The number becomes `verified` when that check answers `Approved`. A correct code can still be declined, for example for a blocklisted number, and the number then stays `code_sent`. Rely on an approved live check to confirm that you hold the number: a sandbox application texts no phone, so its `verified` is simulated. Silent verification is not available yet, so a verified test number cannot run a silent check.
 
         **Limits.** A registration takes up to 5 test numbers (`409 too_many_test_numbers`), and test access ends when the networks decide (`409 review_finished`).
 
@@ -71,7 +71,7 @@ class PhoneNetworkRegistrationsTestNumbers(SyncAPIResource):
 
         Args:
           registration_id: The registration id, `nr_` followed by 32 hexadecimal characters, as it was created.
-          phone_number: A number you hold, in E.164. Didit sends it a code to confirm it.
+          phone_number: A number you hold, in E.164. Didit sends it a code to check; in a sandbox application the send is simulated and no phone is texted.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
@@ -112,7 +112,7 @@ class PhoneNetworkRegistrationsTestNumbers(SyncAPIResource):
     ) -> None:
         """Remove a test number.
 
-        Remove a test number from a registration: it is deleted at once, the feature stops answering for it, and the number can be added again while test access is on.
+        Remove a test number from a registration: it is deleted at once, and the number can be added again while test access is on.
 
         The number is in the path in E.164, URL-encoded: `+34600000012` becomes `%2B34600000012`.
 
@@ -179,9 +179,9 @@ class AsyncPhoneNetworkRegistrationsTestNumbers(AsyncAPIResource):
     ) -> _types.PhoneNetworkRegistrationTestNumber:
         """Add a test number while the networks review.
 
-        Add a number you hold as a test number while the networks review a registration, so you can try the feature before it is approved: send it in E.164 (`phone_number`).
+        Add a number you hold as a test number while the networks review a registration: send it in E.164 (`phone_number`).
 
-        Didit sends it a code and answers with `verification_id` and `status: code_sent`; check the code with `POST /v3/phone/check/` and the `verification_id`. Once the code is checked the number is `verified`, and the feature answers for it under test access, marked `test: true`.
+        Didit sends it a code and answers with `verification_id` and `status: code_sent`; check the code with `POST /v3/phone/check/` and the `verification_id`. The number becomes `verified` when that check answers `Approved`. A correct code can still be declined, for example for a blocklisted number, and the number then stays `code_sent`. Rely on an approved live check to confirm that you hold the number: a sandbox application texts no phone, so its `verified` is simulated. Silent verification is not available yet, so a verified test number cannot run a silent check.
 
         **Limits.** A registration takes up to 5 test numbers (`409 too_many_test_numbers`), and test access ends when the networks decide (`409 review_finished`).
 
@@ -193,7 +193,7 @@ class AsyncPhoneNetworkRegistrationsTestNumbers(AsyncAPIResource):
 
         Args:
           registration_id: The registration id, `nr_` followed by 32 hexadecimal characters, as it was created.
-          phone_number: A number you hold, in E.164. Didit sends it a code to confirm it.
+          phone_number: A number you hold, in E.164. Didit sends it a code to check; in a sandbox application the send is simulated and no phone is texted.
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
           extra_query: Query parameters to add to this request.
@@ -234,7 +234,7 @@ class AsyncPhoneNetworkRegistrationsTestNumbers(AsyncAPIResource):
     ) -> None:
         """Remove a test number.
 
-        Remove a test number from a registration: it is deleted at once, the feature stops answering for it, and the number can be added again while test access is on.
+        Remove a test number from a registration: it is deleted at once, and the number can be added again while test access is on.
 
         The number is in the path in E.164, URL-encoded: `+34600000012` becomes `%2B34600000012`.
 

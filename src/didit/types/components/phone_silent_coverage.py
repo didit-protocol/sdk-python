@@ -8,7 +8,7 @@ __all__ = ["PhoneSilentCoverage"]
 
 
 class PhoneSilentCoverage(BaseModel):
-    """Where silent verification runs: one entry per country, and per country the mobile networks that can run the check."""
+    """Listed coverage of silent verification, which is not available yet: one entry per country with its mobile networks."""
 
     countries: list[PhoneSilentCoverageCountry]
-    """One entry per country where silent verification runs."""
+    """One entry per country listed for silent verification."""
