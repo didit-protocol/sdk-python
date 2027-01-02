@@ -48,7 +48,7 @@ class SessionsUpdateDataResponse(BaseModel):
     """Document number as printed on the ID."""
 
     personal_number: str | None = None
-    """Personal / national identification number where the document carries one (e.g. Spanish DNI on a passport)."""
+    """Personal / national identification number where the document carries one (e.g. Spanish DNI on a passport). For Dutch driving licences, the current validated nine-digit BSN with leading zeros preserved, or `null`. A correction leaves the original `extracted_data.personal_number` in the session decision unchanged."""
 
     date_of_birth: _dt.date | None = None
     """Date of birth in `YYYY-MM-DD`. Any other format returns `400`."""

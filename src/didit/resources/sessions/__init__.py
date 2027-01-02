@@ -1085,7 +1085,7 @@ class Sessions(SyncAPIResource):
           document_type: Document type code. Accepts the short codes listed in the enum, plus six long-form aliases normalized server-side before validation: `Passport` → `P`, `Identity Card` → `ID`, `Driver's License` → `DL`, `Residence Permit` → `RP`, `Health Insurance Card` → `HIC`, `Tax Card` → `TC`. Any other value (including `PASSPORT` in caps) returns `400`.
           document_subtype: Document subtype from the document registry, including the region prefix when the registry distinguishes regional variants.
           document_number: Document number as printed on the ID.
-          personal_number: Personal / national identification number where the document carries one (e.g. Spanish DNI on a passport).
+          personal_number: Personal / national identification number where the document carries one (e.g. Spanish DNI on a passport). For Dutch driving licences, a nonempty correction must be a BSN with nine ASCII digits that pass the 11-proef checksum. All zeros are invalid. Captured licences also require a registered front/back pair with matching licence numbers.
           date_of_birth: Date of birth in `YYYY-MM-DD`. Any other format returns `400`.
           date_of_issue: Issue date of the document in `YYYY-MM-DD`.
           expiration_date: Expiration date of the document in `YYYY-MM-DD`.
@@ -3955,7 +3955,7 @@ class AsyncSessions(AsyncAPIResource):
           document_type: Document type code. Accepts the short codes listed in the enum, plus six long-form aliases normalized server-side before validation: `Passport` → `P`, `Identity Card` → `ID`, `Driver's License` → `DL`, `Residence Permit` → `RP`, `Health Insurance Card` → `HIC`, `Tax Card` → `TC`. Any other value (including `PASSPORT` in caps) returns `400`.
           document_subtype: Document subtype from the document registry, including the region prefix when the registry distinguishes regional variants.
           document_number: Document number as printed on the ID.
-          personal_number: Personal / national identification number where the document carries one (e.g. Spanish DNI on a passport).
+          personal_number: Personal / national identification number where the document carries one (e.g. Spanish DNI on a passport). For Dutch driving licences, a nonempty correction must be a BSN with nine ASCII digits that pass the 11-proef checksum. All zeros are invalid. Captured licences also require a registered front/back pair with matching licence numbers.
           date_of_birth: Date of birth in `YYYY-MM-DD`. Any other format returns `400`.
           date_of_issue: Issue date of the document in `YYYY-MM-DD`.
           expiration_date: Expiration date of the document in `YYYY-MM-DD`.

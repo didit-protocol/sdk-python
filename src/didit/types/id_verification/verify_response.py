@@ -120,6 +120,7 @@ class IdVerificationVerifyResponseIdVerificationMrz(BaseModel):
     """Composite MRZ check digit."""
 
     personal_number: str | None = None
+    """Personal number from the machine-readable zone. For Dutch driving licences this is an empty string (`""`). The machine-readable line contains a card key and supplies no personal number."""
 
     warnings: list[str] | None = None
     """Non-fatal MRZ parsing warnings."""
@@ -218,7 +219,7 @@ class IdVerificationVerifyResponseIdVerification(BaseModel):
     """Document number. A Vietnamese identity card (2021 and 2024 designs) prints one twelve-digit number. This endpoint returns those twelve digits when they are read from the card's front print, their last nine digits equal the MRZ's document-number field and, when the MRZ's verified optional data holds a whole number, they equal it. Otherwise, when the MRZ document number was extracted, it returns the MRZ's nine digits."""
 
     personal_number: str | None = None
-    """Secondary personal/national number printed on some documents."""
+    """Secondary personal/national number printed on some documents. For Dutch driving licences, this is the BSN printed on the back before the slash. Didit removes spaces and dots, preserves leading zeros and requires nine ASCII digits that pass the 11-proef checksum. All zeros are invalid. Returns `null` if the BSN is missing or invalid, or if the front and back do not form a registered pair with matching licence numbers. Older standalone reads without the original side classifications also return `null`. Neither the MRZ card key nor the document number is a fallback."""
 
     portrait_image: str | None = None
     """Cropped portrait photo from the document. A short-lived media URL (`https://<media-host>/ocr/...`) when `save_api_request=true` (default); an inline base64-encoded JPEG string when `save_api_request=false`. `null` when no portrait was detected."""

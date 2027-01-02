@@ -7160,7 +7160,7 @@
                         "personal_number": {
                           "type": "string",
                           "nullable": true,
-                          "description": "Secondary personal/national number printed on some documents.",
+                          "description": "Secondary personal/national number printed on some documents. For Dutch driving licences, this is the BSN printed on the back before the slash. Didit removes spaces and dots, preserves leading zeros and requires nine ASCII digits that pass the 11-proef checksum. All zeros are invalid. Returns `null` if the BSN is missing or invalid, or if the front and back do not form a registered pair with matching licence numbers. Older standalone reads without the original side classifications also return `null`. Neither the MRZ card key nor the document number is a fallback.",
                           "example": "20446581H"
                         },
                         "portrait_image": {
@@ -7439,6 +7439,7 @@
                             "personal_number": {
                               "type": "string",
                               "nullable": true,
+                              "description": "Personal number from the machine-readable zone. For Dutch driving licences this is an empty string (`\"\"`). The machine-readable line contains a card key and supplies no personal number.",
                               "example": "20446581H"
                             },
                             "warnings": {
@@ -40388,7 +40389,7 @@
                     "type": "string",
                     "maxLength": 255,
                     "nullable": true,
-                    "description": "Personal / national identification number where the document carries one (e.g. Spanish DNI on a passport).",
+                    "description": "Personal / national identification number where the document carries one (e.g. Spanish DNI on a passport). For Dutch driving licences, a nonempty correction must be a BSN with nine ASCII digits that pass the 11-proef checksum. All zeros are invalid. Captured licences also require a registered front/back pair with matching licence numbers.",
                     "example": "99999999R"
                   },
                   "date_of_birth": {
@@ -40602,7 +40603,7 @@
                       "type": "string",
                       "maxLength": 255,
                       "nullable": true,
-                      "description": "Personal / national identification number where the document carries one (e.g. Spanish DNI on a passport).",
+                      "description": "Personal / national identification number where the document carries one (e.g. Spanish DNI on a passport). For Dutch driving licences, the current validated nine-digit BSN with leading zeros preserved, or `null`. A correction leaves the original `extracted_data.personal_number` in the session decision unchanged.",
                       "example": "99999999R"
                     },
                     "date_of_birth": {
@@ -40776,7 +40777,7 @@
             }
           },
           "400": {
-            "description": "Validation error. Field errors arrive as `{\"<field>\": [\"<message>\"]}`; errors on nested `parsed_address` / `extra_fields` keys use an object value: `{\"parsed_address\": {\"<key>\": \"<message>\"}}`. A session whose status does not allow the correction returns `{\"detail\": \"<message>\"}` naming the allowed statuses and the current one.",
+            "description": "Validation error. Field errors arrive as `{\"<field>\": [\"<message>\"]}`; errors on nested `parsed_address` / `extra_fields` keys use an object value: `{\"parsed_address\": {\"<key>\": \"<message>\"}}`. A session whose status does not allow the correction returns `{\"detail\": \"<message>\"}` naming the allowed statuses and the current one. For Dutch driving licences, a nonempty `personal_number` correction that fails BSN validation or cannot be verified against matching licence sides returns a `personal_number` error before any changes are saved.",
             "content": {
               "application/json": {
                 "examples": {
@@ -140111,7 +140112,8 @@
                 },
                 "personal_number": {
                   "type": "string",
-                  "description": "Personal identification number. On a Vietnamese identity card (2021 and 2024 designs) after an NFC chip read, the twelve-digit number DG1's optional data starts with, for example `046200007664` for `046200007664<<1`."
+                  "nullable": true,
+                  "description": "Personal identification number. On a Vietnamese identity card (2021 and 2024 designs) after an NFC chip read, the twelve-digit number DG1's optional data starts with, for example `046200007664` for `046200007664<<1`.\n\nFor Dutch driving licences, this is the BSN printed on the back before the slash, or its validated correction. Didit removes spaces and dots, preserves leading zeros and requires nine ASCII digits that pass the 11-proef checksum. All zeros are invalid. Returns `null` if the BSN is missing or invalid. Captured licences require a registered front/back pair with matching licence numbers, including shared and reused verifications. Otherwise the field is `null`. Historical imports with an empty OCR record use the validated stored BSN. Neither the MRZ card key nor the document number is a fallback."
                 },
                 "portrait_image": {
                   "type": "string",
@@ -140353,6 +140355,7 @@
                     },
                     "personal_number": {
                       "type": "string",
+                      "description": "Personal number from the machine-readable zone. For Dutch driving licences this is an empty string (`\"\"`). The machine-readable line contains a card key and supplies no personal number.",
                       "example": "X9876543L"
                     },
                     "warnings": {
@@ -140999,7 +141002,7 @@
                   "type": "object",
                   "nullable": true,
                   "additionalProperties": true,
-                  "description": "Snapshot of the data extracted from the document that the person was shown to review, kept next to the confirmed values so you can compare what was read with what the person confirmed. `null` when the person was not asked to review."
+                  "description": "Snapshot of the data extracted from the document that the person was shown to review, kept next to the confirmed values so you can compare what was read with what the person confirmed. `null` when the person was not asked to review. For Dutch driving licences, `extracted_data.personal_number` retains the original validated BSN from the printed back, or `null` if the read is missing, invalid or lacks a registered pair of sides with matching licence numbers. Later corrections to `personal_number` leave this snapshot unchanged."
                 },
                 "barcodes": {
                   "type": "array",
@@ -143797,7 +143800,7 @@
                 },
                 "screened_data": {
                   "type": "object",
-                  "description": "The input data used for validation. Fields vary by country — see the Database Validation docs (`/core-technology/database-validation/overview`) for country-specific formats.",
+                  "description": "Data reported for the check. Fields vary by country — see the Database Validation docs (`/core-technology/database-validation/overview`) for country-specific formats. For Dutch driving licences, `screened_data.national_id` may include the validated BSN in the response. Didit sends neither the licence BSN nor the card key to the Netherlands residential check (`nld_residential`).",
                   "properties": {
                     "last_name": {
                       "type": "string"
@@ -143811,7 +143814,11 @@
                     },
                     "personal_number": {
                       "type": "string",
-                      "description": "Chile: RUT, DOM: Cédula (11 digits), ECU: Cédula (10 digits), ESP: DNI/NIE, MEX: CURP (18 chars), PER: DNI (8 digits), URY: CI"
+                      "description": "Chile: RUT, DOM: Cédula (11 digits), ECU: Cédula (10 digits), ESP: DNI/NIE, MEX: CURP (18 chars), PER: DNI (8 digits), URY: CI. For Dutch driving licences, this field is subject to the same BSN checks as `screened_data.national_id` if present."
+                    },
+                    "national_id": {
+                      "type": "string",
+                      "description": "National identification number. For Dutch driving licences, this is the validated nine-digit BSN with leading zeros preserved. The same rules as `id_verifications[].personal_number` apply, including a registered front/back pair with matching licence numbers for captured licences. Didit omits the key if the BSN is unavailable or the value no longer matches the verified BSN for the licence used at the time of the check. Neither the card key nor the document number is a fallback."
                     },
                     "document_number": {
                       "type": "string",
