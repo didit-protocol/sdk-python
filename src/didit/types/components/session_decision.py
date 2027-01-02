@@ -473,6 +473,7 @@ class SessionDecisionDecisionTraceActor(BaseModel):
     user: str | None = None
 
     actor_type: str | None = None
+    """Who set the status: `CONSOLE_USER` (a teammate in the Console), `API_KEY` (a call with your API key), `SYSTEM` (no person or key on record) or `investigator` (a decision taken through an Investigator report)."""
 
 
 class SessionDecisionDecisionTraceChecksNotPassed(BaseModel):
