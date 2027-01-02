@@ -18,10 +18,10 @@ class SessionsImportsRetryParams(TypedDict, total=False):
     """The record IDs or export file again, for `api_ids` and `export_file` providers."""
 
     lawful_basis_confirmed: bool
-    """Attest lawful basis for ingesting selfies and liveness videos on the retry. File and API retries create a new job and require re-attesting; in-place Sumsub provider resumes preserve the original job's recorded attestation unless you override it."""
+    """Attest lawful basis for ingesting selfies and liveness videos on the retry. Send it on every retry, only if your lawful basis covers everyone in the import: the attestation of the original job is never kept, not even when a failed Sumsub migration continues under the same job ID. Without it, face templates are turned off and records read with a provider's key are imported without selfies, but rows of an export file that carry their own valid `biometric_consent_at` can still save them: send `skip_selfies=true` to save none."""
 
     skip_selfies: bool
-    """Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`."""
+    """Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Send it again on every retry: a skip chosen on the original job is never kept. It wins over `lawful_basis_confirmed`."""
 
     biometric_attestation_version: str
     """Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where."""

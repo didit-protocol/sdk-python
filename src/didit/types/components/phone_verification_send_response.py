@@ -19,7 +19,7 @@ class PhoneVerificationSendResponseFraud(BaseModel):
     """caller (your force_challenge) or policy (a fraud rule), when challenged."""
 
     channels_allowed: list[PhoneChannel] | None = None
-    """The channels it may use, when challenged."""
+    """The channels it may use, when challenged. `silent` can be listed, but silent verification is not available yet, so `silent` cannot deliver a verification."""
 
     exception: Literal["trusted_user"] | str | None = None
     """trusted_user when this request went past your fraud rules as a trusted user; null otherwise."""

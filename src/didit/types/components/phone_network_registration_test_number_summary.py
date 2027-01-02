@@ -13,4 +13,4 @@ class PhoneNetworkRegistrationTestNumberSummary(BaseModel):
     """The test number in E.164 format"""
 
     status: Literal["code_sent", "verified"] | str
-    """`code_sent` until the code Didit sent is checked, then `verified`"""
+    """`code_sent` until the check of its code answers `Approved`, then `verified`. A correct code that is declined leaves it `code_sent`. In a sandbox application `verified` is simulated and does not show that anyone holds the number"""

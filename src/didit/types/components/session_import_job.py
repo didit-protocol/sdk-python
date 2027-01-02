@@ -32,7 +32,7 @@ class SessionImportJob(BaseModel):
         ]
         | str
     )
-    """`WAITING`: the month's limit is used up. The import continues by itself when the limit goes up (a top-up, the next month, or Didit approving a limit request). `HELD`: a check held the file for review by Didit; nothing is written. `DECLINED`: Didit declined the held file (`review_note` says why); nothing was written and the source and credentials are erased. `UNDOING` and `UNDONE`: an Undo import is running or has finished."""
+    """`WAITING`: no import capacity is available now: the month's limit is used up or reserved by other jobs, or imports were turned off. The import can continue by itself when capacity returns (a top-up, the next month, or Didit approving a limit request) and its source still works. `HELD`: a check held the file for review by Didit; nothing is written. `DECLINED`: Didit declined the held file (`review_note` says why); nothing was written and the source and credentials are erased. `UNDOING` and `UNDONE`: an Undo import is running or has finished."""
 
     import_type: (
         Literal["user_verification", "business_verification", "status_rules", "transactions"] | str
@@ -87,7 +87,7 @@ class SessionImportJob(BaseModel):
         | str
         | None
     ) = None
-    """The job's state as the console shows it; `errors` is a completed job with rejected rows. `waiting`: the month's import limit is used up. `held`: a check holds the import for review by Didit. `declined`: Didit declined the held import. `undoing` and `undone`: Undo import is running or finished."""
+    """The job's state as the console shows it; `errors` is a completed job with rejected rows. `waiting`: no import capacity is available now, for example because the month's import limit is used up. `held`: a check holds the import for review by Didit. `declined`: Didit declined the held import. `undoing` and `undone`: Undo import is running or finished."""
 
     source: Literal["file", "api", "provider"] | str | None = None
 
@@ -109,7 +109,7 @@ class SessionImportJob(BaseModel):
     is_dry_run: bool | None = None
 
     dry_run_summary: dict[str, object] | None = None
-    """What a dry run found: `total`, `by_status`, `already_in_didit`, `same_person`, `not_finished`, `failed`, `unmapped_statuses` and `checks` (only the checks that fired, the same list as the job's `checks`). A row with an invalid or future `biometric_consent_at` is counted in `dry_run_summary.failed` and in none of the other counts, as the import itself rejects it."""
+    """What a dry run found: `total`, `by_status`, `already_in_didit`, `same_person`, `not_finished`, `failed`, `unmapped_statuses` and `checks` (only the checks that fired, the same list as the job's `checks`). `same_person` counts, of the provider migration's records in `by_status`, those whose document matches an existing User. A row that fails on an invalid or future `biometric_consent_at` is counted in `total` and `failed` and in none of the other counts; a row skipped first, because of its status or because it is already in Didit, is counted as skipped. `total` counts the records the dry run tallied, including rows that would fail, records already in Didit and records that are not finished. It is absent when there were none."""
 
     face_templates_enabled: bool | None = None
     """Whether face templates are built from the imported selfies."""
@@ -137,7 +137,7 @@ class SessionImportJob(BaseModel):
     """Why a `WAITING` job waits. `null` otherwise."""
 
     checks: list[ImportCheck] | None = None
-    """Only the checks that fired over the whole file or account, each saying whether it holds the import. Empty when nothing fired."""
+    """Only the checks that fired over the records that were read, each saying whether it holds the import. Empty when nothing fired or no checks ran, as for a provider migration without a dry run."""
 
     review_note: str | None = None
     """The note from Didit on a `DECLINED` job."""
@@ -149,10 +149,10 @@ class SessionImportJob(BaseModel):
     """Records Didit approved for this job beyond the monthly limit."""
 
     can_undo: bool | None = None
-    """`true` when the job recorded what it created, so `POST /v3/session/imports/{importId}/undo/` can delete it. Imports made before Undo import existed did not record it."""
+    """`true` when `POST /v3/session/imports/{importId}/undo/` accepts the job: it is `COMPLETED`, `FAILED`, `CANCELLED` or `WAITING`, and it recorded at least one verification or transaction it created. It describes the job, not the caller's permissions. Always `false` for status rules imports and for imports made before Undo import existed."""
 
     undone_count: int | None = None
-    """Records deleted by Undo import."""
+    """Verifications and transactions the import recorded that were gone when Undo import processed them, including any you deleted yourself before it. It does not count Users, Businesses or records deleted along with others."""
 
     undone_at: _dt.datetime | None = None
 

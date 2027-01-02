@@ -60,13 +60,15 @@ class PhoneSilentRegistrations(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
     ) -> _types.PhoneSilentRegistration:
-        """Submit a country for carrier approval of silent verification.
+        """Register a country for silent verification (not available yet).
 
-        Submit a country for carrier approval of silent verification, so silent checks run for your application's production traffic there: `country`, the `use_case` it runs in, your `company_name` and the `website` where the flow runs. Optionally name the `networks` to ask, your expected `monthly_volume` and links to `flow_screenshots`.
+        **Not available yet.** No country or mobile network runs silent verification for live traffic, and phone verifications use a one-time code. Submitting a registration does not turn it on.
 
-        The answer is the registration. `status` starts `submitted`, moves to `in_review`, and ends as `approved`, `partly_approved` (some networks approved and some rejected) or `rejected`. `networks` lists each mobile network's own decision and `live_at` is when silent verification went live for you in the country.
+        Submit a request for carrier approval of silent verification in one country: `country`, the `use_case` it runs in, your `company_name` and the `website` where the flow runs. Optionally name the `networks` to ask, your expected `monthly_volume` and links to `flow_screenshots`.
 
-        **One per country.** A country with an open registration answers `409 registration_exists`: track that one with `GET /v3/phone/silent/registrations/{registration_id}/` instead.
+        The answer is the registration, which records the review. `status` starts `submitted` (the request is recorded) and can become `in_review`, `partly_approved` (at least one network approved, and the others rejected it or have not decided), `approved` or `rejected`. `networks` lists the decision recorded for each mobile network, and `live_at` is when the first approval was recorded. Neither an approval nor `live_at` means silent verification is active.
+
+        **One per country.** Your application can have one open silent registration per country, whatever its `use_case` and whether it was created here or with `POST /v3/phone/network/registrations/`. Another one answers `409 registration_exists`, even for a different use case: track the open one with `GET /v3/phone/silent/registrations/{registration_id}/` instead. A registration is open while its `status` is `submitted`, `in_review` or `partly_approved`; once it is `approved` or `rejected`, you can register again.
 
         **Authentication.** Send your application's API key in `x-api-key`.
 
@@ -123,11 +125,13 @@ class PhoneSilentRegistrations(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
     ) -> _types.PhoneSilentRegistration:
-        """Track a carrier approval, network by network.
+        """Track a silent verification registration (not available yet).
 
-        Track a carrier approval, network by network: the registration's `status`, each mobile network's decision (`status`, `decided_at` and, when it rejected the request, `reason`), and `live_at` once silent verification is live for you in the country.
+        **Not available yet.** No country or mobile network runs silent verification for live traffic, and phone verifications use a one-time code. A registration does not turn it on.
 
-        A registration that is `partly_approved` runs silent verification on the networks that approved it.
+        Track a carrier approval, network by network: the registration's `status`, each mobile network's decision (`status`, `decided_at` and, when it rejected the request, `reason`), and `live_at`, when the first approval was recorded.
+
+        These are recorded decisions. `approved`, `partly_approved` or a `live_at` date does not mean silent verification is active, on any network.
 
         **Authentication.** Send your application's API key in `x-api-key`.
 
@@ -192,13 +196,15 @@ class AsyncPhoneSilentRegistrations(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
     ) -> _types.PhoneSilentRegistration:
-        """Submit a country for carrier approval of silent verification.
+        """Register a country for silent verification (not available yet).
 
-        Submit a country for carrier approval of silent verification, so silent checks run for your application's production traffic there: `country`, the `use_case` it runs in, your `company_name` and the `website` where the flow runs. Optionally name the `networks` to ask, your expected `monthly_volume` and links to `flow_screenshots`.
+        **Not available yet.** No country or mobile network runs silent verification for live traffic, and phone verifications use a one-time code. Submitting a registration does not turn it on.
 
-        The answer is the registration. `status` starts `submitted`, moves to `in_review`, and ends as `approved`, `partly_approved` (some networks approved and some rejected) or `rejected`. `networks` lists each mobile network's own decision and `live_at` is when silent verification went live for you in the country.
+        Submit a request for carrier approval of silent verification in one country: `country`, the `use_case` it runs in, your `company_name` and the `website` where the flow runs. Optionally name the `networks` to ask, your expected `monthly_volume` and links to `flow_screenshots`.
 
-        **One per country.** A country with an open registration answers `409 registration_exists`: track that one with `GET /v3/phone/silent/registrations/{registration_id}/` instead.
+        The answer is the registration, which records the review. `status` starts `submitted` (the request is recorded) and can become `in_review`, `partly_approved` (at least one network approved, and the others rejected it or have not decided), `approved` or `rejected`. `networks` lists the decision recorded for each mobile network, and `live_at` is when the first approval was recorded. Neither an approval nor `live_at` means silent verification is active.
+
+        **One per country.** Your application can have one open silent registration per country, whatever its `use_case` and whether it was created here or with `POST /v3/phone/network/registrations/`. Another one answers `409 registration_exists`, even for a different use case: track the open one with `GET /v3/phone/silent/registrations/{registration_id}/` instead. A registration is open while its `status` is `submitted`, `in_review` or `partly_approved`; once it is `approved` or `rejected`, you can register again.
 
         **Authentication.** Send your application's API key in `x-api-key`.
 
@@ -255,11 +261,13 @@ class AsyncPhoneSilentRegistrations(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = NOT_GIVEN,
     ) -> _types.PhoneSilentRegistration:
-        """Track a carrier approval, network by network.
+        """Track a silent verification registration (not available yet).
 
-        Track a carrier approval, network by network: the registration's `status`, each mobile network's decision (`status`, `decided_at` and, when it rejected the request, `reason`), and `live_at` once silent verification is live for you in the country.
+        **Not available yet.** No country or mobile network runs silent verification for live traffic, and phone verifications use a one-time code. A registration does not turn it on.
 
-        A registration that is `partly_approved` runs silent verification on the networks that approved it.
+        Track a carrier approval, network by network: the registration's `status`, each mobile network's decision (`status`, `decided_at` and, when it rejected the request, `reason`), and `live_at`, when the first approval was recorded.
+
+        These are recorded decisions. `approved`, `partly_approved` or a `live_at` date does not mean silent verification is active, on any network.
 
         **Authentication.** Send your application's API key in `x-api-key`.
 

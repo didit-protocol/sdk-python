@@ -50,10 +50,10 @@ class PhoneFraudUpdateParams(TypedDict, total=False):
         ]
         | str
     ]
-    """Where a challenged verification may continue; SMS and voice are withheld"""
+    """Where a challenged verification may continue; SMS and voice are withheld. `silent` is accepted, but silent verification is not available yet, so `silent` cannot deliver a verification"""
 
     sim_swap_within: int
-    """Hours: after a SIM change in this window, ask for a code instead of silent, or block"""
+    """Hours: after a SIM change in this window, ask for a code instead of silent, or block. Silent verification is not available yet, so no silent check runs"""
 
     daily_cap: str | None
     """New codes stop at this spend per day, in USD, as a decimal string with at most two decimals; `null` removes the cap"""

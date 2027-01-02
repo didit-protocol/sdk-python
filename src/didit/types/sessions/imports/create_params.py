@@ -28,7 +28,7 @@ class SessionsImportsCreateParams(TypedDict, total=False):
     """Optional. Inferred from the URL's file extension when omitted."""
 
     source_file_url: str
-    """HTTPS URL of the file, resolving to a public address (private/loopback networks are rejected). Redirects are not followed: a URL that answers with any 3xx status fails the import. Required for a file import and for a provider migration whose provider is read from uploaded record IDs or an export file (`GET /v3/session/imports/providers/` gives each provider's mode). Not needed when `source` is `provider` and Didit reads the account with `credentials`."""
+    """HTTPS URL of the file, resolving to a public address (private/loopback networks are rejected). Redirects are not followed: a URL that answers with any 3xx status fails the import. Maximum size 25 MiB, as for an upload. Didit can download it again at each step: keep the URL valid, and the contents and row order unchanged, until the job ends. In this JSON request, required for a file import and for a provider migration read from an export file (`export_file`). Refused for a provider read with its key alone (`api_list`). A provider read from record IDs (`api_ids`) needs the IDs uploaded in `file`, so send that request as `multipart/form-data`. `GET /v3/session/imports/providers/` gives each provider's mode."""
 
     source: Literal["file", "provider"] | str
     """`provider` makes this a migration from another identity verification provider. Omit for a file import."""
@@ -67,19 +67,19 @@ class SessionsImportsCreateParams(TypedDict, total=False):
     """Edits to the provider's default status mapping: source status to Didit status. `Not Finished` and `Abandoned` are skipped and counted, never imported."""
 
     dry_run: bool
-    """Count what the migration would import (by status, already in Didit, same person, not finished) and write nothing. The job ends `READY`; start it with `POST /v3/session/imports/{importId}/start/`."""
+    """Check what the import would do and write nothing: count what it would import (by status, already in Didit, same person, not finished) and compute the `checks`. Send `true` for every provider migration: without a dry run it gets no checks. Not available for `status_rules`. The job normally ends `READY`, or `HELD` when a check holds it; start a `READY` job with `POST /v3/session/imports/{importId}/start/`. With a provider's key, starting reads the provider again and can import records this dry run did not show or skipped."""
 
     face_templates: bool
     """Build face templates from the imported selfies and search them against the application's faces and blocklist. Matches are flagged for review only. Requires `lawful_basis_confirmed`."""
 
     lawful_basis_confirmed: bool
-    """Attest that you have a lawful basis to share the selfies and liveness videos of this import with Didit as processor. Without it, the import keeps every KYC record and leaves the face media out, unless a record carries its own `biometric_consent_at`. A record of a person in a US state whose law covers biometrics (Illinois, Texas, Colorado) needs its own `biometric_consent_at` whatever you attest. Required for `face_templates`."""
+    """Attest that you have a lawful basis to share the selfies and liveness videos of this import with Didit as processor. Send `true` only if that covers everyone in the import. Without it, the import keeps every otherwise valid KYC record and leaves the face media out, unless a record carries its own `biometric_consent_at`. A record of a person in a US state whose law covers biometrics (Illinois, Texas, Colorado) needs its own `biometric_consent_at` whatever you attest. Records read with a provider's key carry neither a state nor a consent, so confirm only if your lawful basis covers everyone in the job. Required for `face_templates`."""
 
     skip_selfies: bool
-    """Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`."""
+    """Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. `true` cannot be combined with `face_templates=true`."""
 
     biometric_attestation_version: str
     """Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where."""
 
     file: FileTypes
-    """Canonical CSV or NDJSON file. Use NDJSON for large imports. Maximum upload size 25 MB (use `source_file_url` for bigger files). Mutually exclusive with `source_file_url`."""
+    """Canonical CSV or NDJSON file. Use NDJSON for large imports. Maximum size 25 MiB, the same as for `source_file_url`: split a larger file. The format follows the file extension. For your own file or a provider's export (`export_file`), send either this or `source_file_url`, not both. For a provider read from record IDs (`api_ids`), upload the IDs here with `credentials`: Didit reads the first column, and a URL cannot replace the upload. For a provider read with its key alone (`api_list`), send neither."""

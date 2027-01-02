@@ -16,13 +16,13 @@ class SessionsImportsStartParams(TypedDict, total=False):
     """Edits to the provider's default status mapping: source status to Didit status. `Not Finished` and `Abandoned` are skipped and counted, never imported."""
 
     face_templates: bool
-    """Build face templates from the imported selfies and search them against the application's faces and blocklist. Matches are flagged for review only. Requires `lawful_basis_confirmed`."""
+    """Build face templates from the imported selfies and search them against the application's faces and blocklist. Matches are flagged for review only. `true` requires `lawful_basis_confirmed=true` in the same request, even if it was confirmed before, and cannot be combined with `skip_selfies=true`. `false` alone turns face templates off and keeps the confirmation; `skip_selfies=true` or `lawful_basis_confirmed=false` sent with it still clears it."""
 
     lawful_basis_confirmed: bool
-    """Sent on its own, it replaces the attestation saved on the job: `true` records a new attestation, `false` withdraws it (and turns `face_templates` off). Left out, the saved attestation is kept, so a request that only changes `face_templates` never wipes it."""
+    """Replaces the attestation saved on the job. `true` records a new attestation and lifts a saved `skip_selfies`, unless `skip_selfies=true` is sent with it: then no attestation is recorded and the saved one is cleared. `false` withdraws it, turns `face_templates` off and keeps a saved `skip_selfies` unless you also send `skip_selfies=false`. Left out, the saved attestation is kept, unless you send `skip_selfies=true`."""
 
     skip_selfies: bool
-    """Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Cannot be combined with `face_templates`. Sending `false` lifts a skip chosen on the dry run. Sending `true` clears the attestation and `face_templates`."""
+    """Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own `biometric_consent_at`, and no face template is built. Only `skip_selfies=true` together with `face_templates=true` is rejected as a conflicting pair. `skip_selfies=false` alone lifts a saved skip without adding an attestation. Sending `true` clears the attestation and `face_templates`, even with `lawful_basis_confirmed=true`."""
 
     biometric_attestation_version: str
     """Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where."""

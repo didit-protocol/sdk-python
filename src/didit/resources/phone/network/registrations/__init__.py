@@ -156,13 +156,13 @@ class PhoneNetworkRegistrations(SyncAPIResource):
     ) -> _types.PhoneNetworkRegistration:
         """Ask the networks to approve a network feature.
 
-        Ask the mobile networks to approve a network feature for one country, so your application can use it for production traffic there: `feature` (`silent_verification`, `sim_swap` or `number_verification`), `country`, `use_case`, `company_name` and the `website` where the flow runs, plus optionally the `networks` to ask, a `purpose` shown to them and your expected `monthly_volume`.
+        Submit a request for the mobile networks to approve a network feature in one country: `feature` (`silent_verification`, which is not available yet, `sim_swap` or `number_verification`), `country`, `use_case`, `company_name` and the `website` where the flow runs, plus optionally the `networks` to ask, a `purpose` shown to them and your expected `monthly_volume`.
 
-        The answer is the registration with each network's decision (`networks[].status`) and the overall `status`: `submitted`, `in_review`, `approved`, `partly_approved` or `rejected`.
+        The answer is the registration with the decision recorded for each network (`networks[].status`) and the overall `status`: `submitted`, `in_review`, `approved`, `partly_approved` or `rejected`. An approval does not mean the feature is active.
 
-        **Test access.** While the networks review, `test_access` is `on`: the feature answers for the registration's verified test numbers and marks those answers `test: true`. Add up to 5 with `POST /v3/phone/network/registrations/{registration_id}/test-numbers/`. It turns `off` once the registration is approved or rejected.
+        **Test access.** While a network has still to decide, `test_access` is `on` and you can add up to 5 test numbers with `POST /v3/phone/network/registrations/{registration_id}/test-numbers/`. It turns `off` once every network has approved or rejected the request. Test access does not run silent checks: `silent_verification` answers for no number yet, verified test numbers included.
 
-        **One per feature, use case and country.** The same three again while one is open answers `409 registration_exists`.
+        **One open registration.** For `sim_swap` and `number_verification`, one per feature, use case and country. For `silent_verification`, one per country whatever the use case, and one created with `POST /v3/phone/silent/registrations/` counts too. Another one while it is open answers `409 registration_exists`. A registration is open while its `status` is `submitted`, `in_review` or `partly_approved`; once it is `approved` or `rejected`, you can register again.
 
         **Authentication.** Send your application's API key in `x-api-key`.
 
@@ -223,7 +223,9 @@ class PhoneNetworkRegistrations(SyncAPIResource):
     ) -> _types.PhoneNetworkRegistration:
         """Track a feature approval, network by network.
 
-        Track one feature approval, network by network: the feature, country and use case you submitted, the overall `status`, each mobile network's decision (`status`, `decided_at` and, when it rejected the request, `reason`), `live_at` once the feature is live for you in the country, and the `test_numbers` that answer it while `test_access` is `on`.
+        Track one feature approval, network by network: the feature, country and use case you submitted, the overall `status`, each mobile network's decision (`status`, `decided_at` and, when it rejected the request, `reason`), `live_at` (when the first approval was recorded), `test_access` and the registration's `test_numbers`.
+
+        These are recorded decisions: neither an approval nor `live_at` means the feature is active. Silent verification is not available yet, and a verified test number cannot run a silent check.
 
         **Authentication.** Send your application's API key in `x-api-key`.
 
@@ -373,13 +375,13 @@ class AsyncPhoneNetworkRegistrations(AsyncAPIResource):
     ) -> _types.PhoneNetworkRegistration:
         """Ask the networks to approve a network feature.
 
-        Ask the mobile networks to approve a network feature for one country, so your application can use it for production traffic there: `feature` (`silent_verification`, `sim_swap` or `number_verification`), `country`, `use_case`, `company_name` and the `website` where the flow runs, plus optionally the `networks` to ask, a `purpose` shown to them and your expected `monthly_volume`.
+        Submit a request for the mobile networks to approve a network feature in one country: `feature` (`silent_verification`, which is not available yet, `sim_swap` or `number_verification`), `country`, `use_case`, `company_name` and the `website` where the flow runs, plus optionally the `networks` to ask, a `purpose` shown to them and your expected `monthly_volume`.
 
-        The answer is the registration with each network's decision (`networks[].status`) and the overall `status`: `submitted`, `in_review`, `approved`, `partly_approved` or `rejected`.
+        The answer is the registration with the decision recorded for each network (`networks[].status`) and the overall `status`: `submitted`, `in_review`, `approved`, `partly_approved` or `rejected`. An approval does not mean the feature is active.
 
-        **Test access.** While the networks review, `test_access` is `on`: the feature answers for the registration's verified test numbers and marks those answers `test: true`. Add up to 5 with `POST /v3/phone/network/registrations/{registration_id}/test-numbers/`. It turns `off` once the registration is approved or rejected.
+        **Test access.** While a network has still to decide, `test_access` is `on` and you can add up to 5 test numbers with `POST /v3/phone/network/registrations/{registration_id}/test-numbers/`. It turns `off` once every network has approved or rejected the request. Test access does not run silent checks: `silent_verification` answers for no number yet, verified test numbers included.
 
-        **One per feature, use case and country.** The same three again while one is open answers `409 registration_exists`.
+        **One open registration.** For `sim_swap` and `number_verification`, one per feature, use case and country. For `silent_verification`, one per country whatever the use case, and one created with `POST /v3/phone/silent/registrations/` counts too. Another one while it is open answers `409 registration_exists`. A registration is open while its `status` is `submitted`, `in_review` or `partly_approved`; once it is `approved` or `rejected`, you can register again.
 
         **Authentication.** Send your application's API key in `x-api-key`.
 
@@ -440,7 +442,9 @@ class AsyncPhoneNetworkRegistrations(AsyncAPIResource):
     ) -> _types.PhoneNetworkRegistration:
         """Track a feature approval, network by network.
 
-        Track one feature approval, network by network: the feature, country and use case you submitted, the overall `status`, each mobile network's decision (`status`, `decided_at` and, when it rejected the request, `reason`), `live_at` once the feature is live for you in the country, and the `test_numbers` that answer it while `test_access` is `on`.
+        Track one feature approval, network by network: the feature, country and use case you submitted, the overall `status`, each mobile network's decision (`status`, `decided_at` and, when it rejected the request, `reason`), `live_at` (when the first approval was recorded), `test_access` and the registration's `test_numbers`.
+
+        These are recorded decisions: neither an approval nor `live_at` means the feature is active. Silent verification is not available yet, and a verified test number cannot run a silent check.
 
         **Authentication.** Send your application's API key in `x-api-key`.
 

@@ -27,16 +27,16 @@ class PhoneNetworkRegistration(BaseModel):
     """What you use the feature for, as submitted."""
 
     status: Literal["submitted", "in_review", "approved", "partly_approved", "rejected"] | str
-    """`submitted` - sent to the networks; `in_review` - they are reviewing; `approved` - every network approved; `partly_approved` - some approved and some rejected; `rejected` - none approved."""
+    """`submitted` - the request is recorded, with no answer yet; `in_review` - under review, with no approval yet; `approved` - every network approved; `partly_approved` - at least one approved, and the others rejected it or have not decided; `rejected` - every network rejected. An approval is a recorded decision and does not mean the feature is active."""
 
     networks: list[PhoneNetworkDecision]
     """Each mobile network's decision, network by network."""
 
     live_at: _dt.datetime | None
-    """When the feature went live for you in the country, `null` until it has."""
+    """When the first network approval was recorded, `null` until then. It does not mean the feature is active."""
 
     test_access: Literal["on", "off"] | str
-    """`on` while the networks review: the feature answers for your verified test numbers, marked `test: true`. `off` once the registration is approved or rejected."""
+    """`on` while a network has still to decide: the registration accepts test numbers. `off` once every network has approved or rejected the request. It does not run silent checks, for verified test numbers either."""
 
     test_numbers: list[PhoneNetworkRegistrationTestNumberSummary]
     """Your test numbers for this registration, up to 5."""

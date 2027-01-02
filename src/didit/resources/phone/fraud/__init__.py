@@ -115,6 +115,8 @@ class PhoneFraud(SyncAPIResource):
 
         `sim_swap_within` is the window, in hours, after a SIM change in which a code is required instead of a silent check, or the number is blocked. `daily_cap` stops new codes at this spend per day, in USD.
 
+        **Silent verification is not available yet.** No silent check runs, whatever these settings say. `silent` is accepted in `challenge_channels`, but it cannot deliver a verification.
+
         **Authentication.** Send your application's API key in `x-api-key`.
 
         ``PATCH /v3/phone/fraud/``
@@ -122,8 +124,8 @@ class PhoneFraud(SyncAPIResource):
         Args:
           level: standard, strict or custom
           rules
-          challenge_channels: Where a challenged verification may continue; SMS and voice are withheld
-          sim_swap_within: Hours: after a SIM change in this window, ask for a code instead of silent, or block
+          challenge_channels: Where a challenged verification may continue; SMS and voice are withheld. `silent` is accepted, but silent verification is not available yet, so `silent` cannot deliver a verification
+          sim_swap_within: Hours: after a SIM change in this window, ask for a code instead of silent, or block. Silent verification is not available yet, so no silent check runs
           daily_cap: New codes stop at this spend per day, in USD, as a decimal string with at most two decimals; `null` removes the cap
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
@@ -169,7 +171,7 @@ class PhoneFraud(SyncAPIResource):
 
         Score a request before a code is sent: the number, the email address or both are evaluated against your fraud rules and the weighted policy of the flow in `action` (`signup`, `login`, `payment` or a flow of your own). Send `phone_number`, `email`, or both; a request with neither answers `400 target_required`.
 
-        The answer carries the `decision` (`allow`, `review`, `challenge` or `block`), a `score` from 0 to 100, the rules that decided, the flow policy's score and the conditions that met it, and an email block when an address was scored. `challenge_channels` lists where a challenged verification may continue: SMS and voice are withheld.
+        The answer carries the `decision` (`allow`, `review`, `challenge` or `block`), a `score` from 0 to 100, the rules that decided, the flow policy's score and the conditions that met it, and an email block when an address was scored. `challenge_channels` lists where a challenged verification may continue: SMS and voice are withheld. `silent` can be listed, but silent verification is not available yet, so `silent` cannot deliver a verification.
 
         Send `ip_address` and `device_signals` when you have them; the `existing_user` flag tells the scoring a returning user is asking. `trusted_user` with a `fraud_override` signed for this one request takes it past your fraud rules, and a block list still stops the number.
 
@@ -271,6 +273,8 @@ class AsyncPhoneFraud(AsyncAPIResource):
 
         `sim_swap_within` is the window, in hours, after a SIM change in which a code is required instead of a silent check, or the number is blocked. `daily_cap` stops new codes at this spend per day, in USD.
 
+        **Silent verification is not available yet.** No silent check runs, whatever these settings say. `silent` is accepted in `challenge_channels`, but it cannot deliver a verification.
+
         **Authentication.** Send your application's API key in `x-api-key`.
 
         ``PATCH /v3/phone/fraud/``
@@ -278,8 +282,8 @@ class AsyncPhoneFraud(AsyncAPIResource):
         Args:
           level: standard, strict or custom
           rules
-          challenge_channels: Where a challenged verification may continue; SMS and voice are withheld
-          sim_swap_within: Hours: after a SIM change in this window, ask for a code instead of silent, or block
+          challenge_channels: Where a challenged verification may continue; SMS and voice are withheld. `silent` is accepted, but silent verification is not available yet, so `silent` cannot deliver a verification
+          sim_swap_within: Hours: after a SIM change in this window, ask for a code instead of silent, or block. Silent verification is not available yet, so no silent check runs
           daily_cap: New codes stop at this spend per day, in USD, as a decimal string with at most two decimals; `null` removes the cap
           idempotency_key: Sent as the ``Idempotency-Key`` header; a retry with the same key returns the first result instead of acting twice.
           extra_headers: Headers to add to (or, with ``None``, remove from) this request.
@@ -325,7 +329,7 @@ class AsyncPhoneFraud(AsyncAPIResource):
 
         Score a request before a code is sent: the number, the email address or both are evaluated against your fraud rules and the weighted policy of the flow in `action` (`signup`, `login`, `payment` or a flow of your own). Send `phone_number`, `email`, or both; a request with neither answers `400 target_required`.
 
-        The answer carries the `decision` (`allow`, `review`, `challenge` or `block`), a `score` from 0 to 100, the rules that decided, the flow policy's score and the conditions that met it, and an email block when an address was scored. `challenge_channels` lists where a challenged verification may continue: SMS and voice are withheld.
+        The answer carries the `decision` (`allow`, `review`, `challenge` or `block`), a `score` from 0 to 100, the rules that decided, the flow policy's score and the conditions that met it, and an email block when an address was scored. `challenge_channels` lists where a challenged verification may continue: SMS and voice are withheld. `silent` can be listed, but silent verification is not available yet, so `silent` cannot deliver a verification.
 
         Send `ip_address` and `device_signals` when you have them; the `existing_user` flag tells the scoring a returning user is asking. `trusted_user` with a `fraud_override` signed for this one request takes it past your fraud rules, and a block list still stops the number.
 

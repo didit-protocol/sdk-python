@@ -81,7 +81,7 @@ class PhoneFraudEvaluateResponse(BaseModel):
         ]
         | str
     ]
-    """When `decision` is `challenge`: the channels the verification may continue on, the `challenge_channels` of your fraud settings or `silent`, `whatsapp` and `passkey` when you set none. Empty for any other decision"""
+    """When `decision` is `challenge`: the channels the verification may continue on, the `challenge_channels` of your fraud settings or `silent`, `whatsapp` and `passkey` when you set none. Empty for any other decision. `silent` can be listed, but silent verification is not available yet, so `silent` cannot deliver a verification"""
 
     email: PhoneFraudEvaluateResponseEmail | None
     """The email check; `null` when no `email` was sent"""

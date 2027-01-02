@@ -13,10 +13,10 @@ class PhoneNetworkRegistrationTestNumber(BaseModel):
     """The test number."""
 
     status: Literal["code_sent"] | str
-    """`code_sent` - Didit sent it a code, which makes it a verified test number once checked; `verified` - it answers the feature under test access."""
+    """`code_sent` - Didit sent it a code; in a sandbox application the send is simulated. Check the code next: the registration lists the number as `verified` once that check answers `Approved`. A verified test number cannot run a silent check."""
 
     verification_id: str
     """The verification of the code Didit sent: `pv_` followed by 32 hexadecimal characters. Check the code with `POST /v3/phone/check/` and this `verification_id`."""
 
     test_access: Literal["on"] | str
-    """`on` - the registration is under review, so the feature answers for its test numbers, with `test: true` in the answer."""
+    """`on` - a network has still to decide, so the registration accepts test numbers. It does not run silent checks."""
