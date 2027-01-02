@@ -58,7 +58,7 @@ class WorkflowListItem(BaseModel):
     """True when the workflow has no custom workflow graph."""
 
     is_editable: bool | None = None
-    """True when this version is a `draft` (drafts are editable in place; published versions are immutable in the Console)."""
+    """True when this version is a `draft` (the advanced editor changes a workflow through a draft; a published version can still be updated in place, from the simple editor or the API)."""
 
     workflow_url: str | None = None
     """Public shareable verification URL for this workflow (`https://verify.didit.me/u/<token>`)."""
@@ -79,7 +79,7 @@ class WorkflowListItem(BaseModel):
     """Version status. New sessions use the latest `published` version of a group."""
 
     has_draft: bool | None = None
-    """True when any version in this `workflow_id` group is currently a draft."""
+    """True when this `workflow_id` group has an open draft."""
 
     created_by: WorkflowListItemCreatedBy | None = None
     """Who created this version: `{name, email, type}` where `type` is `user` (Console user, `email` set) or `api_key` (`name` is the client id, `email` is null). `null` when no creator was recorded."""
