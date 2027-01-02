@@ -516,6 +516,11 @@ class AMLScreening(BaseModel):
     ) = None
     """Feature-level status of this AML screening. Independent of the top-level session `status` - a session can reach its overall decision while an individual feature stays `In Review`."""
 
+    adverse_media_status: (
+        Literal["not_requested", "completed", "pending", "not_performed"] | str | None
+    ) = None
+    """For saved standalone checks, read this field in `aml_screenings[]`. Workflows and older checks without a recorded request setting omit it. `not_requested` means news was disabled (default). `completed` means the search finished, even with no news hits. `pending` means unfinished and never indicates clearance. `not_performed` means news was unavailable and the search did not run."""
+
     total_hits: int | None = None
     """Total number of matches found"""
 
