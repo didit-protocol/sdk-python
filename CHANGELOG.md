@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.103.0](https://github.com/didit-protocol/sdk-python/compare/v1.102.0...v1.103.0) (2027-01-02)
+
+
+### Features
+
+* **spec:** sync API spec 2027-01-01 ([2618e45](https://github.com/didit-protocol/sdk-python/commit/2618e45c8afc709ae6c4bc014c3250d5bc58749a))
+
+
+### API changes that can break typed code
+
+* **spec:** `GET /v3/session/{sessionId}/decision/` response `id_verifications[].personal_number`: can now be null ([2618e45](https://github.com/didit-protocol/sdk-python/commit/2618e45c8afc709ae6c4bc014c3250d5bc58749a))
+* **spec:** `POST /v3/session/import-shared/` response `id_verifications[].personal_number`: can now be null ([2618e45](https://github.com/didit-protocol/sdk-python/commit/2618e45c8afc709ae6c4bc014c3250d5bc58749a))
+
 ## [1.102.0](https://github.com/didit-protocol/sdk-python/compare/v1.101.0...v1.102.0) (2026-12-31)
 
 
