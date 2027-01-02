@@ -275,6 +275,11 @@ class AmlScreenResponseAml(BaseModel):
     status: Literal["Approved", "In Review", "Declined"] | str | None = None
     """`Declined` when `score` > `aml_score_review_threshold`; `In Review` when `score` > `aml_score_approve_threshold`; `Approved` otherwise (including when no score is available)."""
 
+    adverse_media_status: (
+        Literal["not_requested", "completed", "pending", "not_performed"] | str | None
+    ) = None
+    """`not_requested` means news was disabled (default). `completed` means the search finished, even with no news hits. `pending` means unfinished and never indicates clearance. `not_performed` means news was unavailable and the search did not run. If a saved search finishes later, Didit sends `data.updated`. A search can also stay `pending`, and then no `data.updated` follows for it: do not wait without a limit, keep the check uncleared, then review it yourself or send a new request, which runs and bills a new screening. `status.updated` does not mean the news search finished. Use `request_id` in `GET /v3/session/{request_id}/decision/` to retrieve the updated person or business decision."""
+
     total_hits: int | None = None
     """Number of entries in `hits`."""
 

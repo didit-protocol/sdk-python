@@ -1105,6 +1105,7 @@ def test_cases_list_aml_hits() -> None:
                 {
                     "node_id": "sample",
                     "status": "Not Finished",
+                    "adverse_media_status": "not_requested",
                     "total_hits": 1,
                     "entity_type": "sample",
                     "hits": [
