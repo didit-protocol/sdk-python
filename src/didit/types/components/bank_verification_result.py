@@ -157,7 +157,7 @@ class BankVerificationResultFinancialData(BaseModel):
 
 
 class BankVerificationResultOwnership(BaseModel):
-    """How the account holder compared with the verified identity. `null` until an account is evaluated."""
+    """How the account compared with the session's reference name. `null` until an account is evaluated."""
 
     result: (
         Literal["match", "partial_match", "no_match", "unknown", "not_verifiable"] | str | None
@@ -228,7 +228,7 @@ class BankVerificationResultRoute(BaseModel):
     credential_source: Literal["native", "byok"] | str | None = None
 
     is_fallback: bool | None = None
-    """Whether Didit's own route stood in for a marketplace provider that could not connect."""
+    """True when a native route was selected in place of a named provider."""
 
     provider_connection_id: str | None = None
     """The marketplace connection used, for `byok`."""
@@ -278,7 +278,7 @@ class BankVerificationResult(BaseModel):
     """The evaluated account. `null` until an account is evaluated."""
 
     ownership: BankVerificationResultOwnership | None = None
-    """How the account holder compared with the verified identity. `null` until an account is evaluated."""
+    """How the account compared with the session's reference name. `null` until an account is evaluated."""
 
     financial_data: BankVerificationResultFinancialData | None = None
     """The financial data the step read. Only bank sign-in reads it."""

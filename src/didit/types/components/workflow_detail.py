@@ -63,7 +63,7 @@ class WorkflowDetail(BaseModel):
     """Version number within the workflow."""
 
     status: Literal["draft", "published"] | str | None = None
-    """Draft versions are editable; published versions are immutable and used for new sessions."""
+    """New sessions using the stable `workflow_id` select the latest published version. Drafts are editable. An update without `status` changes a published version in place, and its open sessions can see the edit."""
 
     published_at: _dt.datetime | None = None
     """When this version was published. `null` for drafts."""
@@ -118,7 +118,7 @@ class WorkflowDetail(BaseModel):
     """Which E-signature levels can sign right now. Check it before you set `signature_level`. Returned on `kyc`, `kyb` and graph workflows."""
 
     is_bank_verification_enabled: bool | None = None
-    """Whether a simple KYC or KYB workflow runs Bank verification. It runs after the contact steps (and Location verification) and before database validation, AML and IP analysis. Bank verification is not generally available yet: turning it on is refused wherever it is not enabled."""
+    """Whether a simple KYC or KYB workflow runs Bank verification. Every account can include it; live coverage depends on the country and the method. It runs after the contact steps and before IP analysis. In KYC it also runs after Location verification and before database validation and AML. In KYB, company AML runs earlier. These positions apply to the steps the workflow turns on."""
 
     bank_verification_config: dict[str, object] | None = None
     """Bank verification settings of a simple workflow, with the same keys a `BANK_VERIFICATION` node takes (for example `bank_countries` and `bank_method_order`). Unknown keys are dropped. Every key is optional and an absent key keeps its default, so `{}` means all defaults. See [Bank verification settings](/management-api/workflows/feature-configs#bank-verification)."""

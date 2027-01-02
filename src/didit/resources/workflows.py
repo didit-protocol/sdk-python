@@ -273,7 +273,7 @@ class Workflows(SyncAPIResource):
     ) -> _types.WorkflowDetail:
         """Update workflow.
 
-        Update a workflow. Versioning depends on the `status` field you send and the current state of the version: (1) no `status` on a **published** version → the published version is updated in place (same `uuid`, same `version`); (2) no `status` on a **draft** → the draft is updated and immediately published; (3) `status: "published"` on a **published** version → a NEW published version is created under the same `workflow_id` (new `uuid`, `version` + 1) and returned, and any existing draft in the group is deleted; (4) `status: "draft"` keeps a draft as a draft (autosave) but is rejected with 400 on a published version (`"Cannot revert a published version to draft."`). The body accepts the same strict field whitelist as create - unknown keys are rejected with 400.
+        Update a workflow. Versioning depends on the `status` field you send and the current state of the version: (1) no `status` on a **published** version → the published version is updated in place (same `uuid`, same `version`); (2) no `status` on a **draft** → the draft is edited in place and stays a draft: send `status: "published"` to publish it; (3) `status: "published"` on a **published** version → a NEW published version is created under the same `workflow_id` and returned, with a new `uuid` and a `version` one above the highest remaining version, and the group's open draft is deleted; (4) `status: "draft"` keeps a draft as a draft (autosave) but is rejected with 400 on a published version (`"Cannot revert a published version to draft."`). The body accepts the same strict field whitelist as create - unknown keys are rejected with 400.
 
         ``PATCH /v3/workflows/{settings_uuid}/``
 
@@ -281,7 +281,7 @@ class Workflows(SyncAPIResource):
           settings_uuid: Per-version UUID of the workflow to update.
           workflow_label: Display name for the workflow (max 50 characters).
           is_default: Set this workflow as the default for new sessions.
-          status: Controls versioning. Omit to update the current version in place (drafts auto-publish). `published` on an already-published version creates and returns a NEW version. `draft` is only valid while the version is still a draft.
+          status: Controls versioning. Omit to update the current version in place: a draft stays a draft until you send `published`. `published` on an already-published version creates and returns a NEW version. `draft` is only valid while the version is still a draft.
           features: If provided, this replaces the full feature order and configuration.
           is_white_label_enabled: Enable white-label customization for sessions created with this workflow.
           is_desktop_allowed: Allow the verification flow to run on desktop browsers.
@@ -575,7 +575,7 @@ class AsyncWorkflows(AsyncAPIResource):
     ) -> _types.WorkflowDetail:
         """Update workflow.
 
-        Update a workflow. Versioning depends on the `status` field you send and the current state of the version: (1) no `status` on a **published** version → the published version is updated in place (same `uuid`, same `version`); (2) no `status` on a **draft** → the draft is updated and immediately published; (3) `status: "published"` on a **published** version → a NEW published version is created under the same `workflow_id` (new `uuid`, `version` + 1) and returned, and any existing draft in the group is deleted; (4) `status: "draft"` keeps a draft as a draft (autosave) but is rejected with 400 on a published version (`"Cannot revert a published version to draft."`). The body accepts the same strict field whitelist as create - unknown keys are rejected with 400.
+        Update a workflow. Versioning depends on the `status` field you send and the current state of the version: (1) no `status` on a **published** version → the published version is updated in place (same `uuid`, same `version`); (2) no `status` on a **draft** → the draft is edited in place and stays a draft: send `status: "published"` to publish it; (3) `status: "published"` on a **published** version → a NEW published version is created under the same `workflow_id` and returned, with a new `uuid` and a `version` one above the highest remaining version, and the group's open draft is deleted; (4) `status: "draft"` keeps a draft as a draft (autosave) but is rejected with 400 on a published version (`"Cannot revert a published version to draft."`). The body accepts the same strict field whitelist as create - unknown keys are rejected with 400.
 
         ``PATCH /v3/workflows/{settings_uuid}/``
 
@@ -583,7 +583,7 @@ class AsyncWorkflows(AsyncAPIResource):
           settings_uuid: Per-version UUID of the workflow to update.
           workflow_label: Display name for the workflow (max 50 characters).
           is_default: Set this workflow as the default for new sessions.
-          status: Controls versioning. Omit to update the current version in place (drafts auto-publish). `published` on an already-published version creates and returns a NEW version. `draft` is only valid while the version is still a draft.
+          status: Controls versioning. Omit to update the current version in place: a draft stays a draft until you send `published`. `published` on an already-published version creates and returns a NEW version. `draft` is only valid while the version is still a draft.
           features: If provided, this replaces the full feature order and configuration.
           is_white_label_enabled: Enable white-label customization for sessions created with this workflow.
           is_desktop_allowed: Allow the verification flow to run on desktop browsers.
